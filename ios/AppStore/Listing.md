@@ -46,18 +46,13 @@ rivian,charging,charger,RAN,waypoint,EV,R1T,R1S,R2,adventure network,service cen
 - **Data linked to you:** none.
 - **Data not linked to you:** none collected by the developer. Location is used on device only and never sent; the journal syncs through the user’s own private iCloud database.
 
-## What to Test (TestFlight, version 1.0)
+## What to Test (TestFlight, version 2026.46.1 build 28)
 
-Build 25 introduces RivSpotter and rivspotter.com. Verify that existing visits, notes, saved places, Base Camp, and iCloud sync survive the update, and check app and widget links. Build 24 also added distances to nearby places. Please try:
-- Open a place and scroll to More Places. Check the distance labels and tap a suggestion, then go back.
-- Try an upcoming location with an approximate pin. Distances should be marked “Approx.”; missing pins should show “Distance unavailable.”
-- Distances are measured from the place you’re viewing, not your current location. No location permission is needed.
+Please test on an iPhone, iPad, or folding device:
+- Scroll long location lists. The screen title should stay in place while the list scrolls beneath it. Note any jumping, and which screen and sort order you were using.
+- Fold and unfold the device, then switch away and back. Check the sidebar width, Lists layout, and full Base Camp name.
+- Open Base Camp and Settings from the sidebar. Check whether the selected row is highlighted and whether the highlight returns to the previous section when you go back or close the sheet.
+- Choose Nearest, leave the app, and return. Check the order and whether it stays stable while location updates. Try again with location access off.
+- On the map, zoom out to check grouping, then zoom in and open a location.
 
-Also keep testing:
-- Browsing All Locations in grid, thumbnails, and list, and sorting by Nearest.
-- Opening a place, getting directions, and checking in. Then look for it in Lists and Visit Receipts.
-- Choosing a Base Camp, and checking that it and your visits appear on your other devices.
-- Settings: Light, Dark, and System appearance.
-- Adding the Home Screen widget at a Rivian place and checking in, then confirming the visit appears in the app.
-
-Tell us about anything that looks wrong or confusing through TestFlight feedback.
+Please send any unexpected behavior through TestFlight feedback.

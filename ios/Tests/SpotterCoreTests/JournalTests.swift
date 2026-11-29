@@ -303,6 +303,17 @@ final class JournalTests: XCTestCase {
         XCTAssertEqual(close.count, 1)
         XCTAssertFalse(PlaceClustering.isColocated(Array(mapped.prefix(2))))
     }
+    func testOverviewClustersNearbySingletonAtAnchorBoundary() throws {
+        let places = try Catalog.bundled().places
+        let king = try XCTUnwrap(places.first { $0.name == "King City, CA" && $0.status == "planned" })
+        let bigSur = try XCTUnwrap(places.first { $0.name == "Big Sur, CA" })
+        let overview = PlaceClustering.clusters(places, latitudeSpan: 48.4, longitudeSpan: 63.85)
+        let kingCluster = try XCTUnwrap(overview.first { $0.contains(where: { $0.id == king.id }) })
+        XCTAssertTrue(kingCluster.contains { $0.id == bigSur.id })
+        XCTAssertEqual(overview.map(\.count).reduce(0, +), places.filter(\.hasMapCoordinates).count)
+        let zoomed = PlaceClustering.clusters([king, bigSur], latitudeSpan: 0.3, longitudeSpan: 0.4)
+        XCTAssertEqual(zoomed.count, 2)
+    }
     func testCloudLoadSkipsAndPreservesUnreadableRecords() throws {
         let storage = try cloudStore(), repo = try JournalRepository(storage: storage)
         let kept = try repo.checkIn(at: place(), type: .ran, date: .distantPast, note: "Readable")

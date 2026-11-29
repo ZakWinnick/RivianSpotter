@@ -6,6 +6,8 @@ import SpotterCore
 /// Each collection the iPad sidebar and the iPhone Browse tab can open, following Facades.
 enum Destination: Hashable {
     case all, lists, visited, saved, receipts, regions, data, map, glossary
+    /// Base Camp is a sidebar destination; Settings is a sheet action.
+    case baseCamp, settings
     case region(String), type(PlaceType), feature(String), status(PlaceStatusGroup)
     /// The places of one type you've visited, from Lists → Visited by Type.
     case visitedType(PlaceType)
@@ -54,6 +56,7 @@ struct RootView: View {
     @State private var paths: [Tab: NavigationPath] = [:]
     @State private var showSettings = false
     @State private var showBaseCampPicker = false
+    @State private var highlightedSidebarAction: Destination?
     @State private var mapRequest = 0
     @State private var nearMeRequest = false
     enum Tab: Hashable { case locations, map, lists, browse }
@@ -65,8 +68,12 @@ struct RootView: View {
             }.environment(\.sidebarVisible, geometry.size.width >= 700)
         }
         .background(palette.paper).tint(palette.accent)
-        .sheet(isPresented: $showSettings) { SettingsView().spotterEnvironment(store) }
-        .sheet(isPresented: $showBaseCampPicker) { BaseCampPicker().spotterEnvironment(store) }
+        .sheet(isPresented: $showSettings, onDismiss: {
+            if highlightedSidebarAction == .settings { highlightedSidebarAction = nil }
+        }) { SettingsView().spotterEnvironment(store) }
+        .sheet(isPresented: $showBaseCampPicker, onDismiss: {
+            if highlightedSidebarAction == .baseCamp { highlightedSidebarAction = nil }
+        }) { BaseCampPicker().spotterEnvironment(store) }
         .task { await store.refreshCatalog() }
         .onOpenURL(perform: openLink)
         #if DEBUG
@@ -112,7 +119,7 @@ struct RootView: View {
     /// Map with Near Me on, which asks for location access when it hasn't been decided.
     private func openLink(_ url: URL) {
         guard ["rivspotter", "rivianspotter"].contains(url.scheme ?? "") else { return }
-        showSettings = false; showBaseCampPicker = false
+        showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
         switch url.host {
         case "place":
             guard let id = url.pathComponents.dropFirst().first, !id.isEmpty else { return }
@@ -128,12 +135,34 @@ struct RootView: View {
 
     private var wide: some View {
         NavigationSplitView {
-            List(selection: $selection) {
-                DirectoryRows(wide: true, settings: { showSettings = true }, baseCamp: { openBaseCamp(wide: true) })
+            List(selection: Binding(get: { highlightedSidebarAction ?? selection }, set: { destination in
+                // Buttons in a selectable sidebar can produce a transient nil selection.
+                // Keep the current destination while presenting an action sheet.
+                guard let destination else { return }
+                if destination == .settings {
+                    highlightedSidebarAction = .settings
+                    showSettings = true
+                    return
+                }
+                if destination == .baseCamp && store.baseCamp == nil {
+                    highlightedSidebarAction = .baseCamp
+                    showBaseCampPicker = true
+                    return
+                }
+                highlightedSidebarAction = nil
+                selection = destination
+            })) {
+                DirectoryRows(wide: true, settings: {
+                    highlightedSidebarAction = .settings; showSettings = true
+                }, baseCamp: {
+                    highlightedSidebarAction = .baseCamp; openBaseCamp(wide: true)
+                })
             }.listStyle(.sidebar)
-                .navigationTitle("RivSpotter")
+                .navigationTitle("RivSpotter").inlineNavigationTitle()
                 .brandHeader(showsName: true)
-                .navigationSplitViewColumnWidth(min: 230, ideal: 260)
+                // Keep the detail pane usable when a split view is restored after resizing.
+                // SwiftUI may adjust these preferred widths for the current environment.
+                .navigationSplitViewColumnWidth(min: 230, ideal: 230, max: 260)
         } detail: {
             NavigationStack(path: $widePath) {
                 DestinationView(destination: selection ?? .all, mapRequest: mapRequest, nearMeRequest: $nearMeRequest).routeDestinations()
@@ -159,7 +188,7 @@ struct RootView: View {
                 .tabItem { Label("Lists", systemImage: "list.bullet.rectangle.portrait") }.tag(Tab.lists)
             stack(.browse) {
                 List { DirectoryRows(wide: false, settings: { showSettings = true }, baseCamp: { openBaseCamp(wide: false) }) }
-                    .navigationTitle("Browse")
+                    .fixedListTitle("Browse", background: palette.paper)
             }.tabItem { Label("Browse", systemImage: "square.stack") }.tag(Tab.browse)
         }
     }
@@ -172,7 +201,7 @@ struct RootView: View {
 
     private func openBaseCamp(wide: Bool) {
         guard let place = store.baseCamp else { showBaseCampPicker = true; return }
-        if wide { widePath.append(Route.place(place.id)) }
+        if wide { selection = .baseCamp; highlightedSidebarAction = nil }
         else { paths[.browse, default: NavigationPath()].append(Route.place(place.id)) }
     }
 }
@@ -215,23 +244,27 @@ private struct DirectoryRows: View {
             }
         }
         Section {
-            Button(action: baseCamp) {
-                // The chosen place goes on its own line under "Base Camp", in full, so neither wraps
-                // into the other in a narrow sidebar.
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Base Camp").lineLimit(1)
-                        if let place = store.baseCamp {
-                            Text(place.guideName).font(.footnote).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                } icon: { Image(systemName: "tent") }
-            }.foregroundStyle(.primary)
-            Button(action: settings) { Label("Settings", systemImage: "gearshape") }.foregroundStyle(.primary)
+            if wide {
+                NavigationLink(value: Destination.baseCamp) { baseCampLabel }
+                NavigationLink(value: Destination.settings) { Label("Settings", systemImage: "gearshape") }
+            } else {
+                Button(action: baseCamp) { baseCampLabel }.foregroundStyle(.primary)
+                Button(action: settings) { Label("Settings", systemImage: "gearshape") }.foregroundStyle(.primary)
+            }
         } footer: {
             if !wide, let notice = store.catalogBanner { Text(notice) }
         }
+    }
+    private var baseCampLabel: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Base Camp").lineLimit(1)
+                if let place = store.baseCamp {
+                    Text(place.guideName).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } icon: { Image(systemName: "tent") }
     }
     @ViewBuilder private func row(_ destination: Destination, _ title: String, _ symbol: String,
                                   color: Color? = nil, count: Int? = nil) -> some View {
@@ -263,6 +296,8 @@ struct DestinationView: View {
     var mapRequest = 0
     var nearMeRequest: Binding<Bool> = .constant(false)
     @Environment(\.navigate) private var navigate
+    @EnvironmentObject private var store: SpotterStore
+    @State private var showBaseCampPicker = false
     var body: some View {
         switch destination {
         case .lists: ListsView()
@@ -270,6 +305,21 @@ struct DestinationView: View {
         case .regions: RegionsView()
         case .data: LocationDataView()
         case .glossary: GlossaryView()
+        case .baseCamp:
+            if let place = store.baseCamp {
+                PlaceDetail(placeID: place.id)
+            } else {
+                ContentUnavailableView {
+                    Label("No Base Camp", systemImage: "tent")
+                } description: {
+                    Text("Choose a place to be your Base Camp.")
+                } actions: {
+                    Button("Choose Base Camp") { showBaseCampPicker = true }
+                }
+                .navigationTitle("Base Camp").inlineNavigationTitle()
+                .sheet(isPresented: $showBaseCampPicker) { BaseCampPicker().spotterEnvironment(store) }
+            }
+        case .settings: EmptyView()
         case .map:
             CategoryBrowseView(kind: nil, open: { navigate(.place($0.id)) }, back: nil, mapRequest: mapRequest,
                                nearMeRequest: nearMeRequest)
@@ -358,6 +408,7 @@ struct GalleryView: View {
     @EnvironmentObject private var store: SpotterStore
     @EnvironmentObject private var location: LocationService
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("galleryLayout") private var layout = GalleryLayout.grid.rawValue
     @AppStorage private var storedSort: String
     @State private var search = ""
@@ -418,8 +469,7 @@ struct GalleryView: View {
         case .region: return list.sorted { ($0.region, $0.city, $0.guideName) < ($1.region, $1.city, $1.guideName) }
         case .recent: return list
         case .nearest:
-            guard location.location != nil else { return list }
-            return list.sorted { (location.distance(to: $0) ?? .greatestFiniteMagnitude) < (location.distance(to: $1) ?? .greatestFiniteMagnitude) }
+            return location.nearestFirst(list)
         }
     }
     private func subtitle(_ place: Place) -> String? {
@@ -447,8 +497,23 @@ struct GalleryView: View {
                         if filter.count > 0 { Button("Clear Filters") { filter = GalleryFilter() }.fontWeight(.semibold) }
                     }.font(.footnote).foregroundStyle(.secondary)
                 }
-                if sort == .nearest, let message = location.message {
-                    Text(message).font(.footnote).foregroundStyle(.secondary)
+                if sort == .nearest, location.location == nil {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(location.requesting ? "Finding your location. Showing places by name for now." :
+                             "Nearest is unavailable. Showing places by name.")
+                        if let message = location.message { Text(message) }
+                        if !location.requesting {
+                            Button("Try Nearest Again") { location.request() }.fontWeight(.semibold)
+                            #if os(iOS)
+                            if location.needsSettings, let url = URL(string: UIApplication.openSettingsURLString) {
+                                Link("Location Settings", destination: url)
+                            }
+                            #endif
+                        }
+                    }.font(.footnote).foregroundStyle(.secondary)
+                }
+                if sort == .nearest, location.location != nil, location.requesting {
+                    Text("Updating your location…").font(.footnote).foregroundStyle(.secondary)
                 }
                 if let notice = store.catalogBanner { Text(notice).font(.footnote).foregroundStyle(.secondary) }
                 if places.isEmpty { emptyState } else { content(places) }
@@ -457,9 +522,13 @@ struct GalleryView: View {
                     .onChange(of: proxy.size.width) { _, value in width = value } } }
         }
         .background(palette.paper)
+        .onAppear { if sort == .nearest { location.resumeNearest() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active && sort == .nearest { location.resumeNearest() }
+        }
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.refreshCatalog(force: true) }
-        .navigationTitle(title).inlineNavigationTitle()
+        .fixedListTitle(title, background: palette.paper)
         .searchable(text: $search, prompt: "Find a location")
         .toolbar {
             ToolbarItem(placement: .primaryAction) { optionsMenu }
@@ -559,7 +628,7 @@ private struct FilterSheet: View {
                     group("State or Province", Array(Set(places.map(\.region))).sorted(), title: { RegionNames.name($0) }, selected: \.regions)
                 }.padding(16)
             }.background(GuidePalette(scheme: scheme).paper)
-                .navigationTitle("Filter").inlineNavigationTitle()
+                .fixedListTitle("Filter", background: GuidePalette(scheme: scheme).paper)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Clear") { filter = GalleryFilter() }.disabled(filter.count == 0) }
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
@@ -595,7 +664,9 @@ struct ListsView: View {
     @EnvironmentObject private var sync: CloudSyncStatus
     @Environment(\.colorScheme) private var scheme
     @Environment(\.sidebarVisible) private var wide
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showBaseCampPicker = false
+    @State private var contentWidth: CGFloat = 0
     private var palette: GuidePalette { .init(scheme: scheme) }
     var body: some View {
         let visited = store.visitedPlaces
@@ -607,7 +678,8 @@ struct ListsView: View {
                     StatTile(value: "\(visited.count)", label: "Places Visited", symbol: "checkmark.seal.fill")
                     StatTile(value: share.formatted(.percent.precision(.fractionLength(1))), label: "Of All Locations")
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: wide ? 2 : 1), spacing: 10) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10),
+                                         count: wide && contentWidth >= 680 && !typeSize.isAccessibilitySize ? 2 : 1), spacing: 10) {
                     listRow(.receipts, "Visit Receipts", "ticket.fill", .gray, store.visits.count)
                     listRow(.visited, "Visited", "checkmark.seal.fill", .visited, visited.count)
                     listRow(.saved, "Saved", "bookmark.fill", palette.accent, store.journal.savedPlaces.count)
@@ -645,10 +717,17 @@ struct ListsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     if !store.visits.isEmpty || !store.journal.savedPlaces.isEmpty { ExportJournalButton() }
                 }.padding(.top, 10)
-            }.padding(16).frame(maxWidth: 900).frame(maxWidth: .infinity)
+            }.padding(16).frame(maxWidth: 900)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.onAppear { contentWidth = proxy.size.width }
+                            .onChange(of: proxy.size.width) { _, width in contentWidth = width }
+                    }
+                }
+                .frame(maxWidth: .infinity)
         }
         .background(palette.paper)
-        .navigationTitle("Lists").inlineNavigationTitle()
+        .fixedListTitle("Lists", background: palette.paper)
         .sheet(isPresented: $showBaseCampPicker) { BaseCampPicker().spotterEnvironment(store) }
     }
     private func listRow(_ destination: Destination, _ title: String, _ symbol: String, _ color: Color, _ count: Int) -> some View {
@@ -657,9 +736,17 @@ struct ListsView: View {
     private func collectionLabel(_ title: String, _ symbol: String, _ color: Color, count: Int? = nil, detail: String? = nil) -> some View {
         HStack(spacing: 10) {
             IconTile(symbol: symbol, color: color)
-            Text(title).font(.body.weight(.semibold))
-            Spacer()
-            if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
+            if let detail {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.body.weight(.semibold))
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Text(title).font(.body.weight(.semibold))
+                Spacer()
+            }
             if let count {
                 Text("\(count)").font(.caption.weight(.bold).monospacedDigit())
                     .foregroundStyle(color == palette.accent ? palette.onAccent : .white)
@@ -668,6 +755,7 @@ struct ListsView: View {
         }.padding(12).frame(maxWidth: .infinity)
             .background(color.opacity(scheme == .dark ? 0.22 : 0.12), in: RoundedRectangle(cornerRadius: 12))
             .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
     }
 }
 
@@ -717,7 +805,7 @@ struct RegionsView: View {
             }
             Section { } footer: { Text("Counts include every listed location, including coming-soon locations.") }
         }
-        .navigationTitle("States & Provinces").inlineNavigationTitle()
+        .fixedListTitle("States & Provinces", background: GuidePalette(scheme: scheme).paper)
     }
 }
 
@@ -826,7 +914,7 @@ struct GlossaryView: View {
                 }
             }.padding(16).frame(maxWidth: 760).frame(maxWidth: .infinity)
         }.background(GuidePalette(scheme: scheme).paper)
-            .navigationTitle("Glossary").inlineNavigationTitle()
+            .fixedListTitle("Glossary", background: GuidePalette(scheme: scheme).paper)
     }
 }
 
@@ -894,6 +982,7 @@ struct GlossarySheet: View {
 struct BaseCampPicker: View {
     @EnvironmentObject private var store: SpotterStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     @State private var search = ""
     var body: some View {
         NavigationStack {
@@ -927,7 +1016,7 @@ struct BaseCampPicker: View {
                 }
             }
             .searchable(text: $search, prompt: "Find a location")
-            .navigationTitle("Choose Base Camp").inlineNavigationTitle()
+            .fixedListTitle("Choose Base Camp", background: GuidePalette(scheme: scheme).paper)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
     }

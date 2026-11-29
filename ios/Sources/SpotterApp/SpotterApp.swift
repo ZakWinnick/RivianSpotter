@@ -125,8 +125,12 @@ final class SpotterStore: ObservableObject {
         let check = Task {
             do {
                 let update = try await catalogUpdates.refresh()
-                places = update.catalog.places
-                publishPlaces()
+                // A successful 304 or identical feed should not republish the whole directory
+                // while the person is scrolling through it.
+                if places != update.catalog.places {
+                    places = update.catalog.places
+                    publishPlaces()
+                }
                 catalogCheckedAt = update.checkedAt
                 catalogNotice = nil
                 catalogNoticeRequested = false
@@ -568,7 +572,7 @@ struct CategoryBrowseView: View {
                     Text("\(visiblePlaces.count) matching locations").foregroundStyle(.secondary)
                     Button("Reset Filters") { filters = PlaceFilter() }
                 }
-            }.navigationTitle("Filters")
+            }.fixedListTitle("Filters", background: palette.paper)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showFilters = false } } }
         }
     }

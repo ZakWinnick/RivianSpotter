@@ -50,7 +50,8 @@ struct StandaloneTests {
             ("Corrupt migration sources stay untouched and don't block the journal", tests.testCloudMigrationPreservesCorruptLegacy),
             ("Unreadable records are skipped and preserved", tests.testCloudLoadSkipsAndPreservesUnreadableRecords),
             ("History keeps only the newest event per item", tests.testCloudHistoryKeepsOnlyTheNewestEventPerItem),
-            ("Map clusters stay separated; shared pins stay together", tests.testMapClustersStaySeparatedAndKeepColocatedPlacesTogether)
+            ("Map clusters stay separated; shared pins stay together", tests.testMapClustersStaySeparatedAndKeepColocatedPlacesTogether),
+            ("Map overview groups a nearby singleton at an anchor boundary", tests.testOverviewClustersNearbySingletonAtAnchorBoundary)
         ]
         for (name, run) in cases {
             let before = failures
