@@ -12,6 +12,9 @@ import SpotterCore
 final class SpotterStore: ObservableObject {
     @Published private(set) var places: [Place] = []
     @Published private(set) var journal = Journal()
+    @Published private(set) var trips: [Trip] = []
+    @Published private(set) var tripsAvailable = false
+    private var tripStore: TripStore?
     @Published var error: String?
     @Published private(set) var ready = false
     @Published private(set) var unreadableRecordCount = 0
@@ -49,6 +52,10 @@ final class SpotterStore: ObservableObject {
             var directory = try FileManager.default.url(for: .applicationSupportDirectory,
                 in: .userDomainMask, appropriateFor: nil, create: true)
                 .appendingPathComponent(storageName, isDirectory: true)
+            do {
+                let trips = try TripStore(url: directory.appendingPathComponent("trips.json"))
+                tripStore = trips; self.trips = trips.trips; tripsAvailable = true
+            } catch { self.error = error.localizedDescription }
             #if os(iOS)
             // Moved before anything opens the journal. Without a group container the app keeps its
             // own folder and the widget has nothing to offer.
@@ -175,6 +182,7 @@ final class SpotterStore: ObservableObject {
     func place(id: String) -> Place? {
         if let place = places.first(where: { $0.id == id || $0.aliases.contains(id) }) { return place }
         let kept = journal.visits.map(\.place) + journal.savedPlaces + [journal.baseCamp].compactMap { $0 }
+            + trips.flatMap { $0.stops.map(\.place) }
         return kept.first { $0.id == id || $0.aliases.contains(id) }
     }
     var baseCamp: Place? { journal.baseCamp.map(currentPlace) }
@@ -209,6 +217,11 @@ final class SpotterStore: ObservableObject {
         let message = error
         error = nil
         return message
+    }
+    @discardableResult func performTrip(_ action: (TripStore) throws -> Void) -> Bool {
+        guard let tripStore else { error = TripError.unreadable.localizedDescription; return false }
+        do { try action(tripStore); trips = tripStore.trips; return true }
+        catch { self.error = error.localizedDescription; return false }
     }
 }
 
@@ -833,6 +846,7 @@ private struct VisitFields: View {
 
 struct CheckInView: View {
     let place: Place
+    var onSaved: ((Visit) -> Void)?
     @EnvironmentObject private var store: SpotterStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
@@ -841,7 +855,7 @@ struct CheckInView: View {
     @State private var type: PlaceType
     @State private var saved = false
     @State private var actionError: String?
-    init(place: Place) { self.place = place; _type = State(initialValue: place.types.first ?? .space) }
+    init(place: Place, onSaved: ((Visit) -> Void)? = nil) { self.place = place; self.onSaved = onSaved; _type = State(initialValue: place.types.first ?? .space) }
     var body: some View {
         VStack(spacing: 0) {
             SheetHeader(title: saved ? "Visit Saved" : "Check In", close: { dismiss() }).padding(.horizontal, 24).padding(.top, 12)
@@ -860,7 +874,9 @@ struct CheckInView: View {
                     } else {
                         VisitFields(place: place, date: $date, note: $note, type: $type)
                         Button {
-                            saved = store.perform { _ = try $0.checkIn(at: place, type: type, date: date, note: note) }
+                            var visit: Visit?
+                            saved = store.perform { visit = try $0.checkIn(at: place, type: type, date: date, note: note) }
+                            if let visit { onSaved?(visit) }
                             if !saved { actionError = store.takeError() }
                         } label: { Label("Save Visit", systemImage: "checkmark") }
                             .buttonStyle(PrimaryAction()).disabled(note.count > 4000 || !store.ready)

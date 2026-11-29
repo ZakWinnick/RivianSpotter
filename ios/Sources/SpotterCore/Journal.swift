@@ -152,3 +152,91 @@ public final class JournalRepository {
         journal = try storage.load()
     }
 }
+
+/// Private, device-local itineraries. Place snapshots keep stops readable if the catalog changes.
+public struct TripStop: Codable, Equatable, Identifiable, Sendable {
+    public var id: String { place.id }
+    public var place: Place
+    public var visitID: UUID?
+}
+public struct Trip: Codable, Equatable, Identifiable, Sendable {
+    public let id: UUID
+    public var name: String
+    public var stops: [TripStop]
+    public let createdAt: Date
+}
+public enum TripError: LocalizedError {
+    case invalidName, missingTrip, missingStop, invalidMove, duplicateStop, unreadable
+    public var errorDescription: String? {
+        switch self {
+        case .invalidName: "Enter a trip name."
+        case .missingTrip: "This trip could not be found."
+        case .missingStop: "This stop could not be found."
+        case .invalidMove: "This stop could not be moved."
+        case .duplicateStop: "This place is already on the trip."
+        case .unreadable: "Your trips could not be read. The file has been left untouched."
+        }
+    }
+}
+public final class TripStore {
+    private struct Archive: Codable { let version: Int; var trips: [Trip] }
+    public private(set) var trips: [Trip]
+    private let url: URL
+    public init(url: URL) throws {
+        self.url = url
+        if FileManager.default.fileExists(atPath: url.path) {
+            do {
+                let archive = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: url))
+                guard archive.version == 1, Set(archive.trips.map(\.id)).count == archive.trips.count,
+                      archive.trips.allSatisfy({ Set($0.stops.map(\.id)).count == $0.stops.count }) else { throw TripError.unreadable }
+                trips = archive.trips
+            } catch { throw TripError.unreadable }
+        } else { trips = [] }
+    }
+    @discardableResult public func create(name: String) throws -> UUID {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, clean.count <= 120 else { throw TripError.invalidName }
+        let trip = Trip(id: UUID(), name: clean, stops: [], createdAt: Date())
+        try save(trips + [trip]); return trip.id
+    }
+    public func add(place: Place, to trip: UUID) throws {
+        try change(trip) { item in
+            let ids = Set([place.id] + place.aliases)
+            guard !item.stops.contains(where: { !ids.isDisjoint(with: [$0.place.id] + $0.place.aliases) }) else { throw TripError.duplicateStop }
+            item.stops.append(TripStop(place: place, visitID: nil))
+        }
+    }
+    public func moveStop(in trip: UUID, from: Int, to: Int) throws {
+        try change(trip) { item in
+            guard item.stops.indices.contains(from), item.stops.indices.contains(to) else { throw TripError.invalidMove }
+            let stop = item.stops.remove(at: from); item.stops.insert(stop, at: to)
+        }
+    }
+    public func removeStop(in trip: UUID, place: String) throws {
+        try change(trip) { item in
+            guard let index = item.stops.firstIndex(where: { $0.id == place }) else { throw TripError.missingStop }
+            item.stops.remove(at: index)
+        }
+    }
+    public func attach(visit: UUID, to place: String, in trip: UUID) throws {
+        try change(trip) { item in
+            guard let index = item.stops.firstIndex(where: { $0.id == place }) else { throw TripError.missingStop }
+            item.stops[index].visitID = visit
+        }
+    }
+    private func change(_ id: UUID, _ body: (inout Trip) throws -> Void) throws {
+        var next = trips
+        guard let index = next.firstIndex(where: { $0.id == id }) else { throw TripError.missingTrip }
+        try body(&next[index]); try save(next)
+    }
+    private func save(_ next: [Trip]) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let data = try JSONEncoder().encode(Archive(version: 1, trips: next))
+        #if os(iOS)
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        #else
+        try data.write(to: url, options: .atomic)
+        #endif
+        trips = next
+    }
+}
