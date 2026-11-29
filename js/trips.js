@@ -39,12 +39,36 @@
     return { id, locationId: String(place.id), slug: place.slug, name: place.name, note: "" };
   }
 
-  function updateStops(trip, id, action, note) {
+  function localDay(now = new Date()) {
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+      .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0")).join("-");
+  }
+
+  function visitDay(value) {
+    if (typeof value !== "string" || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const date = new Date(`${value}T00:00:00Z`);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : null;
+  }
+
+  const displayDay = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  const visitLabel = day => `Visited ${displayDay.format(new Date(`${day}T00:00:00Z`))}`;
+  const stopCount = trip => `${trip.stops.length} ${trip.stops.length === 1 ? "stop" : "stops"}`;
+  function visitCount(trip) {
+    const count = trip.stops.filter(stop => visitDay(stop.visitDate)).length;
+    return `${count} ${count === 1 ? "visit" : "visits"} logged`;
+  }
+
+  function updateStops(trip, id, action, value) {
     const index = trip.stops.findIndex(stop => stop.id === id);
     if (index === -1) return false;
     const destination = index + (action === "up" ? -1 : 1);
     if (action === "remove") trip.stops.splice(index, 1);
-    else if (action === "note") trip.stops[index].note = note.trim().slice(0, NOTE_LIMIT);
+    else if (action === "note") trip.stops[index].note = value.trim().slice(0, NOTE_LIMIT);
+    else if (action === "visit") {
+      const day = visitDay(value);
+      if (!day || day > localDay()) return false;
+      trip.stops[index].visitDate = day;
+    } else if (action === "unvisit") delete trip.stops[index].visitDate;
     else if (["up", "down"].includes(action) && destination >= 0 && destination < trip.stops.length) {
       [trip.stops[index], trip.stops[destination]] = [trip.stops[destination], trip.stops[index]];
     } else return false;
@@ -80,13 +104,14 @@
   }
 
   function recapText(trip, catalog, origin, includeNotes = false) {
-    const number = trip.stops.length;
-    return [trip.name, `RivSpotter trip · ${number} ${number === 1 ? "stop" : "stops"}`, "",
+    return [trip.name, `RivSpotter trip · ${stopCount(trip)} · ${visitCount(trip)}`, "",
       ...trip.stops.flatMap((stop, index) => {
         const place = findPlace(catalog, stop);
         const lines = [`${index + 1}. ${place?.name || stop.name}`];
         const href = stopUrl(place, stop);
         if (href) lines.push(new URL(href, origin).href);
+        const day = visitDay(stop.visitDate);
+        if (day) lines.push(visitLabel(day));
         if (includeNotes && stop.note) lines.push(`Visit note: ${stop.note}`);
         return [...lines, ""];
       }),
@@ -101,7 +126,7 @@
     const status = root.querySelector("#trip-status");
     let data = { activeId: null, trips: [] }, renderedTripId;
     let places = [], catalog = indexCatalog(places), catalogState = "loading", snapshotId, deferredRender = false;
-    const drafts = new Map();
+    const drafts = new Map(), visitDrafts = new Map();
     const announce = message => { status.textContent = message; };
     const activeTrip = () => data.trips.find(trip => trip.id === data.activeId);
 
@@ -129,7 +154,7 @@
       const trip = activeTrip();
       library.innerHTML = data.trips.map(item =>
         `<li><button type="button" data-trip="${escape(item.id)}"${item.id === trip?.id ? ' aria-current="true"' : ""}>
-          <span>${escape(item.name)}</span><small>${item.stops.length} ${item.stops.length === 1 ? "stop" : "stops"}</small>
+          <span>${escape(item.name)}</span><small>${stopCount(item)}</small>
         </button></li>`).join("");
       if (!trip) {
         renderedTripId = null;
@@ -142,11 +167,11 @@
       const recapOpen = sameTrip && editor.querySelector("#trip-recap")?.open;
       const includeNotes = sameTrip && editor.querySelector("#trip-share-notes")?.checked;
       renderedTripId = trip.id;
-      const openNotes = new Set([...editor.querySelectorAll(".trip-note[open]")].map(item => item.dataset.stopNote));
+      const openDetails = new Set([...editor.querySelectorAll(".trip-stop details[open] > summary")].map(item => item.id));
 
       editor.innerHTML = `<section class="trips-card" aria-labelledby="trip-title">
         <div class="trip-heading"><h2 id="trip-title" tabindex="-1">${escape(trip.name)}</h2>
-          <span class="tag">${trip.stops.length} ${trip.stops.length === 1 ? "stop" : "stops"}</span>
+          <span class="trip-counts"><span class="tag">${stopCount(trip)}</span><span class="tag">${visitCount(trip)}</span></span>
         </div>
         <div class="form-field trip-search">
           <label for="trip-search">Add a stop</label>
@@ -154,7 +179,7 @@
         </div>
         <div id="trip-results"></div>
         <h3>Stops</h3>
-        ${trip.stops.length ? `<ol class="trip-stops">${trip.stops.map((stop, index) => stopRow(trip, stop, index, openNotes.has(stop.id))).join("")}</ol>` : "<p class=\"trip-quiet\">No stops yet.</p>"}
+        ${trip.stops.length ? `<ol class="trip-stops">${trip.stops.map((stop, index) => stopRow(trip, stop, index, openDetails)).join("")}</ol>` : "<p class=\"trip-quiet\">No stops yet.</p>"}
       </section>
       ${trip.stops.length ? `<details class="trips-card trip-recap" id="trip-recap"${recapOpen ? " open" : ""}>
         <summary>Trip Recap</summary>
@@ -169,22 +194,38 @@
       renderRecap();
     }
 
-    function stopRow(trip, stop, index, noteOpen) {
+    function stopRow(trip, stop, index, openDetails) {
       const place = findPlace(catalog, stop), name = place?.name || stop.name;
       const note = drafts.get(stop.id) ?? stop.note;
       const href = stopUrl(place, stop);
+      const day = visitDay(stop.visitDate);
+      const today = localDay();
+      const noteSummaryId = `note-summary-${stop.id}`;
+      const visitSummaryId = `visit-summary-${stop.id}`;
       return `<li class="trip-stop" data-stop="${escape(stop.id)}">
         <div class="trip-stop-title">
           ${href ? `<a href="${escape(href)}">${escape(name)}</a>` : `<strong>${escape(name)}</strong>`}
           ${place ? `<small>${escape(ui.locationTypeLabel(place))}</small>` : ""}
+          <small class="trip-visit-state">${day ? `<time datetime="${day}">${visitLabel(day)}</time>` : "Unvisited"}</small>
         </div>
         <div class="trip-actions trip-stop-actions">
           <button type="button" class="button" data-action="up" aria-label="Move ${escape(name)} up"${index === 0 ? " disabled" : ""}>↑ <span>Up</span></button>
           <button type="button" class="button" data-action="down" aria-label="Move ${escape(name)} down"${index === trip.stops.length - 1 ? " disabled" : ""}>↓ <span>Down</span></button>
           <button type="button" class="button" data-action="remove" aria-label="Remove ${escape(name)}">Remove</button>
         </div>
-        <details class="trip-note" data-stop-note="${escape(stop.id)}"${noteOpen ? " open" : ""}>
-          <summary>${stop.note ? "Edit Visit Note" : "Add Visit Note"}</summary>
+        <details class="trip-visit"${openDetails.has(visitSummaryId) ? " open" : ""}>
+          <summary id="${escape(visitSummaryId)}">${day ? "Edit Visit Date" : "Log Visit"}</summary>
+          <form data-visit-form>
+            <label for="visit-${escape(stop.id)}">Visit date<span class="sr-only"> for ${escape(name)}</span></label>
+            <input type="date" id="visit-${escape(stop.id)}" name="visitDate" max="${today}" value="${escape(visitDrafts.get(stop.id) ?? day ?? today)}" required>
+            <div class="trip-actions">
+              <button type="submit" class="button">${day ? "Save Visit Date" : "Save Visit"}</button>
+              ${day ? '<button type="submit" class="button" value="unvisit" formnovalidate>Mark Unvisited</button>' : ""}
+            </div>
+          </form>
+        </details>
+        <details class="trip-note"${openDetails.has(noteSummaryId) ? " open" : ""}>
+          <summary id="${escape(noteSummaryId)}">${stop.note ? "Edit Visit Note" : "Add Visit Note"}</summary>
           <form data-note-form>
             <label class="sr-only" for="note-${escape(stop.id)}">Visit note for ${escape(name)}</label>
             <textarea id="note-${escape(stop.id)}" name="note" maxlength="${NOTE_LIMIT}" rows="3">${escape(note)}</textarea>
@@ -277,16 +318,41 @@
     editor.addEventListener("input", event => {
       if (event.target.id === "trip-search") renderResults();
       if (event.target.name === "note") drafts.set(event.target.closest("[data-stop]").dataset.stop, event.target.value);
+      if (event.target.name === "visitDate") visitDrafts.set(event.target.closest("[data-stop]").dataset.stop, event.target.value);
     });
     editor.addEventListener("change", event => {
       if (event.target.id === "trip-share-notes") renderRecap();
     });
     editor.addEventListener("submit", event => {
-      if (!event.target.matches("[data-note-form]")) return;
+      const form = event.target;
+      if (!form.matches("[data-note-form], [data-visit-form]")) return;
       event.preventDefault();
       const tripId = activeTrip().id;
-      const id = event.target.closest("[data-stop]").dataset.stop;
-      const note = event.target.elements.note.value;
+      const id = form.closest("[data-stop]").dataset.stop;
+      if (form.hasAttribute("data-visit-form")) {
+        const unvisit = event.submitter?.value === "unvisit";
+        const field = form.elements.visitDate;
+        const day = visitDay(field.value);
+        if (!unvisit && (!day || day > localDay())) {
+          announce("Enter a visit date of today or earlier.");
+          field.focus();
+          return;
+        }
+        change(next => {
+          const trip = next.trips.find(item => item.id === tripId);
+          return trip ? updateStops(trip, id, unvisit ? "unvisit" : "visit", day) : false;
+        }, () => {
+          visitDrafts.delete(id);
+          const input = document.getElementById(`visit-${id}`);
+          const details = input.closest("details");
+          input.value = unvisit ? localDay() : day;
+          details.open = false;
+          details.querySelector("summary").focus();
+          announce(unvisit ? "Marked unvisited." : "Visit saved.");
+        });
+        return;
+      }
+      const note = form.elements.note.value;
       change(next => {
         const trip = next.trips.find(item => item.id === tripId);
         return trip ? updateStops(trip, id, "note", note) : false;
@@ -341,7 +407,10 @@
           const target = next.trips.find(item => item.id === trip.id);
           return target ? updateStops(target, id, action) : false;
         }, () => {
-          if (action === "remove") drafts.delete(id);
+          if (action === "remove") {
+            drafts.delete(id);
+            visitDrafts.delete(id);
+          }
           const row = [...editor.querySelectorAll("[data-stop]")].find(element => element.dataset.stop === id);
           (row?.querySelector(`[data-action="${action}"]:not(:disabled)`) ||
             row?.querySelector("[data-action]:not(:disabled)") || editor.querySelector("#trip-title"))?.focus();
