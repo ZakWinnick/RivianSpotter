@@ -505,7 +505,8 @@
   .trip-library small { white-space: nowrap; }
   .trip-results small, .trip-stop-title small { display: block; }
   .trip-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
-  .trip-heading .tag { flex: none; }
+  .trip-counts { display: flex; justify-content: end; flex-wrap: wrap; gap: 4px; }
+  .trip-counts .tag { white-space: nowrap; }
   .trip-stops { margin: 0; padding-left: 24px; }
   .trip-stop { padding: 12px 0; }
   .trip-stop + .trip-stop { border-top: 1px solid var(--line); }
@@ -515,8 +516,10 @@
   .trip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
   .trip-stop-actions button { padding-inline: 12px; }
   .trip-actions button:disabled { opacity: .55; cursor: default; }
-  .trip-note summary, .trip-recap summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
-  .trip-note form { display: grid; justify-items: start; gap: 8px; }
+  .trip-visit summary, .trip-note summary, .trip-recap summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+  .trip-note form, .trip-visit form { display: grid; justify-items: start; gap: 8px; margin-bottom: 8px; }
+  .trip-visit input { max-width: 100%; }
+  .trip-visit .trip-actions { margin: 0; }
   .trip-note textarea, .trip-recap textarea { box-sizing: border-box; width: 100%; resize: vertical; }
   .trip-recap { margin-top: 16px; }
   .trip-recap summary { font-size: 1.2rem; }

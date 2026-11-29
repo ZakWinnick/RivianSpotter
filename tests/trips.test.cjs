@@ -65,3 +65,40 @@ test("Trips uses the shared main navigation, keeps Map second, and adds no analy
   assert.match(worker, /const PUBLIC_PAGES = new Set\(\[.*'\/trips\.html'/);
   assert.match(worker, /const STATIC_ASSETS = \[.*'\/trips\.html'.*'\/js\/trips\.js'/);
 });
+
+test("legacy notes remain unvisited and visits can be logged, edited, and cleared without a note", () => {
+  const legacyTrip = {
+    id: "legacy", name: "Arizona loop", stops: [
+      { id: "old", locationId: "10", slug: "mesa-ran", name: "Mesa, AZ", note: "Existing private note" },
+      trips.makeStop(space, "new"),
+    ],
+  };
+  let stored = JSON.stringify({ activeId: "legacy", trips: [legacyTrip] });
+  const storage = { getItem: () => stored, setItem: (key, value) => { stored = value; } };
+  const catalog = trips.indexCatalog([station, space]);
+  const origin = "https://rivspotter.com";
+  const data = trips.readTrips(storage);
+  const [trip] = data.trips;
+  assert.match(trips.recapText(trip, catalog, origin), /0 visits logged/);
+  assert.equal(trip.stops[0].note, "Existing private note");
+  assert.equal(trips.updateStops(trip, "new", "visit", "2025-02-29"), false);
+  assert.equal(trips.updateStops(trip, "new", "visit", "2025-13-01"), false);
+  assert.equal(trips.updateStops(trip, "new", "visit", "9999-01-01"), false);
+  assert.equal(trips.updateStops(trip, "new", "visit", "2024-02-29"), true);
+  assert.equal(trip.stops[1].note, "");
+  assert.equal(trips.updateStops(trip, "old", "visit", "2025-01-02"), true);
+  assert.equal(trips.updateStops(trip, "old", "visit", "2025-01-03"), true);
+  trips.writeTrips(storage, data);
+
+  const [reopened] = trips.readTrips(storage).trips;
+  const recap = trips.recapText(reopened, catalog, origin);
+  assert.match(recap, /2 stops · 2 visits logged/);
+  assert.match(recap, /Mesa, AZ[\s\S]+Visited Jan 3, 2025[\s\S]+Scottsdale Space[\s\S]+Visited Feb 29, 2024/);
+  assert.doesNotMatch(recap, /Existing private note|Visited Jan 2/);
+  assert.match(trips.recapText(reopened, catalog, origin, true), /Visit note: Existing private note/);
+  assert.equal(trips.updateStops(reopened, "old", "unvisit"), true);
+  assert.equal(reopened.stops[0].note, "Existing private note");
+  const cleared = trips.recapText(reopened, catalog, origin);
+  assert.match(cleared, /1 visit logged/);
+  assert.doesNotMatch(cleared, /Visited Jan 3/);
+});
