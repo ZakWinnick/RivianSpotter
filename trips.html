@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex">
+  <title>Trips · RivSpotter</title>
+  <link rel="icon" href="/assets/spotter-route-icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/js/components.js"></script>
+  <script defer src="/js/location-model.js"></script>
+  <script defer src="/js/snapshot-store.js"></script>
+  <script defer src="/js/trips.js"></script>
+</head>
+<body>
+  <div data-site-header data-active="Trips"></div>
+  <main id="main" class="page trips-page">
+    <header class="page-header">
+      <h1>Trips</h1>
+      <p>Plan your stops and keep notes from your visits. Trips are saved in this browser.</p>
+    </header>
+    <div class="trips-layout">
+      <aside class="trips-card" aria-labelledby="trips-list-title">
+        <h2 id="trips-list-title">Your Trips</h2>
+        <form id="trip-create" class="trip-create">
+          <div class="form-field">
+            <label for="trip-name">Trip name</label>
+            <input id="trip-name" name="name" maxlength="100" required>
+          </div>
+          <button class="button primary" type="submit">Create Trip</button>
+        </form>
+        <ul id="trip-library" class="trip-library"></ul>
+      </aside>
+      <div class="trip-workspace">
+        <p id="trip-status" class="trip-status" role="status"></p>
+        <div id="trip-editor"></div>
+      </div>
+    </div>
+    <noscript><p>Enable JavaScript to create and open trips in this browser.</p></noscript>
+    <div data-site-footer></div>
+  </main>
+</body>
+</html>

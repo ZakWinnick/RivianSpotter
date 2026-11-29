@@ -486,6 +486,48 @@
   /* ---------- Content pages ---------- */
   .page { max-width: 1360px; margin: 0 auto; padding: 36px 32px 32px; }
   .page-header { max-width: 760px; margin-bottom: 28px; }
+  .trips-page { max-width: 1120px; }
+  .trips-layout { display: grid; grid-template-columns: minmax(225px, 0.8fr) minmax(0, 2fr); align-items: start; gap: 20px; }
+  .trips-card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 20px; min-width: 0; }
+  .trips-card h2 { margin: 0 0 14px; font-size: 1.35rem; overflow-wrap: anywhere; }
+  .trips-card h3 { margin: 24px 0 6px; font-size: 1rem; }
+  .trip-create { display: flex; flex-direction: column; gap: 10px; }
+  .trip-create .form-field, .form-field.trip-search { margin-bottom: 0; }
+  .trip-library, .trip-results { padding: 0; margin: 12px 0 0; list-style: none; }
+  .trip-library li + li, .trip-results li + li { border-top: 1px solid var(--line); }
+  .trip-library button, .trip-results button {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 10px;
+    width: 100%; border: 0; border-radius: 10px; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer;
+  }
+  .trip-library button:hover, .trip-results button:hover, .trip-library button[aria-current] { background: var(--tint); color: var(--forest); }
+  .trip-library button span, .trip-results button span { min-width: 0; overflow-wrap: anywhere; }
+  .trip-library small, .trip-results small, .trip-stop-title small, .trip-quiet { color: var(--muted); }
+  .trip-library small { white-space: nowrap; }
+  .trip-results small, .trip-stop-title small { display: block; }
+  .trip-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+  .trip-heading .tag { flex: none; }
+  .trip-stops { margin: 0; padding-left: 24px; }
+  .trip-stop { padding: 12px 0; }
+  .trip-stop + .trip-stop { border-top: 1px solid var(--line); }
+  .trip-stop::marker { color: var(--muted); font-weight: 700; }
+  .trip-stop-title { overflow-wrap: anywhere; }
+  .trip-stop-title a { font-weight: 700; }
+  .trip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  .trip-stop-actions button { padding-inline: 12px; }
+  .trip-actions button:disabled { opacity: .55; cursor: default; }
+  .trip-note summary, .trip-recap summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+  .trip-note form { display: grid; justify-items: start; gap: 8px; }
+  .trip-note textarea, .trip-recap textarea { box-sizing: border-box; width: 100%; resize: vertical; }
+  .trip-recap { margin-top: 16px; }
+  .trip-recap summary { font-size: 1.2rem; }
+  .trip-include-notes { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; }
+  .trip-include-notes input { min-height: 0; min-width: 0; flex: none; }
+  .trip-status { margin: 0; color: var(--muted); }
+  .trip-status:not(:empty) { margin-bottom: 8px; }
+  @media (max-width: 760px) {
+    .trips-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .trips-card { padding: 16px; }
+  }
   .page-header h1 { margin: 0 0 8px; }
   .page-header > p { color: var(--muted); font-size: 1.05rem; max-width: 640px; }
   .content-section { margin: 28px 0; max-width: 760px; }
@@ -663,7 +705,7 @@
     .tab-bar .more-list a { display: block; min-height: 0; padding: 13px 16px; font-size: 1rem; font-weight: 500; text-align: left; }
     .tab-bar {
       position: fixed; z-index: 40; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 5px;
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; padding: 5px;
       box-shadow: var(--shadow-float);
     }
     .tab-bar a { flex-direction: column; gap: 2px; justify-content: center; min-height: 56px; padding: 0; font-size: 0.7rem; }
@@ -734,6 +776,9 @@
     }
     .detail-top { margin: 0 -14px 10px; padding: 14px 14px 8px; }
     .detail-sheet h2 { font-size: 1.5rem; }
+  }
+  @media (max-width: 360px) {
+    .tab-bar { left: 6px; right: 6px; grid-template-columns: minmax(57px, 1.25fr) repeat(5, minmax(0, 1fr)); }
   }
 }
 

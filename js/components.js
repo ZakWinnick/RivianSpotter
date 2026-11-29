@@ -138,9 +138,10 @@
     Locations: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
     Map: '<path d="M2 5.5 8 3v16l-6 2.5V5.5ZM9.5 3l5 2v16l-5-2V3ZM16 5l6-2.5v16L16 21V5Z"/>',
     Saved: '<path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1Z"/>',
+    Trips: '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M8 4h7a5 5 0 0 1 0 10H9a2 2 0 0 0 0 4h7v2H9a4 4 0 0 1 0-8h6a3 3 0 0 0 0-6H8Z"/>',
     Browse: '<path d="M7 3h10v2H7zM5 6h14v2H5z"/><rect x="3" y="9" width="18" height="12" rx="3"/>',
   };
-  const tabs = [["Locations", "/locations/"], ["Map", "/"], ["Saved", "/saved.html"], ["Browse", "/regions/"]];
+  const tabs = [["Locations", "/locations/"], ["Map", "/"], ["Saved", "/saved.html"], ["Browse", "/regions/"], ["Trips", "/trips.html"]];
   // Pages written before the redesign still pass their old section names.
   const activeAlias = { Explore: "Map" };
   // Secondary pages: always listed on desktop, partly on tablets, behind More on phones.
