@@ -17,6 +17,23 @@ test('header carries the app tabs with the map as home', () => {
   assert.match(U.header('Explore'), /href="\/"\s+aria-current="page"/, 'old page names still mark the map tab');
 });
 
+test('secondary pages carry the same visibility tier and current page in both header menus', () => {
+  const html = U.header('Changelog');
+  const inline = html.match(/<nav class="page-links"[^>]*>(.*?)<\/nav>/)[1];
+  const overflow = html.match(/<div class="more-list">(.*?)<\/div>/)[1];
+  assert.equal(overflow, inline);
+  const tierByPath = Object.fromEntries([...inline.matchAll(/href="([^"]+)" data-nav-tier="([^"]+)"/g)]
+    .map(([, href, tier]) => [href, tier]));
+  assert.deepEqual(tierByPath, {
+    '/updates.html': 'tablet',
+    '/stats.html': 'desktop',
+    '/changelog.html': 'desktop',
+    '/about.html': 'tablet',
+    '/contact.html': 'wide',
+  });
+  assert.match(inline, /href="\/changelog\.html"[^>]+aria-current="page"/);
+});
+
 test('gallery and browse pages list every listed place and type', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spotter-redesign-'));
   try {

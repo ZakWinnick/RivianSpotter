@@ -104,12 +104,13 @@
 }
 
 @layer components {
-  /* Header: brand, the app's four tabs as a floating capsule, and a More menu. */
+  /* Header: brand, primary tabs, and secondary links. */
   .site-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    max-width: 1360px; margin: 0 auto; padding: 18px 32px 0;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px;
+    max-width: 1440px; margin: 0 auto; padding: 18px 32px 0;
     position: relative; z-index: 30;
   }
+  .site-header > * { flex-shrink: 0; }
   .brand {
     display: flex; align-items: center; gap: 12px;
     color: var(--ink); font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
@@ -123,7 +124,7 @@
   }
   .tab-bar a {
     display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px;
-    color: var(--ink); font-size: 0.9rem; font-weight: 600;
+    color: var(--ink); font-size: 0.9rem; font-weight: 600; white-space: nowrap;
   }
   .tab-bar a:hover { text-decoration: none; background: var(--fill); }
   .tab-bar a[aria-current] { background: var(--tint); color: var(--forest); }
@@ -671,21 +672,31 @@
   .updates-note { border-top: 1px solid var(--line); padding-top: 22px; }
   [data-update-card][hidden], [data-update-day][hidden], [data-update-controls][hidden] { display: none !important; }
 
-  /* ---------- Tablet ---------- */
-  @media (max-width: 1359px) and (min-width: 761px) {
-    .brand span { display: none; }
-    .explorer-page .brand { padding: 5px; }
+  /* Fit against the header's content width, including its cap and page-specific padding. */
+  @media (min-width: 761px) {
+    .site-header { container: site-navigation / inline-size; }
+    .more-list > a { display: none; }
   }
-  /* Tablet: compact tabs, the two most used pages inline, the rest under More. */
-  @media (max-width: 1279px) and (min-width: 761px) {
-    .site-header { padding-inline: 20px; gap: 10px; }
-    .brand span { display: none; }
-    .explorer-page .brand { padding: 5px; }
-    .tab-bar a { padding: 0 12px; gap: 6px; font-size: 0.85rem; }
-    .page-links a { padding: 0 12px; font-size: 0.85rem; }
-    .page-links .desktop-only, .more-list .shown-on-tablet { display: none; }
-    .more-menu { display: block; }
-    .more-menu summary { padding: 0 12px; font-size: 0.85rem; }
+  @media (761px <= width <= 1100px) {
+    .site-header { padding-inline: 20px; }
+  }
+  @container site-navigation (width < 1360px) {
+    .tab-bar > a { padding-inline: 12px; gap: 6px; font-size: 0.85rem; }
+    .page-links a, .more-menu summary { padding-inline: 12px; font-size: 0.85rem; }
+  }
+  @container site-navigation (width < 1240px) {
+    .more-menu, .more-list [data-nav-tier="wide"] { display: flex; }
+    .page-links [data-nav-tier="wide"] { display: none; }
+  }
+  @container site-navigation (width < 1180px) {
+    .more-list [data-nav-tier="desktop"] { display: flex; }
+    .page-links [data-nav-tier="desktop"] { display: none; }
+  }
+  @container site-navigation (width < 980px) {
+    .page-links { display: none; }
+    .more-list [data-nav-tier="tablet"] { display: flex; }
+    .tab-bar { gap: 2px; }
+    .tab-bar > a, .more-menu summary { padding-inline: 8px; gap: 5px; font-size: 0.82rem; }
   }
   @media (max-width: 1100px) and (min-width: 761px) {
     .sidebar { width: 340px; }
