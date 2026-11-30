@@ -34,7 +34,8 @@ struct WidgetHarness {
         let now = Date()
         do {
             let seed = try JournalRepository(storage: CloudJournalStorage(url: WidgetStore.journalURL(in: folder), cloudEnabled: false))
-            for days in [90.0, 50, 21] {
+            // Stay away from the exact three-week boundary, which can shift by an hour at DST.
+            for days in [90.0, 50, 22] {
                 try seed.checkIn(at: price, type: .ran, date: now.addingTimeInterval(-days * 86_400), note: "seed")
             }
         }

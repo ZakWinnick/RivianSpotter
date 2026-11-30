@@ -248,3 +248,74 @@ This entry supersedes earlier signing, runtime, photography-permission, and dist
 - Native visual verification could not be completed because Simulator was unavailable to the UI-control tool. Physical-device, VoiceOver and cross-device iCloud behavior were not retested for this change.
 - Signed Release archive succeeded. Apple accepted 1.0.0 (24) at 08:25 Pacific ("Upload succeeded"); upload response reported processing. App Store Connect's browser session had expired, so tester availability and saving the new What to Test text remain unverified/pending. The intended notes are in `AppStore/Listing.md`.
 - Initial website CI caught an out-of-sync source service-worker release constant after the cache version bump. Updated the constant and made the installation test follow the current package version; full website checks passed again.
+
+## Nearest sort restoration / proposed version 2026.46.1 (build 26) — November 15, 2026
+
+- Gallery Nearest is a persisted preference while location fixes are in memory. With no fix, the old gallery returned its base order while still showing Nearest. Foregrounding only refreshed authorization and did not reacquire a missing fix. This code path explains a mismatch; Zak's exact device trigger has not been reproduced.
+- The gallery now checks the fix when appearing or becoming active, refreshes missing/stale authorized fixes without duplicate requests, and reports a name-sorted fallback and retry when location is unavailable. Nearest and name fallback have deterministic ties; missing precise pins sort last with a fix. Explicitly selecting Nearest remains the point that can request location permission.
+- Core checks: 45 passed. Device-service harness passed, covering absent, fresh, stale, in-flight, denied, restricted and not-determined cases, plus nearest/fallback ordering. Debug and Release iOS simulator builds succeeded; Release app plist reports 2026.46.1 (26).
+- App Store Connect acceptance and whether build 26 is available remain unverified. This version and build are provisional; no upload, version creation, submission or release has occurred. An actual foreground/background UI test and real-device test remain outstanding because the simulator UI was unavailable. Existing beta work is in a separate worktree.
+- Signed Release archive succeeded locally at `/tmp/RivSpotter-nearest-2026.46.1.xcarchive`; app and widget versions both read 2026.46.1 (26). It has not been exported, uploaded or submitted.
+
+## Map overview clustering follow-up — November 15, 2026
+
+- Zak identified the orange-and-white marker in his screenshot as the problem, not the camera zoom. The screenshot shows 586 locations and cluster counts matching the live 586-place catalog at an approximately 48.4° × 63.85° span. The standalone marker is the planned King City, CA RAN. Its appearance is the intended planned-site marker; the clustering issue is that the greedy algorithm compares it to the cluster's distant Medford anchor, leaving it separate even though nearby Big Sur is in that cluster.
+- Add a conservative second pass that absorbs singleton markers very close to members of an existing cluster without moving its anchor; recomputation at close zoom keeps King City separate and selectable. No map default, permission, or camera changes. Core checks: 46 passed, including a regression using the bundled King City and Big Sur sites. Device-service checks passed.
+- The previously archived build predates this change and is not the current patch. Physical-device and simulator UI checks are outstanding. No upload, submission or release was performed.
+
+## Lists Base Camp tile — November 15, 2026
+
+- The Base Camp tile now places its selected location below the label and allows the full name to wrap, retaining the existing destination/picker actions, colors and grid. The label and detail are combined for accessibility.
+- Debug and Release iOS simulator builds succeeded. The 1-column compact and 2-column wide grid paths were reviewed in source, but neither the iPhone nor iPad layout was visually verified: the Simulator application is unavailable in this environment. Confirm long names, accessibility text sizes, selection and navigation on both device sizes before release.
+- No upload, submission or release was performed. Earlier archives do not contain this change.
+
+## Lists width after resume — November 15, 2026
+
+- Zak's paired screenshots have the same 1280 × 900 image dimensions, but the sidebar/detail boundary moves from approximately x=350 after folding/unfolding to x=506 in the cramped resumed state. Both screenshots show the split sidebar. This points to a changed split allocation, not only the Base Camp tile. The code requests a split-sidebar minimum and ideal width but specifies no maximum; SwiftUI treats column sizes as preferences. The exact device/OS cause has not been reproduced or measured in points.
+- Kept the two-line Base Camp tile because even the wider screenshot truncates its place name. The Lists grid now measures its actual detail width, using one column below 680 points or at accessibility text sizes and two only when the split detail has sufficient room. It responds to width changes rather than assuming a wide root window means a wide detail pane. No changes to sidebar dimensions, camera, current production data or Apple submission.
+- Debug and Release iOS simulator builds passed. The Simulator UI is unavailable on this host; actual fold/unfold, background/foreground, iPad, narrow phone and accessibility-size visual tests remain outstanding. Verify that the 680-point threshold produces a comfortable layout on the folding device, and investigate the sidebar allocation separately on that device.
+
+## List screen titles and sidebar actions — November 15, 2026
+
+- Audited list screen titles: galleries, Lists, Visit Receipts, States & Provinces, Glossary, Settings and Choose Base Camp already use inline navigation titles; Map/category lists and check-in sheets use fixed headers outside their scroll views. Browse, the split sidebar, and the map filter form now explicitly use inline navigation titles. Scope is screen titles; search drawers, section labels and list counts retain their existing scrolling behavior until clarified.
+- Base Camp and Settings now have tagged sidebar action selection in the split view. Base Camp retains its existing detail navigation or picker, Settings retains its sheet, and highlighting returns to the prior destination when the action closes or its page is popped. Regular destination selection stays unchanged. This behavior requires visual verification on iPad/folding devices, including accessibility and navigation transitions; the Simulator UI is unavailable on this host.
+- Debug and Release simulator builds succeeded, and 46 core checks passed. No upload, submission or release was performed; prior archives do not include these changes.
+
+## TestFlight build 27 — November 15, 2026
+
+- Prepared 2026.46.1 (27), containing Nearest restoration and fallback, map overview clustering, the Base Camp tile and adaptive Lists layout, inline list titles, and split-sidebar action highlighting. App and widget archive versions both match.
+- Core checks: 46 passed. Device-service checks passed. Widget harness initially failed two relative-date expectations at a daylight-saving boundary; moving its test date one day from the threshold produced 0 failures. Debug and Release simulator builds passed. iPad/folding-device visual checks, foreground UI behavior and VoiceOver remain unverified.
+- Apple validation succeeded, then Xcode reported upload succeeded at 22:41 Pacific and that the uploaded package was processing. App Store Connect UI was unavailable, so later processing, group availability and the What to Test field have not been verified. The proposed tester checklist is in `AppStore/Listing.md`.
+- No App Store release submission or change to the current review was made.
+
+## Build 27 feedback and local follow-up — November 15, 2026
+
+- Zak confirmed build 27 and reported that the prior fixes did not visibly address the sidebar, highlighting, sticky titles or scrolling; the map change did. He clarified he means the screen title, and that long lists can jump or move beneath a title that scrolls away. Visited, Saved and Outposts have few entries in his screenshots, so the apparent distinction may depend on scrollable content; that is an inference, not a device reproduction.
+- Added an explicit principal title and visible navigation-bar background to the scrolling list destinations, preserving their search and filter controls. Added an explicit selected background to sidebar action rows and a bounded preferred sidebar width. SwiftUI can override preferred widths; neither behavior has been verified on the folding device.
+- Avoid republishing identical catalog data on refresh. When Nearest obtains a fresh location, retain the previous in-memory ordering while the request is pending and label the refresh; clear it on failure or timeout. The previous implementation could reorder to name order and back during that refresh, but other causes of the reported scroll jumps remain unverified.
+- Debug and Release simulator builds succeeded; 46 core checks and device-service checks passed. No simulator or physical-device UI test was available. These changes are local and are not in the uploaded build 27. No upload or release was made.
+
+## TestFlight build 28 — November 15, 2026
+
+- Zak confirmed build 27 was installed and requested a new TestFlight build to test the revised navigation titles, sidebar width and selection, Nearest refresh, and scrolling behavior on the folding device. Build 28 (2026.46.1) includes the changes through commit bcde671 and retains the previous map and Lists adjustments.
+- Core checks: 46 passed; location-service and widget harness checks passed. Release archive built successfully with app and widget build 28. The UI has not been visually tested on the folding device or in Simulator, and the sidebar width remains a SwiftUI preference rather than a guarantee.
+- Apple validation succeeded; Xcode reported upload succeeded at 22:59 Pacific and said the package was processing. Later processing, tester availability, and saving What to Test were not verified because App Store Connect UI was unavailable. The proposed checklist is in `AppStore/Listing.md`. No public App Store submission or release was made.
+
+## TestFlight build 29 — November 15, 2026
+
+- Zak's recording shows the Lists navigation title disappearing during a scroll. Navigation-bar minimization is a plausible cause, not yet a confirmed diagnosis. The shared list-title modifier now requests no navigation-bar minimization on iOS 27.0.1 and later; iOS 27.0.0 retains the previous behavior because of a reported missing-symbol crash with the SwiftUI API on that release. Map keeps its existing header.
+- The candidate covers the gallery, Lists, States & Provinces, Location Data, Glossary, and Browse through the shared title modifier. Debug and Release simulator builds passed, along with 46 core tests. Simulator and physical-device visual checks remain outstanding, including compact and wide layouts and back navigation.
+- The signed archive contains version 2026.46.1 (29) in both app and widget. Apple validation passed; Xcode reported upload succeeded at 23:26 Pacific and that processing had begun. The App Store Connect browser session was expired, so processing completion, group availability and What to Test are unverified. No public App Store submission or release was made.
+
+## TestFlight build 30 — November 15, 2026
+
+- Zak confirmed the scrolling changes in build 29 worked, and reported that Base Camp needed two taps and did not remain selected. Base Camp and Settings now use the wide sidebar's destination selection, and empty Base Camp opens its picker without clearing the previous destination. Compact Browse retains its action buttons.
+- In isolated macOS previews, an existing Base Camp opened on the first click and remained selected, Settings opened on the first click and restored the Base Camp selection when dismissed, and the empty Base Camp picker opened and returned to Lists on cancellation. The compact preview opened the empty picker and Settings. iPhone and iPad UI behavior remains unverified. Debug and Release simulator builds passed.
+- Signed archive version 2026.46.1 (30) matches for app and widget. Apple validation passed; Xcode reported upload succeeded at 23:41 Pacific and that the package was processing. Processing completion, tester availability and What to Test remain unverified because the App Store Connect browser session was expired. No public App Store submission or release was made.
+
+## Trips candidate — November 29, 2026
+
+- Trips is the initial destination in compact and wide layouts. It stores named itineraries and place snapshots in a private app-local file; visits are created and edited through the existing journal. Recap sharing includes place names and visit dates but excludes notes. Trips are not synced between devices.
+- Clean isolated macOS preview: opened on Trips, created and reopened “Coast trip,” added Aberdeen and Aiken State Park, logged and edited a private journal note, moved Aiken ahead of Aberdeen, and opened the recap share sheet without sending. A separate narrow preview reopened the two-stop trip. These previews do not establish iPhone or iPad behavior.
+- The coordination chat reports an earlier build 31 revision passed an iPad Air M3 clean-install UI test with location access revoked: created a trip, added Bishop and Mammoth, moved Mammoth first, logged a visit with a private note, opened the share sheet and relaunched to the recap. The final recap-row and button-size changes still need that UI test rerun. Offline and signed-out behavior were not independently tested here.
+- Final checks: Debug and Release iOS simulator builds passed; 50 Swift tests passed, as did device-service checks and the widget harness. No signed archive or upload was made. The App Store Connect browser session was signed out, so build 31 is provisional and the highest uploaded build was not verified.

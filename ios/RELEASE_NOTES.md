@@ -1,5 +1,17 @@
 # What’s New in RivSpotter
 
+## Version 2026.46.1
+
+Nearest sorting now restores when you return to the app. If your location isn’t available, the list tells you and lets you try again.
+
+Nearby map locations group more consistently at the overview zoom level.
+
+Base Camp now has room to show the full place name in Lists.
+
+Lists adapts to the space available when the window changes size.
+
+Browse and filter titles stay in the navigation bar while you scroll, and the sidebar highlights Base Camp or Settings when opened.
+
 ## Version 1.0 — Build 24
 
 See how far nearby places are from the location you’re viewing. Place pages now include up to four nearby locations in the same state or province, with straight-line distances and labels for approximate pins. Tap any suggestion to open its details in the app.

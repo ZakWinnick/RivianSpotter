@@ -8,6 +8,8 @@ import SpotterCore
 
 @MainActor
 final class LocationService: NSObject, ObservableObject, @preconcurrency CLLocationManagerDelegate {
+    enum NearestResumeAction: Equatable { case keep, request, wait, needsPermission, denied }
+    static let nearestFixLifetime: TimeInterval = 120
     @Published private(set) var location: CLLocation?
     @Published private(set) var requesting = false
     @Published private(set) var message: String?
@@ -19,6 +21,33 @@ final class LocationService: NSObject, ObservableObject, @preconcurrency CLLocat
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    }
+    /// Restoring a saved sort must not silently use an absent or stale location.
+    static func nearestResumeAction(authorization: CLAuthorizationStatus, fix: CLLocation?,
+                                    requesting: Bool, now: Date = Date()) -> NearestResumeAction {
+        switch authorization {
+        case .denied, .restricted: return .denied
+        case .notDetermined: return .needsPermission
+        case .authorizedAlways, .authorizedWhenInUse:
+            if let fix, fix.horizontalAccuracy >= 0,
+               abs(fix.timestamp.timeIntervalSince(now)) < nearestFixLifetime { return .keep }
+            return requesting ? .wait : .request
+        @unknown default: return .needsPermission
+        }
+    }
+    func resumeNearest() {
+        switch Self.nearestResumeAction(authorization: manager.authorizationStatus, fix: location, requesting: requesting) {
+        case .keep: break
+        case .wait: break
+        case .request: request()
+        case .needsPermission:
+            location = nil
+            message = "Allow location access to sort by nearest."
+        case .denied:
+            location = nil
+            needsSettings = manager.authorizationStatus == .denied
+            message = "Location access is off."
+        }
     }
     func request() {
         message = nil; needsSettings = false
@@ -34,6 +63,7 @@ final class LocationService: NSObject, ObservableObject, @preconcurrency CLLocat
                 try? await Task.sleep(nanoseconds: 20_000_000_000)
                 guard !Task.isCancelled, let self, self.requesting else { return }
                 self.requesting = false
+                self.location = nil
                 self.message = "Location is taking too long. Try again or search by city."
             }
         case .denied, .restricted:
@@ -61,13 +91,14 @@ final class LocationService: NSObject, ObservableObject, @preconcurrency CLLocat
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let fix = locations.last(where: { $0.horizontalAccuracy >= 0 && abs($0.timestamp.timeIntervalSinceNow) < 120 }) else {
             requesting = false
+            location = nil
             message = "A recent location isn’t available. Try again or search by city."
             return
         }
         timeout?.cancel(); requesting = false; location = fix; message = nil
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        timeout?.cancel(); requesting = false
+        timeout?.cancel(); requesting = false; location = nil
         if (error as? CLError)?.code == .denied {
             location = nil; needsSettings = true
             message = "Location access is off. You can still search and record visits."
@@ -78,6 +109,16 @@ final class LocationService: NSObject, ObservableObject, @preconcurrency CLLocat
     func distance(to place: Place) -> CLLocationDistance? {
         guard place.hasPreciseCoordinates, let location else { return nil }
         return location.distance(from: CLLocation(latitude: place.latitude!, longitude: place.longitude!))
+    }
+    /// Known distances first; use a stable name and ID order for ties or missing pins.
+    func nearestFirst(_ places: [Place]) -> [Place] {
+        places.sorted {
+            let first = distance(to: $0) ?? .greatestFiniteMagnitude
+            let second = distance(to: $1) ?? .greatestFiniteMagnitude
+            if first != second { return first < second }
+            let order = $0.guideName.localizedStandardCompare($1.guideName)
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+        }
     }
     func distanceLabel(to place: Place) -> String? {
         guard let meters = distance(to: place) else { return nil }

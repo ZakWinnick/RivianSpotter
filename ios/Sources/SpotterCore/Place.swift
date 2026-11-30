@@ -279,6 +279,27 @@ public enum PlaceClustering {
                 result[index].append(place)
             } else { result.append([place]) }
         }
+        // Greedy anchors can leave a singleton just outside an anchor's cell even when it is
+        // extremely close to a member of that cluster. Absorb only those edge cases; keep the
+        // existing anchor and all genuinely isolated markers, and recompute as the map zooms.
+        let original = result
+        let multi = original.indices.filter { original[$0].count > 1 }
+        var absorbed = Set<Int>()
+        for index in result.indices where result[index].count == 1 {
+            let place = result[index][0]
+            let match = multi.compactMap { candidate -> (Int, Double)? in
+                let distance = original[candidate].map { member in
+                    hypot((member.latitude! - place.latitude!) / latCell,
+                          (member.longitude! - place.longitude!) / lonCell)
+                }.min() ?? .infinity
+                return distance < 0.25 ? (candidate, distance) : nil
+            }.min { $0.1 == $1.1 ? $0.0 < $1.0 : $0.1 < $1.1 }
+            if let (candidate, _) = match {
+                result[candidate].append(place)
+                absorbed.insert(index)
+            }
+        }
+        result = result.enumerated().compactMap { absorbed.contains($0.offset) ? nil : $0.element }
         return result
     }
 
