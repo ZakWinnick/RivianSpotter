@@ -199,6 +199,11 @@ public final class TripStore {
         let trip = Trip(id: UUID(), name: clean, stops: [], createdAt: Date())
         try save(trips + [trip]); return trip.id
     }
+    /// Delete only the itinerary and its links; visits remain in the journal.
+    public func delete(id: UUID) throws {
+        guard trips.contains(where: { $0.id == id }) else { throw TripError.missingTrip }
+        try save(trips.filter { $0.id != id })
+    }
     public func add(place: Place, to trip: UUID) throws {
         try change(trip) { item in
             let ids = Set([place.id] + place.aliases)

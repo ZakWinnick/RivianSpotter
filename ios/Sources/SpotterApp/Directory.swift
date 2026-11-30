@@ -1082,12 +1082,14 @@ struct TripsView: View {
 struct TripDetailView: View {
     let tripID: UUID
     @EnvironmentObject private var store: SpotterStore
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @State private var adding = false
     @State private var checking: TripStop?
     @State private var editing: Visit?
     @State private var receipt: Visit?
     @State private var error: String?
+    @State private var confirmDelete = false
     private var trip: Trip? { store.trips.first { $0.id == tripID } }
     private func visit(_ stop: TripStop) -> Visit? { store.visits.first { $0.id == stop.visitID } }
     var body: some View {
@@ -1143,6 +1145,9 @@ struct TripDetailView: View {
                         ShareLink(item: recap(trip)) { Label("Share Trip Recap", systemImage: "square.and.arrow.up") }
                         Text("The recap shares places and visit dates, not your private notes.").font(.caption).foregroundStyle(.secondary)
                     }
+                    Section {
+                        Button("Delete Trip", role: .destructive) { confirmDelete = true }
+                    }
                 }.fixedListTitle(trip.name, background: GuidePalette(scheme: scheme).paper)
             } else { ContentUnavailableView("Trip Unavailable", systemImage: "map") }
         }
@@ -1157,6 +1162,14 @@ struct TripDetailView: View {
         }
         .sheet(item: $editing) { VisitEditor(visit: $0).spotterEnvironment(store) }
         .sheet(item: $receipt) { ReceiptSheet(visits: [$0], start: $0.id).spotterEnvironment(store) }
+        .confirmationDialog("Delete this trip?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete Trip", role: .destructive) {
+                if store.performTrip({ try $0.delete(id: tripID) }) { dismiss() }
+                else { error = store.takeError() }
+            }
+        } message: {
+            Text("This deletes the trip and its stop links. Your visits and private notes stay in your journal.")
+        }
         .actionError($error)
     }
     private func run(_ action: (TripStore) throws -> Void) {
