@@ -2,6 +2,48 @@ import XCTest
 @testable import SpotterCore
 
 final class TripStoreTests: XCTestCase {
+    func testDeletingTripPersistsWithoutChangingOtherTripsOrJournalVisits() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let tripsURL = folder.appendingPathComponent("trips.json")
+        let journalURL = folder.appendingPathComponent("journal.json")
+        let place = try XCTUnwrap(Catalog.bundled().places.first)
+        let type = try XCTUnwrap(place.types.first)
+        let journal = try JournalRepository(fileURL: journalURL)
+        let visit = try journal.checkIn(at: place, type: type, date: Date(), note: "A private memory")
+        let store = try TripStore(url: tripsURL)
+        let removed = try store.create(name: "Remove this trip")
+        let retained = try store.create(name: "Keep this trip")
+        try store.add(place: place, to: removed)
+        try store.attach(visit: visit.id, to: place.id, in: removed)
+        try store.add(place: place, to: retained)
+        try store.attach(visit: visit.id, to: place.id, in: retained)
+
+        try store.delete(id: removed)
+
+        let reopened = try TripStore(url: tripsURL)
+        XCTAssertEqual(reopened.trips.map(\.id), [retained])
+        XCTAssertEqual(reopened.trips.first?.stops.first?.visitID, visit.id)
+        let reopenedJournal = try JournalRepository(fileURL: journalURL)
+        XCTAssertEqual(reopenedJournal.journal.visits.first?.id, visit.id)
+        XCTAssertEqual(reopenedJournal.journal.visits.first?.note, "A private memory")
+        XCTAssertThrowsError(try store.delete(id: removed))
+        XCTAssertEqual(try TripStore(url: tripsURL).trips.map(\.id), [retained])
+    }
+    func testFailedDeletionKeepsTripInMemoryAndOriginalArchive() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("trips.json")
+        let backup = folder.appendingPathComponent("original.json")
+        let store = try TripStore(url: url)
+        let trip = try store.create(name: "Keep on error")
+        try FileManager.default.moveItem(at: url, to: backup)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+
+        XCTAssertThrowsError(try store.delete(id: trip))
+        XCTAssertEqual(store.trips.map(\.id), [trip])
+        XCTAssertEqual(try TripStore(url: backup).trips.map(\.id), [trip])
+    }
     func testTripPersistsOrderedStopsAndVisitLinkAcrossReload() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

@@ -319,6 +319,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 struct RivianSpotterApp: App {
     #if os(iOS)
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @State private var showsLaunchSplash = true
     #endif
     @StateObject private var store = SpotterStore()
     @AppStorage("appearance") private var appearance = AppAppearance.system.rawValue
@@ -329,6 +330,12 @@ struct RivianSpotterApp: App {
                 .preferredColorScheme((AppAppearance(rawValue: appearance) ?? .system).colorScheme)
                 .frame(width: 440, height: 820)
             #else
+                .overlay {
+                    if showsLaunchSplash {
+                        LaunchSplash(isVisible: $showsLaunchSplash)
+                            .transition(.opacity)
+                    }
+                }
                 // Set on the window, not with preferredColorScheme: SwiftUI doesn't release a forced
                 // Light or Dark on an open sheet when the choice returns to System.
                 .onChange(of: appearance, initial: true) { _, value in AppAppearance(rawValue: value)?.applyToWindows() }
@@ -340,6 +347,33 @@ struct RivianSpotterApp: App {
         #endif
     }
 }
+
+#if os(iOS)
+private struct LaunchSplash: View {
+    @Binding var isVisible: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        ZStack {
+            // Match the system launch storyboard so the handoff is visually continuous.
+            Color(uiColor: .systemGroupedBackground)
+            Image("BrandMark").resizable().scaledToFit().frame(width: 60, height: 60)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            do { try await Task.sleep(for: .milliseconds(650)) }
+            catch { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                isVisible = false
+            }
+        }
+    }
+}
+#endif
 
 private struct SidebarVisibleKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
