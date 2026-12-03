@@ -11,7 +11,10 @@ export function parseComingSoon(source){
  // Export names are minified by upstream builds; identify the explicit map
  // source instead. Keep recognizing the old name so malformed old assets fail.
  if(!source.includes('coming-soon-chargers-source')&&!source.includes('TEMP_COMING_SOON_LOCATIONS'))return null;
- const raw=source.match(/["']coming-soon-chargers-source["'],\w+=(\[\{city:.*?\}\])/s)?.[1];
+ const raw=source.match(/["']coming-soon-chargers-source["'],\w+=(\[\{city:.*?\}\])/s)?.[1] ??
+  // Some builds inline the literal in the same export table as the map source.
+  // Follow only scalar export entries, so an adjacent module cannot supply rows.
+  source.match(/\.s\(\[(?:["'][\w$]+["'],0,(?:[\w$]+|["'][\w-]+["']),)*["'][\w$]+["'],0,["']coming-soon-chargers-source["'],(?:["'][\w$]+["'],0,(?:[\w$]+|["'][\w-]+["']),)*["'][\w$]+["'],0,(\[\{city:.*?\}\])(?=,|\])/s)?.[1];
  if(!raw)throw Error('Coming-soon source schema changed');
  const rows=JSON.parse(raw.replace(/([{,])(city|state|latitude|longitude):/g,'$1"$2":'));
  if(!rows.length||rows.length>1000)throw Error('Invalid coming-soon inventory size');

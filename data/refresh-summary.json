@@ -1066,7 +1066,13 @@
       "id": 141,
       "name": "Ventura, CA - Service + Demo Center",
       "fields": [
-        "lastVerified"
+        "services",
+        "capabilities",
+        "status",
+        "lastVerified",
+        "verificationStatus",
+        "notes",
+        "serviceStatus"
       ]
     },
     {
@@ -1442,13 +1448,6 @@
       "name": "East Rutherford, NJ American Dream",
       "notes": [
         "Official detail structured data lists a different address (1 American Dream Way, Space D240); its coordinates were withheld. The directory address is used."
-      ]
-    },
-    {
-      "id": 141,
-      "name": "Ventura, CA - Service + Demo Center",
-      "notes": [
-        "The directory publishes operating hours but the embedded service map labels this site in the works. Confirm current availability with Rivian."
       ]
     },
     {
@@ -2938,7 +2937,7 @@
     },
     {
       "url": "https://rivian.com/spaces/ventura-service-demo-center",
-      "sha256": "17b10da73583dee144d68811670618e31666ccda6cd5d25100884d85b2654715"
+      "sha256": "ceb0d032ff30c203b6f06fc9c3356b9937ee7272beb708cda8af7c2c8d3be515"
     },
     {
       "url": "https://rivian.com/spaces/vista-service-demo-center",

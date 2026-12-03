@@ -31,6 +31,13 @@ test('minified export names do not hide the explicit coming-soon source',async()
  assert.throws(()=>parseComingSoon('let source="coming-soon-chargers-source"; let data=changed;'),/schema changed/);
  assert.equal(parseComingSoon('const other='+JSON.stringify(rows)),null,'unrelated coordinates cannot establish planned locations');
 });
+test('the map export table can inline the city array without an assignment',async()=>{
+ const {parseComingSoon}=await api();
+ const literal=JSON.stringify(rows).replace(/"(city|state|latitude|longitude)":/g,'$1:');
+ const exports='e.s(["F",0,"chargers","H",0,"coming-soon-chargers-source","P",0,o,"_",0,"service-center-source"';
+ assert.deepEqual(parseComingSoon(exports+',"e",0,c,"w",0,'+literal+',"Q",0,u])'),rows);
+ assert.throws(()=>parseComingSoon(exports+']);e.s(["w",0,'+literal+'])'),/schema changed/);
+});
 test('planned pins are searchable and mappable but do not supply directions, port facts, or nearby charging',async()=>{
  const {plannedRecords}=await api(),p=plannedRecords(rows,'2026-10-16').find(p=>p.city==='King City');
  assert.equal(p.status,'planned');assert.equal(p.address,null);assert.equal(p.chargerCount,null);assert.equal(p.maxKw,null);
