@@ -65810,7 +65810,13 @@
           "id": 141,
           "name": "Ventura, CA - Service + Demo Center",
           "fields": [
-            "lastVerified"
+            "services",
+            "capabilities",
+            "status",
+            "lastVerified",
+            "verificationStatus",
+            "notes",
+            "serviceStatus"
           ]
         },
         {

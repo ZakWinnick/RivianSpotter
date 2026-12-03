@@ -5796,26 +5796,25 @@
     "phone": "",
     "services": [
       "See vehicles",
-      "Service appointments",
-      "Demo drives"
+      "Demo drives",
+      "Service coming soon"
     ],
     "capabilities": [
       "see-vehicles",
-      "service",
       "demo-drive"
     ],
-    "status": "open",
+    "status": "planned",
     "rivianUrl": "https://rivian.com/spaces/ventura-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=01dc7dea-9fc1-4bd5-8531-194baea7edc8",
     "sourceUrl": "https://rivian.com/spaces/ventura-service-demo-center",
     "lastVerified": "2026-12-03",
-    "verificationStatus": "needs-review",
+    "verificationStatus": "verified",
     "notes": [
-      "The directory publishes operating hours but the embedded service map labels this site in the works. Confirm current availability with Rivian."
+      "The official location page lists this location as coming soon."
     ],
     "hoursExceptions": [],
     "sourceKind": "directory",
-    "serviceStatus": "open",
+    "serviceStatus": "planned",
     "officialServiceId": "6d0fa07b-6e79-48b9-aa8b-1e46de9a6e41",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
     "legacySlugs": [

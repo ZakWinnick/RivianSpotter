@@ -33,6 +33,23 @@ test('Rocklin source-supported service and charging capabilities are independent
 test('Miramar visitor/demo operations remain open while service is explicitly upcoming',()=>{const x=api.directoryRecord(require('./fixtures/directory-edge-inputs.json').find(x=>x.slug==='miramar-service-demo-center'),{faq:[]},[],'2026-10-14');assert.equal(x.status,'open');assert.equal(x.serviceStatus,'planned');assert.equal(x.hours,'Mon–Sun: 9:00am–7:00pm');assert.equal(x.serviceHours,null);assert(!x.capabilities.includes('service'));assert(x.capabilities.includes('demo-drive'));assert(x.services.includes('Service coming soon'));assert(!x.services.includes('Service appointments'));});
 test('source verification and coordinate unknown are explicitly distinguished',()=>{const x=api.directoryRecord(require('./fixtures/directory-edge-inputs.json').find(x=>x.slug==='joshua-tree'),{faq:[]},[],'2026-10-14');assert.equal(x.coordinatePrecision,'unknown');assert.equal(x.verificationStatus,'verified');assert.match(x.verificationNote,/matching coordinate point is not available/);});
 
+test('a location title badge overrides advance operating schedules',()=>{
+ const url='https://rivian.com/spaces/ventura-service-demo-center';
+ const raw={slug:'ventura-service-demo-center',name:'Ventura Service and Demo Center',
+  address:'6404 Auto Center Drive',cityLine:'Ventura, CA 93003',
+  publishedText:'Mon–Sun: 9am–6pm\nService hours\nMon–Fri: 9am–6pm',sourceUrl:url};
+ const html='<main><div><p>Coming Soon!</p></div><div><h1>Ventura, CA</h1></div></main>';
+ const planned=api.directoryRecord(raw,api.parseDetail(html,url),[],'2026-12-03');
+ assert.equal(planned.status,'planned');
+ assert.equal(planned.serviceStatus,'planned');
+ assert.equal(planned.serviceHours,'Mon–Fri: 9am–6pm');
+ assert(!planned.capabilities.includes('service'));
+ const unrelated='<main><div><h1>Ventura, CA</h1></div><aside><p>Coming Soon!</p></aside></main>';
+ const open=api.directoryRecord(raw,api.parseDetail(unrelated,url),[],'2026-12-03');
+ assert.equal(open.status,'open');
+ assert.equal(open.serviceStatus,'open');
+});
+
 test('Flight payload delimiters inside CSS and escaped text do not truncate service map data',()=>{
  const feature={type:'Feature',properties:{name:'Test service center'},geometry:{type:'Point',coordinates:[-120,40]}};
  const row='4f:'+JSON.stringify({className:'[body:has([data-footer-hidden])]:hidden',note:'Quoted "text" and a backslash \\ before ])',serviceCenterGeoJson:{features:[feature]}})+'\n';
