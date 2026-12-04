@@ -138,20 +138,29 @@
     Locations: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
     Map: '<path d="M2 5.5 8 3v16l-6 2.5V5.5ZM9.5 3l5 2v16l-5-2V3ZM16 5l6-2.5v16L16 21V5Z"/>',
     Saved: '<path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1Z"/>',
+    Trips: '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M8 4h7a5 5 0 0 1 0 10H9a2 2 0 0 0 0 4h7v2H9a4 4 0 0 1 0-8h6a3 3 0 0 0 0-6H8Z"/>',
     Browse: '<path d="M7 3h10v2H7zM5 6h14v2H5z"/><rect x="3" y="9" width="18" height="12" rx="3"/>',
   };
-  const tabs = [["Locations", "/locations/"], ["Map", "/"], ["Saved", "/saved.html"], ["Browse", "/regions/"]];
+  const tabs = [["Locations", "/locations/"], ["Map", "/"], ["Saved", "/saved.html"], ["Browse", "/regions/"], ["Trips", "/trips.html"]];
   // Pages written before the redesign still pass their old section names.
   const activeAlias = { Explore: "Map" };
-  // Secondary pages: always listed on desktop, partly on tablets, behind More on phones.
-  const pages = [["Updates", "/updates.html", "tablet"], ["Location data", "/stats.html", ""], ["Changelog", "/changelog.html", ""], ["About", "/about.html", "tablet"], ["Report an update", "/contact.html", ""]];
+  // Keep the most useful secondary links inline until the narrow tablet layout.
+  const pages = [
+    ["Updates", "/updates.html", "tablet"],
+    ["Location data", "/stats.html", "desktop"],
+    ["Changelog", "/changelog.html", "desktop"],
+    ["About", "/about.html", "tablet"],
+    ["Report an update", "/contact.html", "wide"],
+  ];
   function header(active = "") {
     const current = activeAlias[active] || active;
     const here = (n) => (n === active ? ' aria-current="page"' : "");
+    const secondaryLinks = pages.map(([name, href, tier]) =>
+      `<a href="${href}" data-nav-tier="${tier}"${here(name)}>${name}</a>`).join("");
     const moreIcon = '<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="7.5" cy="12" r=".7" fill="currentColor"/><circle cx="12" cy="12" r=".7" fill="currentColor"/><circle cx="16.5" cy="12" r=".7" fill="currentColor"/></svg>';
     return `<a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="/" aria-label="RivSpotter home"><img src="/assets/spotter-app-mark.png" width="40" height="40" alt=""><span>RivSpotter</span></a><nav class="tab-bar" aria-label="Main navigation">${tabs
       .map(([n, h]) => `<a href="${h}"${current === n ? ' aria-current="page"' : ""}><svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${tabIcons[n]}</svg><span>${n}</span></a>`)
-      .join("")}<details class="more-menu"><summary>${moreIcon}<span>More</span></summary><div class="more-list">${pages.map(([n, h, keep]) => `<a href="${h}"${keep ? ` class="shown-on-${keep}"` : ""}${here(n)}>${n}</a>`).join("")}</div></details></nav><nav class="page-links" aria-label="More pages">${pages.map(([n, h, keep]) => `<a href="${h}"${keep ? "" : ' class="desktop-only"'}${here(n)}>${n}</a>`).join("")}</nav></header>`;
+      .join("")}<details class="more-menu"><summary>${moreIcon}<span>More</span></summary><div class="more-list">${secondaryLinks}</div></details></nav><nav class="page-links" aria-label="More pages">${secondaryLinks}</nav></header>`;
   }
   function footer() {
     return `<footer class="site-footer"><span>Independent and community maintained. Not affiliated with Rivian.</span><span><a href="/updates.html">Updates</a><a href="/stats.html">Location data</a><a href="/changelog.html">Changelog</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/contact.html">Report an update</a></span></footer>`;
