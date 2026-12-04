@@ -33,6 +33,23 @@ test('Rocklin source-supported service and charging capabilities are independent
 test('Miramar visitor/demo operations remain open while service is explicitly upcoming',()=>{const x=api.directoryRecord(require('./fixtures/directory-edge-inputs.json').find(x=>x.slug==='miramar-service-demo-center'),{faq:[]},[],'2026-10-14');assert.equal(x.status,'open');assert.equal(x.serviceStatus,'planned');assert.equal(x.hours,'Mon–Sun: 9:00am–7:00pm');assert.equal(x.serviceHours,null);assert(!x.capabilities.includes('service'));assert(x.capabilities.includes('demo-drive'));assert(x.services.includes('Service coming soon'));assert(!x.services.includes('Service appointments'));});
 test('source verification and coordinate unknown are explicitly distinguished',()=>{const x=api.directoryRecord(require('./fixtures/directory-edge-inputs.json').find(x=>x.slug==='joshua-tree'),{faq:[]},[],'2026-10-14');assert.equal(x.coordinatePrecision,'unknown');assert.equal(x.verificationStatus,'verified');assert.match(x.verificationNote,/matching coordinate point is not available/);});
 
+test('a coming-soon notice under service hours keeps visiting and demo drives open',()=>{
+ const url='https://rivian.com/spaces/pompano-beach-service-demo-center';
+ const raw={slug:'pompano-beach-service-demo-center',name:'Pompano Beach Service and Demo Center',
+  address:'311 Racetrack Loop Suite 1100',cityLine:'Pompano Beach, FL 33069',
+  bookingUrl:'https://rivian.com/demo-drive/book?locationId=test',sourceUrl:url};
+ for (const serviceNotice of ['Service hours\nComing Soon!', 'Service hours: Coming Soon!']) {
+  const publishedText='General hours\nMon–Sun: 9am–6pm\n\n'+serviceNotice;
+  const result=api.directoryRecord({...raw,publishedText},{faq:[],badges:['Service appointments']},[],'2026-12-04');
+  assert.equal(result.status,'open');
+  assert.equal(result.serviceStatus,'planned');
+  assert.equal(result.hours,'Mon–Sun: 9am–6pm');
+  assert.equal(result.serviceHours,null);
+  assert(result.capabilities.includes('demo-drive'));
+  assert(!result.capabilities.includes('service'));
+ }
+});
+
 test('a location title badge overrides advance operating schedules',()=>{
  const url='https://rivian.com/spaces/ventura-service-demo-center';
  const raw={slug:'ventura-service-demo-center',name:'Ventura Service and Demo Center',

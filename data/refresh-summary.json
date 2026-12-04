@@ -1228,10 +1228,12 @@
       "name": "Pompano Beach, FL - Service + Demo Center",
       "fields": [
         "serviceHours",
-        "status",
+        "services",
+        "capabilities",
         "lastVerified",
         "verificationStatus",
-        "notes"
+        "notes",
+        "serviceStatus"
       ]
     }
   ],
@@ -2964,7 +2966,7 @@
     },
     {
       "url": "https://rivian.com/spaces/pompano-beach-service-demo-center",
-      "sha256": "2ad7a46a1b32f8b2e8b2c704af7d8194ce36938b027aeb7390271b49bac5bd6f"
+      "sha256": "ff09dc2eb51da39b91714c8b3b13fa3a28da4974f28fee78675caf4a1042889b"
     },
     {
       "url": "https://rivian.com/spaces/st-augustine-service-demo-center",
