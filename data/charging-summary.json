@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "sourceUrl": "https://rivian.com/experience/charging#map",
   "tileSource": "https://api.rivianservices.com/map-chargers/tiles/chrg2",
   "coverage": [
@@ -32,23 +32,19 @@
   "pinZoom": 12,
   "tilesScanned": 544,
   "splitTiles": 0,
-  "requests": 919,
+  "requests": 912,
   "comingSoon": {
-    "count": 34,
-    "observedAt": "2026-12-03T14:16:15.812Z",
+    "count": 36,
+    "observedAt": "2026-12-04T14:07:01.129Z",
     "sourceUrl": "https://rivian.com/experience/charging#map",
-    "assetUrl": null,
-    "sha256": null,
-    "retained": true,
-    "error": "Coming-soon source schema changed"
+    "assetUrl": "https://rivian.com/root/_next/static/chunks/3iay-f3rq4pgl.js",
+    "sha256": "eb3d401f822b6fbdb037435c977f4a9748f1cba1dad232fbae3c30f349b32dd3"
   },
   "permitSites": {
     "count": 57,
     "sourceUrl": "https://x.com/rantracker"
   },
-  "warnings": [
-    "Kept the previous 34 coming-soon locations: the coming-soon source could not be read (Coming-soon source schema changed)."
-  ],
+  "warnings": [],
   "counts": {
     "RAN": 238,
     "Waypoint": 208
@@ -59,5 +55,5 @@
   },
   "added": [],
   "removed": [],
-  "sha256": "33b814cb44c91a3e798937c1cb6986efd4e5b3bc1cc20de00e996e607348dccf"
+  "sha256": "f70a1159a20bc991fb7358730840393cb394a7694a9f2f35b61b6c9dfbc66cd7"
 }
