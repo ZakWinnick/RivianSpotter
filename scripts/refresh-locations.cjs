@@ -130,14 +130,16 @@ function timezoneFor(state, city) {
  if (state === 'QC') return 'America/Toronto';
  return null;
 }
+const SERVICE_COMING_SOON = /\bservice\s+(?:hours\s*:?\s*)?(?:coming|opening)\s+soon\b[!.]?/gi;
 function hoursFields(published) {
  const phones = [...published.matchAll(/(?:\+?1[ -]?)?\(\d{3}\)\s*\d{3}[ -]\d{4}/g)].map(m=>m[0]);
  const phone = phones[0] || '';
  let content = published.replace(phone, '').trim();
  const hoursExceptions = content.split('\n').filter(s => /closed on|holiday|special hours/i.test(s)).map(s => s.trim());
  content = content.split('\n').filter(s => !hoursExceptions.includes(s.trim())).join('\n').trim();
- const servicePlanned = /\bservice\s+(?:coming|opening)\s+soon\b/i.test(content);
- content = content.replace(/\bservice\s+(?:coming|opening)\s+soon\b/gi, '').trim();
+ const withoutServiceNotice = content.replace(SERVICE_COMING_SOON, '');
+ const servicePlanned = withoutServiceNotice !== content;
+ content = withoutServiceNotice.trim();
  const chargingSplit = content.split(/(?:RAN Chargers|Charging hours)\s*:?\s*/i);
  content = chargingSplit[0].trim();
  const chargingPhone = chargingSplit.length>1 ? phones.slice(1)[0] || '' : '';
@@ -173,7 +175,7 @@ function directoryRecord(raw, detail, features, date) {
   result.notes.push('Official detail FAQ says demo drives are not offered here; the directory also displays a booking link. Confirm with Rivian.');
   result.verificationStatus = 'needs-review';
  }
- result.status = detail.comingSoon || /coming soon|opening soon/i.test(raw.publishedText.replace(/service\s+(?:coming|opening)\s+soon/gi,'')) ? 'planned' : /temporarily closed/i.test(raw.publishedText) ? 'temporarily-closed' : result.hours || result.serviceHours ? 'open' : 'unknown';
+ result.status = detail.comingSoon || /coming soon|opening soon/i.test(raw.publishedText.replace(SERVICE_COMING_SOON, '')) ? 'planned' : /temporarily closed/i.test(raw.publishedText) ? 'temporarily-closed' : result.hours || result.serviceHours ? 'open' : 'unknown';
  if (result.status === 'unknown') result.verificationStatus = 'needs-review';
  const listed = detail.business?.address;
  // Rivian's directory occasionally mistypes a street number (Charlotte: 3909 for 9309 Monroe Road).

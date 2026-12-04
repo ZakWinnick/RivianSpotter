@@ -67129,10 +67129,12 @@
           "name": "Pompano Beach, FL - Service + Demo Center",
           "fields": [
             "serviceHours",
-            "status",
+            "services",
+            "capabilities",
             "lastVerified",
             "verificationStatus",
-            "notes"
+            "notes",
+            "serviceStatus"
           ]
         }
       ],

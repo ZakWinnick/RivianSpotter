@@ -6707,28 +6707,29 @@
     "timezone": "America/New_York",
     "timezoneSource": "Derived from published North American locality and IANA timezone rules; not published by Rivian.",
     "hours": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n\nGeneral hours\nMon–Sun: 9:00am-6:00pm",
-    "serviceHours": "Coming Soon!",
+    "serviceHours": null,
     "phone": "(754) 256-2374",
     "services": [
       "See vehicles",
-      "Service appointments",
-      "Demo drives"
+      "Demo drives",
+      "Service coming soon"
     ],
     "capabilities": [
       "see-vehicles",
-      "service",
       "demo-drive"
     ],
-    "status": "planned",
+    "status": "open",
     "rivianUrl": "https://rivian.com/spaces/pompano-beach-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=32bc556f-4779-4c08-91c1-15730a40c00c",
     "sourceUrl": "https://rivian.com/spaces/pompano-beach-service-demo-center",
     "lastVerified": "2026-12-04",
     "verificationStatus": "verified",
-    "notes": [],
+    "notes": [
+      "Service coming soon; the published general/demo hours apply to the currently operating visitor location."
+    ],
     "hoursExceptions": [],
     "sourceKind": "directory",
-    "serviceStatus": "open",
+    "serviceStatus": "planned",
     "officialServiceId": "99217c42-0e69-46b2-bb66-ccd2ff62a546",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit."
   }
