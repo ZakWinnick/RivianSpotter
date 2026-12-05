@@ -5,14 +5,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
 'use strict';
 
-const noise = new Set(['Average peak power (kW)', 'Rating', 'Map pin', 'Pin precision', 'Map location']);
+const noise = new Set(['Average peak power (kW)', 'Map pin', 'Pin precision', 'Map location']);
 const visitorFields = new Set([
   'Name', 'Location type', 'Address', 'City', 'State or province', 'Country', 'Postal code',
   'Local time zone', 'Visiting hours', 'Service hours', 'Charging hours', 'Charger access hours',
   'Hours exceptions', 'Dated hours exceptions', 'Phone', 'Services', 'Visit options',
   'Location status', 'Service status', 'Official page', 'Booking link', 'Directions link',
   'Charger count', 'Maximum power (kW)', 'Connector types', 'Individual chargers',
-  'Rivian-only access', 'Reported vehicle access', 'Site features', 'Pricing', 'Idle fee'
+  'Rivian-only access', 'Reported vehicle access', 'Site features', 'Pricing', 'Idle fee', 'Rating'
 ]);
 const stopped = value => /^(?:offline|inoperable)$/i.test(value || '');
 

@@ -13,10 +13,9 @@ test('public updates omit map pin and precision changes, including pin-only entr
  assert.deepEqual(entry.lines,['Charger count: 8 (previously 4).']);
  const feed=append(empty(),[event(pins)],options);assert.equal(feed.days.length,0);assert.equal(feed.latestCheck.date,options.date);
 });
-test('ratings, average power and ambiguous check-ins do not create public updates',()=>{
+test('average power and ambiguous check-ins do not create public updates',()=>{
  const changes=[
   {field:'Average peak power (kW)',before:194,after:195},
-  {field:'Rating',before:'A',after:'B'},
   {field:'Reported charger condition',before:'unknown',after:'operational'},
   {field:'Reported charger condition',before:'offline',after:'inoperable'}
  ];
@@ -31,6 +30,21 @@ test('ratings, average power and ambiguous check-ins do not create public update
   assert.match(entry.lines[0],/^Charger update:/);
  }
 });
+test('public updates keep rating-only changes and keep ratings in mixed updates',()=>{
+ const rating={field:'Rating',before:'A',after:'B'};
+ const power={field:'Average peak power (kW)',before:194,after:195};
+ const hours={field:'Charging hours',after:'24 hours'};
+ const ratingOnly=publicEntry(event([rating]));
+ assert.deepEqual(ratingOnly.lines,['Rating: B (previously A).']);
+ const mixed=publicEntry(event([power,rating,hours]));
+ assert.deepEqual(mixed.lines,['Rating: B (previously A).','Charging hours: 24 hours — details added.']);
+ const feed=append(empty(),[event([rating,power])],options);
+ assert.deepEqual(cleanFeed(feed),feed);
+ for(const render of [renderFeed,dynamicViews.renderFeed]) {
+  assert.match(render(feed),/Rating: B \(previously A\)\./);
+  assert.doesNotMatch(render(feed),/Average peak power/);
+ }
+});
 test('individual charger configuration is public while observation metadata is private',()=>{
  const old={name:'1A',connector:'CCS',powerKw:300,observedAt:'2026-10-21'};
  const reread={...old,observedAt:'2026-10-22',availability:'unknown'};
@@ -43,7 +57,7 @@ test('both renderers filter cached history and distinguish an empty latest day f
  const [day]=feed.days,[entry]=day.entries;
  const latest={...options,date:'2026-10-22'};
  const noisy={...feed,latestCheck:latest,days:[
-  {date:latest.date,entries:[{...entry,chargerReport:true,lines:['Rating: B.','Charger update: Unknown (previously operational).']}]},
+  {date:latest.date,entries:[{...entry,chargerReport:true,lines:['Average peak power (kW): 195.','Charger update: Unknown (previously operational).']}]},
   {...day,entries:[{...entry,lines:[...entry.lines,'Average peak power (kW): 195 (previously 194).']}]}
  ]};
  assert.deepEqual(cleanFeed(noisy).days,[day]);
@@ -52,7 +66,7 @@ test('both renderers filter cached history and distinguish an empty latest day f
   const html=render(noisy);
   assert.match(html,/No notable changes in the latest check\./);
   assert.match(html,/Visiting hours: 9am–5pm/);
-  assert.doesNotMatch(html,/id="day-2026-10-22"|Average peak power|Charger update|Rating: B/);
+  assert.doesNotMatch(html,/id="day-2026-10-22"|Average peak power|Charger update/);
  }
 });
 test('daily public feed deduplicates events without discarding history',()=>{
@@ -80,5 +94,6 @@ test('rendered feed escapes source text, preserves details and offers filters',(
 test('seeded public feed has no suppressed updates, empty days, or private delivery data',()=>{
  const feed=require('../data/location-updates.json');
  assert.deepEqual(cleanFeed(feed),feed);
+ assert(feed.days.some(day=>day.entries.some(entry=>entry.lines.length===1&&entry.lines[0].startsWith('Rating: '))));
  assert.ok(!/zak@|submissionId|alreadySent|send-response/.test(JSON.stringify(feed)));
 });
