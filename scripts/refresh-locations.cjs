@@ -106,11 +106,13 @@ function parseDetail(html, url) {
  for (const line of flight.split('\n')) {
   try { walk(JSON.parse(line.slice(line.indexOf(':') + 1))); } catch { /* Flight import/text rows are not JSON objects. */ }
  }
- // The detail page can label the whole site Coming Soon above its title
- // even when the directory already publishes its scheduled operating hours.
+ // Center pages display the status next to the title. Spaces can put the
+ // same badge in the description section immediately after the title hero.
  const $ = load(html);
- const titleBadge = $('h1').first().parent().prev().text().trim();
- const comingSoon = /^(?:coming|opening)\s+soon[!.]?$/i.test(titleBadge);
+ const title = $('h1').first();
+ const description = title.closest('[data-ga-section="hero"]').next('[data-ga-section="hero-description"]');
+ const badgesNearTitle = [title.parent().prev().text(), ...description.find('.rounded-micro > div > p').map((_, item) => $(item).text()).get()];
+ const comingSoon = badgesNearTitle.some(badge => /^(?:coming|opening)\s+soon[!.]?$/i.test(badge.trim()));
  return { business, faq, badges, directionsUrl, features, comingSoon, sha256: hash(html) };
 }
 const EASTERN = ['CT','DE','DC','FL','GA','MA','MD','ME','MI','NC','NH','NJ','NY','OH','PA','RI','SC','VA','VT','WV'];
