@@ -6756,13 +6756,15 @@ const rivianLocations = [
     "capabilities": [
       "see-vehicles"
     ],
-    "status": "open",
+    "status": "planned",
     "rivianUrl": "https://rivian.com/spaces/washington-dc",
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/washington-dc",
     "lastVerified": "2026-12-05",
     "verificationStatus": "verified",
-    "notes": [],
+    "notes": [
+      "The official location page lists this location as coming soon."
+    ],
     "hoursExceptions": [],
     "sourceKind": "directory",
     "serviceStatus": null,

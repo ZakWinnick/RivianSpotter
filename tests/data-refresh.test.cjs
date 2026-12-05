@@ -67,6 +67,16 @@ test('a location title badge overrides advance operating schedules',()=>{
  assert.equal(open.serviceStatus,'open');
 });
 
+test('a Space can publish its coming-soon badge in the description after its title hero',()=>{
+ const url='https://rivian.com/spaces/washington-dc';
+ const hero='<section data-ga-section="hero"><div><h1>Washington, DC</h1></div></section>';
+ const badge='<div class="rounded-micro"><div></div><div><p>Coming soon!</p></div></div>';
+ const description='<section data-ga-section="hero-description"><div>'+badge+'<p>Plan a visit.</p></div></section>';
+ assert.equal(api.parseDetail(hero+description,url).comingSoon,true);
+ assert.equal(api.parseDetail(hero+description.replace('hero-description','events'),url).comingSoon,false);
+ assert.equal(api.parseDetail(hero+description.replace('Coming soon!','Service coming soon!'),url).comingSoon,false);
+});
+
 test('Flight payload delimiters inside CSS and escaped text do not truncate service map data',()=>{
  const feature={type:'Feature',properties:{name:'Test service center'},geometry:{type:'Point',coordinates:[-120,40]}};
  const row='4f:'+JSON.stringify({className:'[body:has([data-footer-hidden])]:hidden',note:'Quoted "text" and a backslash \\ before ])',serviceCenterGeoJson:{features:[feature]}})+'\n';
