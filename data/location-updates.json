@@ -2,6 +2,1456 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-05",
+      "entries": [
+        {
+          "id": "cbb44d7c1a2d8bc8012ae6b2bb2263cbcd3ca376f500aa172b6492570e76bf79",
+          "locationId": "235591122702559",
+          "name": "Aberdeen, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Aberdeen",
+          "region": "WA",
+          "url": "/locations/ran-aberdeen-wa-d644d51f0e/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 184 (previously 183)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "93a972cf1e410a29147471f59e25e66f9e52eda7b87be8275637d2ea33208b0c",
+          "locationId": "257368736267938",
+          "name": "Asheville, NC",
+          "type": "Rivian Adventure Network",
+          "city": "Asheville",
+          "region": "NC",
+          "url": "/locations/ran-asheville-nc-ea13540abc/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 195 (previously 194).",
+            "Charging prices: Other EVs: time-of-use pricing changed; the range remains $0.39–0.57/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.57/kWh; Mon-Fri 4:00pm–10:00pm: $0.55/kWh; Mon-Fri 10:00pm–9:00am: $0.39/kWh; Sat-Sun 9:00am–4:00pm: $0.57/kWh; Sat-Sun 4:00pm–10:00pm: $0.55/kWh; Sat-Sun 10:00pm–9:00am: $0.39/kWh",
+            "Charging prices: Rivian vehicles: $0.35–0.48/kWh (previously $0.33–0.48/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.48/kWh; Mon-Fri 4:00pm–10:00pm: $0.47/kWh; Mon-Fri 10:00pm–9:00am: $0.35/kWh; Sat-Sun 9:00am–4:00pm: $0.48/kWh; Sat-Sun 4:00pm–10:00pm: $0.47/kWh; Sat-Sun 10:00pm–9:00am: $0.35/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "69c6df87d62ef1823a312e832b50ec413a15bd197434e09a632c7edd64a45c4b",
+          "locationId": "129335467139810",
+          "name": "Atlanta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Atlanta",
+          "region": "GA",
+          "url": "/locations/ran-atlanta-ga-75a1428420/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 182 (previously 183)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "feb404405b92ffde85e18bff700f8c0a564fe17daef663124677a8fbe932c88c",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 200 (previously 201)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "c53ed9c10e0cefd7f340043262638533bc8a9fe077d23f251c0fb86c431870b0",
+          "locationId": "95288923178880",
+          "name": "Baton Rouge, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Baton Rouge",
+          "region": "LA",
+          "url": "/locations/ran-baton-rouge-la-56aa2e5b85/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 198 (previously 199).",
+            "Charging prices: Other EVs: $0.47–0.57/kWh (previously $0.45–0.57/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.57/kWh; Mon-Fri 4:00pm–10:00pm: $0.55/kWh; Mon-Fri 10:00pm–9:00am: $0.47/kWh; Sat-Sun 9:00am–4:00pm: $0.57/kWh; Sat-Sun 4:00pm–10:00pm: $0.55/kWh; Sat-Sun 10:00pm–9:00am: $0.47/kWh",
+            "Charging prices: Rivian vehicles: $0.37–0.47/kWh (previously $0.35–0.47/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.47/kWh; Mon-Fri 4:00pm–10:00pm: $0.45/kWh; Mon-Fri 10:00pm–9:00am: $0.37/kWh; Sat-Sun 9:00am–4:00pm: $0.47/kWh; Sat-Sun 4:00pm–10:00pm: $0.45/kWh; Sat-Sun 10:00pm–9:00am: $0.37/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "8b8d0c6e42a0382f0bc6b95409bfd0b9a84ebaeb5fba0f72f237f9dc2bf9b7c3",
+          "locationId": "214591878194517",
+          "name": "Bow, NH",
+          "type": "Rivian Adventure Network",
+          "city": "Bow",
+          "region": "NH",
+          "url": "/locations/ran-bow-nh-c32b909ca3/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 189 (previously 188)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "f43c2f78543a4663ecb850e807fc105952d9e35590791ec9618a1efb19a6c87e",
+          "locationId": "231354624041867",
+          "name": "Bozeman, MT",
+          "type": "Rivian Adventure Network",
+          "city": "Bozeman",
+          "region": "MT",
+          "url": "/locations/ran-bozeman-mt-d26a721fa1/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 172 (previously 173)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "0c8c70a196fddfa890567c454caf24215928edf879a0288060cb280236d91237",
+          "locationId": "89472769338862",
+          "name": "Brattleboro, VT",
+          "type": "Rivian Adventure Network",
+          "city": "Brattleboro",
+          "region": "VT",
+          "url": "/locations/ran-brattleboro-vt-51600092eb/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 189 (previously 190)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "deb20bf9935aaaa48c34c1ea5d328ae5e9a65888046b9a68a85f7cd358d2abf7",
+          "locationId": "204993087758700",
+          "name": "Brewer, ME",
+          "type": "Rivian Adventure Network",
+          "city": "Brewer",
+          "region": "ME",
+          "url": "/locations/ran-brewer-me-ba70ac1e1f/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 179 (previously 180)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "a9ceb64e4321fdb35a9622dafaefdf7451799bc1020655f87a2cf8670c7edd61",
+          "locationId": "212859002834548",
+          "name": "Broomfield, CO",
+          "type": "Rivian Adventure Network",
+          "city": "Broomfield",
+          "region": "CO",
+          "url": "/locations/ran-broomfield-co-c19819310c/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 169 (previously 170)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "5c3e154c766968fcee443d45e6b9d46f7dde218165a3a35e8c2903816f768312",
+          "locationId": "215330668966219",
+          "name": "Burley, ID",
+          "type": "Rivian Adventure Network",
+          "city": "Burley",
+          "region": "ID",
+          "url": "/locations/ran-burley-id-c3d793f92f/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 203 (previously 204)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "63afbde9f24e0377e91d3c58fb499c1e33fe474a1a1326e4cbde6a83a9ad66e6",
+          "locationId": "268040868869126",
+          "name": "Buttonwillow, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Buttonwillow",
+          "region": "CA",
+          "url": "/locations/ran-buttonwillow-ca-f3c820b6f1/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 183 (previously 185)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "6d8384d5c62d48d9cd5a3340a4dea9d7dc2f823a032c5735cdeaddda3e1642c5",
+          "locationId": "279344763752190",
+          "name": "Centennial, CO",
+          "type": "Rivian Adventure Network",
+          "city": "Englewood",
+          "region": "CO",
+          "url": "/locations/ran-centennial-co-fe10055a8c/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 173 (previously 174)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "2f6b11af046d016825cebebfea3fdbc7c627b490e69536274b6275d236b96621",
+          "locationId": "110824558252997",
+          "name": "Charlotte, NC",
+          "type": "Rivian Adventure Network",
+          "city": "Charlotte",
+          "region": "NC",
+          "url": "/locations/ran-charlotte-nc-64cb5a5e11/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 191 (previously 190)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "efa4b634c9b8f38a536a46673e5f52046b71545256d4b772b0dcfc03cf7f4cce",
+          "locationId": "84695766045675",
+          "name": "Cheyenne, WY",
+          "type": "Rivian Adventure Network",
+          "city": "Cheyenne",
+          "region": "WY",
+          "url": "/locations/ran-cheyenne-wy-4d07c4fd51/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 190 (previously 188)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "40cbed23577748d0a5ca7dcbc52198219c01777fd1abfd38be9251f9b4d5d9c5",
+          "locationId": "93852176692327",
+          "name": "Chipley, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Chipley",
+          "region": "FL",
+          "url": "/locations/ran-chipley-fl-555ba997f2/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 203 (previously 204)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "00f3844992386380377391cb34426b677f430dbf7408ec42084c2a9b2115d207",
+          "locationId": "77610361945526",
+          "name": "Cisco, TX",
+          "type": "Rivian Adventure Network",
+          "city": "Cisco",
+          "region": "TX",
+          "url": "/locations/ran-cisco-tx-469611febb/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 198 (previously 199)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "69149fcaefe4583dd7941ef1892e1d43f53897d38e299772673b537c46e90dc8",
+          "locationId": "139998102922368",
+          "name": "Clare, MI",
+          "type": "Rivian Adventure Network",
+          "city": "Clare",
+          "region": "MI",
+          "url": "/locations/ran-clare-mi-7f53d92262/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 189 (previously 190)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "456c3ce5b487671d4bc583bb77c590d83dddf748575427f6c8ecb96ee37c1ba4",
+          "locationId": "41537236444516",
+          "name": "Coos Bay, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Coos Bay",
+          "region": "OR",
+          "url": "/locations/ran-coos-bay-or-25c72429e3/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 189 (previously 188)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "def415e0ab585f62d572185d80cb636c46443d4da5bf9552ad157a8148ce020e",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 10 (previously 8)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "666955467d59e5b36a29afa374b66a1864d123dfd4ebfdf0bc47973a5807454e",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 3 (previously 4)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "6fb1328aafd978bc6b3a56bdd98bcce7196adb7ddd5f173180ba0c2d351283ca",
+          "locationId": "136744945757526",
+          "name": "Crescent, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Crescent",
+          "region": "OR",
+          "url": "/locations/ran-crescent-or-7c5e69db6b/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 195 (previously 194)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "bea75a04520ca837afdb904d243906d65ee9f278eeb672a6dec3c8b3b7565446",
+          "locationId": "142762870371269",
+          "name": "Dallas, TX",
+          "type": "Rivian Adventure Network",
+          "city": "Dallas",
+          "region": "TX",
+          "url": "/locations/ran-dallas-tx-81d7921db1/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 190 (previously 191)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "e0335c1c0e80ed9bc10ba7c27a3d4421afbaf5de55ce6e3888426f31fc955c62",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 198 (previously 197)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "628f6c09c99489afb02ec618dc743bf24c336f8cbe5980ddbb901120a4a6b6e3",
+          "locationId": "200742139635433",
+          "name": "Durango, CO",
+          "type": "Rivian Adventure Network",
+          "city": "Durango",
+          "region": "CO",
+          "url": "/locations/ran-durango-co-b692ebdd64/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 163 (previously 164)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "c82278e131a52886d4b8405860a311754c94bea59b4e902c6d9a80bcaa9851ed",
+          "locationId": "165",
+          "name": "Eagan, MN - Service + Demo Center",
+          "type": "Demo Center",
+          "city": "Eagan",
+          "region": "MN",
+          "url": "/locations/eagan-service-demo-center/",
+          "kind": "now-active",
+          "lines": [
+            "Previously marked coming soon; the location is now listed as open.",
+            "Services: Added Service appointments; no longer lists Service coming soon.",
+            "Visit options: Added Service.",
+            "Location status: Open (previously Coming soon).",
+            "Service status: Open (previously Coming soon)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "a4a926a1d016f349018c20cc64d7ee260ab3838bf035309132cdc294357cc442",
+          "locationId": "145276773753703",
+          "name": "East Greenwich, RI",
+          "type": "Rivian Adventure Network",
+          "city": "East Greenwich",
+          "region": "RI",
+          "url": "/locations/ran-east-greenwich-ri-8420e26f21/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 188 (previously 187)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "c8e340c49f6a2f679289dc4d4b2dc7344d691b49c6cfcce5f29470e10e983b71",
+          "locationId": "131",
+          "name": "Edina, MN",
+          "type": "Space",
+          "city": "Edina",
+          "region": "MN",
+          "url": "/locations/minneapolis/",
+          "kind": "changed",
+          "lines": [
+            "Address: 3601 Galleria (previously 1 W 69th Street Suite 3601)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "257c92470016c92f3269cedda203eacf1613ff5f0c920d41e056de7b09604497",
+          "locationId": "228805268606232",
+          "name": "Erie, PA",
+          "type": "Rivian Adventure Network",
+          "city": "Erie",
+          "region": "PA",
+          "url": "/locations/ran-erie-pa-d018e0b2ca/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 181 (previously 180)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "1bee0184d78478dadc6d891a3fc417ed106d700b2fb6925380b6ca4d6037d087",
+          "locationId": "250854254819132",
+          "name": "Firebaugh, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Firebaugh",
+          "region": "CA",
+          "url": "/locations/ran-firebaugh-ca-e4268eb074/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 197 (previously 198)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "e0885cf9d0df6c42897411995189a4f14eabc457fb23b5eb7edd553b9b8e9c38",
+          "locationId": "162077279640688",
+          "name": "Flagler, CO",
+          "type": "Rivian Adventure Network",
+          "city": "Flagler",
+          "region": "CO",
+          "url": "/locations/ran-flagler-co-93688e9e9a/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 204 (previously 203)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d3cceefb0a711b25e1de45ed828f084bd7b40f5c28e29b07aa3fec5ac56d5337",
+          "locationId": "138138533074609",
+          "name": "Fortuna, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Fortuna",
+          "region": "CA",
+          "url": "/locations/ran-fortuna-ca-7da2e22254/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 193 (previously 194)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "8ae68c5e4e2ae65e20263ff55dfb0497fdc8995d78772f63c90c7d1be638f973",
+          "locationId": "61449316742323",
+          "name": "Fredericksburg, VA",
+          "type": "Rivian Adventure Network",
+          "city": "Fredericksburg",
+          "region": "VA",
+          "url": "/locations/ran-fredericksburg-va-37e348a2f2/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 200 (previously 199)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "b4fac62759b1bbd4dbad614830569172161106dc066adf952430a662586b6dd1",
+          "locationId": "126449562009907",
+          "name": "Freeport, ME",
+          "type": "Rivian Adventure Network",
+          "city": "Freeport",
+          "region": "ME",
+          "url": "/locations/ran-freeport-me-7301552a7e/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 178 (previously 179)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "7c1bb2fe616c1d144f62bec56768fda7ee3979b5f3ce8ba182c6b581a908854b",
+          "locationId": "22233721676895",
+          "name": "Fresno, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Fresno",
+          "region": "CA",
+          "url": "/locations/ran-fresno-ca-1438b105e2/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 193 (previously 192)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "ba72698733ab01c68cbdc175cde1e0cea6239c29fe15155d69c3b1d964e9459f",
+          "locationId": "50783239063680",
+          "name": "Grand Junction, CO",
+          "type": "Rivian Adventure Network",
+          "city": "Grand Junction",
+          "region": "CO",
+          "url": "/locations/ran-grand-junction-co-2e2fe4dd86/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 194 (previously 195)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "1a85f4d1da78efcd4df95496ebe239405ed51d9989b11270094a838476d70550",
+          "locationId": "80127509954447",
+          "name": "Granger, IN",
+          "type": "Rivian Adventure Network",
+          "city": "Granger",
+          "region": "IN",
+          "url": "/locations/ran-granger-in-48e023b53d/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 178 (previously 176)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "998f07e98e03c5a16e41b1d25d520522f2a300f3f50286f9217eeb0c1cbc0cb3",
+          "locationId": "65893990238647",
+          "name": "Grayling, MI",
+          "type": "Rivian Adventure Network",
+          "city": "Grayling",
+          "region": "MI",
+          "url": "/locations/ran-grayling-mi-3bee23d247/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 189 (previously 190)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "f0f34b9e277002b0dbbe4d69fa8a69d9baf72faf48c448b9155a2ff5647188b7",
+          "locationId": "183583970664712",
+          "name": "Greenville, SC",
+          "type": "Rivian Adventure Network",
+          "city": "Greenville",
+          "region": "SC",
+          "url": "/locations/ran-greenville-sc-a6f7f94c5e/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 196 (previously 197)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "2ccaa9122fa8fc4d1134e58c4f1174c442f5b706120ac0eb8b06ed02387d5f97",
+          "locationId": "228259124219856",
+          "name": "Hagerstown, MD",
+          "type": "Rivian Adventure Network",
+          "city": "Hagerstown",
+          "region": "MD",
+          "url": "/locations/ran-hagerstown-md-cf99b7f4cd/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 184 (previously 183)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "854499e4191f13657cfb6c5376efacb81cacda33e696cedbd26d905623d0f642",
+          "locationId": "137700098066321",
+          "name": "Hailey, ID",
+          "type": "Rivian Adventure Network",
+          "city": "Hailey",
+          "region": "ID",
+          "url": "/locations/ran-hailey-id-7d3ccd5f05/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 173 (previously 171)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "5a3dc0a83a671e5513ebd4835299d3d472bc7480782799fe0c599fdbb7b9d3f8",
+          "locationId": "178080276260207",
+          "name": "Happy Valley, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Happy Valley",
+          "region": "OR",
+          "url": "/locations/ran-happy-valley-or-a1f68b8c63/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 179 (previously 180)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "4da3aae72f49ae331750f91f8a2de2423438204b2e5f63f14a8f84cdc410e80f",
+          "locationId": "125863313125091",
+          "name": "Hays, KS",
+          "type": "Rivian Adventure Network",
+          "city": "Hays",
+          "region": "KS",
+          "url": "/locations/ran-hays-ks-7278d6026c/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 201 (previously 200)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "54a147ee3d817bd80e2bfad6b96db121350bad2d9e4a20712f3e13ec785bd394",
+          "locationId": "226698157416751",
+          "name": "Holbrook, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Holbrook",
+          "region": "AZ",
+          "url": "/locations/ran-holbrook-az-ce2e47159e/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 192 (previously 193)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "62fa6fdba6e61b6297b3ccc60b6fac5eb9f35d43853dae3fce64a7593c7b051f",
+          "locationId": "19411687677695",
+          "name": "Holyoke, MA",
+          "type": "Rivian Adventure Network",
+          "city": "Holyoke",
+          "region": "MA",
+          "url": "/locations/ran-holyoke-ma-11a7a2b05c/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 189 (previously 188)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "1620975c5edaf277c2f23edbfa46226a829daf3401079bdc868d344fb706c112",
+          "locationId": "169045817157391",
+          "name": "Inyokern, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Inyokern",
+          "region": "CA",
+          "url": "/locations/ran-inyokern-ca-99bf0bd2a4/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 191 (previously 192)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "89dbfa64f88f8902bff4e12444a661738601d669f8737a98458ab829fb5435eb",
+          "locationId": "36004817709429",
+          "name": "Jackson, WY",
+          "type": "Rivian Adventure Network",
+          "city": "Jackson",
+          "region": "WY",
+          "url": "/locations/ran-coming-soon-wy-jackson-20bf064f67/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 177 (previously 178)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "1e29d5f68c12be07240e2730e906f85f10734ecb6794f9f6d11764c4280d1955",
+          "locationId": "151656054371743",
+          "name": "Jacumba, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Jacumba Hot Springs",
+          "region": "CA",
+          "url": "/locations/ran-jacumba-ca-89ee2d3073/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 202 (previously 201)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d5a2dd347488a53fef3648a290ca5582de917ed33cd62324bca52e5a72f3ad11",
+          "locationId": "82791612080483",
+          "name": "Joshua Tree, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Joshua Tree",
+          "region": "CA",
+          "url": "/locations/ran-joshua-tree-ca-4b4c6c919f/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 178 (previously 179)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "0a5ed9886ca67738557f13443f76cb130d9efc0f7d208bf165dc3fd0d74acab5",
+          "locationId": "98914932127690",
+          "name": "Kingman, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Kingman",
+          "region": "AZ",
+          "url": "/locations/ran-kingman-az-59f66d5535/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 176 (previously 174)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "4227ec75fd255b15a7f9eaa779aa4011efad00b5ab65f5f0196db004981e4fcc",
+          "locationId": "244246443878970",
+          "name": "Klamath Falls, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Klamath Falls",
+          "region": "OR",
+          "url": "/locations/ran-klamath-falls-or-de240e7727/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 197 (previously 195)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "0443fdcc80537ebdb19693269ee5d284dacd7187eb3bfbb80a68f06ab477ce9e",
+          "locationId": "77645970849984",
+          "name": "Lake Charles, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Lake Charles",
+          "region": "LA",
+          "url": "/locations/ran-lake-charles-la-469e5c737e/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 203 (previously 205)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "ba681f89687ec2209ed62b1ae9d24c5fc73c2441af20f1695acf661e3f41f4d2",
+          "locationId": "171922907469954",
+          "name": "Lansing, MI",
+          "type": "Rivian Adventure Network",
+          "city": "Lansing",
+          "region": "MI",
+          "url": "/locations/ran-lansing-mi-9c5cebc4d6/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "86691b716a39dc7a1e75ffc768f74a61023e289ca5d8e1086e34c479394491b3",
+          "locationId": "22283758886660",
+          "name": "Lee Vining, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Lee Vining",
+          "region": "CA",
+          "url": "/locations/ran-lee-vining-ca-144457791c/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 183 (previously 180)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "00f281586670062b97631987e1c542caeee956c3c93d1ac39f1a659e1fce5840",
+          "locationId": "218799063731520",
+          "name": "Lincoln City, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Lincoln City",
+          "region": "OR",
+          "url": "/locations/ran-lincoln-city-or-c6ff20694b/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 174 (previously 172)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "212a93cbf428de11581f38bfd57d3da3b586b7e33be915d68712026ab57a394f",
+          "locationId": "23563085393340",
+          "name": "Mackinaw City, MI",
+          "type": "Rivian Adventure Network",
+          "city": "Mackinaw City",
+          "region": "MI",
+          "url": "/locations/ran-mackinaw-city-mi-156e35466b/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 197 (previously 195)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "5fc391b74cb19ceb3c894d3f9f6ec0812e50e134137465d0d86fe6ec815523cb",
+          "locationId": "233199267194620",
+          "name": "Madras, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Madras",
+          "region": "OR",
+          "url": "/locations/ran-madras-or-d417ef6c64/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 192 (previously 194)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "30fee54c6f87050f9c687c06ad2228cca3113de8d1ae59f8e9947f29a6d366f5",
+          "locationId": "31762405664723",
+          "name": "Mammoth Lakes, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Mammoth Lakes",
+          "region": "CA",
+          "url": "/locations/ran-mammoth-lakes-ca-1ce342d8e5/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 155 (previously 154)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "f02218b2b498654ec08fe7ee99086b1e285adb8eb0e84d2a7bba9bd0acd08063",
+          "locationId": "178905660535678",
+          "name": "Manchester, CT",
+          "type": "Rivian Adventure Network",
+          "city": "Manchester",
+          "region": "CT",
+          "url": "/locations/ran-permit-ct-manchester-a2b6b848f1/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 191 (previously 190)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d76254ec1394516dbf4e874becf47aa779f9bffe8021d8a448fd9e3e285385ff",
+          "locationId": "66760459609391",
+          "name": "Maple Grove, MN",
+          "type": "Rivian Adventure Network",
+          "city": "Maple Grove",
+          "region": "MN",
+          "url": "/locations/ran-maple-grove-mn-3cb7e16ba2/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 183 (previously 182)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "95ca65b779ec0a5e114df3b800022c76395ce6e01060adfb8acc2f3266f3ed09",
+          "locationId": "230393513006492",
+          "name": "Marysville, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Marysville",
+          "region": "WA",
+          "url": "/locations/ran-permit-wa-marysville-d18aab7113/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 193 (previously 194)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "9a7b59d7cc47a407a9e08cf7af3b51df7fa6456c0c46395603762ba75d12d263",
+          "locationId": "128379472982154",
+          "name": "Maumee, OH",
+          "type": "Rivian Adventure Network",
+          "city": "Maumee",
+          "region": "OH",
+          "url": "/locations/ran-maumee-oh-74c2acd2ee/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 178 (previously 179)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "632ac7f7cd3f07dbfc84896ebb964056b2c050b477f22678705a4206abf9ac82",
+          "locationId": "21487137388149",
+          "name": "Monticello, UT",
+          "type": "Rivian Adventure Network",
+          "city": "Monticello",
+          "region": "UT",
+          "url": "/locations/ran-monticello-ut-138add21b4/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 201 (previously 200)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "7d47b39ea1dac6bb931bd75eee34bc634cd11addba666a3fc71b3c83966e7994",
+          "locationId": "153455229831021",
+          "name": "Montrose, CO",
+          "type": "Rivian Adventure Network",
+          "city": "Montrose",
+          "region": "CO",
+          "url": "/locations/ran-montrose-co-8b91146745/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 178 (previously 176)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "65e78abc07f0d571214a0279eac123ba031f48a84f14301efe11feb32099f419",
+          "locationId": "250913514883211",
+          "name": "Moosic, PA",
+          "type": "Rivian Adventure Network",
+          "city": "Moosic",
+          "region": "PA",
+          "url": "/locations/ran-moosic-pa-e4345add46/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 198 (previously 199)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "404b3a86586c8263a9a4a1fd494660160843e1cc8307323bd131c6dc81106aeb",
+          "locationId": "174705885347076",
+          "name": "Mount Laurel, NJ",
+          "type": "Rivian Adventure Network",
+          "city": "Mt Laurel Township",
+          "region": "NJ",
+          "url": "/locations/ran-mount-laurel-nj-9ee4e22d3a/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 196 (previously 195)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "3bbaed693afcdcc0b6bb2cdf5bb302a5050c1fd95f35d430ca3cb00d76ccbde3",
+          "locationId": "38639720785519",
+          "name": "Newark, DE",
+          "type": "Rivian Adventure Network",
+          "city": "Newark",
+          "region": "DE",
+          "url": "/locations/ran-newark-de-232482c5a4/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 185 (previously 186)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "21017f374df735cebff90d46423922110597508c5ffab7fcdb8ab712a1384d56",
+          "locationId": "166744023368471",
+          "name": "Norfolk, VA",
+          "type": "Rivian Adventure Network",
+          "city": "Norfolk",
+          "region": "VA",
+          "url": "/locations/ran-norfolk-va-97a71e38c0/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 196 (previously 197)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "f57a7d87f909238333c40944774add8d4af39ca2e62185c266ee8f116bf97119",
+          "locationId": "92271036139181",
+          "name": "Normal, IL",
+          "type": "Rivian Adventure Network",
+          "city": "Normal",
+          "region": "IL",
+          "url": "/locations/ran-normal-il-53eb8645c4/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 180 (previously 179)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "c32743191975b04c4cb2f622618af142aa7025221eabac6065299597756cebb2",
+          "locationId": "213327395451684",
+          "name": "Oklahoma City, OK",
+          "type": "Rivian Adventure Network",
+          "city": "Oklahoma City",
+          "region": "OK",
+          "url": "/locations/ran-oklahoma-city-ok-c205279130/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 186 (previously 188)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "83ea60410359a472ed7e7f5d8d7883b57d14c29d050b9ea2d34096a19408fcf8",
+          "locationId": "171674885969233",
+          "name": "Page, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Page",
+          "region": "AZ",
+          "url": "/locations/ran-coming-soon-az-page-9c232c8913/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 192 (previously 190)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "b90f1ee0f4ae1a8bfd0d57a2bad25a96b02ef8c60bf3e7a0246a9d7f99b4baf3",
+          "locationId": "10013892171193",
+          "name": "Park City, UT",
+          "type": "Rivian Adventure Network",
+          "city": "Park City",
+          "region": "UT",
+          "url": "/locations/ran-park-city-ut-091b8a6d13/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 165 (previously 164)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "87de15365d6612d49453bfe59c3353528d60a8f414c85b35ee65bf092ccc5586",
+          "locationId": "81221597953092",
+          "name": "Pooler, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Pooler",
+          "region": "GA",
+          "url": "/locations/ran-pooler-ga-49dee06f3a/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 196 (previously 197)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "050a1f7df9b6bb895df20d11ad24618809a125985456a6ae5a9102cb864866f0",
+          "locationId": "96922781711411",
+          "name": "Price, UT",
+          "type": "Rivian Adventure Network",
+          "city": "Price",
+          "region": "UT",
+          "url": "/locations/ran-price-ut-582697ea39/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 198 (previously 196)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "c5724ddbe624b4ed0e603e00c1cb03f541b3eae2d170354765bd0a8567c27f72",
+          "locationId": "166229043927307",
+          "name": "Quartzsite, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Quartzsite",
+          "region": "AZ",
+          "url": "/locations/ran-quartzsite-az-972f370e16/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 190 (previously 191)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "cfc2a210b38a3d48ba39999004c86c36393ff18017b30c9c25d0ff46e905d001",
+          "locationId": "53232422430611",
+          "name": "Queensbury, NY",
+          "type": "Rivian Adventure Network",
+          "city": "Queensbury",
+          "region": "NY",
+          "url": "/locations/ran-queensbury-ny-306a2391e5/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 192 (previously 191)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "f0135a50084e09afb7f8f2d6a1bdee502b2551e4f3e81c4e113e00805ec1ab30",
+          "locationId": "11418482790177",
+          "name": "Ritzville, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Ritzville",
+          "region": "WA",
+          "url": "/locations/ran-ritzville-wa-0a62928d0c/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 200 (previously 201)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "37559578614ee0efdb78c43f0f67478268d1ffd5c87922f337b6e097b7a93c09",
+          "locationId": "229446042890445",
+          "name": "Roanoke, VA",
+          "type": "Rivian Adventure Network",
+          "city": "Roanoke",
+          "region": "VA",
+          "url": "/locations/ran-roanoke-va-d0ae11d26e/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 184 (previously 186)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "c85d80c21039e8d7a2aa716089f02d98f049987c86fb5eaa1f490c62d9e1cc3f",
+          "locationId": "219786332766711",
+          "name": "Rocklin, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Rocklin",
+          "region": "CA",
+          "url": "/locations/ran-rocklin-ca-c7e4fe3b3f/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 179 (previously 178)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "5b1354005909fae0d8ddf9e9c85870750f9b60b63dc0a54c06837b64e8dcd1f2",
+          "locationId": "93878610043074",
+          "name": "Roseburg, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Roseburg",
+          "region": "OR",
+          "url": "/locations/ran-roseburg-or-5561d124de/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 196 (previously 195)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "7041634c20d4a8f848557aae1a4cac03adcc581e8da0fb81e151529654f8ea6c",
+          "locationId": "272515155339162",
+          "name": "Sacramento, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Sacramento",
+          "region": "CA",
+          "url": "/locations/ran-sacramento-ca-f7d9e0f865/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 182 (previously 183)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "b90e94a4671308ff31bd388933d614530c48005046cda614dc090f6991f620cf",
+          "locationId": "178870021911385",
+          "name": "Saginaw, MI",
+          "type": "Rivian Adventure Network",
+          "city": "Saginaw",
+          "region": "MI",
+          "url": "/locations/ran-saginaw-mi-a2ae6c0eb1/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 188 (previously 186)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "13d2299ae2d16ced3f84cd807c723a0dabdef4f71173d7a7aedabba44217828e",
+          "locationId": "212798187575528",
+          "name": "San Antonio, TX",
+          "type": "Rivian Adventure Network",
+          "city": "San Antonio",
+          "region": "TX",
+          "url": "/locations/ran-san-antonio-tx-c189f051d6/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 183 (previously 185)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "db2cb15d2344b155c2029189a938b1e416eb7809521c22eb2d805ea15b7b8107",
+          "locationId": "55601172076096",
+          "name": "Sedona, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Sedona",
+          "region": "AZ",
+          "url": "/locations/ran-sedona-az-3291a80d14/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 182 (previously 180)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "58f97dc8d95efb0839f17c711eb6379a8d028e35073ce4466b9b1a5f401007e1",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 202 (previously 200)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "ea2d695e77d3a91194e31d751987936cf413ab4d82f6fb2e0deeb954911aa432",
+          "locationId": "51689744291378",
+          "name": "Southampton, NY",
+          "type": "Rivian Adventure Network",
+          "city": "Southampton",
+          "region": "NY",
+          "url": "/locations/ran-southampton-ny-2f02f4c993/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 160 (previously 158)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "03031c24825d8c9c81adecfa41bb7086cd970967c90378a928507b44e79e035b",
+          "locationId": "112674191113591",
+          "name": "Spokane, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Spokane Valley",
+          "region": "WA",
+          "url": "/locations/ran-spokane-wa-667a0113bb/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 186 (previously 184)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "eb8c9d6e27869271d727feffcb103f73f697df56a95de7d5fdea8103ed892934",
+          "locationId": "119830985676850",
+          "name": "Springfield, IL",
+          "type": "Rivian Adventure Network",
+          "city": "Springfield",
+          "region": "IL",
+          "url": "/locations/ran-springfield-il-6cfc534655/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 184 (previously 183)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "ae82efe19ce869912dc3658ce7648d92ec3853fba11bebcf9e674f222ab7ad0b",
+          "locationId": "36150349692396",
+          "name": "Strongsville, OH",
+          "type": "Rivian Adventure Network",
+          "city": "Strongsville",
+          "region": "OH",
+          "url": "/locations/ran-strongsville-oh-20e0e8b13b/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 179 (previously 178)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "070feab0390e6c1d0e78a5c50c07aa080e727e8d89cc2ab3f280b4da0da4ac7d",
+          "locationId": "196931123633120",
+          "name": "The Dalles, OR",
+          "type": "Rivian Adventure Network",
+          "city": "The Dalles",
+          "region": "OR",
+          "url": "/locations/ran-the-dalles-or-b31b999c19/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 188 (previously 189)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "9f2345ebbf308b8465f634ec2981c4c94d7ad8420d85e35d8c9595ed55b7d55b",
+          "locationId": "48547681086758",
+          "name": "Tigard, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Tigard",
+          "region": "OR",
+          "url": "/locations/ran-tigard-or-2c276339ea/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 178 (previously 177)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "642a11983f0cf9f2662e5036d8c93e44a85904932167939177c763bb33faad9c",
+          "locationId": "267691712384647",
+          "name": "Traverse City, MI",
+          "type": "Rivian Adventure Network",
+          "city": "Traverse City",
+          "region": "MI",
+          "url": "/locations/ran-traverse-city-mi-f376d55dcc/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 168 (previously 171)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "bb5782e77deff242df8adaa11e6845eeffd657f0b4293912333037ffaf5049e2",
+          "locationId": "244372480160287",
+          "name": "Troy, MI",
+          "type": "Rivian Adventure Network",
+          "city": "Troy",
+          "region": "MI",
+          "url": "/locations/ran-troy-mi-de4166d02f/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 156 (previously 158)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "28cc0a25b945023768403c8fd6deedf525bc9ddfa8fd49962882b4b3d7050ac5",
+          "locationId": "144744178376577",
+          "name": "Tumalo, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Bend",
+          "region": "OR",
+          "url": "/locations/ran-tumalo-or-83a4e1469d/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 180 (previously 182)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "682d1169db98d230afded559e100369213effb865aaebab329433257af82a9a1",
+          "locationId": "31506990674112",
+          "name": "Tysons, VA",
+          "type": "Rivian Adventure Network",
+          "city": "Tysons",
+          "region": "VA",
+          "url": "/locations/ran-tysons-va-1ca7caed6e/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "188172bba069b8eaae39b9b90a9b0c14d637c5bbf668377562c8ca4dc06440eb",
+          "locationId": "75072932440176",
+          "name": "Ukiah, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Ukiah",
+          "region": "CA",
+          "url": "/locations/ran-ukiah-ca-4447476926/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 189 (previously 188)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "9e794fd3e8d1ebbbc6c9afefa42453714ce9617310666cfcaecb75d24f1555e3",
+          "locationId": "141",
+          "name": "Ventura, CA - Service + Demo Center",
+          "type": "Demo Center",
+          "city": "Ventura",
+          "region": "CA",
+          "url": "/locations/ventura-service-demo-center/",
+          "kind": "changed",
+          "lines": [
+            "Phone: (805) 491-9125 — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "9f207ceb40892d567fd95b98af0dc866407034f60bc20b41600f91baaf63e935",
+          "locationId": "268614210224558",
+          "name": "Walker, MI",
+          "type": "Rivian Adventure Network",
+          "city": "Walker",
+          "region": "MI",
+          "url": "/locations/ran-walker-mi-f44d9e85bf/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 190 (previously 191)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "6f7de8a439ea8397889ed21b660bc4bd74c01a8e65d66f014b7a6af162754181",
+          "locationId": "167",
+          "name": "Washington, DC",
+          "type": "Space",
+          "city": "Washington",
+          "region": "DC",
+          "url": "/locations/washington-dc/",
+          "kind": "added",
+          "lines": [
+            "1100 New York Ave NW",
+            "Visiting hours: Mon–Sat: 10am–8pm Sun: 11am–7pm"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "06c1865c336e213555c2bc20ffed17467feab25ad9efa0430a8b1fe44eb9df99",
+          "locationId": "176235202974085",
+          "name": "Waynesboro, VA",
+          "type": "Rivian Adventure Network",
+          "city": "Waynesboro",
+          "region": "VA",
+          "url": "/locations/ran-waynesboro-va-a048f49c4f/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 196 (previously 195)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "0c00b221046b88fd8a9dac684a0ea06df01a79d4d60e0879085581ae0d92ef6b",
+          "locationId": "79115396918013",
+          "name": "West Hartford, CT",
+          "type": "Rivian Adventure Network",
+          "city": "West Hartford",
+          "region": "CT",
+          "url": "/locations/ran-west-hartford-ct-47f47d11e8/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 182 (previously 183).",
+            "Charging prices: Other EVs: $0.57–0.65/kWh (previously $0.55–0.65/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.65/kWh; Mon-Fri 4:00pm–10:00pm: $0.63/kWh; Mon-Fri 10:00pm–9:00am: $0.57/kWh; Sat-Sun 9:00am–4:00pm: $0.65/kWh; Sat-Sun 4:00pm–10:00pm: $0.63/kWh; Sat-Sun 10:00pm–9:00am: $0.57/kWh",
+            "Charging prices: Rivian vehicles: $0.49–0.59/kWh (previously $0.47–0.59/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.59/kWh; Mon-Fri 4:00pm–10:00pm: $0.55/kWh; Mon-Fri 10:00pm–9:00am: $0.49/kWh; Sat-Sun 9:00am–4:00pm: $0.59/kWh; Sat-Sun 4:00pm–10:00pm: $0.55/kWh; Sat-Sun 10:00pm–9:00am: $0.49/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "83cdd8c1a782455050f504bf1cb080d54b87a46800c4e9aa2a4e5e6620f67ff8",
+          "locationId": "75388329664253",
+          "name": "Whittier, NC",
+          "type": "Rivian Adventure Network",
+          "city": "Whittier",
+          "region": "NC",
+          "url": "/locations/ran-whittier-nc-4490b68cdc/",
+          "kind": "changed",
+          "lines": [
+            "Average peak power (kW): 173 (previously 170)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-04",
       "entries": [
         {
@@ -52540,11 +53990,11 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "sourceDates": {
-      "places": "2026-12-04",
-      "charging": "2026-12-04",
-      "chargingDetails": "2026-12-04"
+      "places": "2026-12-05",
+      "charging": "2026-12-05",
+      "chargingDetails": "2026-12-05"
     },
     "partialDetails": false
   }
