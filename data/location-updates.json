@@ -2,6 +2,87 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-06",
+      "entries": [
+        {
+          "id": "4089089ea6d4ec37bc1db5105f08f2a8bff52d11c3672f34eec4c0a25a3731b3",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "8eaceda7f491a0608db106265166d7be4dbc3cd608c26b41c39cca90b9a6cf3b",
+          "locationId": "111861218646514",
+          "name": "Belcamp, MD",
+          "type": "Rivian Adventure Network",
+          "city": "Belcamp",
+          "region": "MD",
+          "url": "/locations/ran-belcamp-md-65bcb82457/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.47–0.65/kWh (previously $0.45–0.65/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.65/kWh; Mon-Fri 4:00pm–10:00pm: $0.55/kWh; Mon-Fri 10:00pm–9:00am: $0.47/kWh; Sat-Sun 9:00am–4:00pm: $0.65/kWh; Sat-Sun 4:00pm–10:00pm: $0.55/kWh; Sat-Sun 10:00pm–9:00am: $0.47/kWh",
+            "Charging prices: Rivian vehicles: time-of-use pricing changed; the range remains $0.39–0.55/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.55/kWh; Mon-Fri 4:00pm–10:00pm: $0.49/kWh; Mon-Fri 10:00pm–9:00am: $0.39/kWh; Sat-Sun 9:00am–4:00pm: $0.55/kWh; Sat-Sun 4:00pm–10:00pm: $0.49/kWh; Sat-Sun 10:00pm–9:00am: $0.39/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "fd879bf1a024543445625d623bb73eddc1830dd57056203b5fa490ca87af0343",
+          "locationId": "207532463807553",
+          "name": "Phoenix, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Phoenix",
+          "region": "AZ",
+          "url": "/locations/ran-phoenix-az-bcbfeab99a/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "a321ba3761010ba4b3a9b406cb1e8dec0bafe4728fab9615c1d19cd6533490a0",
+          "locationId": "81221597953092",
+          "name": "Pooler, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Pooler",
+          "region": "GA",
+          "url": "/locations/ran-pooler-ga-49dee06f3a/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.39–0.57/kWh (previously $0.38–0.57/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.57/kWh; Mon-Fri 4:00pm–10:00pm: $0.55/kWh; Mon-Fri 10:00pm–9:00am: $0.39/kWh; Sat-Sun 9:00am–4:00pm: $0.57/kWh; Sat-Sun 4:00pm–10:00pm: $0.55/kWh; Sat-Sun 10:00pm–9:00am: $0.39/kWh",
+            "Charging prices: Rivian vehicles: $0.35–0.49/kWh (previously $0.33–0.49/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.49/kWh; Mon-Fri 4:00pm–10:00pm: $0.47/kWh; Mon-Fri 10:00pm–9:00am: $0.35/kWh; Sat-Sun 9:00am–4:00pm: $0.49/kWh; Sat-Sun 4:00pm–10:00pm: $0.47/kWh; Sat-Sun 10:00pm–9:00am: $0.35/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "a4eb86875210e94d38e62c355e02d662cdd29376408f43cac1115303809a5ef3",
+          "locationId": "31506990674112",
+          "name": "Tysons, VA",
+          "type": "Rivian Adventure Network",
+          "city": "Tysons",
+          "region": "VA",
+          "url": "/locations/ran-tysons-va-1ca7caed6e/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-05",
       "entries": [
         {
@@ -11894,11 +11975,11 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "sourceDates": {
-      "places": "2026-12-05",
-      "charging": "2026-12-05",
-      "chargingDetails": "2026-12-05"
+      "places": "2026-12-06",
+      "charging": "2026-12-06",
+      "chargingDetails": "2026-12-06"
     },
     "partialDetails": false
   }
