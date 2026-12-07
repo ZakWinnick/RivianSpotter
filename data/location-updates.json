@@ -2,6 +2,27 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-07",
+      "entries": [
+        {
+          "id": "e657164dc292b3e46883ff4b32efe7f9a64b7145371e364e55aa1d43dd0e4c0f",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 9 (previously 8).",
+            "Connector types: 9 CCS (previously 8 CCS).",
+            "Charger 3A: CCS, 300 kW — details added."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-06",
       "entries": [
         {
@@ -11975,11 +11996,11 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-06",
+    "date": "2026-12-07",
     "sourceDates": {
-      "places": "2026-12-06",
-      "charging": "2026-12-06",
-      "chargingDetails": "2026-12-06"
+      "places": "2026-12-07",
+      "charging": "2026-12-07",
+      "chargingDetails": "2026-12-07"
     },
     "partialDetails": false
   }
