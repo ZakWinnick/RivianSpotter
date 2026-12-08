@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "sourceUrl": "https://rivian.com/experience/charging#map",
   "tileSource": "https://api.rivianservices.com/map-chargers/tiles/chrg2",
   "coverage": [
@@ -32,13 +32,13 @@
   "pinZoom": 12,
   "tilesScanned": 544,
   "splitTiles": 0,
-  "requests": 895,
+  "requests": 896,
   "comingSoon": {
     "count": 36,
-    "observedAt": "2026-12-07T13:50:31.003Z",
+    "observedAt": "2026-12-08T13:50:44.714Z",
     "sourceUrl": "https://rivian.com/experience/charging#map",
-    "assetUrl": "https://rivian.com/root/_next/static/chunks/3iay-f3rq4pgl.js",
-    "sha256": "eb3d401f822b6fbdb037435c977f4a9748f1cba1dad232fbae3c30f349b32dd3"
+    "assetUrl": "https://rivian.com/root/_next/static/chunks/1ow669jy0zlfx.js",
+    "sha256": "6bed6bb584b474f5f9c563ab4934f81a63a71728779fdf4de834a7fee7a12753"
   },
   "permitSites": {
     "count": 57,
@@ -55,5 +55,5 @@
   },
   "added": [],
   "removed": [],
-  "sha256": "64018d2e71d40867799ffb7c54a36eb7e787d382c3d03017c85d716aedac7d55"
+  "sha256": "b725f9c2c531d583753a01cf159bcea68af215a07046c805256581d8c980175d"
 }
