@@ -1,10 +1,10 @@
 {
   "refreshMode": "daily",
-  "startedAt": "2026-12-08T13:50:44.984Z",
+  "startedAt": "2026-12-09T14:33:28.641Z",
   "sourceUrl": "https://evroamer.com/charging/networks/rivian-adventure-network",
-  "observedAt": "2026-12-08T13:50:45.361Z",
-  "completedAt": "2026-12-08T14:32:54.862Z",
-  "sourceHash": "b3b644d494342a37bc6049f9a72f9a3030c317f37bbc005a937eeefa4862fe88",
+  "observedAt": "2026-12-09T14:33:29.325Z",
+  "completedAt": "2026-12-09T15:15:38.396Z",
+  "sourceHash": "9d541f8b596edc43ee3479929fd4defbf1ca8c7b434b6b567392ca4de0c4c6ba",
   "networkCount": 167,
   "coverage": {
     "officialStationCount": 167,
@@ -32,1341 +32,6 @@
   "nextRequestAfter": null,
   "detailErrors": [],
   "changes": [
-    {
-      "sourceId": "US-RIV-L3863879270565540626",
-      "name": "Waco, TX",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 191,
-      "after": 192,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L3863879270565540626",
-      "name": "Waco, TX",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.23–0.37 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.33 Mon-Fri 11:00am-4:00pm$0.37 Mon-Fri 4:00pm-9:00am$0.23 Sat-Sun 9:00am-11:00am$0.33 Sat-Sun 11:00am-4:00pm$0.37 Sat-Sun 4:00pm-9:00am$0.23",
-        "Other": "$0.29–0.43 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.38 Mon-Fri 11:00am-4:00pm$0.43 Mon-Fri 4:00pm-9:00am$0.29 Sat-Sun 9:00am-11:00am$0.38 Sat-Sun 11:00am-4:00pm$0.43 Sat-Sun 4:00pm-9:00am$0.29",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.25–0.37 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.37 Mon-Fri 4:00pm-10:00pm$0.33 Mon-Fri 10:00pm-9:00am$0.25 Sat-Sun 9:00am-4:00pm$0.37 Sat-Sun 4:00pm-10:00pm$0.33 Sat-Sun 10:00pm-9:00am$0.25",
-        "Other": "$0.29–0.43 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.43 Mon-Fri 4:00pm-10:00pm$0.38 Mon-Fri 10:00pm-9:00am$0.29 Sat-Sun 9:00am-4:00pm$0.43 Sat-Sun 4:00pm-10:00pm$0.38 Sat-Sun 10:00pm-9:00am$0.29",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16335459844764403943",
-      "name": "Valley Stream, NY",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 167,
-      "after": 168,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L12432239427733940105",
-      "name": "Tallahassee, FL",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.35-0.47",
-        "Other EVs": "$0.45-0.55"
-      },
-      "after": {
-        "Rivian": "$0.37-0.47",
-        "Other EVs": "$0.47-0.55"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L12432239427733940105",
-      "name": "Tallahassee, FL",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.35–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.43 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.35 Sat-Sun 9:00am-11:00am$0.43 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.35",
-        "Other": "$0.45–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.45",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.43 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.43 Sat-Sun 10:00pm-9:00am$0.37",
-        "Other": "$0.47–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.47",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L18146895674242985745",
-      "name": "Oklahoma City, OK",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.33-0.49",
-        "Other EVs": "$0.38-0.58"
-      },
-      "after": {
-        "Rivian": "$0.35-0.49",
-        "Other EVs": "$0.39-0.58"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L18146895674242985745",
-      "name": "Oklahoma City, OK",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.33–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.47 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.47 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.38–0.58 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.58 Mon-Fri 4:00pm-9:00am$0.38 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.58 Sat-Sun 4:00pm-9:00am$0.38",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.35–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.47 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.47 Sat-Sun 10:00pm-9:00am$0.35",
-        "Other": "$0.39–0.58 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.58 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.58 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L13314659433195868777",
-      "name": "Green River, UT",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 201,
-      "after": 200,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L7424041354615157638",
-      "name": "Gallup, NM",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 193,
-      "after": 192,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16861839020131326021",
-      "name": "Paramus, NJ",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.47-0.59",
-        "Other EVs": "$0.55-0.65"
-      },
-      "after": {
-        "Rivian": "$0.49-0.59",
-        "Other EVs": "$0.57-0.65"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16861839020131326021",
-      "name": "Paramus, NJ",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.47–0.59 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.59 Mon-Fri 4:00pm-9:00am$0.47 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.59 Sat-Sun 4:00pm-9:00am$0.47",
-        "Other": "$0.55–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.63 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.55 Sat-Sun 9:00am-11:00am$0.63 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.55",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.49–0.59 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.59 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.59 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.49",
-        "Other": "$0.57–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.63 Mon-Fri 10:00pm-9:00am$0.57 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.63 Sat-Sun 10:00pm-9:00am$0.57",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L11216328121520348963",
-      "name": "Tumalo, OR",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.33-0.49",
-        "Other EVs": "$0.39-0.59"
-      },
-      "after": {
-        "Rivian": "$0.35-0.49",
-        "Other EVs": "$0.39-0.59"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L11216328121520348963",
-      "name": "Tumalo, OR",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 177,
-      "after": 175,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L11216328121520348963",
-      "name": "Tumalo, OR",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.33–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.39–0.59 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.59 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.59 Sat-Sun 4:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.35–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.35",
-        "Other": "$0.39–0.59 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.59 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.59 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L4611788751077694388",
-      "name": "Dallas, TX",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.33-0.47",
-        "Other EVs": "$0.39-0.53"
-      },
-      "after": {
-        "Rivian": "$0.35-0.47",
-        "Other EVs": "$0.39-0.53"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L4611788751077694388",
-      "name": "Dallas, TX",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.33–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.39–0.53 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.53 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.53 Sat-Sun 4:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.35–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.35",
-        "Other": "$0.39–0.53 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.53 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.53 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15121183632846050728",
-      "name": "East Greenwich, RI",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.43-0.57",
-        "Other EVs": "$0.48-0.65"
-      },
-      "after": {
-        "Rivian": "$0.45-0.57",
-        "Other EVs": "$0.49-0.65"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15121183632846050728",
-      "name": "East Greenwich, RI",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 187,
-      "after": 188,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15121183632846050728",
-      "name": "East Greenwich, RI",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.43–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.47 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.43 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.43",
-        "Other": "$0.48–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.48 Sat-Sun 9:00am-11:00am$0.65 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.48",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.45–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.47 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.45",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.63 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L18244789126233412697",
-      "name": "Southampton, NY",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 159,
-      "after": 156,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L10624299143766229312",
-      "name": "St. Regis, MT",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.27-0.39",
-        "Other EVs": "$0.35-0.47"
-      },
-      "after": {
-        "Rivian": "$0.29-0.39",
-        "Other EVs": "$0.37-0.47"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L10624299143766229312",
-      "name": "St. Regis, MT",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 197,
-      "after": 196,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L10624299143766229312",
-      "name": "St. Regis, MT",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.27–0.39 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.38 Mon-Fri 11:00am-4:00pm$0.39 Mon-Fri 4:00pm-9:00am$0.27 Sat-Sun 9:00am-11:00am$0.38 Sat-Sun 11:00am-4:00pm$0.39 Sat-Sun 4:00pm-9:00am$0.27",
-        "Other": "$0.35–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.45 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.35 Sat-Sun 9:00am-11:00am$0.45 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.35",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.29–0.39 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.39 Mon-Fri 4:00pm-10:00pm$0.38 Mon-Fri 10:00pm-9:00am$0.29 Sat-Sun 9:00am-4:00pm$0.39 Sat-Sun 4:00pm-10:00pm$0.38 Sat-Sun 10:00pm-9:00am$0.29",
-        "Other": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.37",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L9570774573478610402",
-      "name": "Durango, CO",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.58",
-        "Other EVs": "$0.63"
-      },
-      "after": {
-        "Rivian": "$0.58",
-        "Other EVs": "$0.61"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L9570774573478610402",
-      "name": "Durango, CO",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.58",
-        "Other": "$0.63",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.58",
-        "Other": "$0.61",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15981145294435373717",
-      "name": "Maple Grove, MN",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.33-0.49",
-        "Other EVs": "$0.39-0.57"
-      },
-      "after": {
-        "Rivian": "$0.35-0.49",
-        "Other EVs": "$0.39-0.57"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15981145294435373717",
-      "name": "Maple Grove, MN",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 180,
-      "after": 182,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15981145294435373717",
-      "name": "Maple Grove, MN",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.33–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.35–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.35",
-        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L12972394923134340248",
-      "name": "Norfolk, VA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.35-0.47",
-        "Other EVs": "$0.45-0.57"
-      },
-      "after": {
-        "Rivian": "$0.37-0.47",
-        "Other EVs": "$0.47-0.57"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L12972394923134340248",
-      "name": "Norfolk, VA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.35–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.43 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.35 Sat-Sun 9:00am-11:00am$0.43 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.35",
-        "Other": "$0.45–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.45",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.43 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.43 Sat-Sun 10:00pm-9:00am$0.37",
-        "Other": "$0.47–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.47",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L13702960079394213821",
-      "name": "Tinton Falls, NJ",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.43-0.57",
-        "Other EVs": "$0.49-0.65"
-      },
-      "after": {
-        "Rivian": "$0.45-0.57",
-        "Other EVs": "$0.49-0.65"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L13702960079394213821",
-      "name": "Tinton Falls, NJ",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 181,
-      "after": 182,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L13702960079394213821",
-      "name": "Tinton Falls, NJ",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.43–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.43 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.43",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.49 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.45–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.45",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L758249561344712266",
-      "name": "Tysons, VA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 185,
-      "after": 186,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L758249561344712266",
-      "name": "Tysons, VA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.49 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L8523943087809503789",
-      "name": "Hailey, ID",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 178,
-      "after": 176,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L8523943087809503789",
-      "name": "Hailey, ID",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.29–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.43 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.29 Sat-Sun 9:00am-11:00am$0.43 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.29",
-        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.29–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.43 Mon-Fri 10:00pm-9:00am$0.29 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.43 Sat-Sun 10:00pm-9:00am$0.29",
-        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L9142329312096486527",
-      "name": "Nags Head, NC",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.29-0.39",
-        "Other EVs": "$0.35-0.47"
-      },
-      "after": {
-        "Rivian": "$0.29-0.39",
-        "Other EVs": "$0.37-0.47"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L9142329312096486527",
-      "name": "Nags Head, NC",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 190,
-      "after": 187,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L9142329312096486527",
-      "name": "Nags Head, NC",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.29–0.39 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.37 Mon-Fri 11:00am-4:00pm$0.39 Mon-Fri 4:00pm-9:00am$0.29 Sat-Sun 9:00am-11:00am$0.37 Sat-Sun 11:00am-4:00pm$0.39 Sat-Sun 4:00pm-9:00am$0.29",
-        "Other": "$0.35–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.45 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.35 Sat-Sun 9:00am-11:00am$0.45 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.35",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.29–0.39 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.39 Mon-Fri 4:00pm-10:00pm$0.37 Mon-Fri 10:00pm-9:00am$0.29 Sat-Sun 9:00am-4:00pm$0.39 Sat-Sun 4:00pm-10:00pm$0.37 Sat-Sun 10:00pm-9:00am$0.29",
-        "Other": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.37",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L4273991074800533419",
-      "name": "King of Prussia, PA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 177,
-      "after": 176,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L4273991074800533419",
-      "name": "King of Prussia, PA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.58 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.49 Sat-Sun 9:00am-11:00am$0.58 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.58 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.58 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L8740227313370960063",
-      "name": "Ventura, CA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.47-0.59",
-        "Other EVs": "$0.55-0.65"
-      },
-      "after": {
-        "Rivian": "$0.49-0.59",
-        "Other EVs": "$0.57-0.65"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L8740227313370960063",
-      "name": "Ventura, CA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 194,
-      "after": 193,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L8740227313370960063",
-      "name": "Ventura, CA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.47–0.59 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.59 Mon-Fri 4:00pm-9:00am$0.47 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.59 Sat-Sun 4:00pm-9:00am$0.47",
-        "Other": "$0.55–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.63 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.55 Sat-Sun 9:00am-11:00am$0.63 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.55",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.49–0.59 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.59 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.59 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.49",
-        "Other": "$0.57–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.63 Mon-Fri 10:00pm-9:00am$0.57 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.63 Sat-Sun 10:00pm-9:00am$0.57",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L4075861308012401216",
-      "name": "Pismo Beach, CA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.49 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L6789027387627861019",
-      "name": "Albuquerque, NM",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.35-0.47",
-        "Other EVs": "$0.45-0.55"
-      },
-      "after": {
-        "Rivian": "$0.37-0.47",
-        "Other EVs": "$0.47-0.55"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L6789027387627861019",
-      "name": "Albuquerque, NM",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 186,
-      "after": 187,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L6789027387627861019",
-      "name": "Albuquerque, NM",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.35–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.43 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.35 Sat-Sun 9:00am-11:00am$0.43 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.35",
-        "Other": "$0.45–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.45",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.43 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.43 Sat-Sun 10:00pm-9:00am$0.37",
-        "Other": "$0.47–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.47",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L3537975081978947957",
-      "name": "Springfield, IL",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.39-0.55",
-        "Other EVs": "$0.45-0.63"
-      },
-      "after": {
-        "Rivian": "$0.39-0.55",
-        "Other EVs": "$0.47-0.63"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L3537975081978947957",
-      "name": "Springfield, IL",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.45–0.63 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.59 Mon-Fri 11:00am-4:00pm$0.63 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.59 Sat-Sun 11:00am-4:00pm$0.63 Sat-Sun 4:00pm-9:00am$0.45",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.47–0.63 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.63 Mon-Fri 4:00pm-10:00pm$0.59 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.63 Sat-Sun 4:00pm-10:00pm$0.59 Sat-Sun 10:00pm-9:00am$0.47",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L8243884661803372232",
-      "name": "Placerville, CA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 192,
-      "after": 193,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L8243884661803372232",
-      "name": "Placerville, CA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.49 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L7641288578487901879",
-      "name": "Normal, IL",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.33-0.48",
-        "Other EVs": "$0.39-0.57"
-      },
-      "after": {
-        "Rivian": "$0.35-0.48",
-        "Other EVs": "$0.39-0.57"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L7641288578487901879",
-      "name": "Normal, IL",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 180,
-      "after": 179,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L7641288578487901879",
-      "name": "Normal, IL",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.33–0.48 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.45 Mon-Fri 11:00am-4:00pm$0.48 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.45 Sat-Sun 11:00am-4:00pm$0.48 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.35–0.48 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.48 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.48 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.35",
-        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L17973641159010138748",
-      "name": "Erie, PA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.33-0.48",
-        "Other EVs": "$0.38-0.57"
-      },
-      "after": {
-        "Rivian": "$0.35-0.48",
-        "Other EVs": "$0.39-0.57"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L17973641159010138748",
-      "name": "Erie, PA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.33–0.48 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.45 Mon-Fri 11:00am-4:00pm$0.48 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.45 Sat-Sun 11:00am-4:00pm$0.48 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.38–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.38 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.38",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.35–0.48 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.48 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.48 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.35",
-        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L1975542962906512256",
-      "name": "Bozeman, MT",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.33-0.45",
-        "Other EVs": "$0.39-0.55"
-      },
-      "after": {
-        "Rivian": "$0.35-0.45",
-        "Other EVs": "$0.39-0.55"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L1975542962906512256",
-      "name": "Bozeman, MT",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.33–0.45 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.43 Mon-Fri 11:00am-4:00pm$0.45 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.43 Sat-Sun 11:00am-4:00pm$0.45 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.35–0.45 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.45 Mon-Fri 4:00pm-10:00pm$0.43 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.45 Sat-Sun 4:00pm-10:00pm$0.43 Sat-Sun 10:00pm-9:00am$0.35",
-        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L1485045838776646592",
-      "name": "Del Norte, CO",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 191,
-      "after": 193,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15829662372818057990",
-      "name": "Lansing, MI",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 189,
-      "after": 188,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15829662372818057990",
-      "name": "Lansing, MI",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.29–0.45 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.43 Mon-Fri 11:00am-4:00pm$0.45 Mon-Fri 4:00pm-9:00am$0.29 Sat-Sun 9:00am-11:00am$0.43 Sat-Sun 11:00am-4:00pm$0.45 Sat-Sun 4:00pm-9:00am$0.29",
-        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.29–0.45 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.45 Mon-Fri 4:00pm-10:00pm$0.43 Mon-Fri 10:00pm-9:00am$0.29 Sat-Sun 9:00am-4:00pm$0.45 Sat-Sun 4:00pm-10:00pm$0.43 Sat-Sun 10:00pm-9:00am$0.29",
-        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L17006744989382365407",
-      "name": "Joshua Tree, CA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.43-0.57",
-        "Other EVs": "$0.48-0.62"
-      },
-      "after": {
-        "Rivian": "$0.45-0.57",
-        "Other EVs": "$0.49-0.62"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L17006744989382365407",
-      "name": "Joshua Tree, CA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 178,
-      "after": 177,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L17006744989382365407",
-      "name": "Joshua Tree, CA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.43–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.43 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.43",
-        "Other": "$0.48–0.62 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.57 Mon-Fri 11:00am-4:00pm$0.62 Mon-Fri 4:00pm-9:00am$0.48 Sat-Sun 9:00am-11:00am$0.57 Sat-Sun 11:00am-4:00pm$0.62 Sat-Sun 4:00pm-9:00am$0.48",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.45–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.45",
-        "Other": "$0.49–0.62 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.62 Mon-Fri 4:00pm-10:00pm$0.57 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.62 Sat-Sun 4:00pm-10:00pm$0.57 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L7662840825567723852",
-      "name": "Lynnwood, WA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.37-0.53",
-        "Other EVs": "$0.43-0.58"
-      },
-      "after": {
-        "Rivian": "$0.39-0.53",
-        "Other EVs": "$0.45-0.58"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L7662840825567723852",
-      "name": "Lynnwood, WA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 180,
-      "after": 179,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L7662840825567723852",
-      "name": "Lynnwood, WA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.37–0.53 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.47 Mon-Fri 11:00am-4:00pm$0.53 Mon-Fri 4:00pm-9:00am$0.37 Sat-Sun 9:00am-11:00am$0.47 Sat-Sun 11:00am-4:00pm$0.53 Sat-Sun 4:00pm-9:00am$0.37",
-        "Other": "$0.43–0.58 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.58 Mon-Fri 4:00pm-9:00am$0.43 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.58 Sat-Sun 4:00pm-9:00am$0.43",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.53 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.53 Mon-Fri 4:00pm-10:00pm$0.47 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.53 Sat-Sun 4:00pm-10:00pm$0.47 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.45–0.58 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.58 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.58 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.45",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L12472896150238355675",
-      "name": "San Bernardino, CA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.39-0.57",
-        "Other EVs": "$0.47-0.65"
-      },
-      "after": {
-        "Rivian": "$0.39-0.57",
-        "Other EVs": "$0.49-0.65"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L12472896150238355675",
-      "name": "San Bernardino, CA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 191,
-      "after": 190,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L12472896150238355675",
-      "name": "San Bernardino, CA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.47–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.59 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.47 Sat-Sun 9:00am-11:00am$0.59 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.47",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.59 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.59 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16185308077383208865",
-      "name": "Walker, MI",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.38-0.53",
-        "Other EVs": "$0.43-0.59"
-      },
-      "after": {
-        "Rivian": "$0.39-0.53",
-        "Other EVs": "$0.45-0.59"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16185308077383208865",
-      "name": "Walker, MI",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 188,
-      "after": 185,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16185308077383208865",
-      "name": "Walker, MI",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.38–0.53 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.45 Mon-Fri 11:00am-4:00pm$0.53 Mon-Fri 4:00pm-9:00am$0.38 Sat-Sun 9:00am-11:00am$0.45 Sat-Sun 11:00am-4:00pm$0.53 Sat-Sun 4:00pm-9:00am$0.38",
-        "Other": "$0.43–0.59 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.57 Mon-Fri 11:00am-4:00pm$0.59 Mon-Fri 4:00pm-9:00am$0.43 Sat-Sun 9:00am-11:00am$0.57 Sat-Sun 11:00am-4:00pm$0.59 Sat-Sun 4:00pm-9:00am$0.43",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.53 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.53 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.53 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.45–0.59 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.59 Mon-Fri 4:00pm-10:00pm$0.57 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.59 Sat-Sun 4:00pm-10:00pm$0.57 Sat-Sun 10:00pm-9:00am$0.45",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L1433263278942627264",
-      "name": "Burley, ID",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.33-0.47",
-        "Other EVs": "$0.39-0.55"
-      },
-      "after": {
-        "Rivian": "$0.35-0.47",
-        "Other EVs": "$0.39-0.55"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L1433263278942627264",
-      "name": "Burley, ID",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 203,
-      "after": 204,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L1433263278942627264",
-      "name": "Burley, ID",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.33–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.39 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.39 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.45 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.45 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.35–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.39 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.39 Sat-Sun 10:00pm-9:00am$0.35",
-        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.39",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L10652557770275483296",
-      "name": "Groveland, CA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 175,
-      "after": 176,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L5060331665286459380",
-      "name": "Kittery, ME",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 188,
-      "after": 187,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L14085821352242118384",
-      "name": "Phoenix, AZ",
-      "kind": "changed",
-      "field": "reliabilityGrade",
-      "before": "A",
-      "after": "B",
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L14085821352242118384",
-      "name": "Phoenix, AZ",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.43-0.58",
-        "Other EVs": "$0.49-0.65"
-      },
-      "after": {
-        "Rivian": "$0.45-0.58",
-        "Other EVs": "$0.49-0.65"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L14085821352242118384",
-      "name": "Phoenix, AZ",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.43–0.58 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.58 Mon-Fri 4:00pm-9:00am$0.43 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.58 Sat-Sun 4:00pm-9:00am$0.43",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.59 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.49 Sat-Sun 9:00am-11:00am$0.59 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.45–0.58 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.58 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.58 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.45",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.59 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.59 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15146476019938753049",
-      "name": "Moosic, PA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.39-0.55",
-        "Other EVs": "$0.48-0.63"
-      },
-      "after": {
-        "Rivian": "$0.39-0.55",
-        "Other EVs": "$0.49-0.63"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15146476019938753049",
-      "name": "Moosic, PA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.48–0.63 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.63 Mon-Fri 4:00pm-9:00am$0.48 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.63 Sat-Sun 4:00pm-9:00am$0.48",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.49–0.63 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.63 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.63 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.49",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15859044680188548619",
-      "name": "Sun Prairie, WI",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.37-0.49",
-        "Other EVs": "$0.45-0.59"
-      },
-      "after": {
-        "Rivian": "$0.39-0.49",
-        "Other EVs": "$0.47-0.59"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15859044680188548619",
-      "name": "Sun Prairie, WI",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 180,
-      "after": 179,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L15859044680188548619",
-      "name": "Sun Prairie, WI",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.37–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.37 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.37",
-        "Other": "$0.45–0.59 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.59 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.59 Sat-Sun 4:00pm-9:00am$0.45",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.47–0.59 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.59 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.59 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.47",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L5537974582577164941",
-      "name": "Sacramento, CA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.39-0.49",
-        "Other EVs": "$0.45-0.57"
-      },
-      "after": {
-        "Rivian": "$0.39-0.49",
-        "Other EVs": "$0.47-0.57"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L5537974582577164941",
-      "name": "Sacramento, CA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.39–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.45–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.45",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.39–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.39",
-        "Other": "$0.47–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.47",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L10427722039519689545",
-      "name": "Lee Vining, CA",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.53",
-        "Other EVs": "$0.62"
-      },
-      "after": {
-        "Rivian": "$0.53",
-        "Other EVs": "$0.59"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L10427722039519689545",
-      "name": "Lee Vining, CA",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 186,
-      "after": 184,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L10427722039519689545",
-      "name": "Lee Vining, CA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.53",
-        "Other": "$0.62",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.53",
-        "Other": "$0.59",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L18049577136964634071",
-      "name": "West Lebanon, NH",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 178,
-      "after": 177,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16930659329122367533",
-      "name": "Brattleboro, VT",
-      "kind": "changed",
-      "field": "rates",
-      "before": {
-        "Rivian": "$0.53",
-        "Other EVs": "$0.63"
-      },
-      "after": {
-        "Rivian": "$0.53",
-        "Other EVs": "$0.59"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16930659329122367533",
-      "name": "Brattleboro, VT",
-      "kind": "changed",
-      "field": "averagePeakKw",
-      "before": 186,
-      "after": 185,
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
-    {
-      "sourceId": "US-RIV-L16930659329122367533",
-      "name": "Brattleboro, VT",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.53",
-        "Other": "$0.63",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Rivian": "$0.53",
-        "Other": "$0.59",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "observedAt": "2026-12-08T13:50:45.361Z"
-    },
     {
       "sourceId": "US-RIV-L1481328980808519155",
       "name": "Holyoke, MA",
@@ -2750,6 +1415,1230 @@
         "Idle": "$0.50/min (after 10m)"
       },
       "observedAt": "2026-12-08T13:50:45.361Z"
+    },
+    {
+      "sourceId": "US-RIV-L1363618434612894948",
+      "name": "Page, AZ",
+      "kind": "changed",
+      "field": "rates",
+      "before": {
+        "Rivian": "$0.58",
+        "Other EVs": "$0.68"
+      },
+      "after": {
+        "Rivian": "$0.58",
+        "Other EVs": "$0.65"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L1363618434612894948",
+      "name": "Page, AZ",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 192,
+      "after": 189,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L1363618434612894948",
+      "name": "Page, AZ",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.58",
+        "Other": "$0.68",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.58",
+        "Other": "$0.65",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L8267170825039704413",
+      "name": "Mount Laurel, NJ",
+      "kind": "changed",
+      "field": "rates",
+      "before": {
+        "Rivian": "$0.45",
+        "Other EVs": "$0.53"
+      },
+      "after": {
+        "Rivian": "$0.49",
+        "Other EVs": "$0.59"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L8267170825039704413",
+      "name": "Mount Laurel, NJ",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 195,
+      "after": 196,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L8267170825039704413",
+      "name": "Mount Laurel, NJ",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.45",
+        "Other": "$0.53",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.49",
+        "Other": "$0.59",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2040037821863997468",
+      "name": "Manchester, CT",
+      "kind": "changed",
+      "field": "rates",
+      "before": {
+        "Rivian": "$0.43",
+        "Other EVs": "$0.51"
+      },
+      "after": {
+        "Rivian": "$0.49",
+        "Other EVs": "$0.57"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2040037821863997468",
+      "name": "Manchester, CT",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 191,
+      "after": 190,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2040037821863997468",
+      "name": "Manchester, CT",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.43",
+        "Other": "$0.51",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.49",
+        "Other": "$0.57",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L18269386535760141253",
+      "name": "Marysville, WA",
+      "kind": "changed",
+      "field": "rates",
+      "before": {
+        "Rivian": "$0.49",
+        "Other EVs": "$0.58"
+      },
+      "after": {
+        "Rivian": "$0.39-0.53",
+        "Other EVs": "$0.45-0.58"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L18269386535760141253",
+      "name": "Marysville, WA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 192,
+      "after": 185,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L18269386535760141253",
+      "name": "Marysville, WA",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.49",
+        "Other": "$0.58",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.39–0.53 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.53 Mon-Fri 4:00pm-11:00pm$0.47 Mon-Fri 11:00pm-9:00am$0.39",
+        "Other": "$0.45–0.58 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.58 Mon-Fri 4:00pm-11:00pm$0.53 Mon-Fri 11:00pm-9:00am$0.45",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L11239378122582441769",
+      "name": "Jackson, WY",
+      "kind": "changed",
+      "field": "rates",
+      "before": {
+        "Rivian": "$0.55",
+        "Other EVs": "$0.59"
+      },
+      "after": {
+        "Rivian": "$0.59",
+        "Other EVs": "$0.65"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L11239378122582441769",
+      "name": "Jackson, WY",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.55",
+        "Other": "$0.59",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.59",
+        "Other": "$0.65",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L13914547768396721542",
+      "name": "Jacksonville, FL",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 196,
+      "after": 195,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L7516200915009001275",
+      "name": "Centennial, CO",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 175,
+      "after": 174,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L702957870126867115",
+      "name": "Tremonton, UT",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 201,
+      "after": 200,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L12405604048218838563",
+      "name": "Latham, NY",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 185,
+      "after": 184,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L9309269417456666382",
+      "name": "Price, UT",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 198,
+      "after": 197,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L7795987714638529281",
+      "name": "Troy, MI",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 148,
+      "after": 150,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L3191419504072373751",
+      "name": "Independence, MO",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 190,
+      "after": 192,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L6744571973401894993",
+      "name": "Tigard, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 179,
+      "after": 178,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L4986586767162045956",
+      "name": "Mammoth Lakes, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 156,
+      "after": 155,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L15487699439195265208",
+      "name": "Park City, UT",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 163,
+      "after": 162,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L14261616079622453079",
+      "name": "Lakewood, CO",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 178,
+      "after": 176,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L1195453907241473386",
+      "name": "Medford, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 196,
+      "after": 197,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L7988550135740307267",
+      "name": "Monticello, UT",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 205,
+      "after": 206,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L13498339696147909887",
+      "name": "Idaho Springs, CO",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 189,
+      "after": 188,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L7024502087325169943",
+      "name": "Brewer, ME",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 178,
+      "after": 175,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L16335459844764403943",
+      "name": "Valley Stream, NY",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 168,
+      "after": 167,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L12432239427733940105",
+      "name": "Tallahassee, FL",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 199,
+      "after": 198,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L18146895674242985745",
+      "name": "Oklahoma City, OK",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 188,
+      "after": 189,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L18244789126233412697",
+      "name": "Southampton, NY",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 156,
+      "after": 155,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L9142329312096486527",
+      "name": "Nags Head, NC",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 187,
+      "after": 188,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L3147603436561039726",
+      "name": "West Hartford, CT",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 182,
+      "after": 184,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L6789027387627861019",
+      "name": "Albuquerque, NM",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 187,
+      "after": 186,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L17973641159010138748",
+      "name": "Erie, PA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 181,
+      "after": 179,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L1485045838776646592",
+      "name": "Del Norte, CO",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 193,
+      "after": 187,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L15829662372818057990",
+      "name": "Lansing, MI",
+      "kind": "changed",
+      "field": "reliabilityGrade",
+      "before": "B",
+      "after": "A",
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L17006744989382365407",
+      "name": "Joshua Tree, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 177,
+      "after": 176,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L10652557770275483296",
+      "name": "Groveland, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 176,
+      "after": 175,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L3538771059152261983",
+      "name": "Freeport, ME",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 176,
+      "after": 177,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L15859044680188548619",
+      "name": "Sun Prairie, WI",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 179,
+      "after": 181,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L8478519600713924689",
+      "name": "Newburgh, NY",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 181,
+      "after": 180,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L3893579330938555127",
+      "name": "Daytona Beach, FL",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 196,
+      "after": 198,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2517985733117554268",
+      "name": "Belcamp, MD",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 190,
+      "after": 191,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L18312310840345009620",
+      "name": "Hagerstown, MD",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 185,
+      "after": 186,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L6161725981375120230",
+      "name": "Pooler, GA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 196,
+      "after": 195,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2797438283583649266",
+      "name": "Charlotte, NC",
+      "kind": "changed",
+      "field": "rates",
+      "before": {},
+      "after": {
+        "Rivian": "$0.35-0.45",
+        "Other EVs": "$0.39-0.55"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2797438283583649266",
+      "name": "Charlotte, NC",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.33–0.45 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.39 Mon-Fri 11:00am-4:00pm$0.45 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.39 Sat-Sun 11:00am-4:00pm$0.45 Sat-Sun 4:00pm-9:00am$0.33",
+        "Other": "$0.38–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.45 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.38 Sat-Sun 9:00am-11:00am$0.45 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.38",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.35–0.45 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.45 Mon-Fri 4:00pm-10:00pm$0.39 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.45 Sat-Sun 4:00pm-10:00pm$0.39 Sat-Sun 10:00pm-9:00am$0.35",
+        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.39",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L16632393921841581148",
+      "name": "Augusta, GA",
+      "kind": "changed",
+      "field": "rates",
+      "before": {},
+      "after": {
+        "Rivian": "$0.39-0.53",
+        "Other EVs": "$0.47-0.59"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L16632393921841581148",
+      "name": "Augusta, GA",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.37–0.53 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.43 Mon-Fri 11:00am-4:00pm$0.53 Mon-Fri 4:00pm-9:00am$0.37 Sat-Sun 9:00am-11:00am$0.43 Sat-Sun 11:00am-4:00pm$0.53 Sat-Sun 4:00pm-9:00am$0.37",
+        "Other": "$0.45–0.59 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.59 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.59 Sat-Sun 4:00pm-9:00am$0.45",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.39–0.53 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.53 Mon-Fri 4:00pm-10:00pm$0.43 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.53 Sat-Sun 4:00pm-10:00pm$0.43 Sat-Sun 10:00pm-9:00am$0.39",
+        "Other": "$0.47–0.59 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.59 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.59 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.47",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L7953531635816439930",
+      "name": "Greenville, SC",
+      "kind": "changed",
+      "field": "connectorSummary",
+      "before": "6 CCS",
+      "after": "5 CCS, 1 NACS",
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L7953531635816439930",
+      "name": "Greenville, SC",
+      "kind": "changed",
+      "field": "chargers",
+      "before": [
+        {
+          "name": "1A",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            },
+            {
+              "label": "trailer friendly",
+              "description": "trailer friendly"
+            }
+          ]
+        },
+        {
+          "name": "1C",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        },
+        {
+          "name": "2B",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        },
+        {
+          "name": "2C",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        },
+        {
+          "name": "1B",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        },
+        {
+          "name": "2A",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "name": "1A",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            },
+            {
+              "label": "trailer friendly",
+              "description": "trailer friendly"
+            }
+          ]
+        },
+        {
+          "name": "1C",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        },
+        {
+          "name": "2B",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        },
+        {
+          "name": "2C",
+          "connector": "NACS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        },
+        {
+          "name": "1B",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        },
+        {
+          "name": "2A",
+          "connector": "CCS",
+          "powerKw": 300,
+          "features": [
+            {
+              "label": "Card",
+              "description": "Pay with credit card at charger"
+            },
+            {
+              "label": "Remote",
+              "description": "Start and stop charging remotely via app"
+            }
+          ]
+        }
+      ],
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L13002215087692727396",
+      "name": "Strongsville, OH",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 179,
+      "after": 178,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L451425707649488557",
+      "name": "Macon, GA",
+      "kind": "changed",
+      "field": "rates",
+      "before": {},
+      "after": {
+        "Rivian": "$0.35-0.49",
+        "Other EVs": "$0.39-0.57"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L451425707649488557",
+      "name": "Macon, GA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 193,
+      "after": 192,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L451425707649488557",
+      "name": "Macon, GA",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.33–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.33",
+        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.39",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.35–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.35",
+        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.39",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L4126083133598127782",
+      "name": "Whittier, NC",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 170,
+      "after": 171,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L14270338080788955338",
+      "name": "Grayling, MI",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 189,
+      "after": 190,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L11479343488048371684",
+      "name": "Granger, IN",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 179,
+      "after": 178,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L10753662044676103876",
+      "name": "Benton Harbor, MI",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 183,
+      "after": 184,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L9690482648894021784",
+      "name": "Columbia, MO",
+      "kind": "changed",
+      "field": "rates",
+      "before": {},
+      "after": {
+        "Rivian": "$0.37-0.47",
+        "Other EVs": "$0.45-0.55"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L9690482648894021784",
+      "name": "Columbia, MO",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 184,
+      "after": 185,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L9690482648894021784",
+      "name": "Columbia, MO",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.39 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.37 Sat-Sun 9:00am-11:00am$0.39 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.37",
+        "Other": "$0.45–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.47 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.47 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.45",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.39 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.39 Sat-Sun 10:00pm-9:00am$0.37",
+        "Other": "$0.45–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.47 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.47 Sat-Sun 10:00pm-9:00am$0.45",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L3046584760508613880",
+      "name": "Centerville, TX",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 192,
+      "after": 193,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L17938202737814445982",
+      "name": "Hays, KS",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 202,
+      "after": 203,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2203475084972246229",
+      "name": "Salida, CO",
+      "kind": "changed",
+      "field": "rates",
+      "before": {
+        "Rivian": "$0.59",
+        "Other EVs": "$0.67"
+      },
+      "after": {
+        "Rivian": "$0.59",
+        "Other EVs": "$0.63"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2203475084972246229",
+      "name": "Salida, CO",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 179,
+      "after": 178,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L2203475084972246229",
+      "name": "Salida, CO",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.59",
+        "Other": "$0.67",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.59",
+        "Other": "$0.63",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L17641453518864376760",
+      "name": "Broomfield, CO",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 168,
+      "after": 166,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L16683122947996107049",
+      "name": "Kingman, AZ",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 178,
+      "after": 179,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L15367048680819249735",
+      "name": "Quartzsite, AZ",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 189,
+      "after": 190,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L6200260832041606775",
+      "name": "Spokane, WA",
+      "kind": "changed",
+      "field": "rates",
+      "before": {},
+      "after": {
+        "Rivian": "$0.39-0.55",
+        "Other EVs": "$0.49-0.65"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L6200260832041606775",
+      "name": "Spokane, WA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 187,
+      "after": 185,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L6200260832041606775",
+      "name": "Spokane, WA",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
+        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.59 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.49 Sat-Sun 9:00am-11:00am$0.59 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.49",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.39",
+        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.59 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.59 Sat-Sun 10:00pm-9:00am$0.49",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L12109742311651856363",
+      "name": "Barstow, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 181,
+      "after": 182,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L10186351206568156344",
+      "name": "Bishop, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 189,
+      "after": 188,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L11703884261784064412",
+      "name": "Klamath Falls, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 196,
+      "after": 195,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L15129032571483408438",
+      "name": "Crescent, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 197,
+      "after": 199,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L1501559582835047932",
+      "name": "Madras, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 193,
+      "after": 194,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L1975044840395909413",
+      "name": "Truckee, CA",
+      "kind": "changed",
+      "field": "rates",
+      "before": {},
+      "after": {
+        "Rivian": "$0.45-0.57",
+        "Other EVs": "$0.49-0.65"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L1975044840395909413",
+      "name": "Truckee, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 173,
+      "after": 172,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L1975044840395909413",
+      "name": "Truckee, CA",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.43–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.43 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.43",
+        "Other": "$0.48–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.48 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.48",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.45–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.45",
+        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.49",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L616929346370577784",
+      "name": "The Dalles, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 187,
+      "after": 186,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L17652440181098458760",
+      "name": "Santa Nella, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 198,
+      "after": 199,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L16180912729239013297",
+      "name": "Manteca, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 192,
+      "after": 191,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L3542929152995317162",
+      "name": "Roseburg, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 196,
+      "after": 197,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L432186029470666930",
+      "name": "Happy Valley, OR",
+      "kind": "changed",
+      "field": "rates",
+      "before": {},
+      "after": {
+        "Rivian": "$0.37-0.49",
+        "Other EVs": "$0.47-0.58"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L432186029470666930",
+      "name": "Happy Valley, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 179,
+      "after": 180,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L432186029470666930",
+      "name": "Happy Valley, OR",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.35–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.35 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.35",
+        "Other": "$0.45–0.58 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.58 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.58 Sat-Sun 4:00pm-9:00am$0.45",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Rivian": "$0.37–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.37",
+        "Other": "$0.47–0.58 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.58 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.58 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.47",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L16156613826762267113",
+      "name": "Crescent City, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 174,
+      "after": 172,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L9726565561055182556",
+      "name": "Ukiah, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 188,
+      "after": 187,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L9890192377452929010",
+      "name": "Fortuna, CA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 192,
+      "after": 191,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L4713596931305309683",
+      "name": "Lincoln City, OR",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 175,
+      "after": 176,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L14834864349385467",
+      "name": "Aberdeen, WA",
+      "kind": "changed",
+      "field": "averagePeakKw",
+      "before": 185,
+      "after": 182,
+      "observedAt": "2026-12-09T14:33:29.325Z"
+    },
+    {
+      "sourceId": "US-RIV-L59172885036745502",
+      "name": "Forks, WA",
+      "kind": "changed",
+      "field": "reportedStatus",
+      "before": "Operational",
+      "after": "Inoperable",
+      "observedAt": "2026-12-09T14:33:29.325Z"
     }
   ],
   "stations": [
@@ -2764,10 +2653,10 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 192,
+      "averagePeakKw": 189,
       "rates": {
         "Rivian": "$0.58",
-        "Other EVs": "$0.68"
+        "Other EVs": "$0.65"
       },
       "firstTracked": "Nov 19, 2026",
       "reliabilityTone": "emerald",
@@ -2783,7 +2672,7 @@
       "maxKw": 300,
       "detailRates": {
         "Rivian": "$0.58",
-        "Other": "$0.68",
+        "Other": "$0.65",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -2834,8 +2723,8 @@
           "features": []
         }
       ],
-      "detailsObservedAt": "2026-12-08T14:31:24.044Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:14:07.049Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -2849,10 +2738,10 @@
       "reliabilityGrade": "A",
       "chargerCount": 10,
       "connectorSummary": "10 NACS",
-      "averagePeakKw": 195,
+      "averagePeakKw": 196,
       "rates": {
-        "Rivian": "$0.45",
-        "Other EVs": "$0.53"
+        "Rivian": "$0.49",
+        "Other EVs": "$0.59"
       },
       "firstTracked": "Nov 13, 2026",
       "reliabilityTone": "emerald",
@@ -2870,8 +2759,8 @@
       "averageKw": null,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.45",
-        "Other": "$0.53",
+        "Rivian": "$0.49",
+        "Other": "$0.59",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -3031,8 +2920,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:31:54.321Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:14:37.504Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -3046,10 +2935,10 @@
       "reliabilityGrade": "A",
       "chargerCount": 12,
       "connectorSummary": "12 NACS",
-      "averagePeakKw": 191,
+      "averagePeakKw": 190,
       "rates": {
-        "Rivian": "$0.43",
-        "Other EVs": "$0.51"
+        "Rivian": "$0.49",
+        "Other EVs": "$0.57"
       },
       "firstTracked": "Oct 28, 2026",
       "reliabilityTone": "emerald",
@@ -3067,8 +2956,8 @@
       "averageKw": 193,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.43",
-        "Other": "$0.51",
+        "Rivian": "$0.49",
+        "Other": "$0.57",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -3258,8 +3147,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:32:09.485Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:14:52.620Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -3273,10 +3162,10 @@
       "reliabilityGrade": "A",
       "chargerCount": 8,
       "connectorSummary": "8 NACS",
-      "averagePeakKw": 192,
+      "averagePeakKw": 185,
       "rates": {
-        "Rivian": "$0.49",
-        "Other EVs": "$0.58"
+        "Rivian": "$0.39-0.53",
+        "Other EVs": "$0.45-0.58"
       },
       "firstTracked": "Oct 24, 2026",
       "reliabilityTone": "emerald",
@@ -3293,8 +3182,8 @@
       "averageKw": 192,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.49",
-        "Other": "$0.58",
+        "Rivian": "$0.39–0.53 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.53 Mon-Fri 4:00pm-11:00pm$0.47 Mon-Fri 11:00pm-9:00am$0.39",
+        "Other": "$0.45–0.58 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.58 Mon-Fri 4:00pm-11:00pm$0.53 Mon-Fri 11:00pm-9:00am$0.45",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -3420,8 +3309,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:32:24.580Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:15:07.911Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -3437,8 +3326,8 @@
       "connectorSummary": "8 NACS",
       "averagePeakKw": 169,
       "rates": {
-        "Rivian": "$0.55",
-        "Other EVs": "$0.59"
+        "Rivian": "$0.59",
+        "Other EVs": "$0.65"
       },
       "firstTracked": "Oct 22, 2026",
       "reliabilityTone": "emerald",
@@ -3457,8 +3346,8 @@
       "averageKw": null,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.55",
-        "Other": "$0.59",
+        "Rivian": "$0.59",
+        "Other": "$0.65",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -3592,8 +3481,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:32:39.740Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:15:23.095Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -3607,7 +3496,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 8,
       "connectorSummary": "8 NACS",
-      "averagePeakKw": 196,
+      "averagePeakKw": 195,
       "rates": {
         "Rivian": "$0.38",
         "Other EVs": "$0.45"
@@ -3760,8 +3649,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:30:53.785Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:13:36.612Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -3992,8 +3881,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:26:36.674Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:09:18.998Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -4217,8 +4106,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:26:51.776Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:09:34.116Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -4232,7 +4121,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 12,
       "connectorSummary": "12 NACS",
-      "averagePeakKw": 175,
+      "averagePeakKw": 174,
       "rates": {
         "Rivian": "$0.39",
         "Other EVs": "$0.46"
@@ -4446,8 +4335,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:27:06.950Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:09:49.309Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -4461,7 +4350,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 12,
       "connectorSummary": "12 CCS",
-      "averagePeakKw": 201,
+      "averagePeakKw": 200,
       "rates": {
         "Rivian": "$0.43",
         "Other EVs": "$0.51"
@@ -4678,8 +4567,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:27:22.049Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:10:04.622Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -4820,8 +4709,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:27:37.150Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:10:19.741Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -4957,8 +4846,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:27:52.247Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:10:34.864Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -5125,8 +5014,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:28:07.369Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:10:49.982Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -5140,7 +5029,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 8,
       "connectorSummary": "8 CCS",
-      "averagePeakKw": 185,
+      "averagePeakKw": 184,
       "rates": {
         "Rivian": "$0.45",
         "Other EVs": "$0.53"
@@ -5295,8 +5184,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:28:22.549Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:11:05.103Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -5310,7 +5199,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 198,
+      "averagePeakKw": 197,
       "rates": {
         "Rivian": "$0.39",
         "Other EVs": "$0.46"
@@ -5437,8 +5326,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:28:37.672Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:11:20.225Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -5658,8 +5547,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:28:52.785Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:11:35.349Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -5797,8 +5686,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:29:07.953Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:11:50.480Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -5812,7 +5701,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 8,
       "connectorSummary": "8 NACS",
-      "averagePeakKw": 148,
+      "averagePeakKw": 150,
       "rates": {
         "Rivian": "$0.43",
         "Other EVs": "$0.51"
@@ -5963,8 +5852,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:29:23.056Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:12:05.795Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -6185,8 +6074,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:29:38.173Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:12:20.913Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -6377,8 +6266,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:29:53.279Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:12:36.037Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -6392,7 +6281,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 10,
       "connectorSummary": "10 NACS",
-      "averagePeakKw": 190,
+      "averagePeakKw": 192,
       "rates": {
         "Rivian": "$0.38",
         "Other EVs": "$0.45"
@@ -6574,8 +6463,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:30:08.466Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:12:51.159Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -6801,8 +6690,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:30:23.563Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:13:06.291Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -7022,8 +6911,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:30:38.674Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:13:21.475Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -7037,7 +6926,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 10,
       "connectorSummary": "10 NACS",
-      "averagePeakKw": 179,
+      "averagePeakKw": 178,
       "rates": {
         "Rivian": "$0.48",
         "Other EVs": "$0.56"
@@ -7222,8 +7111,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:32:54.850Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:15:38.379Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -7237,7 +7126,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "4 CCS, 2 NACS",
-      "averagePeakKw": 156,
+      "averagePeakKw": 155,
       "rates": {
         "Rivian": "$0.39-0.57",
         "Other EVs": "$0.47-0.65"
@@ -7364,8 +7253,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:51:00.623Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:33:44.585Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -7535,8 +7424,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:51:15.751Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:33:59.715Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -7550,7 +7439,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 12,
       "connectorSummary": "8 CCS, 4 NACS",
-      "averagePeakKw": 163,
+      "averagePeakKw": 162,
       "rates": {
         "Rivian": "$0.37-0.47",
         "Other EVs": "$0.45-0.55"
@@ -7767,8 +7656,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:51:30.859Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:34:14.854Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -7929,8 +7818,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:51:46.059Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:34:29.991Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -8160,8 +8049,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:52:01.204Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:34:45.115Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -8175,7 +8064,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 12,
       "connectorSummary": "8 CCS, 4 NACS",
-      "averagePeakKw": 178,
+      "averagePeakKw": 176,
       "rates": {
         "Rivian": "$0.35-0.47",
         "Other EVs": "$0.39-0.55"
@@ -8387,8 +8276,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:52:16.314Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:35:00.460Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -8402,7 +8291,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 10,
       "connectorSummary": "6 CCS, 4 NACS",
-      "averagePeakKw": 196,
+      "averagePeakKw": 197,
       "rates": {
         "Rivian": "$0.45",
         "Other EVs": "$0.51"
@@ -8580,8 +8469,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:52:31.483Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:35:15.572Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -8781,8 +8670,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:52:46.712Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:35:30.705Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -8977,8 +8866,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:53:01.850Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:35:45.822Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -8992,7 +8881,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 4,
       "connectorSummary": "4 CCS",
-      "averagePeakKw": 205,
+      "averagePeakKw": 206,
       "rates": {
         "Rivian": "$0.64",
         "Other EVs": "$0.65"
@@ -9084,8 +8973,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:53:16.961Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:36:00.947Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -9099,7 +8988,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 10,
       "connectorSummary": "4 NACS, 6 CCS",
-      "averagePeakKw": 189,
+      "averagePeakKw": 188,
       "rates": {
         "Rivian": "$0.43",
         "Other EVs": "$0.49"
@@ -9281,8 +9170,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:53:32.126Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:36:16.065Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -9296,7 +9185,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 178,
+      "averagePeakKw": 175,
       "rates": {
         "Rivian": "$0.39",
         "Other EVs": "$0.46"
@@ -9418,8 +9307,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:53:47.335Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:36:31.190Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -9551,8 +9440,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:54:02.448Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:36:46.304Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -9566,7 +9455,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 168,
+      "averagePeakKw": 167,
       "rates": {
         "Rivian": "$0.45",
         "Other EVs": "$0.51"
@@ -9688,8 +9577,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:54:17.551Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:37:01.429Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -9703,7 +9592,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 14,
       "connectorSummary": "10 CCS, 4 NACS",
-      "averagePeakKw": 199,
+      "averagePeakKw": 198,
       "rates": {
         "Rivian": "$0.37-0.47",
         "Other EVs": "$0.47-0.55"
@@ -9946,8 +9835,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:54:32.651Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:37:16.545Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -9961,7 +9850,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 8,
       "connectorSummary": "2 NACS, 6 CCS",
-      "averagePeakKw": 188,
+      "averagePeakKw": 189,
       "rates": {
         "Rivian": "$0.35-0.49",
         "Other EVs": "$0.39-0.58"
@@ -10114,8 +10003,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:54:47.806Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:37:31.865Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -10409,8 +10298,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:55:02.939Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:37:46.983Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -10546,8 +10435,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:55:18.081Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:38:02.117Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -10682,8 +10571,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:55:33.202Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:38:17.228Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -10815,8 +10704,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:55:48.371Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:38:32.352Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -10961,8 +10850,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:56:03.480Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:38:47.551Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -11092,8 +10981,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:56:18.612Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:39:02.667Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -11230,8 +11119,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:31:08.944Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:13:51.726Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -11245,7 +11134,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "4 CCS, 2 NACS",
-      "averagePeakKw": 156,
+      "averagePeakKw": 155,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.55"
@@ -11367,8 +11256,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:56:33.712Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:39:17.783Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -11500,8 +11389,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:56:48.943Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:39:32.911Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -11666,8 +11555,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:57:04.107Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:39:48.170Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -11893,8 +11782,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:57:19.272Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:40:03.285Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -12029,8 +11918,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:57:34.395Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:40:18.399Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -12170,8 +12059,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:57:49.574Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:40:33.523Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -12302,8 +12191,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:58:04.687Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:40:48.840Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -12440,8 +12329,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:58:19.808Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:41:03.959Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -12455,7 +12344,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 187,
+      "averagePeakKw": 188,
       "rates": {
         "Rivian": "$0.29-0.39",
         "Other EVs": "$0.37-0.47"
@@ -12576,8 +12465,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:58:34.948Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:41:19.081Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -12714,8 +12603,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:58:50.149Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:41:34.212Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -12877,8 +12766,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:59:05.268Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:41:49.335Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -13039,8 +12928,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:59:20.378Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:42:04.451Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -13185,8 +13074,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:59:35.545Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:42:19.570Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -13200,7 +13089,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 182,
+      "averagePeakKw": 184,
       "rates": {
         "Rivian": "$0.49-0.59",
         "Other EVs": "$0.57-0.65"
@@ -13316,8 +13205,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T13:59:50.731Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:42:34.696Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -13331,7 +13220,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 187,
+      "averagePeakKw": 186,
       "rates": {
         "Rivian": "$0.37-0.47",
         "Other EVs": "$0.47-0.55"
@@ -13448,8 +13337,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:31:39.146Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:14:22.377Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -13586,8 +13475,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:00:05.838Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:42:49.998Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -13755,8 +13644,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:00:20.972Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:43:05.111Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -13893,8 +13782,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:00:36.074Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:43:20.228Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -14029,8 +13918,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:00:51.251Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:43:35.352Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -14171,8 +14060,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:01:06.355Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:43:50.482Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -14337,8 +14226,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:01:21.487Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:44:05.597Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -14508,8 +14397,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:01:36.603Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:44:20.706Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -14611,8 +14500,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:01:51.830Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:44:35.822Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -14626,7 +14515,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "3 NACS, 3 CCS",
-      "averagePeakKw": 181,
+      "averagePeakKw": 179,
       "rates": {
         "Rivian": "$0.35-0.48",
         "Other EVs": "$0.39-0.57"
@@ -14747,8 +14636,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:02:06.978Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:44:50.946Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -14914,8 +14803,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:02:22.080Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:45:06.077Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -15112,8 +15001,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:02:37.242Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:45:21.191Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -15127,7 +15016,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 193,
+      "averagePeakKw": 187,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.57"
@@ -15244,8 +15133,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:02:52.422Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:45:36.308Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -15256,7 +15145,7 @@
       "lng": -84.5406992,
       "reportedStatus": "Operational",
       "access": "All EVs",
-      "reliabilityGrade": "B",
+      "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
       "averagePeakKw": 188,
@@ -15265,7 +15154,7 @@
         "Other EVs": "$0.39-0.55"
       },
       "firstTracked": "Dec 10, 2024",
-      "reliabilityTone": "lime",
+      "reliabilityTone": "emerald",
       "detailReportedStatus": null,
       "address": "6200 South Pennsylvania Avenue, Lansing, MI 48911, USA",
       "amenities": [
@@ -15382,8 +15271,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:03:07.546Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:45:51.442Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -15518,8 +15407,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:03:22.651Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:46:06.567Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -15664,8 +15553,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:03:37.751Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:46:21.738Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -15679,7 +15568,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 12,
       "connectorSummary": "8 CCS, 4 NACS",
-      "averagePeakKw": 177,
+      "averagePeakKw": 176,
       "rates": {
         "Rivian": "$0.45-0.57",
         "Other EVs": "$0.49-0.62"
@@ -15889,8 +15778,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:03:52.955Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:46:36.907Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -16065,8 +15954,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-08T14:04:08.113Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:46:52.042Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -16247,8 +16136,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:04:23.215Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:47:07.166Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -16382,8 +16271,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:04:38.375Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:47:22.284Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -16519,8 +16408,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:04:53.508Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:47:37.394Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -16657,8 +16546,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:05:08.666Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:47:52.516Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -16672,7 +16561,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 5,
       "connectorSummary": "2 CCS, 3 NACS",
-      "averagePeakKw": 176,
+      "averagePeakKw": 175,
       "rates": {
         "Rivian": "$0.53",
         "Other EVs": "$0.58"
@@ -16774,8 +16663,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:05:23.772Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:48:07.631Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -16789,7 +16678,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 176,
+      "averagePeakKw": 177,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.57"
@@ -16906,8 +16795,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:05:38.874Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:48:22.754Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -17043,8 +16932,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:05:54.112Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:48:37.881Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -17175,8 +17064,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:06:09.280Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:48:52.996Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -17306,8 +17195,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:06:24.388Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:49:08.156Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -17321,7 +17210,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 179,
+      "averagePeakKw": 181,
       "rates": {
         "Rivian": "$0.39-0.49",
         "Other EVs": "$0.47-0.59"
@@ -17439,8 +17328,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:06:39.493Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:49:23.278Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -17607,8 +17496,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:06:54.657Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:49:38.418Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -17743,8 +17632,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:07:09.846Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:49:53.528Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -17926,8 +17815,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:07:24.952Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:50:08.649Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -18124,8 +18013,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:07:40.062Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:50:23.764Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -18302,8 +18191,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:07:55.217Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:50:38.900Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -18317,7 +18206,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "4 CCS, 2 NACS",
-      "averagePeakKw": 181,
+      "averagePeakKw": 180,
       "rates": {
         "Rivian": "$0.53",
         "Other EVs": "$0.59"
@@ -18434,8 +18323,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:08:10.398Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:50:54.018Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -18565,8 +18454,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:08:25.523Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:51:09.132Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -18580,7 +18469,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 9,
       "connectorSummary": "9 CCS",
-      "averagePeakKw": 196,
+      "averagePeakKw": 198,
       "rates": {
         "Rivian": "$0.50",
         "Other EVs": "$0.55"
@@ -18738,8 +18627,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:08:40.623Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:51:24.254Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -18753,7 +18642,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "2 NACS, 4 CCS",
-      "averagePeakKw": 190,
+      "averagePeakKw": 191,
       "rates": {
         "Rivian": "$0.39-0.55",
         "Other EVs": "$0.47-0.65"
@@ -18871,8 +18760,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:08:55.807Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:51:39.384Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19008,8 +18897,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:09:10.985Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:51:54.496Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19023,7 +18912,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "3 CCS, 3 NACS",
-      "averagePeakKw": 185,
+      "averagePeakKw": 186,
       "rates": {
         "Rivian": "$0.39-0.53",
         "Other EVs": "$0.47-0.59"
@@ -19140,8 +19029,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:09:26.183Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:52:09.635Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19278,8 +19167,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:09:41.286Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:52:24.744Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19416,8 +19305,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:09:56.390Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:52:39.867Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19431,7 +19320,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "4 CCS, 2 NACS",
-      "averagePeakKw": 196,
+      "averagePeakKw": 195,
       "rates": {
         "Rivian": "$0.35-0.49",
         "Other EVs": "$0.39-0.57"
@@ -19553,8 +19442,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:10:11.563Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:52:54.979Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19689,8 +19578,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:10:26.696Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:53:10.134Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19826,8 +19715,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:10:41.886Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:53:25.258Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19963,8 +19852,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:10:57.038Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:53:40.377Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -19979,7 +19868,10 @@
       "chargerCount": 6,
       "connectorSummary": "2 NACS, 4 CCS",
       "averagePeakKw": 190,
-      "rates": {},
+      "rates": {
+        "Rivian": "$0.35-0.45",
+        "Other EVs": "$0.39-0.55"
+      },
       "firstTracked": null,
       "reliabilityTone": "emerald",
       "detailReportedStatus": null,
@@ -19994,8 +19886,8 @@
       "averageKw": 195,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.33–0.45 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.39 Mon-Fri 11:00am-4:00pm$0.45 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.39 Sat-Sun 11:00am-4:00pm$0.45 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.38–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.45 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.38 Sat-Sun 9:00am-11:00am$0.45 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.38",
+        "Rivian": "$0.35–0.45 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.45 Mon-Fri 4:00pm-10:00pm$0.39 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.45 Sat-Sun 4:00pm-10:00pm$0.39 Sat-Sun 10:00pm-9:00am$0.35",
+        "Other": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.45 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.45 Sat-Sun 10:00pm-9:00am$0.39",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -20091,8 +19983,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:11:12.200Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:53:55.494Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -20107,7 +19999,10 @@
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
       "averagePeakKw": 199,
-      "rates": {},
+      "rates": {
+        "Rivian": "$0.39-0.53",
+        "Other EVs": "$0.47-0.59"
+      },
       "firstTracked": null,
       "reliabilityTone": "emerald",
       "detailReportedStatus": null,
@@ -20124,8 +20019,8 @@
       "averageKw": 205,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.37–0.53 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.43 Mon-Fri 11:00am-4:00pm$0.53 Mon-Fri 4:00pm-9:00am$0.37 Sat-Sun 9:00am-11:00am$0.43 Sat-Sun 11:00am-4:00pm$0.53 Sat-Sun 4:00pm-9:00am$0.37",
-        "Other": "$0.45–0.59 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.59 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.59 Sat-Sun 4:00pm-9:00am$0.45",
+        "Rivian": "$0.39–0.53 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.53 Mon-Fri 4:00pm-10:00pm$0.43 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.53 Sat-Sun 4:00pm-10:00pm$0.43 Sat-Sun 10:00pm-9:00am$0.39",
+        "Other": "$0.47–0.59 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.59 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.59 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.47",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -20221,8 +20116,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:11:27.384Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:54:10.616Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -20359,8 +20254,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:11:42.492Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:54:25.736Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -20373,7 +20268,7 @@
       "access": "All EVs",
       "reliabilityGrade": "A",
       "chargerCount": 6,
-      "connectorSummary": "6 CCS",
+      "connectorSummary": "5 CCS, 1 NACS",
       "averagePeakKw": 196,
       "rates": {
         "Rivian": "$0.37-0.47",
@@ -20451,7 +20346,7 @@
         },
         {
           "name": "2C",
-          "connector": "CCS",
+          "connector": "NACS",
           "powerKw": 300,
           "features": [
             {
@@ -20496,8 +20391,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:11:57.658Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:54:40.851Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -20511,7 +20406,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 179,
+      "averagePeakKw": 178,
       "rates": {
         "Rivian": "$0.49-0.59",
         "Other EVs": "$0.57-0.65"
@@ -20634,8 +20529,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:12:12.849Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:54:55.973Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -20767,8 +20662,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:12:28.029Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:55:11.098Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -20782,8 +20677,11 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "3 CCS, 3 NACS",
-      "averagePeakKw": 193,
-      "rates": {},
+      "averagePeakKw": 192,
+      "rates": {
+        "Rivian": "$0.35-0.49",
+        "Other EVs": "$0.39-0.57"
+      },
       "firstTracked": null,
       "reliabilityTone": "emerald",
       "detailReportedStatus": null,
@@ -20798,8 +20696,8 @@
       "averageKw": 198,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.33–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.33 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.33",
-        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.39",
+        "Rivian": "$0.35–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.35 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.35",
+        "Other": "$0.39–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.39",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -20899,8 +20797,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:12:43.198Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:55:26.395Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -20914,7 +20812,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 170,
+      "averagePeakKw": 171,
       "rates": {
         "Rivian": "$0.45",
         "Other EVs": "$0.53"
@@ -21037,8 +20935,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:12:58.357Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:55:41.509Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -21174,8 +21072,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:13:13.534Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:55:56.623Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -21311,8 +21209,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:13:28.677Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:56:11.752Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -21449,8 +21347,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:13:43.833Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:56:26.880Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -21464,7 +21362,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 189,
+      "averagePeakKw": 190,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.58"
@@ -21587,8 +21485,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:13:58.939Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:56:41.999Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -21714,8 +21612,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:14:14.092Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:56:57.111Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -21850,8 +21748,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:14:29.259Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:57:12.235Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22027,8 +21925,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:14:44.417Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:57:27.364Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22042,7 +21940,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 179,
+      "averagePeakKw": 178,
       "rates": {
         "Rivian": "$0.37-0.49",
         "Other EVs": "$0.47-0.57"
@@ -22165,8 +22063,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:14:59.555Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:57:42.486Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22180,7 +22078,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 183,
+      "averagePeakKw": 184,
       "rates": {
         "Rivian": "$0.51",
         "Other EVs": "$0.57"
@@ -22297,8 +22195,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:15:14.697Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:57:57.610Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22410,8 +22308,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:15:29.794Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:58:12.735Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22548,8 +22446,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:15:44.946Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:58:27.848Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22563,8 +22461,11 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 184,
-      "rates": {},
+      "averagePeakKw": 185,
+      "rates": {
+        "Rivian": "$0.37-0.47",
+        "Other EVs": "$0.45-0.55"
+      },
       "firstTracked": null,
       "reliabilityTone": "emerald",
       "detailReportedStatus": null,
@@ -22581,8 +22482,8 @@
       "averageKw": 180,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.39 Mon-Fri 11:00am-4:00pm$0.47 Mon-Fri 4:00pm-9:00am$0.37 Sat-Sun 9:00am-11:00am$0.39 Sat-Sun 11:00am-4:00pm$0.47 Sat-Sun 4:00pm-9:00am$0.37",
-        "Other": "$0.45–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.47 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.47 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.45",
+        "Rivian": "$0.37–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Mon-Fri 4:00pm-10:00pm$0.39 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.47 Sat-Sun 4:00pm-10:00pm$0.39 Sat-Sun 10:00pm-9:00am$0.37",
+        "Other": "$0.45–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.47 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.47 Sat-Sun 10:00pm-9:00am$0.45",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -22682,8 +22583,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:16:00.111Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:58:42.958Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22697,7 +22598,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 192,
+      "averagePeakKw": 193,
       "rates": {
         "Rivian": "$0.29-0.39",
         "Other EVs": "$0.37-0.47"
@@ -22819,8 +22720,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:16:15.286Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:58:58.076Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22955,8 +22856,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:16:30.399Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:59:13.200Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -22970,7 +22871,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "3 CCS, 3 NACS",
-      "averagePeakKw": 202,
+      "averagePeakKw": 203,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.58"
@@ -23092,8 +22993,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:16:45.584Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:59:28.328Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -23223,8 +23124,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:17:00.731Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:59:43.463Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -23359,8 +23260,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:17:15.972Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T14:59:58.587Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -23374,10 +23275,10 @@
       "reliabilityGrade": "A",
       "chargerCount": 4,
       "connectorSummary": "4 NACS",
-      "averagePeakKw": 179,
+      "averagePeakKw": 178,
       "rates": {
         "Rivian": "$0.59",
-        "Other EVs": "$0.67"
+        "Other EVs": "$0.63"
       },
       "firstTracked": null,
       "reliabilityTone": "emerald",
@@ -23397,7 +23298,7 @@
       "hours": "24/7",
       "detailRates": {
         "Rivian": "$0.59",
-        "Other": "$0.67",
+        "Other": "$0.63",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -23467,8 +23368,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:17:31.106Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:00:13.705Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -23482,7 +23383,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "2 NACS, 4 CCS",
-      "averagePeakKw": 168,
+      "averagePeakKw": 166,
       "rates": {
         "Rivian": "$0.35-0.45",
         "Other EVs": "$0.39-0.55"
@@ -23603,8 +23504,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:17:46.256Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:00:28.830Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -23740,8 +23641,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:18:01.379Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:00:43.987Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -23871,8 +23772,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:18:16.522Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:00:59.112Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24008,8 +23909,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:18:31.675Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:01:14.227Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24146,8 +24047,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:18:46.849Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:01:29.345Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24278,8 +24179,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:19:02.345Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:01:44.479Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24415,8 +24316,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:19:17.485Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:01:59.595Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24430,7 +24331,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "2 NACS, 4 CCS",
-      "averagePeakKw": 178,
+      "averagePeakKw": 179,
       "rates": {
         "Rivian": "$0.59",
         "Other EVs": "$0.65"
@@ -24552,8 +24453,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:19:32.643Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:02:14.710Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24567,7 +24468,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 189,
+      "averagePeakKw": 190,
       "rates": {
         "Rivian": "$0.55",
         "Other EVs": "$0.59"
@@ -24690,8 +24591,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:19:47.759Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:02:29.837Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24705,8 +24606,11 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "3 CCS, 3 NACS",
-      "averagePeakKw": 187,
-      "rates": {},
+      "averagePeakKw": 185,
+      "rates": {
+        "Rivian": "$0.39-0.55",
+        "Other EVs": "$0.49-0.65"
+      },
       "firstTracked": null,
       "reliabilityTone": "emerald",
       "detailReportedStatus": null,
@@ -24723,8 +24627,8 @@
       "averageKw": 191,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.53 Mon-Fri 11:00am-4:00pm$0.55 Mon-Fri 4:00pm-9:00am$0.39 Sat-Sun 9:00am-11:00am$0.53 Sat-Sun 11:00am-4:00pm$0.55 Sat-Sun 4:00pm-9:00am$0.39",
-        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.59 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.49 Sat-Sun 9:00am-11:00am$0.59 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.49",
+        "Rivian": "$0.39–0.55 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.55 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.39 Sat-Sun 9:00am-4:00pm$0.55 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.39",
+        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.59 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.59 Sat-Sun 10:00pm-9:00am$0.49",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -24824,8 +24728,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:20:02.947Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:02:44.952Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24961,8 +24865,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:20:18.086Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:03:00.169Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -24976,7 +24880,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 181,
+      "averagePeakKw": 182,
       "rates": {
         "Rivian": "$0.55",
         "Other EVs": "$0.59"
@@ -25099,8 +25003,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:20:33.248Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:03:15.329Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -25114,7 +25018,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 189,
+      "averagePeakKw": 188,
       "rates": {
         "Rivian": "$0.53",
         "Other EVs": "$0.58"
@@ -25237,8 +25141,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:20:48.400Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:03:30.692Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -25375,8 +25279,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:21:03.549Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:03:45.840Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -25461,8 +25365,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:21:18.696Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:04:00.959Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -25476,7 +25380,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 196,
+      "averagePeakKw": 195,
       "rates": {
         "Rivian": "$0.47",
         "Other EVs": "$0.55"
@@ -25598,8 +25502,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:21:33.805Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:04:16.073Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -25613,7 +25517,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 197,
+      "averagePeakKw": 199,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.58"
@@ -25740,8 +25644,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:21:48.906Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:04:31.228Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -25755,7 +25659,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 193,
+      "averagePeakKw": 194,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.55"
@@ -25876,8 +25780,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:22:04.084Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:04:46.362Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -26059,8 +25963,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:22:19.229Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:05:01.559Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -26074,8 +25978,11 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "2 NACS, 4 CCS",
-      "averagePeakKw": 173,
-      "rates": {},
+      "averagePeakKw": 172,
+      "rates": {
+        "Rivian": "$0.45-0.57",
+        "Other EVs": "$0.49-0.65"
+      },
       "firstTracked": null,
       "reliabilityTone": "emerald",
       "detailReportedStatus": null,
@@ -26092,8 +25999,8 @@
       "averageKw": 179,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.43–0.57 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.49 Mon-Fri 11:00am-4:00pm$0.57 Mon-Fri 4:00pm-9:00am$0.43 Sat-Sun 9:00am-11:00am$0.49 Sat-Sun 11:00am-4:00pm$0.57 Sat-Sun 4:00pm-9:00am$0.43",
-        "Other": "$0.48–0.65 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.65 Mon-Fri 4:00pm-9:00am$0.48 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.65 Sat-Sun 4:00pm-9:00am$0.48",
+        "Rivian": "$0.45–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.49 Mon-Fri 10:00pm-9:00am$0.45 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.49 Sat-Sun 10:00pm-9:00am$0.45",
+        "Other": "$0.49–0.65 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.65 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.49 Sat-Sun 9:00am-4:00pm$0.65 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.49",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -26193,8 +26100,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:22:34.382Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:05:16.695Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -26208,7 +26115,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "4 CCS, 2 NACS",
-      "averagePeakKw": 187,
+      "averagePeakKw": 186,
       "rates": {
         "Rivian": "$0.43",
         "Other EVs": "$0.48"
@@ -26330,8 +26237,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:22:49.556Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:05:31.815Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -26468,8 +26375,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:23:04.719Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:05:46.991Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -26696,8 +26603,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:23:19.825Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:06:02.126Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -26711,7 +26618,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 12,
       "connectorSummary": "6 NACS, 6 CCS",
-      "averagePeakKw": 198,
+      "averagePeakKw": 199,
       "rates": {
         "Rivian": "$0.37-0.53",
         "Other EVs": "$0.47-0.59"
@@ -26928,8 +26835,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:23:34.933Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:06:17.251Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -26943,7 +26850,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 11,
       "connectorSummary": "5 NACS, 6 CCS",
-      "averagePeakKw": 192,
+      "averagePeakKw": 191,
       "rates": {
         "Rivian": "$0.39-0.59",
         "Other EVs": "$0.47-0.65"
@@ -27094,8 +27001,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:23:50.071Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:06:32.371Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -27109,7 +27016,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 196,
+      "averagePeakKw": 197,
       "rates": {
         "Rivian": "$0.47",
         "Other EVs": "$0.53"
@@ -27227,8 +27134,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:24:05.250Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:06:47.497Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -27242,8 +27149,11 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "4 CCS, 2 NACS",
-      "averagePeakKw": 179,
-      "rates": {},
+      "averagePeakKw": 180,
+      "rates": {
+        "Rivian": "$0.37-0.49",
+        "Other EVs": "$0.47-0.58"
+      },
       "firstTracked": null,
       "reliabilityTone": "emerald",
       "detailReportedStatus": null,
@@ -27260,8 +27170,8 @@
       "averageKw": 189,
       "hours": "24/7",
       "detailRates": {
-        "Rivian": "$0.35–0.49 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.48 Mon-Fri 11:00am-4:00pm$0.49 Mon-Fri 4:00pm-9:00am$0.35 Sat-Sun 9:00am-11:00am$0.48 Sat-Sun 11:00am-4:00pm$0.49 Sat-Sun 4:00pm-9:00am$0.35",
-        "Other": "$0.45–0.58 Time-of-Use Rates Mon-Fri 9:00am-11:00am$0.55 Mon-Fri 11:00am-4:00pm$0.58 Mon-Fri 4:00pm-9:00am$0.45 Sat-Sun 9:00am-11:00am$0.55 Sat-Sun 11:00am-4:00pm$0.58 Sat-Sun 4:00pm-9:00am$0.45",
+        "Rivian": "$0.37–0.49 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.49 Mon-Fri 4:00pm-10:00pm$0.48 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.49 Sat-Sun 4:00pm-10:00pm$0.48 Sat-Sun 10:00pm-9:00am$0.37",
+        "Other": "$0.47–0.58 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.58 Mon-Fri 4:00pm-10:00pm$0.55 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.58 Sat-Sun 4:00pm-10:00pm$0.55 Sat-Sun 10:00pm-9:00am$0.47",
         "Idle": "$0.50/min (after 10m)"
       },
       "chargers": [
@@ -27361,8 +27271,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:24:20.350Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:07:02.623Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -27376,7 +27286,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 174,
+      "averagePeakKw": 172,
       "rates": {
         "Rivian": "$0.55",
         "Other EVs": "$0.65"
@@ -27499,8 +27409,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:24:35.460Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:07:17.761Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -27514,7 +27424,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 188,
+      "averagePeakKw": 187,
       "rates": {
         "Rivian": "$0.53",
         "Other EVs": "$0.59"
@@ -27636,8 +27546,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:24:50.600Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:07:32.875Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -27829,8 +27739,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:25:05.825Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:07:47.992Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -27844,7 +27754,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 NACS",
-      "averagePeakKw": 192,
+      "averagePeakKw": 191,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.58"
@@ -27966,8 +27876,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:25:20.987Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:08:03.129Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -28103,8 +28013,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:25:36.087Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:08:18.257Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -28118,7 +28028,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 175,
+      "averagePeakKw": 176,
       "rates": {
         "Rivian": "$0.49",
         "Other EVs": "$0.58"
@@ -28240,8 +28150,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:25:51.205Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:08:33.371Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -28255,7 +28165,7 @@
       "reliabilityGrade": "A",
       "chargerCount": 6,
       "connectorSummary": "6 CCS",
-      "averagePeakKw": 185,
+      "averagePeakKw": 182,
       "rates": {
         "Rivian": "$0.53",
         "Other EVs": "$0.59"
@@ -28378,8 +28288,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:26:06.357Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:08:48.747Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     },
     {
@@ -28388,7 +28298,7 @@
       "sourceUrl": "https://evroamer.com/charging/sites/US-RIV-L59172885036745502",
       "lat": 47.951511,
       "lng": -124.385225,
-      "reportedStatus": "Operational",
+      "reportedStatus": "Inoperable",
       "access": "All EVs",
       "reliabilityGrade": "A",
       "chargerCount": 6,
@@ -28516,8 +28426,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-08T14:26:21.525Z",
-      "observedAt": "2026-12-08T13:50:45.361Z",
+      "detailsObservedAt": "2026-12-09T15:09:03.870Z",
+      "observedAt": "2026-12-09T14:33:29.325Z",
       "networkListed": true
     }
   ]

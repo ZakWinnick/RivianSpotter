@@ -2,6 +2,263 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-09",
+      "entries": [
+        {
+          "id": "c9239a6ac63a320714d92b4288659fd82d424c3fa0dc04c43475481e2b3cec79",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.47–0.59/kWh (previously $0.45–0.59/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.59/kWh; Mon-Fri 4:00pm–10:00pm: $0.49/kWh; Mon-Fri 10:00pm–9:00am: $0.47/kWh; Sat-Sun 9:00am–4:00pm: $0.59/kWh; Sat-Sun 4:00pm–10:00pm: $0.49/kWh; Sat-Sun 10:00pm–9:00am: $0.47/kWh",
+            "Charging prices: Rivian vehicles: $0.39–0.53/kWh (previously $0.37–0.53/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.53/kWh; Mon-Fri 4:00pm–10:00pm: $0.43/kWh; Mon-Fri 10:00pm–9:00am: $0.39/kWh; Sat-Sun 9:00am–4:00pm: $0.53/kWh; Sat-Sun 4:00pm–10:00pm: $0.43/kWh; Sat-Sun 10:00pm–9:00am: $0.39/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "c7d66425e2f16b2a8770c2c541bc935c31524430a902002c88264930fe051575",
+          "locationId": "110824558252997",
+          "name": "Charlotte, NC",
+          "type": "Rivian Adventure Network",
+          "city": "Charlotte",
+          "region": "NC",
+          "url": "/locations/ran-charlotte-nc-64cb5a5e11/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.39–0.55/kWh (previously $0.38–0.55/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.55/kWh; Mon-Fri 4:00pm–10:00pm: $0.45/kWh; Mon-Fri 10:00pm–9:00am: $0.39/kWh; Sat-Sun 9:00am–4:00pm: $0.55/kWh; Sat-Sun 4:00pm–10:00pm: $0.45/kWh; Sat-Sun 10:00pm–9:00am: $0.39/kWh",
+            "Charging prices: Rivian vehicles: $0.35–0.45/kWh (previously $0.33–0.45/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.45/kWh; Mon-Fri 4:00pm–10:00pm: $0.39/kWh; Mon-Fri 10:00pm–9:00am: $0.35/kWh; Sat-Sun 9:00am–4:00pm: $0.45/kWh; Sat-Sun 4:00pm–10:00pm: $0.39/kWh; Sat-Sun 10:00pm–9:00am: $0.35/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "3ab5135510ba6baa53018257ec4d1386814b20c09ae2b05a32b89c06d4448d2f",
+          "locationId": "217978262547294",
+          "name": "Columbia, MO",
+          "type": "Rivian Adventure Network",
+          "city": "Columbia",
+          "region": "MO",
+          "url": "/locations/ran-columbia-mo-c64004d929/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: time-of-use pricing changed; the range remains $0.45–0.55/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.55/kWh; Mon-Fri 4:00pm–10:00pm: $0.47/kWh; Mon-Fri 10:00pm–9:00am: $0.45/kWh; Sat-Sun 9:00am–4:00pm: $0.55/kWh; Sat-Sun 4:00pm–10:00pm: $0.47/kWh; Sat-Sun 10:00pm–9:00am: $0.45/kWh",
+            "Charging prices: Rivian vehicles: time-of-use pricing changed; the range remains $0.37–0.47/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.47/kWh; Mon-Fri 4:00pm–10:00pm: $0.39/kWh; Mon-Fri 10:00pm–9:00am: $0.37/kWh; Sat-Sun 9:00am–4:00pm: $0.47/kWh; Sat-Sun 4:00pm–10:00pm: $0.39/kWh; Sat-Sun 10:00pm–9:00am: $0.37/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "ee48dfe24f2fa75e1c7971327429212180f28ba03c4097321b903c2730126305",
+          "locationId": "47595949473056",
+          "name": "Forks, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Forks",
+          "region": "WA",
+          "url": "/locations/ran-forks-wa-2b49cb99fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Inoperable (previously operational)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "6513be595dd7b50a6d96f060b859d362559ecf41629509bcaf737bfdb12aee3c",
+          "locationId": "183583970664712",
+          "name": "Greenville, SC",
+          "type": "Rivian Adventure Network",
+          "city": "Greenville",
+          "region": "SC",
+          "url": "/locations/ran-greenville-sc-a6f7f94c5e/",
+          "kind": "changed",
+          "lines": [
+            "Connector types: 5 CCS, 1 NACS (previously 6 CCS).",
+            "Charger 2C: NACS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app (previously CCS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "b91787eb036c4bc7d8bafd6b6dcdb645f567e951bab341125f7eb9d70697374e",
+          "locationId": "178080276260207",
+          "name": "Happy Valley, OR",
+          "type": "Rivian Adventure Network",
+          "city": "Happy Valley",
+          "region": "OR",
+          "url": "/locations/ran-happy-valley-or-a1f68b8c63/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.47–0.58/kWh (previously $0.45–0.58/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.58/kWh; Mon-Fri 4:00pm–10:00pm: $0.55/kWh; Mon-Fri 10:00pm–9:00am: $0.47/kWh; Sat-Sun 9:00am–4:00pm: $0.58/kWh; Sat-Sun 4:00pm–10:00pm: $0.55/kWh; Sat-Sun 10:00pm–9:00am: $0.47/kWh",
+            "Charging prices: Rivian vehicles: $0.37–0.49/kWh (previously $0.35–0.49/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.49/kWh; Mon-Fri 4:00pm–10:00pm: $0.48/kWh; Mon-Fri 10:00pm–9:00am: $0.37/kWh; Sat-Sun 9:00am–4:00pm: $0.49/kWh; Sat-Sun 4:00pm–10:00pm: $0.48/kWh; Sat-Sun 10:00pm–9:00am: $0.37/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "11e0fea13c88bcf8fc17137d2b96e6c9e8d0d67439e74c0b76cb973233d9a268",
+          "locationId": "36004817709429",
+          "name": "Jackson, WY",
+          "type": "Rivian Adventure Network",
+          "city": "Jackson",
+          "region": "WY",
+          "url": "/locations/ran-coming-soon-wy-jackson-20bf064f67/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.65/kWh (previously $0.59/kWh).",
+            "Charging prices: Rivian vehicles: $0.59/kWh (previously $0.55/kWh)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "1250974e742503b05d9ea3c833f7f86b7ca26be616a5843befbbceed51061186",
+          "locationId": "85793015378558",
+          "name": "Macon, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Macon",
+          "region": "GA",
+          "url": "/locations/ran-macon-ga-4e073e2570/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: time-of-use pricing changed; the range remains $0.39–0.57/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.57/kWh; Mon-Fri 4:00pm–10:00pm: $0.55/kWh; Mon-Fri 10:00pm–9:00am: $0.39/kWh; Sat-Sun 9:00am–4:00pm: $0.57/kWh; Sat-Sun 4:00pm–10:00pm: $0.55/kWh; Sat-Sun 10:00pm–9:00am: $0.39/kWh",
+            "Charging prices: Rivian vehicles: $0.35–0.49/kWh (previously $0.33–0.49/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.49/kWh; Mon-Fri 4:00pm–10:00pm: $0.48/kWh; Mon-Fri 10:00pm–9:00am: $0.35/kWh; Sat-Sun 9:00am–4:00pm: $0.49/kWh; Sat-Sun 4:00pm–10:00pm: $0.48/kWh; Sat-Sun 10:00pm–9:00am: $0.35/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d58d822039b470dfd7c1c053961cabf6239a69ca9818adb9e23f293262e41609",
+          "locationId": "178905660535678",
+          "name": "Manchester, CT",
+          "type": "Rivian Adventure Network",
+          "city": "Manchester",
+          "region": "CT",
+          "url": "/locations/ran-permit-ct-manchester-a2b6b848f1/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.57/kWh (previously $0.51/kWh).",
+            "Charging prices: Rivian vehicles: $0.49/kWh (previously $0.43/kWh)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "731bea8d9beb3e88f7ac291d2a6f7f718b06a9f12f4a36b3003e32b1baf59440",
+          "locationId": "230393513006492",
+          "name": "Marysville, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Marysville",
+          "region": "WA",
+          "url": "/locations/ran-permit-wa-marysville-d18aab7113/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.45–0.58/kWh (previously $0.58/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.58/kWh; Mon-Fri 4:00pm–11:00pm: $0.53/kWh; Mon-Fri 11:00pm–9:00am: $0.45/kWh",
+            "Charging prices: Rivian vehicles: $0.39–0.53/kWh (previously $0.49/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.53/kWh; Mon-Fri 4:00pm–11:00pm: $0.47/kWh; Mon-Fri 11:00pm–9:00am: $0.39/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "ae413d84d44688b74b551d3049aca5627738bf4346e10d18e48464e58dc685be",
+          "locationId": "174705885347076",
+          "name": "Mount Laurel, NJ",
+          "type": "Rivian Adventure Network",
+          "city": "Mt Laurel Township",
+          "region": "NJ",
+          "url": "/locations/ran-mount-laurel-nj-9ee4e22d3a/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.59/kWh (previously $0.53/kWh).",
+            "Charging prices: Rivian vehicles: $0.49/kWh (previously $0.45/kWh)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "49833acbdd31db98438d57b9574c540b7e519276a048357ea7ff494af38bf37c",
+          "locationId": "171674885969233",
+          "name": "Page, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Page",
+          "region": "AZ",
+          "url": "/locations/ran-coming-soon-az-page-9c232c8913/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.65/kWh (previously $0.68/kWh)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "a3c372fccb6e8501e3f15fd51686c4e768aedbfc8edde575eef5866a76fa48a9",
+          "locationId": "166229043927307",
+          "name": "Quartzsite, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Quartzsite",
+          "region": "AZ",
+          "url": "/locations/ran-quartzsite-az-972f370e16/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d778a9c4a3a5aba68a727f5a469a661f086398348dd948e7a2fa6fe5e69debd4",
+          "locationId": "18906307910619",
+          "name": "Salida, CO",
+          "type": "Rivian Adventure Network",
+          "city": "Salida",
+          "region": "CO",
+          "url": "/locations/ran-salida-co-1131f7b519/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.63/kWh (previously $0.67/kWh)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d6daf44ca5dbb17b904d34b51993a5123d50856719750d0a4d1c34c0fb01df78",
+          "locationId": "112674191113591",
+          "name": "Spokane, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Spokane Valley",
+          "region": "WA",
+          "url": "/locations/ran-spokane-wa-667a0113bb/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: time-of-use pricing changed; the range remains $0.49–0.65/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.65/kWh; Mon-Fri 4:00pm–10:00pm: $0.59/kWh; Mon-Fri 10:00pm–9:00am: $0.49/kWh; Sat-Sun 9:00am–4:00pm: $0.65/kWh; Sat-Sun 4:00pm–10:00pm: $0.59/kWh; Sat-Sun 10:00pm–9:00am: $0.49/kWh",
+            "Charging prices: Rivian vehicles: time-of-use pricing changed; the range remains $0.39–0.55/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.55/kWh; Mon-Fri 4:00pm–10:00pm: $0.53/kWh; Mon-Fri 10:00pm–9:00am: $0.39/kWh; Sat-Sun 9:00am–4:00pm: $0.55/kWh; Sat-Sun 4:00pm–10:00pm: $0.53/kWh; Sat-Sun 10:00pm–9:00am: $0.39/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "0ee12110f99422d83364674ec1c392e55badfd6bce5d592636151196f97b1bfb",
+          "locationId": "279209326445141",
+          "name": "Truckee, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Truckee",
+          "region": "CA",
+          "url": "/locations/ran-truckee-ca-fdf07ca940/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: $0.49–0.65/kWh (previously $0.48–0.65/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.65/kWh; Mon-Fri 4:00pm–10:00pm: $0.55/kWh; Mon-Fri 10:00pm–9:00am: $0.49/kWh; Sat-Sun 9:00am–4:00pm: $0.65/kWh; Sat-Sun 4:00pm–10:00pm: $0.55/kWh; Sat-Sun 10:00pm–9:00am: $0.49/kWh",
+            "Charging prices: Rivian vehicles: $0.45–0.57/kWh (previously $0.43–0.57/kWh).",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.57/kWh; Mon-Fri 4:00pm–10:00pm: $0.49/kWh; Mon-Fri 10:00pm–9:00am: $0.45/kWh; Sat-Sun 9:00am–4:00pm: $0.57/kWh; Sat-Sun 4:00pm–10:00pm: $0.49/kWh; Sat-Sun 10:00pm–9:00am: $0.45/kWh"
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-08",
       "entries": [
         {
@@ -13284,11 +13541,11 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "sourceDates": {
-      "places": "2026-12-08",
-      "charging": "2026-12-08",
-      "chargingDetails": "2026-12-08"
+      "places": "2026-12-09",
+      "charging": "2026-12-09",
+      "chargingDetails": "2026-12-09"
     },
     "partialDetails": false
   }
