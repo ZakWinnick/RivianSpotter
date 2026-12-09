@@ -2363,10 +2363,10 @@
     "city": "Salinas",
     "state": "CA",
     "country": "US",
-    "lat": 36.6895313,
-    "lng": -121.6489117,
-    "coordinatePrecision": "city",
-    "coordinateSource": "https://rivian.com/experience/charging#map",
+    "lat": 36.714829,
+    "lng": -121.653173,
+    "coordinatePrecision": "permit-address",
+    "coordinateSource": "OpenStreetMap Nominatim geocode of Harden Ranch Shopping Center (© OpenStreetMap contributors)",
     "chargerCount": null,
     "maxKw": null,
     "maxPowerLabel": null,
@@ -2385,7 +2385,19 @@
     "rivianUrl": null,
     "bookingUrl": null,
     "lastVerified": "2026-12-09",
-    "firstSeen": "2026-10-16"
+    "firstSeen": "2026-10-16",
+    "permit": {
+      "stage": "permit-approved",
+      "stageLabel": "Permit approved",
+      "address": "Harden Ranch Plaza",
+      "reportedOn": "2026-12-09",
+      "sourceUrl": "https://x.com/i/status/2130788066864591101",
+      "sourceName": "RAN Tracker",
+      "sourceProfile": "https://x.com/rantracker",
+      "siteName": "Harden Ranch Plaza",
+      "addressNote": "on N Main St, about 3/4 of a mile off U.S. Highway 101; no street address given",
+      "firstReported": "2026-12-09"
+    }
   },
   {
     "id": 260580433185245,
