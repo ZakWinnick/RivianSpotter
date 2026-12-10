@@ -183,7 +183,7 @@ struct RootView: View {
             tab = next
         })) {
             stack(.trips) { DestinationView(destination: .trips) }
-                .tabItem { Label("Trips", systemImage: "map.fill") }.tag(Tab.trips)
+                .tabItem { Label("Trips", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.tag(Tab.trips)
             stack(.locations) { DestinationView(destination: .all) }
                 .tabItem { Label("Locations", systemImage: "square.grid.2x2") }.tag(Tab.locations)
             stack(.map) { DestinationView(destination: .map, mapRequest: mapRequest, nearMeRequest: $nearMeRequest) }
@@ -222,7 +222,7 @@ private struct DirectoryRows: View {
         let places = store.places
         if wide {
             Section("\(places.count) Locations") {
-                row(.trips, "Trips", "map.fill")
+                row(.trips, "Trips", "point.topleft.down.to.point.bottomright.curvepath")
                 row(.all, "All Locations", "square.grid.2x2")
                 row(.lists, "Lists", "list.bullet.rectangle.portrait")
                 row(.visited, "Visited", "checkmark.seal", count: store.visitedPlaces.count)
@@ -1041,7 +1041,7 @@ struct TripsView: View {
             Section {
                 if store.trips.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Label("Your trips start here", systemImage: "map.fill").font(.headline)
+                        Label("Your trips start here", systemImage: "point.topleft.down.to.point.bottomright.curvepath").font(.headline)
                         Text("Collect Rivian places, record your visits, and keep a recap of the journey.")
                             .foregroundStyle(.secondary)
                         Button("Create a Trip") { newTrip = true }.buttonStyle(.borderedProminent)
