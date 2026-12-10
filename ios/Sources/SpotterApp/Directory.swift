@@ -52,9 +52,9 @@ struct RootView: View {
     @EnvironmentObject private var store: SpotterStore
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
-    @State private var selection: Destination? = .trips
+    @State private var selection: Destination? = .map
     @State private var widePath = NavigationPath()
-    @State private var tab = Tab.trips
+    @State private var tab = Tab.map
     @State private var paths: [Tab: NavigationPath] = [:]
     @State private var showSettings = false
     @State private var showBaseCampPicker = false
