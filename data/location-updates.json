@@ -2,6 +2,72 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-10",
+      "entries": [
+        {
+          "id": "74d9f627a6ccf1ba0b7ef6e6c5b70bce3726be89d84884ffd2deb2f4584b5abd",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "405fa7bda36fea46a818f67b058fac6bba61c35a5b573cdc4b51b5e814a8faf2",
+          "locationId": "183583970664712",
+          "name": "Greenville, SC",
+          "type": "Rivian Adventure Network",
+          "city": "Greenville",
+          "region": "SC",
+          "url": "/locations/ran-greenville-sc-a6f7f94c5e/",
+          "kind": "changed",
+          "lines": [
+            "Connector types: 3 CCS, 3 NACS (previously 5 CCS, 1 NACS).",
+            "Charger 2A: NACS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app (previously CCS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app).",
+            "Charger 2B: NACS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app (previously CCS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "102c261c6ea9e8702764e1022f0e47b5b2fd78a579e02341ab46f3381273411d",
+          "locationId": "230393513006492",
+          "name": "Marysville, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Marysville",
+          "region": "WA",
+          "url": "/locations/ran-permit-wa-marysville-d18aab7113/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Other EVs: time-of-use pricing changed; the range remains $0.45–0.58/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.58/kWh; Mon-Fri 4:00pm–10:00pm: $0.53/kWh; Mon-Fri 10:00pm–9:00am: $0.45/kWh",
+            "Charging prices: Rivian vehicles: time-of-use pricing changed; the range remains $0.39–0.53/kWh.",
+            "Current schedule (local time): Mon-Fri 9:00am–4:00pm: $0.53/kWh; Mon-Fri 4:00pm–10:00pm: $0.47/kWh; Mon-Fri 10:00pm–9:00am: $0.39/kWh"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "56e7fe0ad32dc196d36886069f7a62a0d495c621bb6c041fc98eda1eac3593c3",
+          "locationId": "166229043927307",
+          "name": "Quartzsite, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Quartzsite",
+          "region": "AZ",
+          "url": "/locations/ran-quartzsite-az-972f370e16/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-09",
       "entries": [
         {
@@ -13541,11 +13607,11 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "sourceDates": {
-      "places": "2026-12-09",
-      "charging": "2026-12-09",
-      "chargingDetails": "2026-12-09"
+      "places": "2026-12-10",
+      "charging": "2026-12-10",
+      "chargingDetails": "2026-12-10"
     },
     "partialDetails": false
   }
