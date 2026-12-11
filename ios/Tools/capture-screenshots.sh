@@ -25,6 +25,20 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Use full Xcode even when xcode-select points at the Command Line Tools.
+if ! xcodebuild -version >/dev/null 2>&1; then
+  for candidate in /Applications/Xcode.app /Applications/Xcode-beta.app /Applications/Xcode*.app; do
+    if [ -x "$candidate/Contents/Developer/usr/bin/xcodebuild" ]; then
+      export DEVELOPER_DIR="$candidate/Contents/Developer"; break
+    fi
+  done
+fi
+if ! xcodebuild -version >/dev/null 2>&1; then
+  echo "Full Xcode is needed. Install it from the App Store, open it once, then run this again." >&2
+  exit 1
+fi
+echo "Using $(xcodebuild -version | head -1) at ${DEVELOPER_DIR:-$(xcode-select -p)}"
+
 echo "Building RivSpotter (Debug, Simulator)…"
 xcodebuild -project RivianSpotter.xcodeproj -scheme RivianSpotter -configuration Debug \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
