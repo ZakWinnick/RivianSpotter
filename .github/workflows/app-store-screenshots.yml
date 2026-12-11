@@ -12,12 +12,16 @@ permissions:
 
 concurrency:
   group: app-store-screenshots
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   capture:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iphone, ipad]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,12 +41,12 @@ jobs:
           fi
           xcrun simctl list runtimes available
       - name: Capture screenshots
-        run: sh ios/Tools/capture-screenshots.sh
+        run: sh ios/Tools/capture-screenshots.sh ${{ matrix.family }}
       - name: Attach screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: app-store-screenshots
-          path: ios/AppStore/Screenshots/
+          name: app-store-screenshots-${{ matrix.family }}
+          path: ios/AppStore/Screenshots/20*/
           if-no-files-found: warn
           retention-days: 14

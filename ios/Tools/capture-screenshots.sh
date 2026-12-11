@@ -18,6 +18,7 @@ DERIVED="$PWD/.build/screenshots"
 CREATED=""
 
 cleanup() {
+  [ -z "${CI:-}" ] || return 0 # CI machines are discarded; deleting simulators there only adds minutes.
   for udid in $CREATED; do
     xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
     xcrun simctl delete "$udid" >/dev/null 2>&1 || true
