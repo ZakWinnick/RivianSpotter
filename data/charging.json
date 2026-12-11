@@ -2953,10 +2953,10 @@
     "city": "Oak Brook",
     "state": "IL",
     "country": "US",
-    "lat": 41.84278498,
-    "lng": -87.95145616,
-    "coordinatePrecision": "city",
-    "coordinateSource": "https://rivian.com/experience/charging#map",
+    "lat": 41.850097,
+    "lng": -87.95292,
+    "coordinatePrecision": "permit-address",
+    "coordinateSource": "OpenStreetMap Nominatim geocode of the permit address (© OpenStreetMap contributors)",
     "chargerCount": null,
     "maxKw": null,
     "maxPowerLabel": null,
@@ -2975,7 +2975,17 @@
     "rivianUrl": null,
     "bookingUrl": null,
     "lastVerified": "2026-12-10",
-    "firstSeen": "2026-10-16"
+    "firstSeen": "2026-10-16",
+    "permit": {
+      "stage": "reported-open",
+      "stageLabel": "Reported open",
+      "address": "100 Oakbrook Center",
+      "reportedOn": "2026-12-10",
+      "sourceUrl": "https://x.com/RivianRoamer/status/2131177896559689972",
+      "sourceName": "RAN Tracker",
+      "sourceProfile": "https://x.com/rantracker",
+      "addressNote": "published by Rivian Roamer; the post does not give the street address"
+    }
   },
   {
     "id": 264124141669556,
