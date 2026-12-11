@@ -5,8 +5,7 @@
 })(globalThis, function (escape) {
   "use strict";
   const dashes = ["", "9 4", "3 4", "12 4 3 4"];
-  const betaHosts = new Set(["beta.rivspotter.com", "beta.d3qy7654vf25z2.amplifyapp.com"]);
-  const betaFeed = "https://raw.githubusercontent.com/ZakWinnick/RivianSpotter/beta-ran-data/ran-performance.json";
+  const publishedFeed = "https://raw.githubusercontent.com/ZakWinnick/RivianSpotter/beta-ran-data/ran-performance.json";
   const timestamp = new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
   });
@@ -72,8 +71,7 @@
   }
 
   async function loadFeed() {
-    const feeds = ["/data/ran-performance.json"];
-    if (betaHosts.has(location.hostname)) feeds.push(betaFeed);
+    const feeds = ["/data/ran-performance.json", publishedFeed];
     for (const url of feeds) {
       try {
         const response = await fetch(url, {cache: "no-cache", signal: AbortSignal.timeout(5000)});
