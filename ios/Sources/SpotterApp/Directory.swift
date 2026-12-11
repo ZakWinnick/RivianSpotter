@@ -98,7 +98,7 @@ struct RootView: View {
 
     #if DEBUG
     /// App Store screenshots: `-ScreenshotTab trips|locations|lists|map|browse` selects a tab or
-    /// sidebar item, `-ScreenshotOpen place:<id>|trip|data|receipts|regions|glossary` pushes a
+    /// sidebar item, `-ScreenshotOpen place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary` pushes a
     /// screen, and `-ScreenshotSample YES` fills an empty journal with sample visits, saves, a Base
     /// Camp and a trip. See `ios/Tools/capture-screenshots.sh`. Debug builds only.
     private func openScreenshotRoute() {
@@ -123,6 +123,9 @@ struct RootView: View {
         case "trip":
             guard let trip = store.trips.first else { return }
             route = .trip(trip.id)
+        case let value where value.hasPrefix("type:"):
+            guard let type = PlaceType(rawValue: String(value.dropFirst("type:".count))) else { return }
+            route = .destination(.type(type))
         default: route = .place(String(open.dropFirst("place:".count)))
         }
         // A new sidebar selection resets the wide path after this runs, so push there afterwards.

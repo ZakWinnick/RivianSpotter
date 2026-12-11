@@ -61,8 +61,8 @@ device_type() {
   return 0
 }
 
-shoot() { # udid file tab [open]
-  udid="$1"; file="$2"; tab="$3"; open="${4:-}"
+shoot() { # udid file wait-seconds tab [open]
+  udid="$1"; file="$2"; wait="$3"; tab="$4"; open="${5:-}"
   if [ -n "$open" ]; then
     xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" \
       -ScreenshotSample YES -ScreenshotTab "$tab" -ScreenshotOpen "$open" >/dev/null
@@ -70,7 +70,7 @@ shoot() { # udid file tab [open]
     xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" \
       -ScreenshotSample YES -ScreenshotTab "$tab" >/dev/null
   fi
-  sleep 7 # launch, catalog check, photos and map tiles
+  sleep "$wait" # launch splash, catalog check, photos and map tiles
   xcrun simctl io "$udid" screenshot --type=png "$file" >/dev/null
   echo "  $(basename "$file")"
 }
@@ -92,12 +92,12 @@ capture() { # label folder prefix device-type-names…
   echo "$label → $OUT/$folder"
   for look in light dark; do
     xcrun simctl ui "$udid" appearance "$look"
-    shoot "$udid" "$OUT/$folder/$prefix-1-trips-$look.png" trips trip
-    shoot "$udid" "$OUT/$folder/$prefix-2-receipts-$look.png" lists receipts
-    shoot "$udid" "$OUT/$folder/$prefix-3-place-$look.png" locations place:18
-    shoot "$udid" "$OUT/$folder/$prefix-4-lists-$look.png" lists
-    shoot "$udid" "$OUT/$folder/$prefix-5-map-$look.png" map
-    shoot "$udid" "$OUT/$folder/$prefix-6-gallery-$look.png" locations
+    shoot "$udid" "$OUT/$folder/$prefix-1-trips-$look.png" 12 trips trip
+    shoot "$udid" "$OUT/$folder/$prefix-2-receipts-$look.png" 10 lists receipts
+    shoot "$udid" "$OUT/$folder/$prefix-3-place-$look.png" 12 locations place:18
+    shoot "$udid" "$OUT/$folder/$prefix-4-lists-$look.png" 9 lists
+    shoot "$udid" "$OUT/$folder/$prefix-5-map-$look.png" 20 map
+    shoot "$udid" "$OUT/$folder/$prefix-6-spaces-$look.png" 12 locations type:Space
   done
 }
 
@@ -107,4 +107,4 @@ case "$ONLY" in all|ipad)
   capture "iPad" "iPad 13-inch" ipad "iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)" ;; esac
 
 echo "Done. Screenshots are in $OUT"
-open "$OUT" 2>/dev/null || true
+[ -n "${CI:-}" ] || open "$OUT" 2>/dev/null || true
