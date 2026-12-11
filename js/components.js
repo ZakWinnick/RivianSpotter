@@ -125,9 +125,10 @@
       permit.firstReported && permit.firstReported !== permit.reportedOn ? ["First reported", permitDate(permit.firstReported)] : null, ["Last update", permitDate(permit.reportedOn)]].filter(Boolean) : [];
     const permitHtml = permit ? `<h3 class="permit-heading">Site Status</h3><dl class="permit-facts">${facts.map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join("")}</dl><p class="charging-note">Reported by <a href="${escape(permit.sourceUrl)}" target="_blank" rel="noopener">${escape(permit.sourceName)}${permit.fromMap ? "’s map" : ""}</a>. The map pin is at the address above. Plans can change before a station opens.</p>` : "";
     const pinNote = permit ? "" : `<p class="charging-note">Approximate location from Rivian’s map. The exact charging-site address is not yet listed.</p>`;
-    // Rivian's map still shows the site as coming soon, but Roamer already reports a station here.
+    // Rivian's map still shows the site as coming soon, but a station here is already reported.
+    // Public copy never names the network-data source.
     const roamer = p.roamer?.matchedBy === "location" && !gone
-      ? `<p class="notice">Rivian Roamer reports a station here as ${escape((p.roamer.reportedStatus || "listed").toLowerCase())}${p.roamer.chargerCount ? `, with ${escape(p.roamer.chargerCount)} chargers` : ""}. Rivian’s map doesn’t show it open yet.</p>${roamerDetails(p.roamer)}`
+      ? `<p class="notice">A station here is reported as ${escape((p.roamer.reportedStatus || "listed").toLowerCase())}${p.roamer.chargerCount ? `, with ${escape(p.roamer.chargerCount)} chargers` : ""}. Rivian’s map doesn’t show it open yet.</p>${roamerDetails(p.roamer)}`
       : "";
     return `<p class="notice coming-soon"><strong>${escape(heading)}</strong></p>${stalled}<p>${intro}</p>${roamer}${funding}${permitHtml}${pinNote}`;
   }
