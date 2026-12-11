@@ -22,9 +22,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Show Xcode and Simulator runtimes
+      # The app uses iOS 27 SDK APIs, so build with the newest Xcode on the runner.
+      - name: Select the newest Xcode
         run: |
+          ls -d /Applications/Xcode*.app
+          newest="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$newest"
           xcodebuild -version
+      - name: Make sure an iOS Simulator runtime matches that Xcode
+        run: |
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-version | cut -d. -f1)"
+          if ! xcrun simctl list runtimes available | grep -q "^iOS $sdk"; then
+            xcodebuild -downloadPlatform iOS
+          fi
           xcrun simctl list runtimes available
       - name: Capture screenshots
         run: sh ios/Tools/capture-screenshots.sh
