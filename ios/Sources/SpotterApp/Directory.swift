@@ -53,6 +53,10 @@ struct RootView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: Destination? = .map
+    #if DEBUG
+    /// A screenshot screen to push once the sidebar has applied its new selection, which clears the path.
+    @State private var pendingScreenshotRoute: Route?
+    #endif
     @State private var widePath = NavigationPath()
     @State private var tab = Tab.map
     @State private var paths: [Tab: NavigationPath] = [:]
@@ -100,6 +104,7 @@ struct RootView: View {
     private func openScreenshotRoute() {
         let defaults = UserDefaults.standard
         if defaults.bool(forKey: "ScreenshotSample") { seedScreenshotJournal() }
+        let initialSelection = selection
         switch defaults.string(forKey: "ScreenshotTab") {
         case "trips": tab = .trips; selection = .trips
         case "locations": tab = .locations; selection = .all
@@ -120,7 +125,8 @@ struct RootView: View {
             route = .trip(trip.id)
         default: route = .place(String(open.dropFirst("place:".count)))
         }
-        widePath.append(route)
+        // A new sidebar selection resets the wide path after this runs, so push there afterwards.
+        if selection != initialSelection { pendingScreenshotRoute = route } else { widePath.append(route) }
         paths[tab, default: NavigationPath()].append(route)
     }
 
@@ -230,6 +236,9 @@ struct RootView: View {
         .onChange(of: selection) { _, value in
             widePath = NavigationPath()
             if value == .map { mapRequest += 1 }
+            #if DEBUG
+            if let route = pendingScreenshotRoute { widePath.append(route); pendingScreenshotRoute = nil }
+            #endif
         }
     }
 
