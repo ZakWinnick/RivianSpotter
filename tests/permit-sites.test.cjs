@@ -79,6 +79,26 @@ test('a permit-only site is promoted when its station opens, and drops out if re
   assert.equal(removed.listed, false);
 });
 
+test('refreshing permits after a promotion keeps distinct local permits only', async () => {
+  const { mergePlanned, retainedComingSoonRows } = await api();
+  const permit = site();
+  const earlier = mergePlanned([], [announcement], '2026-10-23', [], {}, { permits: [permit] });
+  const station = { ...earlier[0], id: 9, slug: 'ran-bozeman-station', sourceId: 'US-RIV-L9',
+    planningSource: undefined, permit: undefined, status: 'unknown',
+    address: '100 Main Street, Bozeman, MT', displayAddress: '100 Main Street',
+    coordinatePrecision: 'map-pin', chargerCount: 6, firstSeen: '2026-12-01' };
+  const published = mergePlanned([station], [announcement], '2026-12-01', earlier, {}, { permits: [permit] });
+  const [promoted] = published;
+  assert.equal(promoted.id, earlier[0].id);
+  assert.equal(published.length, 1);
+
+  const separatePermit = site({ address: '102 Main St', sourceUrl: 'https://x.com/rantracker/status/2' });
+  const records = mergePlanned(published, retainedComingSoonRows(published), '2026-12-02', published, {},
+    { retained: true, permits: [permit, separatePermit] });
+  assert.deepEqual(records.filter(p => p.status === 'planned').map(p => p.permit.address), [separatePermit.address]);
+  assert.deepEqual(records.find(p => p.sourceId === station.sourceId), promoted);
+});
+
 test('the app gets the permit facts, source link, and pin', async () => {
   const { mergePlanned } = await api();
   const [p] = mergePlanned([], [], '2026-10-23', [], {}, { permits: [site()] });

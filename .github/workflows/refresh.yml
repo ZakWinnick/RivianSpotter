@@ -5,6 +5,10 @@ on:
     - cron: '0 5 * * *'
       timezone: America/Los_Angeles
   workflow_dispatch:
+    inputs:
+      recovery_run_id:
+        description: Restore today's preserved data from this failed main refresh run without fetching sources
+        type: string
 
 permissions:
   contents: read
@@ -21,6 +25,7 @@ jobs:
     timeout-minutes: 180
     permissions:
       contents: write
+      actions: read
       issues: write
     steps:
       - uses: actions/checkout@v4
@@ -35,10 +40,41 @@ jobs:
         run: npm test
       - name: Capture previous published location facts
         run: node scripts/update-location-feed.cjs snapshot "$RUNNER_TEMP/location-before.json"
+      - name: Restore collected data from a failed refresh
+        if: inputs.recovery_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_RUN_ID: ${{ inputs.recovery_run_id }}
+        run: |
+          [[ "$RECOVERY_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          run=$(gh run view "$RECOVERY_RUN_ID" --json attempt,workflowName,conclusion,headBranch,headSha)
+          jq -e '.workflowName == "Refresh official location and charging data" and .headBranch == "main" and .conclusion == "failure"' <<< "$run"
+          base=$(jq -r .headSha <<< "$run")
+          if [[ "$base" != "$(git rev-parse HEAD)" ]]; then
+            git fetch --no-tags --depth=1 origin "$base"
+            if ! git diff --quiet "$base" HEAD -- data/; then
+              echo '::error::The data on main changed after collection. Review the preserved artifact before restoring it.'
+              exit 1
+            fi
+          fi
+          attempt=$(jq -r .attempt <<< "$run")
+          recovery="$RUNNER_TEMP/refresh-recovery"
+          gh run download "$RECOVERY_RUN_ID" --name "refresh-recovery-$RECOVERY_RUN_ID-$attempt" --dir "$recovery"
+          repo="${GITHUB_REPOSITORY##*/}"
+          collected="$recovery/$repo/$repo/data"
+          today=$(TZ=America/Los_Angeles date +%F)
+          for summary in refresh-summary charging-summary; do
+            jq -e --arg today "$today" '.date == $today' "$collected/$summary.json"
+          done
+          for file in locations refresh-summary location-history charging charging-summary roamer; do
+            cp "$collected/$file.json" "data/$file.json"
+          done
       - name: Fetch and validate both official inventories
+        if: inputs.recovery_run_id == ''
         id: inventory
         run: npm run refresh:all
       - name: Check Rivian grades and charging details via Roamer
+        if: inputs.recovery_run_id == ''
         id: roamer
         continue-on-error: true
         run: npm run refresh:roamer
