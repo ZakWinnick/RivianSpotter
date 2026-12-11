@@ -104,12 +104,13 @@
 }
 
 @layer components {
-  /* Header: brand, the app's four tabs as a floating capsule, and a More menu. */
+  /* Header: brand, primary tabs, and secondary links. */
   .site-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    max-width: 1360px; margin: 0 auto; padding: 18px 32px 0;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px;
+    max-width: 1440px; margin: 0 auto; padding: 18px 32px 0;
     position: relative; z-index: 30;
   }
+  .site-header > * { flex-shrink: 0; }
   .brand {
     display: flex; align-items: center; gap: 12px;
     color: var(--ink); font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
@@ -123,7 +124,7 @@
   }
   .tab-bar a {
     display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px;
-    color: var(--ink); font-size: 0.9rem; font-weight: 600;
+    color: var(--ink); font-size: 0.9rem; font-weight: 600; white-space: nowrap;
   }
   .tab-bar a:hover { text-decoration: none; background: var(--fill); }
   .tab-bar a[aria-current] { background: var(--tint); color: var(--forest); }
@@ -301,6 +302,24 @@
   .charging-facts span { color: var(--muted); font-size: 0.8rem; }
   .charging-tags { display: flex; flex-wrap: wrap; gap: 8px; }
   .charging-note { font-size: 0.8rem; color: var(--muted); margin-top: 14px; line-height: 1.55; }
+  .ran-status, .ran-curves { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+  .ran-status h3, .ran-curves h3 { font-size: 1rem; margin: 0 0 6px; }
+  .ran-status p, .ran-curves p { margin: 4px 0; }
+  .ran-curve-plot { display: block; width: 100%; height: auto; max-width: 580px; margin: 12px auto 4px; }
+  .ran-curve-grid line { stroke: var(--line); }
+  .ran-curve-grid text { fill: var(--muted); font-size: 13px; }
+  .ran-curve-plot polyline, .ran-curve-key path { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ran-curve-key { width: 20px; height: 10px; margin-right: 8px; vertical-align: middle; }
+  .ran-series-0 { stroke: light-dark(#28775d, #80caae); }
+  .ran-series-1 { stroke: light-dark(#9d531e, #f1aa6f); }
+  .ran-series-2 { stroke: light-dark(#3558a6, #8eb3ff); }
+  .ran-series-3 { stroke: light-dark(#9e3c79, #e597cb); }
+  .ran-series-4 { stroke: light-dark(#615489, #bda6eb); }
+  .ran-series-5 { stroke: light-dark(#836225, #dfc277); }
+  .ran-curves table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .ran-curves th, .ran-curves td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  .ran-curves th:first-child { padding-left: 0; }
+  .ran-curves th:not(:first-child), .ran-curves td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .charging-network { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); min-width: 0; }
   .charging-network > h3 { margin: 0 0 12px; font-size: 1rem; }
   .related-places { margin-top: 18px; background: var(--card); border-radius: var(--radius); overflow: hidden; }
@@ -486,6 +505,51 @@
   /* ---------- Content pages ---------- */
   .page { max-width: 1360px; margin: 0 auto; padding: 36px 32px 32px; }
   .page-header { max-width: 760px; margin-bottom: 28px; }
+  .trips-page { max-width: 1120px; }
+  .trips-layout { display: grid; grid-template-columns: minmax(225px, 0.8fr) minmax(0, 2fr); align-items: start; gap: 20px; }
+  .trips-card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 20px; min-width: 0; }
+  .trips-card h2 { margin: 0 0 14px; font-size: 1.35rem; overflow-wrap: anywhere; }
+  .trips-card h3 { margin: 24px 0 6px; font-size: 1rem; }
+  .trip-create { display: flex; flex-direction: column; gap: 10px; }
+  .trip-create .form-field, .form-field.trip-search { margin-bottom: 0; }
+  .trip-library, .trip-results { padding: 0; margin: 12px 0 0; list-style: none; }
+  .trip-library li + li, .trip-results li + li { border-top: 1px solid var(--line); }
+  .trip-library button, .trip-results button {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 10px;
+    width: 100%; border: 0; border-radius: 10px; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer;
+  }
+  .trip-library button:hover, .trip-results button:hover, .trip-library button[aria-current] { background: var(--tint); color: var(--forest); }
+  .trip-library button span, .trip-results button span { min-width: 0; overflow-wrap: anywhere; }
+  .trip-library small, .trip-results small, .trip-stop-title small, .trip-quiet { color: var(--muted); }
+  .trip-library small { white-space: nowrap; }
+  .trip-results small, .trip-stop-title small { display: block; }
+  .trip-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+  .trip-counts { display: flex; justify-content: end; flex-wrap: wrap; gap: 4px; }
+  .trip-counts .tag { white-space: nowrap; }
+  .trip-stops { margin: 0; padding-left: 24px; }
+  .trip-stop { padding: 12px 0; }
+  .trip-stop + .trip-stop { border-top: 1px solid var(--line); }
+  .trip-stop::marker { color: var(--muted); font-weight: 700; }
+  .trip-stop-title { overflow-wrap: anywhere; }
+  .trip-stop-title a { font-weight: 700; }
+  .trip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  .trip-stop-actions button { padding-inline: 12px; }
+  .trip-actions button:disabled { opacity: .55; cursor: default; }
+  .trip-visit summary, .trip-note summary, .trip-recap summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+  .trip-note form, .trip-visit form { display: grid; justify-items: start; gap: 8px; margin-bottom: 8px; }
+  .trip-visit input { max-width: 100%; }
+  .trip-visit .trip-actions { margin: 0; }
+  .trip-note textarea, .trip-recap textarea { box-sizing: border-box; width: 100%; resize: vertical; }
+  .trip-recap { margin-top: 16px; }
+  .trip-recap summary { font-size: 1.2rem; }
+  .trip-include-notes { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; }
+  .trip-include-notes input { min-height: 0; min-width: 0; flex: none; }
+  .trip-status { margin: 0; color: var(--muted); }
+  .trip-status:not(:empty) { margin-bottom: 8px; }
+  @media (max-width: 760px) {
+    .trips-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .trips-card { padding: 16px; }
+  }
   .page-header h1 { margin: 0 0 8px; }
   .page-header > p { color: var(--muted); font-size: 1.05rem; max-width: 640px; }
   .content-section { margin: 28px 0; max-width: 760px; }
@@ -626,21 +690,31 @@
   .updates-note { border-top: 1px solid var(--line); padding-top: 22px; }
   [data-update-card][hidden], [data-update-day][hidden], [data-update-controls][hidden] { display: none !important; }
 
-  /* ---------- Tablet ---------- */
-  @media (max-width: 1359px) and (min-width: 761px) {
-    .brand span { display: none; }
-    .explorer-page .brand { padding: 5px; }
+  /* Fit against the header's content width, including its cap and page-specific padding. */
+  @media (min-width: 761px) {
+    .site-header { container: site-navigation / inline-size; }
+    .more-list > a { display: none; }
   }
-  /* Tablet: compact tabs, the two most used pages inline, the rest under More. */
-  @media (max-width: 1279px) and (min-width: 761px) {
-    .site-header { padding-inline: 20px; gap: 10px; }
-    .brand span { display: none; }
-    .explorer-page .brand { padding: 5px; }
-    .tab-bar a { padding: 0 12px; gap: 6px; font-size: 0.85rem; }
-    .page-links a { padding: 0 12px; font-size: 0.85rem; }
-    .page-links .desktop-only, .more-list .shown-on-tablet { display: none; }
-    .more-menu { display: block; }
-    .more-menu summary { padding: 0 12px; font-size: 0.85rem; }
+  @media (761px <= width <= 1100px) {
+    .site-header { padding-inline: 20px; }
+  }
+  @container site-navigation (width < 1360px) {
+    .tab-bar > a { padding-inline: 12px; gap: 6px; font-size: 0.85rem; }
+    .page-links a, .more-menu summary { padding-inline: 12px; font-size: 0.85rem; }
+  }
+  @container site-navigation (width < 1240px) {
+    .more-menu, .more-list [data-nav-tier="wide"] { display: flex; }
+    .page-links [data-nav-tier="wide"] { display: none; }
+  }
+  @container site-navigation (width < 1180px) {
+    .more-list [data-nav-tier="desktop"] { display: flex; }
+    .page-links [data-nav-tier="desktop"] { display: none; }
+  }
+  @container site-navigation (width < 980px) {
+    .page-links { display: none; }
+    .more-list [data-nav-tier="tablet"] { display: flex; }
+    .tab-bar { gap: 2px; }
+    .tab-bar > a, .more-menu summary { padding-inline: 8px; gap: 5px; font-size: 0.82rem; }
   }
   @media (max-width: 1100px) and (min-width: 761px) {
     .sidebar { width: 340px; }
@@ -663,7 +737,7 @@
     .tab-bar .more-list a { display: block; min-height: 0; padding: 13px 16px; font-size: 1rem; font-weight: 500; text-align: left; }
     .tab-bar {
       position: fixed; z-index: 40; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 5px;
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; padding: 5px;
       box-shadow: var(--shadow-float);
     }
     .tab-bar a { flex-direction: column; gap: 2px; justify-content: center; min-height: 56px; padding: 0; font-size: 0.7rem; }
@@ -734,6 +808,9 @@
     }
     .detail-top { margin: 0 -14px 10px; padding: 14px 14px 8px; }
     .detail-sheet h2 { font-size: 1.5rem; }
+  }
+  @media (max-width: 360px) {
+    .tab-bar { left: 6px; right: 6px; grid-template-columns: minmax(57px, 1.25fr) repeat(5, minmax(0, 1fr)); }
   }
 }
 
