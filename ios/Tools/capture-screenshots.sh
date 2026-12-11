@@ -80,7 +80,9 @@ capture() { # label folder prefix device-type-names…
   label="$1"; folder="$2"; prefix="$3"; shift 3
   type="$(device_type "$@")"
   [ -n "$type" ] || { echo "No simulator for $label (tried: $*). Skipping." >&2; return; }
-  udid="$(xcrun simctl create "RivSpotter Screenshots $label" "$type" "$RUNTIME")"
+  # Without a runtime argument simctl picks the newest runtime that supports this device; some
+  # installed runtimes are device-specific builds.
+  udid="$(xcrun simctl create "RivSpotter Screenshots $label" "$type")"
   CREATED="$CREATED $udid"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
