@@ -465,7 +465,7 @@ function buildPages(dist, list, summary = {}) {
   );
   fs.writeFileSync(
     path.join(dist, "robots.txt"),
-    `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /admin-new.html\nSitemap: ${BASE}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`,
   );
   return routes;
 }

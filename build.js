@@ -34,8 +34,6 @@ for (const file of [
   "index.html",
   "dynamic.html",
   "trips.html",
-  "admin.html",
-  "admin-new.html",
   "offline.html",
   "service-worker.js",
   "manifest.json",
@@ -56,7 +54,6 @@ for (const file of [
   "js/charging.js",
   "js/roamer.js",
   "data/roamer.json",
-  "js/admin.js",
   "js/gallery.js",
   "assets/spotter-app-mark.png",
   "assets/spotter-social-card.png",
@@ -76,12 +73,6 @@ for (const file of [
   copy(file);
 const workerPath = path.join(dist, 'service-worker.js');
 fs.writeFileSync(workerPath, fs.readFileSync(workerPath, 'utf8').replace(/const RELEASE = '[^']+';/, `const RELEASE = '${release}';`));
-// Support both extensionless and legacy admin entry URLs. These pages contain
-// only an authentication handoff; no maintenance interface is published.
-for (const route of ["admin", "admin-new"]) {
-  fs.mkdirSync(path.join(dist, route), { recursive: true });
-  fs.copyFileSync(path.join(root, "admin.html"), path.join(dist, route, "index.html"));
-}
 let index = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 index = index.replace(
   '<div data-site-header data-active="Map"></div>',
@@ -100,7 +91,7 @@ for (const file of ["about.html", "privacy.html", "contact.html", "saved.html", 
   html=html.replace(/(<script defer src="\/js\/app\.js(?:\?[^"]*)?">)/, '<script defer src="/js/snapshot-store.js"></script>$1');
   fs.writeFileSync(path.join(dist,file),html);
 }
-fs.writeFileSync(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: https://rivspotter.com/sitemap.xml\n");
+fs.writeFileSync(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://rivspotter.com/sitemap.xml\n");
 fs.writeFileSync(path.join(dist, ".nojekyll"), "");
 function versionAssets(dir) {
   for (const name of fs.readdirSync(dir)) {
