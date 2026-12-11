@@ -196,3 +196,26 @@ test('redesigned details preserve site trailer access when any published tile is
  const html=`<body data-navigation-page="charging_sites:show:US-RIV-L123"><main><h1>Example</h1><section><h2>Chargers</h2><p>2 CCS, each rated to 300 kW</p><div title="1A, Working, CCS · trailer friendly"></div><div title="1B, Working, CCS"></div></section><section><h2>Details</h2><dl><dt>Amenities</dt><dd>Restroom and Food</dd></dl></section></main></body>`;
  const d=api.parseDetail(html,{sourceId:'US-RIV-L123'});assert(d.amenities.includes('Trailer OK'));assert(d.amenities.includes('Restroom'));
 });
+
+test('a Roamer station at a coming-soon site joins that site by location and stops the refresh warning', () => {
+  const planned = {id: 1, sourceId: 'RIVIAN-PLANNED-IL-oak-brook', name: 'Oak Brook, IL', type: 'RAN', city: 'Oak Brook', state: 'IL', country: 'US', status: 'planned', lat: 41.850097, lng: -87.95292, coordinatePrecision: 'permit-address', sourceKind: 'charging-map'};
+  const listed = {id: 2, sourceId: 'US-RIV-L1', name: 'Chicago, IL', type: 'RAN', city: 'Chicago', state: 'IL', country: 'US', status: 'open', lat: 41.88, lng: -87.63, coordinatePrecision: 'map-pin', sourceKind: 'charging-map'};
+  const near = {sourceId: 'US-RIV-L6476414993163849482', name: 'Oak Brook, IL', sourceUrl: 'https://evroamer.com/charging/sites/US-RIV-L6476414993163849482', lat: 41.8482458, lng: -87.9486398, reportedStatus: 'Operational', chargerCount: 10, connectorSummary: '10 NACS'};
+  const far = {sourceId: 'US-RIV-L999', name: 'Somewhere, IL', lat: 40.1, lng: -88.2, reportedStatus: 'Operational'};
+  const matches = M.roamerNearbyMatches([planned, listed], [near, far]);
+  assert.equal(matches.get(planned.sourceId).sourceId, near.sourceId);
+  assert.equal(matches.size, 1, 'a station more than half a mile away stays unmatched');
+  const place = M.combineLocations([], [planned, listed], [near, far]).find(p => p.id === 1);
+  assert.equal(place.roamer.matchedBy, 'location');
+  const html = U.chargingDetails(place);
+  assert.match(html, /Rivian Roamer reports a station here as operational, with 10 chargers/);
+  assert.doesNotMatch(html, /station details have not been published/);
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'warnings-'));
+  fs.mkdirSync(path.join(root, 'data'));
+  fs.writeFileSync(path.join(root, 'data/charging.json'), JSON.stringify([planned, listed]));
+  fs.writeFileSync(path.join(root, 'data/roamer.json'), JSON.stringify({stations: [near, far]}));
+  const warnings = require('../scripts/report-refresh-warnings.cjs').unmatchedRoamerStations(root);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /Somewhere, IL/);
+});

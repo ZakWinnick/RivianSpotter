@@ -91,9 +91,32 @@
     }
     return chargers.filter(p=>!consumed.has(p.id)).map(p=>groups.get(p.id)||p);
   }
+  // Roamer often lists a new station before Rivian's map does. When Rivian still shows the site as
+  // coming soon under its own placeholder ID, pair the nearest unclaimed Roamer station within half
+  // a mile, so the page shows what's reported there. Each station pairs with one site at most.
+  function roamerNearbyMatches(chargers, observations = [], miles = 0.5) {
+    const claimed = new Set(chargers.map(c => c.sourceId));
+    const free = observations.filter(s => !claimed.has(s.sourceId) && s.networkListed !== false && coordinates(s));
+    const matches = new Map(), taken = new Set();
+    const pairs = [];
+    for (const c of chargers) {
+      if (c.status !== "planned" || c.listed === false || !isMapped(c)) continue;
+      for (const s of free) {
+        const d = distanceMiles(c, s);
+        if (d <= miles) pairs.push([d, c, s]);
+      }
+    }
+    for (const [, c, s] of pairs.sort((a, b) => a[0] - b[0])) {
+      if (matches.has(c.sourceId) || taken.has(s.sourceId)) continue;
+      matches.set(c.sourceId, {...s, matchedBy: "location"});
+      taken.add(s.sourceId);
+    }
+    return matches;
+  }
   function combineLocations(places, chargers, observations = []) {
     const byId = new Map(observations.map(p=>[p.sourceId,p]));
-    chargers = groupChargingSites(chargers.map(p=>({...p,roamer:byId.get(p.sourceId) || null})));
+    const nearby = roamerNearbyMatches(chargers, observations);
+    chargers = groupChargingSites(chargers.map(p=>({...p,roamer:byId.get(p.sourceId) || nearby.get(p.sourceId) || null})));
     const active = chargers.filter(p=>p.listed!==false&&p.status!=="planned");
     return [...places.map(p=>({...p, chargingStations: active.filter(c=>c.state===p.state && isMapped(p) && distanceMiles(p,c)<=0.15)
       .map(c=>({id:c.id,slug:c.slug,name:c.name,type:c.type,chargerCount:c.chargerCount,maxKw:c.maxKw}))})),
@@ -345,6 +368,7 @@
     isMapped,
     permitLabel,
     nearbyGroups,
+    roamerNearbyMatches,
     reportDetail,
     addressLine,
     sourceLine,
