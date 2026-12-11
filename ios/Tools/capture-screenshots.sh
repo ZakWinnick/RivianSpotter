@@ -42,7 +42,9 @@ echo "Using $(xcodebuild -version | head -1) at ${DEVELOPER_DIR:-$(xcode-select 
 echo "Building RivSpotter (Debug, Simulator)…"
 xcodebuild -project RivianSpotter.xcodeproj -scheme RivianSpotter -configuration Debug \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath "$DERIVED" -quiet build
+  -derivedDataPath "$DERIVED" -quiet \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+  build # Signed to run locally: keeps the iCloud and App Group entitlements without an Apple account.
 APP="$(find "$DERIVED/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)"
 [ -n "$APP" ] || { echo "Build finished but no .app was found." >&2; exit 1; }
 
