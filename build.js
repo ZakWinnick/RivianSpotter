@@ -95,12 +95,9 @@ fs.writeFileSync(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitema
 fs.writeFileSync(path.join(dist, ".nojekyll"), "");
 // Universal links: rivspotter.com location pages open in the iOS app when it's installed.
 fs.mkdirSync(path.join(dist, ".well-known"), { recursive: true });
-fs.writeFileSync(path.join(dist, ".well-known/apple-app-site-association"), JSON.stringify({
-  applinks: { details: [{
-    appIDs: ["9KV4L2R733.com.rivianspotter.app"],
-    components: [{ "/": "/locations/?*", comment: "Location pages" }],
-  }] },
-}, null, 2) + "\n");
+const { APPLE_APP_SITE_ASSOCIATION } = require("./scripts/production-data-router.cjs");
+fs.writeFileSync(path.join(dist, ".well-known/apple-app-site-association"),
+  JSON.stringify(APPLE_APP_SITE_ASSOCIATION, null, 2) + "\n");
 // Safari on iPhone shows the App Store banner from this tag; it appears once the app is public.
 const appBanner = '<meta name="apple-itunes-app" content="app-id=' + require("./js/components.js").appStore.id + '">';
 function versionAssets(dir) {

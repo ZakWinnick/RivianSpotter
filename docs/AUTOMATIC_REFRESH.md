@@ -102,6 +102,8 @@ The refresh runs its test suite before collection and again against the refreshe
 
 If official collection succeeds but a later refresh-job step fails, GitHub saves the collected `data/` files and pre-refresh comparison snapshot as a `refresh-recovery-RUN-ATTEMPT` artifact for seven days. These are recovery inputs, not necessarily a validated or published release. Inspect the source dates and failure, then rerun validation/build before restoring any data. This allows recovery from a downstream build or push error without requesting all source pages again. An early inventory failure still retains the last published data.
 
+After fixing a downstream failure, dispatch `refresh.yml` on `main` with `recovery_run_id` set to the failed run ID. This uses today's artifact if the repository data still matches what the failed run started with. It reruns validation and publishing using the collected data.
+
 ## Permit sites (RAN Tracker)
 
 [RAN Tracker](https://x.com/rantracker) follows public permit filings for Rivian Adventure Network sites, usually with street addresses before Rivian publishes them. X doesn't allow scraping, so these are curated by hand in `data/permit-sites.json`. Each entry has the city, state or province, filed street address, stage (`permit-filed`, `permit-approved`, `under-construction`, `reported` for a post that names the site without a stage, or `reported-open` for a site reported open that Rivian's map doesn't list), the date reported, the source post URL on X, and coordinates for the address.

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "sourceUrl": "https://rivian.com/experience/charging#map",
   "tileSource": "https://api.rivianservices.com/map-chargers/tiles/chrg2",
   "coverage": [
@@ -32,10 +32,10 @@
   "pinZoom": 12,
   "tilesScanned": 544,
   "splitTiles": 0,
-  "requests": 923,
+  "requests": 926,
   "comingSoon": {
     "count": 36,
-    "observedAt": "2026-12-10T14:18:54.287Z",
+    "observedAt": "2026-12-11T14:20:31.402Z",
     "sourceUrl": "https://rivian.com/experience/charging#map",
     "assetUrl": "https://rivian.com/root/_next/static/chunks/3fvh48g96x5x8.js",
     "sha256": "e544d1af69b55da3340c0bbcbf39010a4014e3b74a8e1b0164997bfbefedd3ad"
@@ -50,10 +50,19 @@
     "Waypoint": 208
   },
   "promotions": {
-    "promoted": [],
+    "promoted": [
+      {
+        "plannedSourceId": "RIVIAN-PLANNED-LA-metairie",
+        "activeSourceId": "US-RIV-L785053194183707164",
+        "matchedAt": "2026-12-11",
+        "activeFirstSeen": "2026-12-11",
+        "method": "announced-city-new-local-station",
+        "distanceKm": 0.02
+      }
+    ],
     "unresolved": []
   },
   "added": [],
   "removed": [],
-  "sha256": "e88921d85ce772b9cb851f06fa964e341664b71757b272b2ddcc51aeeb6446fa"
+  "sha256": "c65a2ecbeca8cc3c4dc3d0f9a9438afa88fef757eb7b56ad4aeb8ee689997d25"
 }
