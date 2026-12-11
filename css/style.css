@@ -302,6 +302,24 @@
   .charging-facts span { color: var(--muted); font-size: 0.8rem; }
   .charging-tags { display: flex; flex-wrap: wrap; gap: 8px; }
   .charging-note { font-size: 0.8rem; color: var(--muted); margin-top: 14px; line-height: 1.55; }
+  .ran-status, .ran-curves { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+  .ran-status h3, .ran-curves h3 { font-size: 1rem; margin: 0 0 6px; }
+  .ran-status p, .ran-curves p { margin: 4px 0; }
+  .ran-curve-plot { display: block; width: 100%; height: auto; max-width: 580px; margin: 12px auto 4px; }
+  .ran-curve-grid line { stroke: var(--line); }
+  .ran-curve-grid text { fill: var(--muted); font-size: 13px; }
+  .ran-curve-plot polyline, .ran-curve-key path { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ran-curve-key { width: 20px; height: 10px; margin-right: 8px; vertical-align: middle; }
+  .ran-series-0 { stroke: light-dark(#28775d, #80caae); }
+  .ran-series-1 { stroke: light-dark(#9d531e, #f1aa6f); }
+  .ran-series-2 { stroke: light-dark(#3558a6, #8eb3ff); }
+  .ran-series-3 { stroke: light-dark(#9e3c79, #e597cb); }
+  .ran-series-4 { stroke: light-dark(#615489, #bda6eb); }
+  .ran-series-5 { stroke: light-dark(#836225, #dfc277); }
+  .ran-curves table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .ran-curves th, .ran-curves td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  .ran-curves th:first-child { padding-left: 0; }
+  .ran-curves th:not(:first-child), .ran-curves td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .charging-network { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); min-width: 0; }
   .charging-network > h3 { margin: 0 0 12px; font-size: 1rem; }
   .related-places { margin-top: 18px; background: var(--card); border-radius: var(--radius); overflow: hidden; }
@@ -387,6 +405,7 @@
   .category-card:hover { filter: brightness(0.97); }
   .category-card .type-icon { width: 32px; height: 32px; border-radius: 9px; }
   .category-card .type-icon .icon { width: 18px; height: 18px; }
+  .category-note { margin: 8px 4px 0; font-size: 0.78rem; color: var(--muted); }
   .category-count { justify-self: end; font-size: 1.3rem; font-weight: 800; }
   .category-card strong { grid-column: 1 / -1; font-size: 0.9rem; line-height: 1.2; }
   .category-card small { grid-column: 1 / -1; margin-top: -8px; font-size: 0.78rem; }
@@ -429,7 +448,8 @@
   .map-caption { display: inline-flex; align-items: center; color: var(--muted); }
   #full-overview { margin-left: auto; }
   .map-legend {
-    position: absolute; left: 432px; bottom: 44px; z-index: 1; max-width: calc(100% - 520px);
+    /* Right-aligned above the attribution, clear of the scale bar and logo beside the finder. */
+    position: absolute; right: 12px; bottom: 32px; z-index: 1; max-width: calc(100% - 560px);
     display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 16px; border-radius: 18px;
     background: var(--glass); box-shadow: var(--shadow); font-size: 0.75rem;
     -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
@@ -437,6 +457,7 @@
   .legend-item { display: flex; gap: 6px; align-items: center; }
   .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
   .legend-dot.legend-planned { background: var(--card); box-shadow: inset 0 0 0 2px var(--ran); }
+  .legend-dot.legend-older { opacity: 0.45; }
   .legend-dot.legend-combined { background: var(--ran); outline: 2px solid var(--waypoint); }
   .map-failure {
     position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
@@ -539,6 +560,11 @@
   .content-section > p { color: var(--muted); }
   .content-section.card-list { max-width: 760px; }
   .content-section > .link-row { background: var(--card); }
+  .app-promo { margin: 0; padding: 14px 16px; border-radius: var(--radius); background: var(--card); font-size: 0.88rem; color: var(--muted); }
+  .app-promo a { font-weight: 600; white-space: nowrap; }
+  .older-reports { margin-top: 10px; }
+  .older-reports summary { cursor: pointer; padding: 10px 4px; color: var(--muted); font-size: 0.88rem; }
+  .older-reports .link-row { background: var(--card); opacity: 0.75; border-top: 1px solid var(--line); }
   .content-section > .link-row:first-of-type { border-radius: var(--radius) var(--radius) 0 0; }
   .content-section > .link-row:last-child { border-radius: 0 0 var(--radius) var(--radius); }
   .content-section > .link-row + .link-row { border-top: 1px solid var(--line); }
@@ -700,8 +726,8 @@
   }
   @media (max-width: 1100px) and (min-width: 761px) {
     .sidebar { width: 340px; }
-    .map-topbar, .map-legend { left: 376px; }
-    .map-legend { max-width: calc(100% - 460px); }
+    .map-topbar { left: 376px; }
+    .map-legend { max-width: calc(100% - 500px); }
     .map-caption { display: none; }
     .detail-sheet { width: min(360px, calc(100% - 396px)); }
     .map-failure { padding-left: 380px; }

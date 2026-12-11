@@ -12,6 +12,9 @@ import SpotterCore
 final class SpotterStore: ObservableObject {
     @Published private(set) var places: [Place] = []
     @Published private(set) var journal = Journal()
+    @Published private(set) var trips: [Trip] = []
+    @Published private(set) var tripsAvailable = false
+    private var tripStore: TripStore?
     @Published var error: String?
     @Published private(set) var ready = false
     @Published private(set) var unreadableRecordCount = 0
@@ -49,6 +52,10 @@ final class SpotterStore: ObservableObject {
             var directory = try FileManager.default.url(for: .applicationSupportDirectory,
                 in: .userDomainMask, appropriateFor: nil, create: true)
                 .appendingPathComponent(storageName, isDirectory: true)
+            do {
+                let trips = try TripStore(url: directory.appendingPathComponent("trips.json"))
+                tripStore = trips; self.trips = trips.trips; tripsAvailable = true
+            } catch { self.error = error.localizedDescription }
             #if os(iOS)
             // Moved before anything opens the journal. Without a group container the app keeps its
             // own folder and the widget has nothing to offer.
@@ -125,8 +132,12 @@ final class SpotterStore: ObservableObject {
         let check = Task {
             do {
                 let update = try await catalogUpdates.refresh()
-                places = update.catalog.places
-                publishPlaces()
+                // A successful 304 or identical feed should not republish the whole directory
+                // while the person is scrolling through it.
+                if places != update.catalog.places {
+                    places = update.catalog.places
+                    publishPlaces()
+                }
                 catalogCheckedAt = update.checkedAt
                 catalogNotice = nil
                 catalogNoticeRequested = false
@@ -171,6 +182,7 @@ final class SpotterStore: ObservableObject {
     func place(id: String) -> Place? {
         if let place = places.first(where: { $0.id == id || $0.aliases.contains(id) }) { return place }
         let kept = journal.visits.map(\.place) + journal.savedPlaces + [journal.baseCamp].compactMap { $0 }
+            + trips.flatMap { $0.stops.map(\.place) }
         return kept.first { $0.id == id || $0.aliases.contains(id) }
     }
     var baseCamp: Place? { journal.baseCamp.map(currentPlace) }
@@ -205,6 +217,11 @@ final class SpotterStore: ObservableObject {
         let message = error
         error = nil
         return message
+    }
+    @discardableResult func performTrip(_ action: (TripStore) throws -> Void) -> Bool {
+        guard let tripStore else { error = TripError.unreadable.localizedDescription; return false }
+        do { try action(tripStore); trips = tripStore.trips; return true }
+        catch { self.error = error.localizedDescription; return false }
     }
 }
 
@@ -302,6 +319,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 struct RivianSpotterApp: App {
     #if os(iOS)
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @State private var showsLaunchSplash = true
     #endif
     @StateObject private var store = SpotterStore()
     @AppStorage("appearance") private var appearance = AppAppearance.system.rawValue
@@ -312,6 +330,12 @@ struct RivianSpotterApp: App {
                 .preferredColorScheme((AppAppearance(rawValue: appearance) ?? .system).colorScheme)
                 .frame(width: 440, height: 820)
             #else
+                .overlay {
+                    if showsLaunchSplash {
+                        LaunchSplash(isVisible: $showsLaunchSplash)
+                            .transition(.opacity)
+                    }
+                }
                 // Set on the window, not with preferredColorScheme: SwiftUI doesn't release a forced
                 // Light or Dark on an open sheet when the choice returns to System.
                 .onChange(of: appearance, initial: true) { _, value in AppAppearance(rawValue: value)?.applyToWindows() }
@@ -323,6 +347,33 @@ struct RivianSpotterApp: App {
         #endif
     }
 }
+
+#if os(iOS)
+private struct LaunchSplash: View {
+    @Binding var isVisible: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        ZStack {
+            // Match the system launch storyboard so the handoff is visually continuous.
+            Color(uiColor: .systemGroupedBackground)
+            Image("BrandMark").resizable().scaledToFit().frame(width: 60, height: 60)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            do { try await Task.sleep(for: .milliseconds(650)) }
+            catch { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                isVisible = false
+            }
+        }
+    }
+}
+#endif
 
 private struct SidebarVisibleKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
@@ -568,7 +619,7 @@ struct CategoryBrowseView: View {
                     Text("\(visiblePlaces.count) matching locations").foregroundStyle(.secondary)
                     Button("Reset Filters") { filters = PlaceFilter() }
                 }
-            }.navigationTitle("Filters")
+            }.fixedListTitle("Filters", background: palette.paper)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showFilters = false } } }
         }
     }
@@ -829,6 +880,7 @@ private struct VisitFields: View {
 
 struct CheckInView: View {
     let place: Place
+    var onSaved: ((Visit) -> Void)?
     @EnvironmentObject private var store: SpotterStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
@@ -837,7 +889,7 @@ struct CheckInView: View {
     @State private var type: PlaceType
     @State private var saved = false
     @State private var actionError: String?
-    init(place: Place) { self.place = place; _type = State(initialValue: place.types.first ?? .space) }
+    init(place: Place, onSaved: ((Visit) -> Void)? = nil) { self.place = place; self.onSaved = onSaved; _type = State(initialValue: place.types.first ?? .space) }
     var body: some View {
         VStack(spacing: 0) {
             SheetHeader(title: saved ? "Visit Saved" : "Check In", close: { dismiss() }).padding(.horizontal, 24).padding(.top, 12)
@@ -856,7 +908,9 @@ struct CheckInView: View {
                     } else {
                         VisitFields(place: place, date: $date, note: $note, type: $type)
                         Button {
-                            saved = store.perform { _ = try $0.checkIn(at: place, type: type, date: date, note: note) }
+                            var visit: Visit?
+                            saved = store.perform { visit = try $0.checkIn(at: place, type: type, date: date, note: note) }
+                            if let visit { onSaved?(visit) }
                             if !saved { actionError = store.takeError() }
                         } label: { Label("Save Visit", systemImage: "checkmark") }
                             .buttonStyle(PrimaryAction()).disabled(note.count > 4000 || !store.ready)

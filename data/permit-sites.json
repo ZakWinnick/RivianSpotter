@@ -197,9 +197,11 @@
       "state": "CA",
       "address": "429 N McDowell Blvd",
       "addressNote": "from RAN Tracker’s map",
-      "stage": "funding-awarded",
-      "reportedOn": "2026-10-23",
-      "sourceUrl": "https://www.google.com/maps/d/view?mid=1F-jpeAQfTwoHqy4dYtOStXLckGA714TJ",
+      "siteName": "Deer Creek Village Shopping Center",
+      "stage": "permit-filed",
+      "firstReported": "2026-10-23",
+      "reportedOn": "2026-11-30",
+      "sourceUrl": "https://x.com/i/status/2127528481630409165",
       "lat": 38.252781,
       "lng": -122.636085,
       "coordinateSource": "RAN Tracker’s map pin"
@@ -229,6 +231,20 @@
       "lat": 33.818812,
       "lng": -118.382599,
       "coordinateSource": "RAN Tracker’s map pin"
+    },
+    {
+      "city": "Salinas",
+      "state": "CA",
+      "address": "Harden Ranch Plaza",
+      "addressNote": "on N Main St, about 3/4 of a mile off U.S. Highway 101; no street address given",
+      "siteName": "Harden Ranch Plaza",
+      "stage": "under-construction",
+      "firstReported": "2026-12-09",
+      "reportedOn": "2026-12-10",
+      "sourceUrl": "https://x.com/i/status/2131130144219926574",
+      "lat": 36.714829,
+      "lng": -121.653173,
+      "coordinateSource": "OpenStreetMap Nominatim geocode of Harden Ranch Shopping Center (© OpenStreetMap contributors)"
     },
     {
       "city": "San Clemente",
@@ -433,6 +449,18 @@
       "lat": 43.622767,
       "lng": -116.352602,
       "coordinateSource": "RAN Tracker’s map pin"
+    },
+    {
+      "city": "Oak Brook",
+      "state": "IL",
+      "address": "100 Oakbrook Center",
+      "addressNote": "published by Rivian Roamer; the post does not give the street address",
+      "stage": "reported-open",
+      "reportedOn": "2026-12-10",
+      "sourceUrl": "https://x.com/RivianRoamer/status/2131177896559689972",
+      "lat": 41.850097,
+      "lng": -87.95292,
+      "coordinateSource": "OpenStreetMap Nominatim geocode of the permit address (© OpenStreetMap contributors)"
     },
     {
       "city": "Pontiac",

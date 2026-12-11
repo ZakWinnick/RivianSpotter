@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-29",
+  "date": "2026-12-11",
   "sourceUrl": "https://rivian.com/spaces/locations",
-  "directorySha256": "1cadaae64ef7e65e8edccd5006437220f9c1adc93c3c684c9dfe35b45266de12",
-  "directoryCount": 119,
+  "directorySha256": "1147c70a236b49f025baa0f24560015c270c5ac19f409b396315d9eeee00b5b7",
+  "directoryCount": 121,
   "directorySlugs": [
     "calgary-service-demo-center",
     "scottsdale",
@@ -14,6 +14,7 @@
     "boulder",
     "colorado-springs-service-demo-center",
     "denver",
+    "washington-dc",
     "miami-aventura",
     "fort-myers-service-demo-center",
     "miami-brickell",
@@ -61,9 +62,9 @@
     "franklin-service-demo-center",
     "memphis-service-demo-center",
     "nashville",
-    "austin",
     "austin-service-demo-center",
-    "dallas",
+    "austin",
+    "dallas-service-demo-center",
     "salt-lake-city-service-demo-center",
     "mclean",
     "richmond-service-demo-center",
@@ -89,13 +90,14 @@
     "palo-alto",
     "pasadena",
     "rocklin-service-demo-center",
-    "san-diego",
     "san-diego-service-demo-center",
+    "san-diego",
     "san-francisco",
     "san-jose",
     "south-san-francisco-service-demo-center",
     "van-nuys-service-demo-center",
     "venice",
+    "ventura-service-demo-center",
     "vista-service-demo-center",
     "walnut-creek",
     "west-sacramento-service-demo-center",
@@ -117,24 +119,24 @@
     "west-henrietta-service-demo-center",
     "white-plains",
     "woodbury-service-demo-center",
-    "dallas-service-demo-center",
+    "dallas",
     "houston-service-demo-center",
     "katy-service-demo-center",
     "san-antonio-service-demo-center",
-    "seattle",
-    "seattle-service-demo-center"
+    "seattle-service-demo-center",
+    "seattle"
   ],
   "supplementalSourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
   "supplementalMapPage": "calgary-service-demo-center",
   "warnings": [],
   "detailFailures": [],
-  "supplementalMapSha256": "f3f9d843fa4602f05ffc421b6ff2ac0cba8100292fafc1a045dcc0275d6a7044",
-  "supplementalMapFeatureCount": 105,
+  "supplementalMapSha256": "456460a1f60abec1c95e8c61bd39162aa52675ddf2379a38deb65601178e1ed2",
+  "supplementalMapFeatureCount": 107,
   "supplementalAddedCount": 35,
-  "legacyCanonicalCount": 161,
-  "legacyBrowserCount": 161,
-  "legacyUnionCount": 161,
-  "totalCount": 161,
+  "legacyCanonicalCount": 162,
+  "legacyBrowserCount": 162,
+  "legacyUnionCount": 162,
+  "totalCount": 162,
   "added": [],
   "changed": [
     {
@@ -1062,6 +1064,13 @@
       ]
     },
     {
+      "id": 141,
+      "name": "Ventura, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
       "id": 142,
       "name": "Vista, CA - Service + Demo Center",
       "fields": [
@@ -1214,6 +1223,13 @@
       "fields": [
         "lastVerified"
       ]
+    },
+    {
+      "id": 167,
+      "name": "Washington, DC",
+      "fields": [
+        "lastVerified"
+      ]
     }
   ],
   "mergedLegacyIds": [
@@ -1272,10 +1288,6 @@
     {
       "id": 126,
       "name": "Stallings - Service Center"
-    },
-    {
-      "id": 141,
-      "name": "Ventura - Service Center"
     }
   ],
   "needsReview": [
@@ -1427,31 +1439,10 @@
       ]
     },
     {
-      "id": 131,
-      "name": "Edina, MN",
-      "notes": [
-        "Official detail structured data lists a different address (3601 Galleria); its coordinates were withheld. The directory address is used."
-      ]
-    },
-    {
       "id": 132,
       "name": "East Rutherford, NJ American Dream",
       "notes": [
         "Official detail structured data lists a different address (1 American Dream Way, Space D240); its coordinates were withheld. The directory address is used."
-      ]
-    },
-    {
-      "id": 141,
-      "name": "Ventura - Service Center",
-      "notes": [
-        "Legacy record could not be matched to the current official directory or service map. Address is retained for review; coordinates, hours, phone and services have not been verified."
-      ]
-    },
-    {
-      "id": 143,
-      "name": "Lone Tree, CO",
-      "notes": [
-        "Official detail structured data lists a different address (We will reach out to confirm your home address); its coordinates were withheld. The directory address is used."
       ]
     },
     {
@@ -1467,19 +1458,12 @@
       "notes": [
         "Official detail structured data lists a different address (600 Market Street); its coordinates were withheld. The directory address is used."
       ]
-    },
-    {
-      "id": 166,
-      "name": "Pompano Beach, FL - Service + Demo Center",
-      "notes": [
-        "The directory publishes operating hours but the embedded service map labels this site in the works. Confirm current availability with Rivian."
-      ]
     }
   ],
   "coordinateCounts": {
-    "exact": 130,
-    "map-pin": 26,
-    "unknown": 5
+    "exact": 135,
+    "map-pin": 25,
+    "unknown": 2
   },
   "officialDirectory": [
     {
@@ -1487,7 +1471,7 @@
       "name": "Calgary, AB - Service + Demo Center",
       "address": "4398 112 Ave SE",
       "cityLine": "Calgary, AB T2C 2K2",
-      "publishedText": "11/28: 11am-5pm\n\n(587) 407-1920\nGeneral hours\nMon–Sat: 9am–5pm\nSun: Closed\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
+      "publishedText": "(587) 407-1920\nGeneral hours\nMon–Sat: 9am–5pm\nSun: Closed\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b1b4560d-d68d-4d05-a8cb-9fb4c1c098a4",
       "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center"
     },
@@ -1505,7 +1489,7 @@
       "name": "Tempe, AZ - Service + Demo Center",
       "address": "7340 South Kyrene Road Suite 111",
       "cityLine": "Tempe, AZ 85283",
-      "publishedText": "(602) 693-0213\nGeneral hours\nMon–Sun: 8:00am–4:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-2pm\n12/25: Closed\n1/1: Closed\n\n(602) 693-0213\nGeneral hours\nMon–Sun: 8:00am–4:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a6be7260-ea96-4e6d-aa7d-38e5d7ff58cb",
       "sourceUrl": "https://rivian.com/spaces/tempe-service-demo-center"
     },
@@ -1514,7 +1498,7 @@
       "name": "Vancouver, BC",
       "address": "1038 Homer St.",
       "cityLine": "Vancouver, BC V6B 2X5",
-      "publishedText": "(604) 706-1842\nClosed on 10/12\n\nMon-Sun: 9:00am-6:00pm",
+      "publishedText": "(604) 706-1842\n\nMon-Sun: 9:00am-6:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=7714dfe5-4504-4047-9037-a253ccb932b8",
       "sourceUrl": "https://rivian.com/spaces/vancouver"
     },
@@ -1532,7 +1516,7 @@
       "name": "Burbank, CA - Service + Demo Center",
       "address": "3120 W. Empire Ave",
       "cityLine": "Burbank, CA 91504",
-      "publishedText": "(747) 335-4039\nGeneral hours\nMon–Sun: 9:30am - 6:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9:30am-4pm\n12/25: Closed\n1/1: Closed\n \n(747) 335-4039\nGeneral hours\nMon–Sun: 9:30am - 6:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=2824221f-aa30-4ee6-a1ec-a1a1ee42dfb2",
       "sourceUrl": "https://rivian.com/spaces/burbank-service-demo-center"
     },
@@ -1559,7 +1543,7 @@
       "name": "Colorado Springs, CO - Service + Demo Center",
       "address": "930 Newport Rd",
       "cityLine": "Colorado Springs, CO 80916",
-      "publishedText": "(719) 454-7316\nGeneral hours\nTue–Sat: 9:00am–5:00pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(719) 454-7316\nGeneral hours\nTue–Sat: 9:00am–5:00pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=3b82132d-0d7c-449e-aa26-aaba568cf7ac",
       "sourceUrl": "https://rivian.com/spaces/colorado-springs-service-demo-center"
     },
@@ -1573,11 +1557,20 @@
       "sourceUrl": "https://rivian.com/spaces/denver"
     },
     {
+      "slug": "washington-dc",
+      "name": "Washington, DC",
+      "address": "1100 New York Ave NW",
+      "cityLine": "Washington, DC 20005",
+      "publishedText": "(771) 251-5298\n\nMon–Sat: 10am–8pm\nSun: 11am–7pm",
+      "bookingUrl": null,
+      "sourceUrl": "https://rivian.com/spaces/washington-dc"
+    },
+    {
       "slug": "miami-aventura",
       "name": "Aventura, FL Aventura Mall",
       "address": "19501 Biscayne Blvd Space 1966",
       "cityLine": "Aventura, FL 33180",
-      "publishedText": "11/25: 10:00am-7:30pm\n11/26: Closed\n12/24: 9:00am-3:30pm\n12/25: Closed\n(786) 937-5226\n\nMon–Sat: 10:00am-9:30pm\nSun: 11:00am–8:00pm",
+      "publishedText": "12/24: 9:00am-3:30pm\n12/25: Closed\n(786) 937-5226\n\nMon–Sat: 10:00am-9:30pm\nSun: 11:00am–8:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=23e75023-d5b3-4607-ae86-11d178662ef3",
       "sourceUrl": "https://rivian.com/spaces/miami-aventura"
     },
@@ -1586,7 +1579,7 @@
       "name": "Fort Myers, FL - Service + Demo Center",
       "address": "9987 Gulf Logistics Drive Suite 401",
       "cityLine": "Fort Myers, FL 33913",
-      "publishedText": "(239) 396-3560\nGeneral hours\nMon–Sat: 10:00am–7:00pm\nSun: Sun 12:00pm–6:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 10am-5pm\n12/25: Closed\n1/1: Closed\n\n(239) 396-3560\nGeneral hours\nMon–Sat: 10:00am–7:00pm\nSun: Sun 12:00pm–6:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=bd1b3f58-64c8-4c7f-9dc9-1b8ca662818a",
       "sourceUrl": "https://rivian.com/spaces/fort-myers-service-demo-center"
     },
@@ -1595,7 +1588,7 @@
       "name": "Miami, FL Brickell",
       "address": "900 S Miami Ave Ste. 152",
       "cityLine": "Miami, FL 33130",
-      "publishedText": "11/25: 10am-7pm\n11/26: Closed\n12/24: 10am-7pm\n12/25: Closed\n(786) 833-8273\n\nMon–Sat: 10am–9pm\nSun: 11am–6pm",
+      "publishedText": "12/24: 10am-7pm\n12/25: Closed\n(786) 833-8273\n\nMon–Sat: 10am–9pm\nSun: 11am–6pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f0515906-838f-4551-a824-5d6654e80dea",
       "sourceUrl": "https://rivian.com/spaces/miami-brickell"
     },
@@ -1613,7 +1606,7 @@
       "name": "Atlanta, GA",
       "address": "675 Ponce De Leon Ave",
       "cityLine": "Atlanta, GA 30308",
-      "publishedText": "11/25: 10am-6pm\n12/24: 10am-6pm\n(470) 291-7374\n\nMon-Sat: 10:00am–8:00pm\nSun: 11:00am–6:00pm",
+      "publishedText": "12/24: 10am-6pm\n(470) 291-7374\n\nMon-Sat: 10:00am–8:00pm\nSun: 11:00am–6:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=c56b86a1-07bc-4112-b00f-cb1af018811f",
       "sourceUrl": "https://rivian.com/spaces/atlanta"
     },
@@ -1622,7 +1615,7 @@
       "name": "Honolulu, HI - Service + Demo Center",
       "address": "1603 Dillingham Blvd",
       "cityLine": "Honolulu, HI 96817",
-      "publishedText": "(808) 862-6058\nGeneral hours\nMon–Sat: 8:00am–4:30pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-2:30pm\n12/25: Closed\n1/1: Closed\n\n(808) 862-6058\nGeneral hours\nMon–Sat: 8:00am–4:30pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=abfe973d-6af9-4603-8c87-f6ce23b88829",
       "sourceUrl": "https://rivian.com/spaces/honolulu-service-demo-center"
     },
@@ -1631,7 +1624,7 @@
       "name": "Council Bluffs, IA - Service + Demo Center",
       "address": "13524 South 193rd Circle",
       "cityLine": "Council Bluffs, IA 51503",
-      "publishedText": "(712) 485-7033\nGeneral hours\nMon–Sun: 9:00am-5:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n(712) 485-7033\nGeneral hours\nMon–Sun: 9:00am-5:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=0fc46848-3552-4893-bf35-1bd4a0ea7081",
       "sourceUrl": "https://rivian.com/spaces/council-bluffs-service-demo-center"
     },
@@ -1640,7 +1633,7 @@
       "name": "Boise, ID - Service + Demo Center",
       "address": "740 N Five Mile Rd",
       "cityLine": "Boise, ID 83713",
-      "publishedText": "(208) 537-1719\nGeneral hours\nMon–Sun: 10:00am–6:00pm\n\nService hours\nMon–Sat: 8:00am–5:00pm\nSun: Closed",
+      "publishedText": "12/24: 10am-4pm\n12/25: Closed\n1/1: Closed\n\n(208) 537-1719\nGeneral hours\nMon–Sun: 10:00am–6:00pm\n\nService hours\nMon–Sat: 8:00am–5:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=c5ed91b1-bb9a-4bec-9161-1d084eac5a75",
       "sourceUrl": "https://rivian.com/spaces/boise-service-demo-center"
     },
@@ -1649,7 +1642,7 @@
       "name": "Buffalo Grove, IL - Service + Demo Center",
       "address": "909 Asbury Dr",
       "cityLine": "Buffalo Grove, IL 60089",
-      "publishedText": "(224) 459-0518\nGeneral hours\nMon–Sat: 9:00am–6:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n(224) 459-0518\nGeneral hours\nMon–Sat: 9:00am–6:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=aef19ca5-2f78-49c7-8e38-21d898c6ef5c",
       "sourceUrl": "https://rivian.com/spaces/buffalo-grove-service-demo-center"
     },
@@ -1667,7 +1660,7 @@
       "name": "Melrose Park, IL - Service + Demo Center",
       "address": "2050 Janice Ave",
       "cityLine": "Melrose Park, IL 60160",
-      "publishedText": "(708) 742-8785\nGeneral hours\nTue-Sat: 9:00am–5:30pm\nSun–Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3:30pm\n12/25: Closed\n1/1: Closed\n\n(708) 742-8785\n\nGeneral hours\nTue-Sat: 9:00am–5:30pm\nSun–Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b944c73a-dd40-4e4e-9bf6-b38886d370be",
       "sourceUrl": "https://rivian.com/spaces/melrose-park-service-demo-center"
     },
@@ -1676,7 +1669,7 @@
       "name": "Fishers, IN",
       "address": "9700 Masters Road",
       "cityLine": "Fishers, IN 46038",
-      "publishedText": "(317) 936-1605\nGeneral hours\nMon–Sat: 10:00am–7:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 10am-5pm\n12/25: Closed\n1/1: Closed\n\n(317) 936-1605\nGeneral hours\nMon–Sat: 10:00am–7:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a2f1b795-9e2b-4688-bb54-4414d5dc00d9",
       "sourceUrl": "https://rivian.com/spaces/fishers-service-demo-center"
     },
@@ -1685,7 +1678,7 @@
       "name": "Kansas City, KS - Service + Demo Center",
       "address": "601 N Lindenwood Dr",
       "cityLine": "Olathe, KS 66062",
-      "publishedText": "(913) 733-0398\nGeneral hours\nMon–Sat: 8:00am–5:00pm\nSun: Closed\n\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat-Sun: 8:00am–4:30pm",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n\n(913) 733-0398\nGeneral hours\nMon–Sat: 8:00am–5:00pm\nSun: Closed\n\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat-Sun: 8:00am–4:30pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a5f7ad03-d6b6-4b9f-8d4a-66856692abdc",
       "sourceUrl": "https://rivian.com/spaces/kansas-city-service-demo-center"
     },
@@ -1703,7 +1696,7 @@
       "name": "Canton, MA - Service + Demo Center",
       "address": "125 Shawmut Rd",
       "cityLine": "Canton, MA 02021",
-      "publishedText": "11/26: Closed\n12/24: 8am-3pm\n12/25: Closed\n(339) 232-7781\nGeneral hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: 9:00am–4:00pm\n\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n(339) 232-7781\nGeneral hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: 9:00am–4:00pm\n\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=e6c3df55-fdeb-46b9-b41c-883f40e5f20a",
       "sourceUrl": "https://rivian.com/spaces/canton-service-demo-center"
     },
@@ -1712,7 +1705,7 @@
       "name": "Dedham, MA",
       "address": "250 Legacy Place",
       "cityLine": "Dedham, MA 02026",
-      "publishedText": "11/26: Closed\n12/24: 10am-4pm\n12:25: Closed\n\n(781) 650-7115\n\nMon-Sat: 10am–8pm\nSun: 11am–6pm",
+      "publishedText": "12/24: 10am-4pm\n12:25: Closed\n\n(781) 650-7115\n\nMon-Sat: 10am–8pm\nSun: 11am–6pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=01644360-e53b-4d82-b3ed-6e279b2105e1",
       "sourceUrl": "https://rivian.com/spaces/dedham"
     },
@@ -1721,7 +1714,7 @@
       "name": "Gaithersburg, MD - Service + Demo Center",
       "address": "8787 Snouffer School Road Suite C",
       "cityLine": "Gaithersburg, MD 20879",
-      "publishedText": "(240) 301-4537\nGeneral hours\nMon–Sun: 10:00am–6:00pm\n\n\nService hours\nMon–Sat: 8:00am–6:00pm\nSun: Closed",
+      "publishedText": "12/24: 10am-4pm\n12/25: Closed\n1/1: Closed\n\n(240) 301-4537\nGeneral hours\nMon–Sun: 10:00am–6:00pm\n\n\nService hours\nMon–Sat: 8:00am–6:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f49021bb-58e2-4008-ad99-727bc2ffbb33",
       "sourceUrl": "https://rivian.com/spaces/gaithersburg-service-demo-center"
     },
@@ -1730,7 +1723,7 @@
       "name": "Glen Burnie, MD - Service + Demo Center",
       "address": "77 Dover Rd NE",
       "cityLine": "Glen Burnie, MD 21060",
-      "publishedText": "(443) 390-7359 \n\nGeneral hours\nMon–Sun: 10:00am–6:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 10am-4pm\n12/25: Closed\n1/1: Closed\n\n\n(443) 390-7359 \n\nGeneral hours\nMon–Sun: 10:00am–6:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f21e514f-044d-4e71-96f9-a6064aa0f35a",
       "sourceUrl": "https://rivian.com/spaces/glen-burnie-service-demo-center"
     },
@@ -1739,7 +1732,7 @@
       "name": "Caledonia, MI - Service + Demo Center",
       "address": "5225 68th St SE",
       "cityLine": "Caledonia, MI 49316",
-      "publishedText": "(616) 681-4759\nGeneral hours\nMon: Closed\nTues–Sat: 9:00am–6:00pm\nSun: 9:00am-4:00pm\n\nService hours\nMon–Fri: 8:00am-5:00pm\nSat–Sat: Closed",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n(616) 681-4759\nGeneral hours\nMon: Closed\nTues–Sat: 9:00am–6:00pm\nSun: 9:00am-4:00pm\n\nService hours\nMon–Fri: 8:00am-5:00pm\nSat–Sat: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=98caf26d-2321-403f-8b42-2023d2f7bab5",
       "sourceUrl": "https://rivian.com/spaces/caledonia-service-demo-center"
     },
@@ -1748,7 +1741,7 @@
       "name": "Madison Heights, MI - Service + Demo Center",
       "address": "32601 Industrial Dr",
       "cityLine": "Madison Heights, MI 48071",
-      "publishedText": "(248) 617-6550\nGeneral hours\nMon–Sun: 8:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n\n(248) 617-6550\nGeneral hours\nMon–Sun: 8:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=17881fd1-4881-490f-bb81-33762763c79f",
       "sourceUrl": "https://rivian.com/spaces/madison-heights-service-demo-center"
     },
@@ -1757,16 +1750,16 @@
       "name": "Eagan, MN - Service + Demo Center",
       "address": "3374 Columbia Drive Suite 200",
       "cityLine": "Eagan, MN 55121",
-      "publishedText": "(651) 571-4616\nGeneral hours\nTue–Sat: 9:00am–5:00pm\nSun–Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(651) 571-4616\nGeneral hours\nTue–Sat: 9:00am–5:00pm\nSun–Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=96264519-27f0-4ba7-8ed2-50b3a6e0f55e",
       "sourceUrl": "https://rivian.com/spaces/eagan-service-demo-center"
     },
     {
       "slug": "minneapolis",
       "name": "Edina, MN",
-      "address": "1 W 69th Street Suite 3601",
+      "address": "3601 Galleria",
       "cityLine": "Edina, MN 55435",
-      "publishedText": "11/26: Closed\n12/25: Closed\n(651) 318-4141\n\nMon-Sat: 10:00am-8:00pm\nSun: Closed",
+      "publishedText": "12/25: Closed\n(651) 318-4141\n\nMon-Sat: 10:00am-8:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=7a3c8d81-779e-444d-aac7-5c6ca637d66c",
       "sourceUrl": "https://rivian.com/spaces/minneapolis"
     },
@@ -1775,7 +1768,7 @@
       "name": "St. Louis, MO - Service + Demo Center",
       "address": "6120 N Lindbergh Blvd",
       "cityLine": "Hazelwood, MO 63042",
-      "publishedText": "(314) 860-8896\nGeneral hours\nMon–Sat: 9:00am–5:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(314) 860-8896\n\nGeneral hours\nMon–Sat: 9:00am–5:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b84f5b17-c15d-46cc-a27f-065b58d43c86",
       "sourceUrl": "https://rivian.com/spaces/st-louis-service-demo-center"
     },
@@ -1784,16 +1777,16 @@
       "name": "Belgrade, MT - Service + Demo Center",
       "address": "617 Alaska Frontage Rd",
       "cityLine": "Belgrade, MT 59714",
-      "publishedText": "(406) 641-5020\nGeneral Hours:\nMon–Sun: 10:00am - 6:00pm\nService Hours:\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n(406) 641-5020\nGeneral Hours:\nMon–Sun: 10:00am - 6:00pm\nService Hours:\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a99816c1-751d-41af-80da-1f272ff9bec3",
       "sourceUrl": "https://rivian.com/spaces/belgrade-service-demo-center"
     },
     {
       "slug": "charlotte-service-demo-center",
       "name": "Charlotte, NC - Service + Demo Center",
-      "address": "3909 Monroe Road",
+      "address": "9309 Monroe Road",
       "cityLine": "Charlotte, NC 28270",
-      "publishedText": "(980) 342-1261\nGeneral hours\nWed–Sun: 9:00am-6:00pm\nMon-Tue: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n(980) 342-1261\nGeneral hours\nWed–Sun: 9:00am-6:00pm\nMon-Tue: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=339d0581-2473-49e5-8dd2-e9f03a0169ae",
       "sourceUrl": "https://rivian.com/spaces/charlotte-service-demo-center"
     },
@@ -1802,7 +1795,7 @@
       "name": "Knightdale, NC - Service + Demo Center",
       "address": "520 Hinton Pond Rd",
       "cityLine": "Knightdale, NC 27545",
-      "publishedText": "(984) 316-4818\nGeneral hours\nMon–Sun: 9:00am-5:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3:30pm\n12/25: Closed\n1/1: Closed \n\n(984) 316-4818\nGeneral hours\nMon–Sun: 9:00am-5:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=4ef4063f-3ee1-43b5-9051-4c3359b10446",
       "sourceUrl": "https://rivian.com/spaces/knightdale-service-demo-center"
     },
@@ -1811,7 +1804,7 @@
       "name": "Hudson, NH - Service + Demo Center",
       "address": "5 Flagstone Drive",
       "cityLine": "Hudson, NH 03051",
-      "publishedText": "11/25: 8am-3pm\n11/26: Closed\n12/24: 8am-3pm\n12/25: Closed\n\n(351) 666-8727\nGeneral hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: 9:00am–4:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n\n(351) 666-8727\nGeneral hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: 9:00am–4:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=84931d3f-761b-4fcd-b699-5adc08f0db82",
       "sourceUrl": "https://rivian.com/spaces/hudson-service-demo-center"
     },
@@ -1820,7 +1813,7 @@
       "name": "East Rutherford, NJ American Dream",
       "address": "1 American Dream Wy Space D240",
       "cityLine": "East Rutherford, NJ 07073",
-      "publishedText": "11/26: Closed\n11/27: 7am-10pm\n12/24: 10am-7pm \n12/25: Closed\n12/26: 9am-10pm\n12/31: 11am-6pm\n1/1: 11am-10pm\n\n(551) 332-4311\n\nMon–Sat: 11:00am-9:00pm\nSun: 11:00am-8:00pm",
+      "publishedText": "12/24: 10am-7pm \n12/25: Closed\n12/26: 9am-10pm\n12/31: 11am-6pm\n1/1: 11am-10pm\n\n(551) 332-4311\n\nMon–Sat: 11:00am-9:00pm\nSun: 11:00am-8:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=dc170a8b-37ba-423e-a11c-5665f2df44e7",
       "sourceUrl": "https://rivian.com/spaces/east-rutherford"
     },
@@ -1829,7 +1822,7 @@
       "name": "Trenton, NJ - Service + Demo Center",
       "address": "2144 E State St",
       "cityLine": "Trenton, NJ 08619",
-      "publishedText": "11/25: 8am-3pm \n11/26: Closed \n12/24: 8am-3pm \n12/25: Closed\n(609) 780-9275\nGeneral hours\nMon–Sat: 8am–5:00pm\nSun: 9am-4:00pm\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-3pm \n12/25: Closed \n1/1: Closed\n(609) 780-9275\nGeneral hours\nMon–Sat: 8am–5:00pm\nSun: 9am-4:00pm\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=80a3e634-a394-478c-a9c8-d96efe8723b1",
       "sourceUrl": "https://rivian.com/spaces/trenton-service-demo-center"
     },
@@ -1838,7 +1831,7 @@
       "name": "Woodbridge, NJ - Service + Demo Center",
       "address": "931 US-1",
       "cityLine": "Iselin, NJ 08830",
-      "publishedText": "11/25: 8am-3pm\n11/26: Closed\n12/24: 8am-3pm\n12/25: Closed\n(848) 292-9634\nGeneral hours\nMon–Thurs: 8am–4:30pm\nFri–Sun: 9am-5:30pm\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n(848) 292-9634\nGeneral hours\nMon–Thurs: 8am–4:30pm\nFri–Sun: 9am-5:30pm\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=28a98e1d-a921-41ec-9727-dc200eca919f",
       "sourceUrl": "https://rivian.com/spaces/woodbridge-service-demo-center"
     },
@@ -1847,7 +1840,7 @@
       "name": "North Las Vegas, NV - Service + Demo Center",
       "address": "1914 Mendenhall Dr",
       "cityLine": "North Las Vegas, NV 89081",
-      "publishedText": "(725) 444-3834\nGeneral hours\nMon–Sat: 9:00am–5:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(725) 444-3834\nGeneral hours\nMon–Sat: 9:00am–5:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=da8ae78c-80f7-4710-b4a9-593d057bb08d",
       "sourceUrl": "https://rivian.com/spaces/north-las-vegas-service-demo-center"
     },
@@ -1856,7 +1849,7 @@
       "name": "Sparks, NV - Service + Demo Center",
       "address": "1315 Greg St",
       "cityLine": "Sparks, NV 89431",
-      "publishedText": "(775) 854-1474\nGeneral hours\nTues–Sat: 9:00am–5:00pm\nSun–Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(775) 854-1474\nGeneral hours\nTues–Sat: 9:00am–5:00pm\nSun–Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=5098536a-10d4-4b09-a91b-a2e180337468",
       "sourceUrl": "https://rivian.com/spaces/sparks-service-demo-center"
     },
@@ -1865,7 +1858,7 @@
       "name": "Blauvelt, NY - Service + Demo Center",
       "address": "800 Bradley Hill Rd",
       "cityLine": "Blauvelt, NY 10913",
-      "publishedText": "11/24: 8am-3pm\n11/25: Closed\n12/24: 8am-3pm\n12/25: Closed\n(845) 299-0972\nGeneral hours\nMon–Sun: 9:00am–5:00pm\n\nService hours\nMon–Sat: 8:00am–5:00pm",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n(845) 299-0972\nGeneral hours\nMon–Sun: 9:00am–5:00pm\n\nService hours\nMon–Sat: 8:00am–5:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=cef2c86d-ce43-4c14-afca-d500ad0701c8",
       "sourceUrl": "https://rivian.com/spaces/blauvelt-service-demo-center"
     },
@@ -1874,7 +1867,7 @@
       "name": "Brooklyn, NY",
       "address": "366 Wythe Ave",
       "cityLine": "Brooklyn, NY 11249",
-      "publishedText": "11/25: 10:00am-5:00pm\n(718) 568-7423\n\nMon-Sun: 10am-7pm",
+      "publishedText": "(718) 568-7423\n\nMon-Sun: 10am-7pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=330e2374-b804-449d-b89f-8a991ef3c55f",
       "sourceUrl": "https://rivian.com/spaces/brooklyn"
     },
@@ -1883,7 +1876,7 @@
       "name": "Clifton Park, NY - Service + Demo Center",
       "address": "3 Synergy Park Drive",
       "cityLine": "Clifton Park, NY 12065",
-      "publishedText": "11/24: 8am-3pm\n11/25: Closed\n12/24: 8am-3pm\n12/25: Closed\n\n(518) 662-1249\nGeneral Hours:\nTue–Sat: 10:00am - 5:00pm\nSun–Mon: Closed\nService Hours:\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n\n(518) 662-1249\nGeneral Hours:\nTue–Sat: 10:00am - 5:00pm\nSun–Mon: Closed\nService Hours:\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=4c85cf0d-8829-4eff-bbcf-9d432cdf670b",
       "sourceUrl": "https://rivian.com/spaces/clifton-park-service-demo-center"
     },
@@ -1892,7 +1885,7 @@
       "name": "Oklahoma City, OK - Service + Demo Center",
       "address": "9495 West Reno Avenue",
       "cityLine": "Oklahoma City, OK 73127",
-      "publishedText": "(405) 393-5782\nGeneral hours\nMon–Sun: 9:00am-5:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(405) 393-5782\nGeneral hours\nMon–Sun: 9:00am-5:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=938cfaf8-df74-4dc6-9a00-71ba0a1ddeee",
       "sourceUrl": "https://rivian.com/spaces/oklahoma-city-service-demo-center"
     },
@@ -1901,7 +1894,7 @@
       "name": "Toronto, ON",
       "address": "3401 Dufferin St",
       "cityLine": "North York, ON M6A 2T9",
-      "publishedText": "(437) 525-0159\nClosed on 10/12\n\nMon-Sat: 10:00am-9:00pm\nSun: 11:00am-7:00pm",
+      "publishedText": "(437) 525-0159\n\nMon-Sat: 10:00am-9:00pm\nSun: 11:00am-7:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=38e968e0-3c95-40db-80a8-949055a134bf",
       "sourceUrl": "https://rivian.com/spaces/toronto"
     },
@@ -1910,7 +1903,7 @@
       "name": "Toronto, ON - Service + Demo Center",
       "address": "8311 Weston Rd",
       "cityLine": "Vaughan, ON L4L 9N7",
-      "publishedText": "(289) 312-1659\nClosed on 10/12\nGeneral hours\nTue-Sat: 10:00am-6:00pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "(289) 312-1659\nGeneral hours\nTue-Sat: 10:00am-6:00pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=93219af1-4a7f-403d-893f-45bd00a83f4e",
       "sourceUrl": "https://rivian.com/spaces/toronto-service-demo-center"
     },
@@ -1919,7 +1912,7 @@
       "name": "Portland, OR - Service + Demo Center",
       "address": "2620 SW 1st Ave",
       "cityLine": "Portland, OR 97201",
-      "publishedText": "(971) 387-7085\nGeneral Hours\nMon–Sun: 9:30am–5:00pm\n\nService Hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9:30am-3pm\n12/25: Closed\n1/1: Closed\n\n(971) 387-7085\nGeneral Hours\nMon–Sun: 9:30am–5:00pm\n\nService Hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=c00d0fa1-4ab9-4899-9680-ea9bd560129f",
       "sourceUrl": "https://rivian.com/spaces/portland-service-demo-center"
     },
@@ -1937,7 +1930,7 @@
       "name": "Bethel Park, PA - Service + Demo Center",
       "address": "Rivian 1700 Oxford Drive",
       "cityLine": "Bethel Park, PA 15102",
-      "publishedText": "(412) 896-7943\nGeneral hours\nTue–Sat: 9am–5pm\nSun–Mon: Closed\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(412) 896-7943\n\nGeneral hours\nTue–Sat: 9am–5pm\nSun–Mon: Closed\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a34bea94-8a8f-4408-8c84-67b269331645",
       "sourceUrl": "https://rivian.com/spaces/bethel-park-service-demo-center"
     },
@@ -1964,7 +1957,7 @@
       "name": "Ladson, SC - Service + Demo Center",
       "address": "186 Acres Dr",
       "cityLine": "Ladson, SC 29456",
-      "publishedText": "(843) 264-7901 \n\nGeneral Hours\nMon–Sat: 9:00am–6:00pm\nSun: 10:00am-4:00pm\n\n\nService Hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n(843) 264-7901 \n\nGeneral Hours\nMon–Sat: 9:00am–6:00pm\nSun: 10:00am-4:00pm\n\n\nService Hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a8d1e931-c0ba-4d20-bb91-edb3b587beb8",
       "sourceUrl": "https://rivian.com/spaces/ladson-service-demo-center"
     },
@@ -1973,7 +1966,7 @@
       "name": "Franklin, TN - Service + Demo Center",
       "address": "305 5th Ave N",
       "cityLine": "Franklin, TN 37064",
-      "publishedText": "(629) 209-5552\nGeneral hours\nMon–Wed: 11:00am–6:00pm\nThur–Sat: 10:00am-6:00pm\nSun: 12:00pm-5:00pm\n\nService hours\nMon–Sat: 10:00am–6:00pm\nSun: Closed",
+      "publishedText": "12/24: 11am-4pm\n12/25: Closed\n1/1: Closed\n\n(629) 209-5552\nGeneral hours\nMon–Wed: 11:00am–6:00pm\nThur–Sat: 10:00am-6:00pm\nSun: 12:00pm-5:00pm\n\nService hours\nMon–Sat: 10:00am–6:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a186be51-fe56-40ea-94f5-e5be1b37414f",
       "sourceUrl": "https://rivian.com/spaces/franklin-service-demo-center"
     },
@@ -1982,7 +1975,7 @@
       "name": "Memphis, TN - Service + Demo Center",
       "address": "6936 Appling Farms Pkwy",
       "cityLine": "Memphis, TN 38133",
-      "publishedText": "(901) 506-9285\nGeneral hours\nTues–Sat: 10:00am–6:00pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 10am-4pm\n12/25: Closed\n1/1: Closed\n\n(901) 506-9285\nGeneral hours\nTues–Sat: 10:00am–6:00pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=49697e80-9605-486a-a1af-9364cf143394",
       "sourceUrl": "https://rivian.com/spaces/memphis-service-demo-center"
     },
@@ -1996,6 +1989,15 @@
       "sourceUrl": "https://rivian.com/spaces/nashville"
     },
     {
+      "slug": "austin-service-demo-center",
+      "name": "Austin, TX - Service + Demo Center",
+      "address": "622 Morrow St",
+      "cityLine": "Austin, TX 78752",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(512) 865-5993\nGeneral hours\nTues–Sun: 9:00am–5:00pm\nMon: Closed\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=482f6fe7-fd28-4593-b60c-2f1aed6a5c43",
+      "sourceUrl": "https://rivian.com/spaces/austin-service-demo-center"
+    },
+    {
       "slug": "austin",
       "name": "Austin, TX",
       "address": "208 S Congress Ave",
@@ -2005,29 +2007,20 @@
       "sourceUrl": "https://rivian.com/spaces/austin"
     },
     {
-      "slug": "austin-service-demo-center",
-      "name": "Austin, TX - Service + Demo Center",
-      "address": "622 Morrow St",
-      "cityLine": "Austin, TX 78752",
-      "publishedText": "(512) 865-5993\nGeneral hours\nTues–Sun: 9:00am–5:00pm\nMon: Closed\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
-      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=482f6fe7-fd28-4593-b60c-2f1aed6a5c43",
-      "sourceUrl": "https://rivian.com/spaces/austin-service-demo-center"
-    },
-    {
-      "slug": "dallas",
-      "name": "Dallas, TX",
-      "address": "3010 Knox St",
-      "cityLine": "Dallas, TX 75205",
-      "publishedText": "(945) 262-9557\n\nMon–Sat: 10:00am-7:00pm\nSun: 10:00am–6:00pm",
-      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=8c67f509-ccfe-478b-80dc-1511e2ba89b9",
-      "sourceUrl": "https://rivian.com/spaces/dallas"
+      "slug": "dallas-service-demo-center",
+      "name": "Dallas, TX - Service + Demo Center",
+      "address": "2512 Hawes Ave",
+      "cityLine": "Dallas, TX 75235",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(945) 297-2349\nGeneral hours\nTue–Sat: 9:00am–5:00pm\nSun–Mon: Closed\n\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–2:00pm\nSun: Closed",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f47dcd2c-0edf-42ca-a847-6c760ef4da38",
+      "sourceUrl": "https://rivian.com/spaces/dallas-service-demo-center"
     },
     {
       "slug": "salt-lake-city-service-demo-center",
       "name": "Salt Lake City, UT - Service + Demo Center",
       "address": "1830 Redwood Depot Ln Building F Suite 9",
       "cityLine": "Salt Lake City, UT 84104",
-      "publishedText": "(385) 354-4738\nGeneral hours\nMon–Sat: 9:00am–6:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n(385) 354-4738\nGeneral hours\nMon–Sat: 9:00am–6:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b472fc1d-9626-4dd9-9665-302fddae6833",
       "sourceUrl": "https://rivian.com/spaces/salt-lake-city-service-demo-center"
     },
@@ -2036,7 +2029,7 @@
       "name": "McLean, VA",
       "address": "1961 Chain Bridge Rd",
       "cityLine": "McLean, VA 22101",
-      "publishedText": "11/26: Closed\n11/27: 6am-10pm\n12/4: 10am-10pm\n12/5, 12/12, 12/19, 12,26: 9am-10pm\n12/13: 10am-8pm\n12/20: 10am-9pm\n12/25: Closed\n12/31: 10am-7pm\n1/1: 10am-8pm\n(571) 488-6869\nMon–Sat: 10am–9pm\n\nSun: 11am–7pm",
+      "publishedText": "12/4: 10am-10pm\n12/5, 12/12, 12/19, 12,26: 9am-10pm\n12/13: 10am-8pm\n12/20: 10am-9pm\n12/25: Closed\n12/31: 10am-7pm\n1/1: 10am-8pm\n(571) 488-6869\nMon–Sat: 10am–9pm\n\nSun: 11am–7pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=88dd024e-de29-40e5-a381-d6e5bc934695",
       "sourceUrl": "https://rivian.com/spaces/mclean"
     },
@@ -2045,7 +2038,7 @@
       "name": "Richmond, VA - Service + Demo Center",
       "address": "2289 Dabney Rd",
       "cityLine": "Richmond, VA 23230",
-      "publishedText": "(804) 494-5559\nGeneral hours\nMon–Sun: 9:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(804) 494-5559\nGeneral hours\nMon–Sun: 9:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f11e8813-47dc-4546-b22a-d6f7a674fb2d",
       "sourceUrl": "https://rivian.com/spaces/richmond-service-demo-center"
     },
@@ -2054,7 +2047,7 @@
       "name": "Bellevue, WA - Service + Demo Center",
       "address": "620 116th Ave NE",
       "cityLine": "Bellevue, WA 98004",
-      "publishedText": "(206) 895-7158\nGeneral hours\nMon-Tue: Closed\nWed–Sun: 10:00am–6:00pm\n\nService hours\nMon–Fri: 8:00am–5:30pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 10am-4pm\n12/25: Closed\n1/1: Closed\n(206) 895-7158\nGeneral hours\nMon–Sun: 10:00am–6:00pm\n\nService hours\nMon–Fri: 8:00am–5:30pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=ebe365b8-bcd8-4b66-9020-16a8b1dcb794",
       "sourceUrl": "https://rivian.com/spaces/bellevue-service-demo-center"
     },
@@ -2063,7 +2056,7 @@
       "name": "Bothell, WA - Service + Demo Center",
       "address": "18728 Bothell Everett Hwy Building C",
       "cityLine": "Bothell, WA 98012",
-      "publishedText": "(425) 988-0289\nGeneral hours\nTue–Sat: 10:00am–5:30pm\nSun-Mon: Closed\n\nService Hours:\nMon–Fri: 8:00am–5:00pm\nSat: 8:00am–4:30pm\nSun: Closed",
+      "publishedText": "12/24: 10am-3:30pm\n12/25: Closed\n1/1: Closed\n\n(425) 988-0289\nGeneral hours\nTue–Sat: 10:00am–5:30pm\nSun-Mon: Closed\n\nService Hours:\nMon–Fri: 8:00am–5:00pm\nSat: 8:00am–4:30pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f25e1fc6-40b0-419d-99b4-55db7d631e4a",
       "sourceUrl": "https://rivian.com/spaces/bothell-service-demo-center"
     },
@@ -2072,7 +2065,7 @@
       "name": "Fife, WA - Service + Demo Center",
       "address": "1323 34th Ave E",
       "cityLine": "Fife, WA 98424",
-      "publishedText": "(253) 366-6847\nGeneral hours\nTue–Sat: 10:00am–5:30pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 10am-3:30pm\n12/25: Closed\n1/1: Closed\n\n(253) 366-6847\nGeneral hours\nTue–Sat: 10:00am–5:30pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 8am–5pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=2bd59faa-a51c-4ec3-98de-22d39af7ef19",
       "sourceUrl": "https://rivian.com/spaces/fife-service-demo-center"
     },
@@ -2081,7 +2074,7 @@
       "name": "Appleton, WI - Service + Demo Center",
       "address": "3275 E Winslow Ave Suite# 100",
       "cityLine": "Appleton, WI 54911",
-      "publishedText": "(920) 956-0131\nGeneral hours\nMon–Sat: 10:00am–6:00pm\nSun: Closed\n\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 10am-4pm\n12/25: Closed\n1/1: Closed\n\n(920) 956-0131\nGeneral hours\nMon–Sat: 10:00am–6:00pm\nSun: Closed\n\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=cbd15326-ab17-4aa8-913e-21b1b7632b50",
       "sourceUrl": "https://rivian.com/spaces/appleton-service-demo-center"
     },
@@ -2090,7 +2083,7 @@
       "name": "Menomonee Falls, WI - Service + Demo Center",
       "address": "N59 W13500 Manhardt Drive Suite 100",
       "cityLine": "Menomonee Falls, WI 53051",
-      "publishedText": "(262) 379-8235\nGeneral hours\nMon–Sun: 9:00am–5:30pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3:30pm\n12/25: Closed\n1/1: Closed\n\n(262) 379-8235\nGeneral hours\nMon–Sun: 9:00am–5:30pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=9bdd5aad-9ad0-4923-834a-1826410bb646",
       "sourceUrl": "https://rivian.com/spaces/menomonee-falls-service-demo-center"
     },
@@ -2099,7 +2092,7 @@
       "name": "Colma, CA - Service + Demo Center",
       "address": "475 Serramonte Blvd",
       "cityLine": "Colma, CA 94014",
-      "publishedText": "(650) 487-1792\n\nGeneral hours\nMon–Sun: 10:00am-7:00pm\n\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 10am-5pm\n12/25: Closed\n1/1: Closed\n(650) 487-1792\n\nGeneral hours\nMon–Sun: 10:00am-7:00pm\n\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a05c5ff7-835b-4b48-91b2-25dc0f062be1",
       "sourceUrl": "https://rivian.com/spaces/colma-service-demo-center"
     },
@@ -2108,7 +2101,7 @@
       "name": "Costa Mesa, CA - Service + Demo Center",
       "address": "261 Briggs Ave",
       "cityLine": "Costa Mesa, CA 92626",
-      "publishedText": "(949) 850-7594\nGeneral hours\nMon–Sun: 9:00am–5:00pm\n\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSunday: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(949) 850-7594\nGeneral hours\nMon–Sun: 9:00am–5:00pm\n\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSunday: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6de5e866-cf1f-452b-8a01-f35f6fdab810",
       "sourceUrl": "https://rivian.com/spaces/costa-mesa-service-demo-center"
     },
@@ -2126,7 +2119,7 @@
       "name": "Eastvale, CA - Service + Demo Center",
       "address": "14940 Limonite Ave",
       "cityLine": "Eastvale, CA 92880",
-      "publishedText": "(951) 618-2973\nGeneral hours\nMon–Sun: 8:00am–6:30pm \n\n\nService hours\nMon–Sat: 8:00am–5:00pm\nSun: Closed",
+      "publishedText": "12/24: 8am-4:30pm\n12/25: Closed\n1/1: Closed\n\n(951) 618-2973\nGeneral hours\nMon–Sun: 8:00am–6:30pm \n\n\nService hours\nMon–Sat: 8:00am–5:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=c29030de-3799-46bc-bc01-44c461ee1b10",
       "sourceUrl": "https://rivian.com/spaces/eastvale-service-demo-center"
     },
@@ -2135,7 +2128,7 @@
       "name": "El Segundo, CA - Service + Demo Center",
       "address": "401 Coral Cir",
       "cityLine": "El Segundo, CA 90245",
-      "publishedText": "(424) 587-1084\nGeneral hours\nMon–Sat: 8:00am–6:00pm\nSun: 8:00am-5:00pm\n\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 8:00am–5:00pm\nSun: Closed",
+      "publishedText": "12/24: 8am-4pm\n12/25: Closed\n1/1: Closed\n\n(424) 587-1084\nGeneral hours\nMon–Sat: 8:00am–6:00pm\nSun: 8:00am-5:00pm\n\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 8:00am–5:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b5c66426-0fb0-4ac5-9637-24517d1d28cd",
       "sourceUrl": "https://rivian.com/spaces/el-segundo-service-demo-center"
     },
@@ -2153,7 +2146,7 @@
       "name": "Fresno, CA - Service + Demo Center",
       "address": "4507 N Selland Ave",
       "cityLine": "Fresno, CA 93722",
-      "publishedText": "(559) 245-6535\nGeneral hours\nMon–Sun: 9:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed \n\n(559) 245-6535\nGeneral hours\nMon–Sun: 9:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f348a709-626c-4be6-81cd-15b21536819c",
       "sourceUrl": "https://rivian.com/spaces/fresno-service-demo-center"
     },
@@ -2171,7 +2164,7 @@
       "name": "Irvine, CA",
       "address": "638 Spectrum Center Dr",
       "cityLine": "Irvine, CA 92618",
-      "publishedText": "11/26: Closed\n12/24: 10am-7pm\n12/25: Closed\n12/31: 10am-7pm\n(949) 628-0897\n\nSun–Thurs: 10:00am–9:00pm\nFri–Sat: 10:00am–10:00pm",
+      "publishedText": "12/24: 10am-7pm\n12/25: Closed\n12/31: 10am-7pm\n(949) 628-0897\n\nSun–Thurs: 10:00am–9:00pm\nFri–Sat: 10:00am–10:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=d0333eb8-9279-4d0c-b4d2-21107e3bd18a",
       "sourceUrl": "https://rivian.com/spaces/irvine"
     },
@@ -2189,7 +2182,7 @@
       "name": "La Jolla, CA",
       "address": "4353 La Jolla Village Dr. Suite H21",
       "cityLine": "San Diego, CA 92122",
-      "publishedText": "11/26: Closed\n11/27: 8:00 AM – 9:00 PM\n11/28: 10:00 AM – 9:00 PM\n12/4–12/5: 10:00 AM – 9:00 PM\n12/6: 10:00 AM – 8:00 PM\n12/7–12/10: 10:00 AM – 9:00 PM\n12/24: 9:00 AM – 6:00 PM\n12/25: Closed\n12/26: 9:00 AM – 9:00 PM\n12/27–12/30: 10:00 AM – 9:00 PM\n12/31: 10:00 AM – 6:00 PM\n1/1/2027: 10:00 AM – 8:00 PM\n(858) 330-2584\n\nMon-Sat: 10:00am–8:00pm\nSun: 11:00am–7:00pm\n12/11–12/23: 9:00 AM – 9:00 PM",
+      "publishedText": "12/4–12/5: 10:00 AM – 9:00 PM\n12/6: 10:00 AM – 8:00 PM\n12/7–12/10: 10:00 AM – 9:00 PM\n12/24: 9:00 AM – 6:00 PM\n12/25: Closed\n12/26: 9:00 AM – 9:00 PM\n12/27–12/30: 10:00 AM – 9:00 PM\n12/31: 10:00 AM – 6:00 PM\n1/1/2027: 10:00 AM – 8:00 PM\n(858) 330-2584\n\nMon-Sat: 10:00am–8:00pm\nSun: 11:00am–7:00pm\n12/11–12/23: 9:00 AM – 9:00 PM",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6bc700a6-01ea-4d10-bb00-33f375959935",
       "sourceUrl": "https://rivian.com/spaces/la-jolla"
     },
@@ -2207,7 +2200,7 @@
       "name": "Lake Forest, CA - Service + Demo Center",
       "address": "26845 Vista Terrace",
       "cityLine": "Lake Forest, CA 92630",
-      "publishedText": "(949) 209-3011\n\nGeneral hours\nTues–Wed: Closed\nThurs–Mon: 9:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(949) 209-3011\n\nGeneral hours\nTues–Wed: Closed\nThurs–Mon: 9:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=aaa3ab5f-9423-4221-9cbd-b7078b2e03af",
       "sourceUrl": "https://rivian.com/spaces/lake-forest-service-demo-center"
     },
@@ -2216,7 +2209,7 @@
       "name": "Milpitas, CA - Service + Demo Center",
       "address": "755 Yosemite Dr",
       "cityLine": "Milpitas, CA 95035",
-      "publishedText": "(669) 305-6414\nGeneral hours\nMon–Sat: 9:00am–6:00pm\nSun: 10:00am–6:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n(669) 305-6414\nGeneral hours\nMon–Sat: 9:00am–6:00pm\nSun: 10:00am–6:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=08bdc52c-38b4-443f-8f9e-6b8da8ae59d3",
       "sourceUrl": "https://rivian.com/spaces/milpitas-service-demo-center"
     },
@@ -2243,27 +2236,27 @@
       "name": "Rocklin, CA",
       "address": "4401 Granite Dr Suite A",
       "cityLine": "Rocklin, CA 95677",
-      "publishedText": "(916) 758-9253\n\nGeneral hours\nMon–Sun: 10:00am–7:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat-Sun: Closed\nRAN Chargers\nOpen 24/7\n(833) 748-4267",
+      "publishedText": "12/24: 10am-5pm\n12/25: Closed\n1/1: Closed\n\n(916) 758-9253\n\nGeneral hours\nMon–Sun: 10:00am–7:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat-Sun: Closed\nRAN Chargers\nOpen 24/7\n(833) 748-4267",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=9bdd5aad-9ad0-4923-834a-1826410bb646",
       "sourceUrl": "https://rivian.com/spaces/rocklin-service-demo-center"
-    },
-    {
-      "slug": "san-diego",
-      "name": "San Diego, CA",
-      "address": "925 Waterfront Place Suite 189",
-      "cityLine": "San Diego, CA 92101",
-      "publishedText": "(619) 598-0344\n\nMon - Sun: 10:00am - 6:00pm",
-      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6d39b5dd-13bc-43b7-a24a-6b7ac496e61b",
-      "sourceUrl": "https://rivian.com/spaces/san-diego"
     },
     {
       "slug": "san-diego-service-demo-center",
       "name": "San Diego, CA - Service + Demo Center",
       "address": "9530 Cabot Dr",
       "cityLine": "San Diego, CA 92126",
-      "publishedText": "(619) 332-4164\nGeneral hours\nMon–Sun: 9:30am–6:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 8:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9:30am-4:00pm\n12/25: Closed\n1/1: Closed\n\n(619) 332-4164\nGeneral hours\nMon–Sun: 9:30am–6:00pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 8:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=ebc7995a-8858-421a-b9fb-e9f1035258be",
       "sourceUrl": "https://rivian.com/spaces/san-diego-service-demo-center"
+    },
+    {
+      "slug": "san-diego",
+      "name": "San Diego, CA",
+      "address": "925 Waterfront Place Suite 189",
+      "cityLine": "San Diego, CA 92101",
+      "publishedText": "12/25: Closed\n(619) 598-0344\n\nMon - Sun: 10:00am - 6:00pm",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6d39b5dd-13bc-43b7-a24a-6b7ac496e61b",
+      "sourceUrl": "https://rivian.com/spaces/san-diego"
     },
     {
       "slug": "san-francisco",
@@ -2279,7 +2272,7 @@
       "name": "San Jose, CA",
       "address": "300 Santana Row Suite #105",
       "cityLine": "San Jose, CA 95128",
-      "publishedText": "11/26: Closed\n12/25: Closed\n1/1: Closed\n(669) 323-8433\n\nMon–Thur: 10:00am–8:00pm\n\nFri–Sat: 10:00am–9:00pm\n\nSun: 11:00am–7:00pm",
+      "publishedText": "12/25: Closed\n(669) 323-8433\n\nMon–Thur: 10:00am–8:00pm\n\nFri–Sat: 10:00am–9:00pm\n\nSun: 11:00am–7:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=21914a30-f9ab-433f-a8d7-e6975680232c",
       "sourceUrl": "https://rivian.com/spaces/san-jose"
     },
@@ -2288,7 +2281,7 @@
       "name": "South San Francisco, CA - Service + Demo Center",
       "address": "206 Utah Ave",
       "cityLine": "South San Francisco, CA 94080",
-      "publishedText": "(650) 677-1932\nGeneral hours\nMon–Sat: 8:00am–5:00pm\nSun: Closed\n\nService hours\nAppointment Only",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n\n(650) 677-1932\nGeneral hours\nMon–Sat: 8:00am–5:00pm\nSun: Closed\n\nService hours\nAppointment Only",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a42468b7-77f7-4f75-89a4-ce899310b276",
       "sourceUrl": "https://rivian.com/spaces/south-san-francisco-service-demo-center"
     },
@@ -2297,7 +2290,7 @@
       "name": "Van Nuys, CA - Service + Demo Center",
       "address": "7701 Haskell Ave",
       "cityLine": "Van Nuys, CA 91406",
-      "publishedText": "(213) 579-5304\nGeneral hours\nMon–Sun: 9:00am–5:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–5:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-3:30pm\n12/25: Closed\n1/1: Closed\n\n(213) 579-5304\nGeneral hours\nMon–Sun: 9:00am–5:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–5:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=84fb3e58-f8df-4112-a088-b5796e902d8f",
       "sourceUrl": "https://rivian.com/spaces/van-nuys-service-demo-center"
     },
@@ -2311,12 +2304,21 @@
       "sourceUrl": "https://rivian.com/spaces/venice"
     },
     {
+      "slug": "ventura-service-demo-center",
+      "name": "Ventura, CA - Service + Demo Center",
+      "address": "6404 Auto Center Drive",
+      "cityLine": "Ventura, CA 93003",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n(805) 491-9125\n\nGeneral hours\nMon–Sun: 9:00am–6:00pm \n\nService hours\nMon–Fri: 9:00am–6:00pm\nSun: Closed",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=01dc7dea-9fc1-4bd5-8531-194baea7edc8",
+      "sourceUrl": "https://rivian.com/spaces/ventura-service-demo-center"
+    },
+    {
       "slug": "vista-service-demo-center",
       "name": "Vista, CA - Service + Demo Center",
       "address": "3280 Corporate View",
       "cityLine": "Vista, CA 92081",
-      "publishedText": "(760) 454-7621\nGeneral hours\nMon–Sat: 10:00am–7:00pm\nSun: 9:00am-6:00pm\n\n\nService hours\nMon–Fri: 7:00am–5:00pm\nSat–Sun: Closed",
-      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=8b8b3f9a-4ee1-4009-bad1-e34ae6905c7d",
+      "publishedText": "12/24: 10am-5pm\n12/25: Closed\n1/1: Closed\n\n(760) 454-7621\nGeneral hours\nMon–Sat: 10:00am–7:00pm\nSun: 9:00am-6:00pm\n\n\nService hours\nMon–Fri: 7:00am–5:00pm\nSat–Sun: Closed",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f2d42823-3e0c-46a4-8c60-9a564f214a8a",
       "sourceUrl": "https://rivian.com/spaces/vista-service-demo-center"
     },
     {
@@ -2333,7 +2335,7 @@
       "name": "West Sacramento, CA - Service + Demo Center",
       "address": "1050 Triangle Ct",
       "cityLine": "West Sacramento, CA 95605",
-      "publishedText": "(279) 205-6770\nGeneral hours\nMon-Tue: Closed\nWed–Sun: 9:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat & Sun: Closed",
+      "publishedText": "12/24: 9am-3pm\n12/25: Closed\n1/1: Closed\n\n(279) 205-6770\nGeneral hours\nMon-Tue: Closed\nWed–Sun: 9:00am–5:00pm\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat & Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=e2841a5a-ab6e-4c94-8576-8767733a9003",
       "sourceUrl": "https://rivian.com/spaces/west-sacramento-service-demo-center"
     },
@@ -2343,7 +2345,7 @@
       "address": "18707 Main St",
       "cityLine": "Groveland, CA 95321",
       "publishedText": "(209) 860-9969\n\nMon-Sun: 9:00am–5:00pm\n24-hour restroom access",
-      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=3c255eed-73c2-4f5e-abd7-5942dc19f650",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=de90df8c-8e72-48a9-9d78-1112a81a7cf1",
       "sourceUrl": "https://rivian.com/spaces/yosemite"
     },
     {
@@ -2351,7 +2353,7 @@
       "name": "Lone Tree, CO",
       "address": "8445 Park Meadows Center Drive #1145",
       "cityLine": "Lone Tree, CO 80124",
-      "publishedText": "11/26: Closed\n11/27: 9am-9pm\n12/4, 12/5, 12/11, 12/12, 12/28, 12/18, 12/19: 10am-9pm\n12/6, 12/13, 12/20: 11am-8pm\n12/25: Closed\n(983) 900-1950\nMon-Sat: 10:00am–8:00pm\nSun: 11:00am–6:00pm",
+      "publishedText": "12/4, 12/5, 12/11, 12/12, 12/28, 12/18, 12/19: 10am-9pm\n12/6, 12/13, 12/20: 11am-8pm\n12/25: Closed\n(983) 900-1950\nMon-Sat: 10:00am–8:00pm\nSun: 11:00am–6:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=3af2d888-f0ff-478a-9eeb-583b2a6f3f1f",
       "sourceUrl": "https://rivian.com/spaces/lone-tree"
     },
@@ -2360,7 +2362,7 @@
       "name": "Louisville, CO - Service + Demo Center",
       "address": "769 Ctc Blvd",
       "cityLine": "Louisville, CO 80027",
-      "publishedText": "(983) 212-3074\nGeneral hours\nMon–Sat: 9:30am–5:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–4:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9:30am-3pm\n12/25: Closed\n1/1: Closed \n\n(983) 212-3074\nGeneral hours\nMon–Sat: 9:30am–5:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–4:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f2d1e245-cd02-4265-9cd6-1f8fa6f294ec",
       "sourceUrl": "https://rivian.com/spaces/louisville-service-demo-center"
     },
@@ -2369,7 +2371,7 @@
       "name": "Miramar, FL - Service + Demo Center",
       "address": "15800 Southwest 25th Street Suite 100",
       "cityLine": "Miramar, FL 33027",
-      "publishedText": "(954) 335-8495\nGeneral hours\nMon–Sun: 9:00am–7:00pm\n\nService Hours\nMon–Fri: 8:00am-5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-5pm\n12/25: Closed\n1/1: Closed\n\n(954) 335-8495\nGeneral hours\nMon–Sun: 9:00am–7:00pm\n\nService Hours\nMon–Fri: 8:00am-5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b085d7f8-7974-45ae-bac2-f57d0151a09f",
       "sourceUrl": "https://rivian.com/spaces/miramar-service-demo-center"
     },
@@ -2378,7 +2380,7 @@
       "name": "Orlando, FL - Service + Demo Center",
       "address": "4000 Shader Rd",
       "cityLine": "Orlando, FL 32808",
-      "publishedText": "11/25: 9am-4pm \n11/26: Closed \n12/24: 9am-4pm \n12/25: Closed \n\n(407) 743-6885\nGeneral hours\nMon–Sat: 9am-6pm\nSun: 9am-5:00pm\n\nService hours\nMon–Fri: 8am-6pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-4pm \n12/25: Closed \n1/1: Closed\n\n(407) 743-6885\nGeneral hours\nMon–Sat: 9am-6pm\nSun: 9am-5:00pm\n\nService hours\nMon–Fri: 8am-6pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=217dccea-19bc-43d4-8eaa-bb96b90959c6",
       "sourceUrl": "https://rivian.com/spaces/orlando-service-demo-center"
     },
@@ -2387,7 +2389,7 @@
       "name": "Pompano Beach, FL - Service + Demo Center",
       "address": "311 Racetrack Loop Suite 1100",
       "cityLine": "Pompano Beach, FL 33069",
-      "publishedText": "(754) 256-2374\nGeneral hours\nMon–Sun: 9:00am-6:00pm\n\nService hours\nMon–Fri: 8:00am-5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n(754) 256-2374\nGeneral hours\nMon–Sun: 9:00am-6:00pm\n\nService hours\nComing Soon!",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=32bc556f-4779-4c08-91c1-15730a40c00c",
       "sourceUrl": "https://rivian.com/spaces/pompano-beach-service-demo-center"
     },
@@ -2396,7 +2398,7 @@
       "name": "St. Augustine, FL - Service + Demo Center",
       "address": "245 Foundry Lane Suite 110",
       "cityLine": "St. Augustine, FL 32092",
-      "publishedText": "11/25: 9am-3:30pm \n11/26: Closed \n12/24: 9am-3:30pm \n12/25: Closed\n(904) 921-3440\nGeneral hours\nMon–Sun: 9am–5:30pm\n\nService hours\nMon–Fri: 8am–6pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 9am-3:30pm \n12/25: Closed \n1/1: Closed\n(904) 921-3440\nGeneral hours\nMon–Sun: 9am–5:30pm\n\nService hours\nMon–Fri: 8am–6pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=66f8b7d0-a9a6-476f-abaa-3d82266539b3",
       "sourceUrl": "https://rivian.com/spaces/st-augustine-service-demo-center"
     },
@@ -2405,7 +2407,7 @@
       "name": "Tampa, FL - Service + Demo Center",
       "address": "701 N Dale Mabry Hwy",
       "cityLine": "Tampa, FL 33609",
-      "publishedText": "(813) 797-4580\nGeneral hours\nMon–Sun: 9:00am–6:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-4:30pm\n12/25: Closed\n1/1: Closed\n\n(813) 797-4580\nGeneral hours\nMon–Sun: 9:00am–6:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat: 9:00am–4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=aac0dc75-b4d6-4468-818c-b31b5dd839a8",
       "sourceUrl": "https://rivian.com/spaces/tampa-service-demo-center"
     },
@@ -2415,7 +2417,7 @@
       "address": "729 S Rosemary Avenue",
       "cityLine": "West Palm Beach, FL 33401",
       "publishedText": "(561) 264-0087\n\nMon–Sat: 10:00am-7:00pm\nSun: 12:00pm–6:00pm",
-      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=05c5f4c1-cb1c-45cb-9b6f-defb00117e71",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=628dc90a-bbbe-4b12-851e-6de72f54c708",
       "sourceUrl": "https://rivian.com/spaces/west-palm-beach"
     },
     {
@@ -2450,7 +2452,7 @@
       "name": "New York, NY Meatpacking District",
       "address": "461 W 14th Street",
       "cityLine": "New York, NY 10014",
-      "publishedText": "11/25: 10am-5pm \n11/26: Closed \n12/24: 10am-5pm \n12/25: Closed \n1/1: Closed\n(332) 284-2576\n\nMon–Sun: 10am–7pm",
+      "publishedText": "12/24: 10am-5pm \n12/25: Closed\n(332) 284-2576\n\nMon–Sun: 10am–7pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=49c745a1-7fe5-4eda-a878-9f7a0f56d206",
       "sourceUrl": "https://rivian.com/spaces/new-york"
     },
@@ -2459,7 +2461,7 @@
       "name": "Roslyn, NY",
       "address": "1073 Northern Blvd",
       "cityLine": "Roslyn, NY 11576",
-      "publishedText": "11/25: 10am-4pm\n11/26: Closed\n12/25: Closed\n1/1: Closed\n(516) 363-4127\n\nMon–Fri: 10:00am–6:00pm\n\nSat: 10:00pm–7:00pm\nSun: 12:00pm–6:00pm",
+      "publishedText": "12/25: Closed\n(516) 363-4127\n\nMon–Fri: 10:00am–6:00pm\n\nSat: 10:00pm–7:00pm\nSun: 12:00pm–6:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=64e0fdf1-52b4-4551-9010-85f181a4eff2",
       "sourceUrl": "https://rivian.com/spaces/roslyn"
     },
@@ -2468,7 +2470,7 @@
       "name": "The Hamptons, NY Charging Outpost",
       "address": "1 Montauk Hwy",
       "cityLine": "Southampton, NY 11968",
-      "publishedText": "11/25: 9am-3pm\n11/26: Closed\n12/25: Closed\n(631) 832-4306\nMon–Sun: 9am–5pm\n24-hour restroom access",
+      "publishedText": "12/25: Closed\n(631) 832-4306\nMon–Sun: 9am–5pm\n24-hour restroom access",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=37835df7-2820-4c2c-883c-a0de2ab203c4",
       "sourceUrl": "https://rivian.com/spaces/hamptons"
     },
@@ -2477,7 +2479,7 @@
       "name": "West Henrietta, NY - Service + Demo Center",
       "address": "65 Becker Road",
       "cityLine": "West Henrietta, NY 14586",
-      "publishedText": "11/25: 8am-3pm\n11/26: Closed\n12/24: 8am-3pm\n12/25: Closed\n(585) 648-0806\nGeneral hours\nMon–Sun: 9:00am-5:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n(585) 648-0806\nGeneral hours\nMon–Sun: 9:00am-5:30pm\n\nService hours\nMon–Fri: 8:00am–6:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=daf60b62-647e-4403-8e4b-4265ed169f8a",
       "sourceUrl": "https://rivian.com/spaces/west-henrietta-service-demo-center"
     },
@@ -2486,7 +2488,7 @@
       "name": "White Plains, NY The Westchester",
       "address": "125 Westchester Ave",
       "cityLine": "White Plains, NY 10601",
-      "publishedText": "11/25: 10am-5pm\n11/26: Closed\n12/24: 10am-5pm\n12/25: Closed\n(914) 521-3427\n\nMon–Thurs: 10:00am-7:00pm\nFri-Sat: 10:00am-8:00pm\nSun: 11:00pm-6:00pm",
+      "publishedText": "12/24: 10am-5pm\n12/25: Closed\n(914) 521-3427\n\nMon–Thurs: 10:00am-7:00pm\nFri-Sat: 10:00am-8:00pm\nSun: 11:00pm-6:00pm",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=826c83eb-e6f8-4920-a636-66575328a2c2",
       "sourceUrl": "https://rivian.com/spaces/white-plains"
     },
@@ -2495,25 +2497,25 @@
       "name": "Woodbury, NY - Service + Demo Center",
       "address": "1 Media Crossways",
       "cityLine": "Woodbury, NY 11797",
-      "publishedText": "(631) 460-5497\nGeneral hours\nMon–Thurs: 8:00am–5:00pm\nFri–Sun: 9:00am–5:00pm \n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n\n(631) 460-5497\nGeneral hours\nMon–Thurs: 8:00am–5:00pm\nFri–Sun: 9:00am–5:00pm \n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=0eecd9ff-151e-4dcc-8d1c-e4fa72526ebd",
       "sourceUrl": "https://rivian.com/spaces/woodbury-service-demo-center"
     },
     {
-      "slug": "dallas-service-demo-center",
-      "name": "Dallas, TX - Service + Demo Center",
-      "address": "2512 Hawes Ave",
-      "cityLine": "Dallas, TX 75235",
-      "publishedText": "(945) 297-2349\nGeneral hours\nTue–Sat: 9:00am–5:00pm\nSun–Mon: Closed\n\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–2:00pm\nSun: Closed",
-      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f47dcd2c-0edf-42ca-a847-6c760ef4da38",
-      "sourceUrl": "https://rivian.com/spaces/dallas-service-demo-center"
+      "slug": "dallas",
+      "name": "Dallas, TX",
+      "address": "3010 Knox St",
+      "cityLine": "Dallas, TX 75205",
+      "publishedText": "(945) 262-9557\n\nMon–Sat: 10:00am-7:00pm\nSun: 10:00am–6:00pm",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=8c67f509-ccfe-478b-80dc-1511e2ba89b9",
+      "sourceUrl": "https://rivian.com/spaces/dallas"
     },
     {
       "slug": "houston-service-demo-center",
       "name": "Houston, TX - Service + Demo Center",
       "address": "14820 North Freeway",
       "cityLine": "Houston, TX 77090",
-      "publishedText": "11/25: 9am-3pm\n11/26: Closed\n12/25: Closed\n1/1: Closed\n(832) 905-9941\nGeneral hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am-5:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–1:00pm\nSun: Closed",
+      "publishedText": "12/24: 8am-3pm\n12/25: Closed\n1/1: Closed\n\n(832) 905-9941\nGeneral hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am-5:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–1:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=7f3b0c71-84e3-44ef-b05a-ef13317bbeae",
       "sourceUrl": "https://rivian.com/spaces/houston-service-demo-center"
     },
@@ -2522,7 +2524,7 @@
       "name": "Katy, TX - Service + Demo Center",
       "address": "21021 Campanile Dr",
       "cityLine": "Katy, TX 77449",
-      "publishedText": "(346) 489-6673\nGeneral hours\nMon–Sat: 9:00am–6:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–1:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-4pm\n12/25: Closed\n1/1: Closed\n\n(346) 489-6673\nGeneral hours\nMon–Sat: 9:00am–6:00pm\nSun: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat: 9:00am–1:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6076a80c-c0ab-46d0-ae59-f70386944edf",
       "sourceUrl": "https://rivian.com/spaces/katy-service-demo-center"
     },
@@ -2531,505 +2533,513 @@
       "name": "San Antonio, TX - Service + Demo Center",
       "address": "8790 Crownhill Blvd",
       "cityLine": "San Antonio, TX 78209",
-      "publishedText": "(210) 941-1993\nGeneral hours\nTues–Sun: 10:00am–6:00pm\nMon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
+      "publishedText": "12/24: 10am-4pm\n12/25: Closed\n1/1: Closed\n\n(210) 941-1993\nGeneral hours\nTues–Sun: 10:00am–6:00pm\nMon: Closed\n\nService hours\nMon–Fri: 8:00am–5:00pm\nSat–Sun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=8a4bf08f-e265-41b4-b68b-59c7df6700ae",
       "sourceUrl": "https://rivian.com/spaces/san-antonio-service-demo-center"
-    },
-    {
-      "slug": "seattle",
-      "name": "Seattle, WA",
-      "address": "2617 NE 46th Street",
-      "cityLine": "Seattle, WA 98105",
-      "publishedText": "11/26: Closed\n12/24: 10am-6pm\n12/25: Closed\n12/31: 10am-6pm\n1/1: 10am-6pm\n(564) 465-4457\n\nMon–Sat: 10:00am–8:00pm \nSun: 11:00am–6:00pm",
-      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b5858376-310c-4342-a6e0-f6c50838bbd8",
-      "sourceUrl": "https://rivian.com/spaces/seattle"
     },
     {
       "slug": "seattle-service-demo-center",
       "name": "Seattle, WA - Service + Demo Center",
       "address": "3201 South Norfolk Street Suite 113",
       "cityLine": "Seattle, WA 98118",
-      "publishedText": "(564) 333-2480\n\nGeneral hours\nTue–Sat: 9:00am–4:00pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 7:30am–5:00pm\nSat: 9:00am-4:00pm\nSun: Closed",
+      "publishedText": "12/24: 9am-2pm\n12/25: Closed\n1/1: Closed\n\n(564) 333-2480\n\nGeneral hours\nTue–Sat: 9:00am–4:00pm\nSun-Mon: Closed\n\nService hours\nMon–Fri: 7:30am–5:00pm\nSat: 9:00am-4:00pm\nSun: Closed",
       "bookingUrl": "https://rivian.com/demo-drive/book?locationId=94da48e8-4d7a-434e-9067-15e91b777efe",
       "sourceUrl": "https://rivian.com/spaces/seattle-service-demo-center"
+    },
+    {
+      "slug": "seattle",
+      "name": "Seattle, WA",
+      "address": "2617 NE 46th Street",
+      "cityLine": "Seattle, WA 98105",
+      "publishedText": "12/24: 10am-6pm\n12/25: Closed\n12/31: 10am-6pm\n1/1: 10am-6pm\n(564) 465-4457\n\nMon–Sat: 10:00am–8:00pm \nSun: 11:00am–6:00pm",
+      "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b5858376-310c-4342-a6e0-f6c50838bbd8",
+      "sourceUrl": "https://rivian.com/spaces/seattle"
     }
   ],
   "detailSources": [
     {
       "url": "https://rivian.com/spaces/calgary-service-demo-center",
-      "sha256": "f3f9d843fa4602f05ffc421b6ff2ac0cba8100292fafc1a045dcc0275d6a7044"
+      "sha256": "456460a1f60abec1c95e8c61bd39162aa52675ddf2379a38deb65601178e1ed2"
     },
     {
       "url": "https://rivian.com/spaces/scottsdale",
-      "sha256": "876a333a0e84100bbc5412359cf6d0a87287471f6fb93568dc9c5d8facf31a23"
+      "sha256": "b7f545fcd26969e0ff2e3db09e8383a1af1f5ef8319ad8d2e5249c5a437d6ac6"
     },
     {
       "url": "https://rivian.com/spaces/tempe-service-demo-center",
-      "sha256": "50c0eb869e5084fbea056f410859ae65c386580a62294eabbaa38b01be67b530"
+      "sha256": "3143c1e2b102ad3465744a693b74a07e1b8c8726c4060624d97617bae4d643d0"
     },
     {
       "url": "https://rivian.com/spaces/vancouver",
-      "sha256": "1d18065284e6b8f9e8a2c6d98700f8eb9144387eaca0aa1e32f19681dd632dcf"
+      "sha256": "11f66f307a7f2ae28929cc3df06012bdd5134bb88818966ae8f14964ce7be386"
     },
     {
       "url": "https://rivian.com/spaces/brea",
-      "sha256": "f12794d8b4ebaddc267b6a8bb5bb2ce502d57ff9a416397b837fd8dd929a54d2"
+      "sha256": "f9ede4f93a1b944da8149c0bf5dfa8f12adb598f4bc8559acb4ab935f7b75f8b"
     },
     {
       "url": "https://rivian.com/spaces/burbank-service-demo-center",
-      "sha256": "063a434e926ec49b9ecc0fbe2455468ceccb4b881ce1e8ec09628f9d9b75b22a"
+      "sha256": "8f664b82b9492eed6f4af799e1e4830923f9158b79e6ea4d1ece9e1b9c76630a"
     },
     {
       "url": "https://rivian.com/spaces/calabasas",
-      "sha256": "e1235673451396cdd045e57159eafdb3d4e2c93276266f753646ad4a0f95cdd2"
+      "sha256": "051bdba445471f67db84c66c8a5957e2f01668be865c02d52e3944e27ff62595"
     },
     {
       "url": "https://rivian.com/spaces/boulder",
-      "sha256": "328544feae3cc1765bb3bc8b7a843e4aec952790d1773c8b31670d230da35aa0"
+      "sha256": "9c6777f32808130c338689aa34497552dc220421f4c108736aba84827ead3714"
     },
     {
       "url": "https://rivian.com/spaces/colorado-springs-service-demo-center",
-      "sha256": "0f4f40e6df4389b65912e40e854beb740f910cebbcb95ab6138c1c04b2c199ca"
+      "sha256": "e2d2129c7fd8a88f86e40d9d61aa84880b15150cb1bd0c423bfcc7c8f088cd12"
     },
     {
       "url": "https://rivian.com/spaces/denver",
-      "sha256": "c6a7db1ec8faab8c03049317d7addd53127675f968377c787e108ba59f7dfe3a"
+      "sha256": "6fc692d1e8d567a91e9365a828d387cd3a87b69205642ca8963ddc7c460e6c65"
+    },
+    {
+      "url": "https://rivian.com/spaces/washington-dc",
+      "sha256": "3dd7cd694e7044fdcebb8f33c8685b03af4cc5bb2ebb698018407e40c53c936a"
     },
     {
       "url": "https://rivian.com/spaces/miami-aventura",
-      "sha256": "e15b4f6d6954ff07618c408ab333d7afc35cdf8159b1167cd50dc3ee777c6609"
+      "sha256": "9f0805dcb8dc48ddf822907491eedd82a38987ad96b5170f025b6c2a704f83fe"
     },
     {
       "url": "https://rivian.com/spaces/fort-myers-service-demo-center",
-      "sha256": "f4128e2ebaabcf246be5b2a9b61e383956a83abfb87489631702a8adccbf9f7a"
+      "sha256": "4deb88781a4cbb5cb73a9895137ae67f11703de0e006023895e8e1addacfa1f4"
     },
     {
       "url": "https://rivian.com/spaces/miami-brickell",
-      "sha256": "28a0fbab996016a8c8f9db26749457952a1a3f1eea4342d5cba21a06eef1022b"
+      "sha256": "85c841c94353362243e3913dc7d3aa6a260c63b4fe7e76c5115da9ca792fd27a"
     },
     {
       "url": "https://rivian.com/spaces/alpharetta",
-      "sha256": "933aaa3cfd3c701565b81136d5a7f7ba5b585f7017af055a266c2502d6598297"
+      "sha256": "9abb036933b6a68eccb8b83e90bca2bb109bedf2d78b8351facea544ab3c5efe"
     },
     {
       "url": "https://rivian.com/spaces/atlanta",
-      "sha256": "ffbb9b2453783fd0be6e4c3112c4f10b0314d846050e904d1413a4281201f798"
+      "sha256": "404bfdc9828f5f8ea9f4653782ab3b9957ed25497619a324fb71e37688be6760"
     },
     {
       "url": "https://rivian.com/spaces/honolulu-service-demo-center",
-      "sha256": "9937cf244bf688875b8c2a6077d833c14bba309b9458d65d00687d22c7fb47f3"
+      "sha256": "00cc07e63ec8b90872a5531258305cb601bdbd0984089f875194aa1769c65380"
     },
     {
       "url": "https://rivian.com/spaces/council-bluffs-service-demo-center",
-      "sha256": "44c8059871c3d34077ee6fbf965a92fa0555fd08f40d67e9e549c2ab8f3ec213"
+      "sha256": "28ba4a764d6b00edfaff0af0504538abcd5dfd5a7e09a05078ab0b20576d204c"
     },
     {
       "url": "https://rivian.com/spaces/boise-service-demo-center",
-      "sha256": "432c46b9f95f398faf3a00c43a2383ded8eaa3a60fe5d533f9be4c558654d7d7"
+      "sha256": "9bc5542570e08ececd998598164cc0db9da6418c3aefde34269a34f833816dd3"
     },
     {
       "url": "https://rivian.com/spaces/buffalo-grove-service-demo-center",
-      "sha256": "ae7f842fd8477a476d7c96c777f03c5d2ad79d5a820e0acbcef15e7c9f132e13"
+      "sha256": "2b05eb0d402b287011e70e63c1e1a51ed23b2a072206297f1f07013c751eeaec"
     },
     {
       "url": "https://rivian.com/spaces/chicago",
-      "sha256": "a78d8edd1532412856cdd684a0e0403ba71f3d941b39b97e606574ac6100488b"
+      "sha256": "33b9e8e04af583e2e4714e87a66e227310e10d424a2c5979966c6a8da24b783a"
     },
     {
       "url": "https://rivian.com/spaces/melrose-park-service-demo-center",
-      "sha256": "f36990df74a0b5a388d608b033ce2e08479217704d17049500d83e9f97a8836d"
+      "sha256": "697ddfd71c552bcd614f159cf7522bd335ae4105dd31d27f67eac80b050b3149"
     },
     {
       "url": "https://rivian.com/spaces/fishers-service-demo-center",
-      "sha256": "f7b9cea458e7aaa137da41c3376cff0ab6fea1415243026c241917a9e55d27b0"
+      "sha256": "ec3896f3f1bc1ac29612aea9a7e1d303b8645641c431a889b9b760e9d4a0792f"
     },
     {
       "url": "https://rivian.com/spaces/kansas-city-service-demo-center",
-      "sha256": "ce0950304cf3601b0b9d18276853fd77e4eb3624dbec256ca42d8a5fb8525490"
+      "sha256": "2be77ad599993e347b5e02d61bb0358bfa16bdfd3b23142739ec17f85c0a8964"
     },
     {
       "url": "https://rivian.com/spaces/boston",
-      "sha256": "16dce72110fda8f5d1f7bdff88a09497ef57d1ade947a8d613603d5f045f0377"
+      "sha256": "855199192136619aa486bb12d3db1b0ea77260a8a62292321966c156cf8526d6"
     },
     {
       "url": "https://rivian.com/spaces/canton-service-demo-center",
-      "sha256": "9d5c80e0638d9b1beb98024c989bc4d35b0d7972aadb80de33dbcab04ae163ed"
+      "sha256": "33a6f16b64b42b72ad737ce981916d3bd17839d7923f29a9e7f2e3e3de802f17"
     },
     {
       "url": "https://rivian.com/spaces/dedham",
-      "sha256": "3a3590968114069d098f362449f5bc0e958d4a87c2318278828628d345503f9d"
+      "sha256": "7cf9c227901aff5593db6e117dfdd4056934ec783443fccb3a6e4b8fbddf96f2"
     },
     {
       "url": "https://rivian.com/spaces/gaithersburg-service-demo-center",
-      "sha256": "da54d45df2fa922e8dc8c5cfb54a7791ef4845d2fe23b216585fc6106bed5090"
+      "sha256": "adc87c23e7dbe23e0ae28c331e7dd962a2e2f46b8f28cf3d700b9976ef6aebe1"
     },
     {
       "url": "https://rivian.com/spaces/glen-burnie-service-demo-center",
-      "sha256": "d13ee551250a91ec0f895ce881db27e9f7552f06db0d93733958542530fbb14c"
+      "sha256": "842771ffad88fb88ff9dbc58fbe3c2d59ae27ab066aac48e5d1e4d45aee060c7"
     },
     {
       "url": "https://rivian.com/spaces/caledonia-service-demo-center",
-      "sha256": "18e9808eb6d333a05dfec3f79113b858d5a9abbdda1f460e57483499c15674a1"
+      "sha256": "ea3af7ae282ada0f7e6357b61fee76d2abba29c506ba77897fd09413b144b020"
     },
     {
       "url": "https://rivian.com/spaces/madison-heights-service-demo-center",
-      "sha256": "8ff0c4538eac0353b5e6e19f8a5cc9295c3843b7e71d03c8afaaf9308778d8a5"
+      "sha256": "5dc974ab01ea33de9de9162f8efeb3e4f2e805da4136559e4d63baf465a336f7"
     },
     {
       "url": "https://rivian.com/spaces/eagan-service-demo-center",
-      "sha256": "500fc53026f9ff4999ac0284e6865fb6cf29da91cc9d27d21e025ab7c0281322"
+      "sha256": "552c4f4786fc9a28569bbe6aa975148627a40e8aa7b4fff9fee9caf1a90eab4e"
     },
     {
       "url": "https://rivian.com/spaces/minneapolis",
-      "sha256": "a2a95464f4f8926553ec8546b12de717c5d27f7c8d870edb40022c88fa667a20"
+      "sha256": "f96b9de3d27f3987ede8111b085a3b0840b6566790f7e51ba3a731941a08458e"
     },
     {
       "url": "https://rivian.com/spaces/st-louis-service-demo-center",
-      "sha256": "360fd755c1effde1ac008f3f9dcbbfa06e08f1fe319dd293b920d63305b24de0"
+      "sha256": "8495ed8cc0f45575abbcd644de697de04fd7fb83f54250916c503ead4b2bdf72"
     },
     {
       "url": "https://rivian.com/spaces/belgrade-service-demo-center",
-      "sha256": "0bd304f754563a61254a4557fb7db1b2621c052d24ffec363ae6b32be3e07795"
+      "sha256": "083b3bbdb806f5ab07963238b72c3531a2562ad14a2fb311771a2bda04f9e0c3"
     },
     {
       "url": "https://rivian.com/spaces/charlotte-service-demo-center",
-      "sha256": "d36c538b31fe2c75359baa374722bebbd0010ca7f97092176420c3b474194ec9"
+      "sha256": "6ef5cb3fda410f65bc818e692ae512cc1849700da00a5eac84b56640aed6b471"
     },
     {
       "url": "https://rivian.com/spaces/knightdale-service-demo-center",
-      "sha256": "9b08d5ace91ec97f2117bb625e9b761e2004814c73df05a7448855cf9f125d4d"
+      "sha256": "76abed0af63c61c728465da80d455017f6e243067b158f337265b9c6b887fc9c"
     },
     {
       "url": "https://rivian.com/spaces/hudson-service-demo-center",
-      "sha256": "142eced36cb1cf28e2f06dfa96216d6d2869bba71461afa37bb156e2dd63f333"
+      "sha256": "148da42e4b15d01f760960f02a73fa4fc0dd98e20ecbab8b6a266036d498e4e8"
     },
     {
       "url": "https://rivian.com/spaces/east-rutherford",
-      "sha256": "0cb9f63398d72980ab134dfebc808a05867012ea87bfb511f4bbd457f0777653"
+      "sha256": "50f8c7f83165fa1f390c010ee0b2a4179559dde8c6f8105ee1bdb8307d707a54"
     },
     {
       "url": "https://rivian.com/spaces/trenton-service-demo-center",
-      "sha256": "1c3c86bf1973e5a67f94d1f4c46beb90ef1756831f64a34a086f568e17ec8e09"
+      "sha256": "22c94a5c270f64a88a934522fac683f3989d33c98fb6af0d48dc1164141728e0"
     },
     {
       "url": "https://rivian.com/spaces/woodbridge-service-demo-center",
-      "sha256": "92c82afacbae76c6d0e192ec34f79193bc874d80a02146867f67446610fe075e"
+      "sha256": "c19b1813cc95fd99b7ed88101b0fe42fc3fb41968477eb5a1dbf76ddf37cc0ef"
     },
     {
       "url": "https://rivian.com/spaces/north-las-vegas-service-demo-center",
-      "sha256": "d3fb9638ec44bec80924fbce71359133d36f290f69fba294961b2a2d5b016f55"
+      "sha256": "e0bdfc2d5aa26e42d269be3ffd339d9a608b53b0a1ff35529911473b69489878"
     },
     {
       "url": "https://rivian.com/spaces/sparks-service-demo-center",
-      "sha256": "928a19ee2f436e3920e31ecf911b087b553e7a0e4b1a33ef8d1b5143662f2799"
+      "sha256": "a69641b01acd457d146f136417b5a8580c718547cb56ab1f69cf6ffd552861b5"
     },
     {
       "url": "https://rivian.com/spaces/blauvelt-service-demo-center",
-      "sha256": "de35146dbed3dc07e93fdd32c731d0c2d6eb14c8b03cc1a06ac381d5c969ab38"
+      "sha256": "66244e21ad936d410d57888b5f3339f1ddb0bf3976b12f2f589d022beedafda1"
     },
     {
       "url": "https://rivian.com/spaces/brooklyn",
-      "sha256": "92ed913515f38a6c7f528b43082901a278ff0a20dce4fd29f38b20bbbbf1ab12"
+      "sha256": "373c047003043c15dea13fd1de39f52f2f8d632b2bc8733cf924fb05b1a27626"
     },
     {
       "url": "https://rivian.com/spaces/clifton-park-service-demo-center",
-      "sha256": "c0117281b3c662c4a8fdb64ec5b8845efe140059a2ff7d7606964c7711b8c410"
+      "sha256": "0c629fe00a9cfa1a729b395275a480e16f8a49b108af8840cf7ee3b1c1acc068"
     },
     {
       "url": "https://rivian.com/spaces/oklahoma-city-service-demo-center",
-      "sha256": "f4e055253076c65c3cdc70e9d0c4efb1e2e64bf3174d6ce131d833b905fdd415"
+      "sha256": "5402450cb906dc89165d18cff980298702b89094ac0d5c0cef5caf72ab751b68"
     },
     {
       "url": "https://rivian.com/spaces/toronto",
-      "sha256": "0dc35708843063e3e99d5fcab1a5a6ff01cfffb6e682e81a4e7e53b9f77ae558"
+      "sha256": "e919b5c3c10558ad684590e47d9909dca1267123cb15ccb288d240667270f504"
     },
     {
       "url": "https://rivian.com/spaces/toronto-service-demo-center",
-      "sha256": "0e829fbbc86b2e8599969742b91d890dfa2c18a99929d8195aca59059f72d91e"
+      "sha256": "a153454b6e49b7cbeaf9cb5e96495cd17ee46af5c36047b8b75c2f1e9f2a6b5a"
     },
     {
       "url": "https://rivian.com/spaces/portland-service-demo-center",
-      "sha256": "e54db7db22a874de76145c26e81d2c4c76408618f0cccadc642d31253dd1252e"
+      "sha256": "95c8457830abda970d4c0676f54b0dffc7181320e0936f88eadc251a013f2644"
     },
     {
       "url": "https://rivian.com/spaces/tigard",
-      "sha256": "8153e7feefc220c794044e8d5a53d68a6f3cb2f397cda3adbb90fe87b20d0439"
+      "sha256": "edefff88ddab832d57dc4f64073ab1b7ef12dfd4e43c8cff7d934bab3ab1bf60"
     },
     {
       "url": "https://rivian.com/spaces/bethel-park-service-demo-center",
-      "sha256": "34916d70fd27f9a2a854834e9a2792d93e613c40249caddea47dab16b8a4d2ad"
+      "sha256": "ebac446073e384c45f3f415aeb1a3ba8d9f444051446b4a5f5b3769e292b9315"
     },
     {
       "url": "https://rivian.com/spaces/king-of-prussia",
-      "sha256": "8b3a782e63da5a989185ac4f72ca36eb43c70bc4082893300fe6297fff5c47ed"
+      "sha256": "7f87309e36a9999ec7bec61efe7abf89071f67ddf7eb0b7f88f158f4f28f9b55"
     },
     {
       "url": "https://rivian.com/spaces/laval-service-demo-center",
-      "sha256": "2257ee62f707b0dd898107ae89599ead987f9f043f42fc63c21ed274c2dcd2d7"
+      "sha256": "92d976c6079d43814f72861a769380e510db642e0c7f97a23f7baa69fb595c82"
     },
     {
       "url": "https://rivian.com/spaces/ladson-service-demo-center",
-      "sha256": "0e63bfaab598ab2b51b884ed686038ff7178e15aa61b3254a57bbff2f0838a7f"
+      "sha256": "22230ad3be142658526f892497e1073f7526a9c36b975582d52dbf71855ea9bb"
     },
     {
       "url": "https://rivian.com/spaces/franklin-service-demo-center",
-      "sha256": "0efff1f684e1757e75979b4ba26fc81303392ed6c8942ad5191aba5b70ed4136"
+      "sha256": "84133d81d46a25279021cf855d08b349de4016be1ab49829c4798d20e3ae05ae"
     },
     {
       "url": "https://rivian.com/spaces/memphis-service-demo-center",
-      "sha256": "09146e06cfe637d08150773abeaebcf042c2a326195e5229f4ea80d69d24f3fe"
+      "sha256": "7caffcb1fff354c6b74d471d88ee3c39813ca4d15992fe5022d6ed3312bc70af"
     },
     {
       "url": "https://rivian.com/spaces/nashville",
-      "sha256": "f68f2886f05ddba54fd8ab700daeeb9e540639d54505e888d4940d3a5a3d8bb5"
-    },
-    {
-      "url": "https://rivian.com/spaces/austin",
-      "sha256": "37a4958ebfc0edeb17361798ae2d994dbaf169b376fb513d092ac802bce04d8f"
+      "sha256": "ee0b8a54f64592f78e70bf40012c0b16012137979b678a452508eee372e4fa47"
     },
     {
       "url": "https://rivian.com/spaces/austin-service-demo-center",
-      "sha256": "6d560bed94d3ad60495b74533e48d1e37609d9b70b2b718f9255f75413bb05ca"
+      "sha256": "73bd7fc996dab39753e2fd06f92d53495f684cd767fdfc1f6aebbbb0d73a74c6"
     },
     {
-      "url": "https://rivian.com/spaces/dallas",
-      "sha256": "d0324d35e7ff40aaa86208f2aebd98589f2e101ba7842004be875b5ea63debe2"
-    },
-    {
-      "url": "https://rivian.com/spaces/salt-lake-city-service-demo-center",
-      "sha256": "af9933aae57b62934077ec6cd5c1bdd630d99218bcd19d43d3fcf5ffab6801b0"
-    },
-    {
-      "url": "https://rivian.com/spaces/mclean",
-      "sha256": "432f29c1f94ad82db3fea5dbb5afa9cf354c90fb57d6c5d1ad075841b5a91a6e"
-    },
-    {
-      "url": "https://rivian.com/spaces/richmond-service-demo-center",
-      "sha256": "ff6060746dc6549ecdbc0a0aec100c10d77edda7cb421074d9a6c94ad4894aef"
-    },
-    {
-      "url": "https://rivian.com/spaces/bellevue-service-demo-center",
-      "sha256": "97c30ea0ad5942e0c86970df4d91ee488b721b763873fd1df42b78b5d51e3371"
-    },
-    {
-      "url": "https://rivian.com/spaces/bothell-service-demo-center",
-      "sha256": "10ae0ede0fedaca9ed1a299106effc32d3543219f0d38a513cd3e238870e4971"
-    },
-    {
-      "url": "https://rivian.com/spaces/fife-service-demo-center",
-      "sha256": "0984f232a0e16b74b57b43d32dd694920c4552524eafba8e0bba66a407750cb4"
-    },
-    {
-      "url": "https://rivian.com/spaces/appleton-service-demo-center",
-      "sha256": "0c6f0f913c2260a3c18d0fcd49c830ead82d0fe33af0b7b8f3270261c779485e"
-    },
-    {
-      "url": "https://rivian.com/spaces/menomonee-falls-service-demo-center",
-      "sha256": "dc5060810b5b050e687cc1587cdd006cdd2b6dbdd82e4511cf953d7d31a4ba5c"
-    },
-    {
-      "url": "https://rivian.com/spaces/colma-service-demo-center",
-      "sha256": "0d3f6675faec4587d2c8d29ae4d6cac2a343e301742481ed38a741183918c2e8"
-    },
-    {
-      "url": "https://rivian.com/spaces/costa-mesa-service-demo-center",
-      "sha256": "e17421f9d55237ee84fb73f21f948eb044feed4034a93f601c08e5f5b8b51a04"
-    },
-    {
-      "url": "https://rivian.com/spaces/del-mar",
-      "sha256": "6e3d481a31f0a3ec4d224f1c145a3212a71b348877c32ea85002609835eddaee"
-    },
-    {
-      "url": "https://rivian.com/spaces/eastvale-service-demo-center",
-      "sha256": "c5323f5eaec1bb91922aaa30066e01563f7f7c9fd2bc80b68b42e95c8d7495a2"
-    },
-    {
-      "url": "https://rivian.com/spaces/el-segundo-service-demo-center",
-      "sha256": "0306576bc7214b82959ed91bc71a9720f681bbf86a405dde04a6d82f94dee8c5"
-    },
-    {
-      "url": "https://rivian.com/spaces/el-segundo",
-      "sha256": "112b38322e6b680ee625196fd9bbec14b8c3c2f9471d596d272e4f6963ac7475"
-    },
-    {
-      "url": "https://rivian.com/spaces/fresno-service-demo-center",
-      "sha256": "0aa18c58ad5ff60a5ab20b2ec26d7aa7f0d3242f8b5a45c2cce127a9136b068f"
-    },
-    {
-      "url": "https://rivian.com/spaces/glendale",
-      "sha256": "b0cb9eb22d5edb226da2dbd58167f418f9a91167a2dc6ba4df95f4a70322c294"
-    },
-    {
-      "url": "https://rivian.com/spaces/irvine",
-      "sha256": "5c79f7093908bcb32358609f4fdd40b4c65059135f10efca760cc61d20788aaa"
-    },
-    {
-      "url": "https://rivian.com/spaces/joshua-tree",
-      "sha256": "60d1e0cfce78644c1a0116e2b2d2d2e158852b54990741df7dc225297f732539"
-    },
-    {
-      "url": "https://rivian.com/spaces/la-jolla",
-      "sha256": "2a5717cdaa64503a9bc31a6a340693386c9a14746500596416276adb78086738"
-    },
-    {
-      "url": "https://rivian.com/spaces/laguna-beach",
-      "sha256": "c3ba654164ad8ad7086a0874b49e00951b4b21fbcb50562a863fec45f143a440"
-    },
-    {
-      "url": "https://rivian.com/spaces/lake-forest-service-demo-center",
-      "sha256": "ea422f8525888f2c55d6cf8fe518871a4dc8f69ac9f2524768e7ff7df6b6c680"
-    },
-    {
-      "url": "https://rivian.com/spaces/milpitas-service-demo-center",
-      "sha256": "f616be9841042c36268893913f38c1e025f81f9d3cdb265dfba356ceba59d3b5"
-    },
-    {
-      "url": "https://rivian.com/spaces/palo-alto",
-      "sha256": "b774442c80659135d643fd8359590ed52683f0c782276fe4cf04e4d34f6d0a25"
-    },
-    {
-      "url": "https://rivian.com/spaces/pasadena",
-      "sha256": "95e098cb0e9357026ccb691058b185d2062f3734c2e4cf61f9313826121931d9"
-    },
-    {
-      "url": "https://rivian.com/spaces/rocklin-service-demo-center",
-      "sha256": "ef31906d958e84a09246371431d96ff8e33ab559101649462f21938305e5078d"
-    },
-    {
-      "url": "https://rivian.com/spaces/san-diego",
-      "sha256": "7859430f92b81ee88a61237d4255210ea51e489b8ffc669ca522b21c8b823958"
-    },
-    {
-      "url": "https://rivian.com/spaces/san-diego-service-demo-center",
-      "sha256": "176e7942a4beff60667de77ae44fd98c9c29d159e2c17e4a2417b6e892192ad8"
-    },
-    {
-      "url": "https://rivian.com/spaces/san-francisco",
-      "sha256": "db5c90546e40c1cda762ebe7092e5cff9f64fbe2c20f73f3b08996cc8eff2e67"
-    },
-    {
-      "url": "https://rivian.com/spaces/san-jose",
-      "sha256": "5c05dc1a277ff90fc81bc741ac1e182776595bb443ac454c8b45250c682e00c8"
-    },
-    {
-      "url": "https://rivian.com/spaces/south-san-francisco-service-demo-center",
-      "sha256": "f0a3c717e56fe9c977050c3e69470e9bfd3fb3c66ef43c94f6560148757f5a98"
-    },
-    {
-      "url": "https://rivian.com/spaces/van-nuys-service-demo-center",
-      "sha256": "34c2aa3cb0b4553c8e1c5bbd9404992bd270d75c6cc3f7061082b1f62813672c"
-    },
-    {
-      "url": "https://rivian.com/spaces/venice",
-      "sha256": "cbf04e4864ba7d8378dc8a9de40065a143b7081aa0045b931c42e1ae4ded54b6"
-    },
-    {
-      "url": "https://rivian.com/spaces/vista-service-demo-center",
-      "sha256": "e7395faa1b5ace336a2eb0cd10a7e290e7f5d7224934f5418a1d8b208bea5120"
-    },
-    {
-      "url": "https://rivian.com/spaces/walnut-creek",
-      "sha256": "4ea65c1b552b5cb172812ad77252d3058fe60301ee034fb4294faccf490a6ecc"
-    },
-    {
-      "url": "https://rivian.com/spaces/west-sacramento-service-demo-center",
-      "sha256": "0ab03a1f5fcb6d4cc680e4bf114f9d3123e2629239a425cfdc34418b8b465c6d"
-    },
-    {
-      "url": "https://rivian.com/spaces/yosemite",
-      "sha256": "b4151de0050c29c0b7f2d2550761a57f9ebf69917e0cb4a831cdc5752b0510dd"
-    },
-    {
-      "url": "https://rivian.com/spaces/lone-tree",
-      "sha256": "a2e5ac1920dc3f12c1153370f3c3721b6983220bc791f5c8b7d8f47315ad5589"
-    },
-    {
-      "url": "https://rivian.com/spaces/louisville-service-demo-center",
-      "sha256": "418e9e4bb6686c831e7dadd288a610fdd8bc40356ccab530c4194ac2edf9b1ec"
-    },
-    {
-      "url": "https://rivian.com/spaces/miramar-service-demo-center",
-      "sha256": "6b1bc91ba828934072cc41c523db5aa0d0e9f2182ef2ecf41bb4d6cf40e53bf7"
-    },
-    {
-      "url": "https://rivian.com/spaces/orlando-service-demo-center",
-      "sha256": "d17ad7f94602b10892df0e75d7c8743e142764e5239f2341df03947b0c6734a8"
-    },
-    {
-      "url": "https://rivian.com/spaces/pompano-beach-service-demo-center",
-      "sha256": "8715aedaef7b7a802203cdcfd46c77c8dbe729d2a5059a03086ee9738e4bca9c"
-    },
-    {
-      "url": "https://rivian.com/spaces/st-augustine-service-demo-center",
-      "sha256": "2f21b05169fc101590f49f96777c21069f6c376ba7adec077f85f29bb4edec54"
-    },
-    {
-      "url": "https://rivian.com/spaces/tampa-service-demo-center",
-      "sha256": "d7ab5dd32244c7058951efb1324182c495c1fd0ab098a94648975ffe480a15f0"
-    },
-    {
-      "url": "https://rivian.com/spaces/west-palm-beach",
-      "sha256": "5535d862aefeaa8eda3d42a155b213b0f8e740e950b6877380a7f94453012b22"
-    },
-    {
-      "url": "https://rivian.com/spaces/oakbrook",
-      "sha256": "de4c70a63f214f3748e9efa7969c0471632cb98d01adf21a86a0f4a90a71a521"
-    },
-    {
-      "url": "https://rivian.com/spaces/skokie",
-      "sha256": "933aeb2407b56299b1b07f3fdfdf84b36e56aa25e45e1b75693223fb1da2bcdf"
-    },
-    {
-      "url": "https://rivian.com/spaces/lynnfield",
-      "sha256": "20960ba7510e72d7054c91ccafa2512c90779cc16dc0e379f702fff5d25ec076"
-    },
-    {
-      "url": "https://rivian.com/spaces/new-york",
-      "sha256": "1d634edb5a579de9d74de928af3deb462a9be89d4b3fd255ac7233a7bbff44bd"
-    },
-    {
-      "url": "https://rivian.com/spaces/roslyn",
-      "sha256": "e907cab7917bcacdab60256ee9a19e0526249faa6a1e53d013e4028c27e0125d"
-    },
-    {
-      "url": "https://rivian.com/spaces/hamptons",
-      "sha256": "2f3cb97adb1cdda11f3eb6757760bdaf7ad48480980966aa4c3e212b01dc80d9"
-    },
-    {
-      "url": "https://rivian.com/spaces/west-henrietta-service-demo-center",
-      "sha256": "00909179a66450448269fbb674899648885c1d1a03c4b66a686283764bc9a752"
-    },
-    {
-      "url": "https://rivian.com/spaces/white-plains",
-      "sha256": "52bb3da08c37b12fba073bed377ca56234888ee39907d1e4cab35d36df2abd1d"
-    },
-    {
-      "url": "https://rivian.com/spaces/woodbury-service-demo-center",
-      "sha256": "379883f92b0b6c9ed3193d64f4fed952b2e3483d2525c220902afdcb4b1be09c"
+      "url": "https://rivian.com/spaces/austin",
+      "sha256": "ac3900c7bf6439a5ecbf3e74a81c4c7f06b029d69c13248d53ec96903fe37983"
     },
     {
       "url": "https://rivian.com/spaces/dallas-service-demo-center",
-      "sha256": "f86c88723afa02c0d46b74c9a52c1d78106fee8fa5fb10b023c9c9ed859401e4"
+      "sha256": "c64ce4bc7a80bb526a63e6d73a14da03ec53c04ed82eb18cadd17fa0766d52ed"
+    },
+    {
+      "url": "https://rivian.com/spaces/salt-lake-city-service-demo-center",
+      "sha256": "f7b71ac5ae77dd04833d4fc89dc1d6fd0a05ddc38bc7a01d91805b8d2f84ebb3"
+    },
+    {
+      "url": "https://rivian.com/spaces/mclean",
+      "sha256": "74dbd8aacdafc1f928f9bbfd37cbc3ff57e1299a88d25c8b4bb015a3aa79771b"
+    },
+    {
+      "url": "https://rivian.com/spaces/richmond-service-demo-center",
+      "sha256": "dc4b0a11cc8245654d6e0c955d0250511dc21619ddd089f2c8fc803edcb58bf3"
+    },
+    {
+      "url": "https://rivian.com/spaces/bellevue-service-demo-center",
+      "sha256": "9a867b727b971dfe6c3c05f4c747da7b3f65534e17c8ca92e2b76910879f4013"
+    },
+    {
+      "url": "https://rivian.com/spaces/bothell-service-demo-center",
+      "sha256": "7197d147d0b847b12bbbf3b5010343624b0aaf08306417020831c6d2c69c8723"
+    },
+    {
+      "url": "https://rivian.com/spaces/fife-service-demo-center",
+      "sha256": "d5eb512f91c45ea241775c39ba802a8ce4150749005ea2a8e06fe06c992f5ec8"
+    },
+    {
+      "url": "https://rivian.com/spaces/appleton-service-demo-center",
+      "sha256": "fe2d08cfd57a7a78e9b0124f8110af7a23a8f49b1198a80a7cc9169a5a29a504"
+    },
+    {
+      "url": "https://rivian.com/spaces/menomonee-falls-service-demo-center",
+      "sha256": "d6380b55983c1193e5f8f53edc89c7a42f611acd94d92cd91f1bf63c3bee4dd5"
+    },
+    {
+      "url": "https://rivian.com/spaces/colma-service-demo-center",
+      "sha256": "b118600203bd06a19fe42bc10742c5c5ea9ce88c777c4d33b204cec13610feaa"
+    },
+    {
+      "url": "https://rivian.com/spaces/costa-mesa-service-demo-center",
+      "sha256": "e2f27f3cacf480dc579452c39f549b6fae7c16edb8aac50e632bf4209197cf34"
+    },
+    {
+      "url": "https://rivian.com/spaces/del-mar",
+      "sha256": "9e8dc652967b959acd0774c85e4945eed71424a52f69183a62b3f8a7d82190f0"
+    },
+    {
+      "url": "https://rivian.com/spaces/eastvale-service-demo-center",
+      "sha256": "6c3643565d6dd6fca4bc4b7cef77accf3f3b6db15cbcc5215d8aec1e9eac2d28"
+    },
+    {
+      "url": "https://rivian.com/spaces/el-segundo-service-demo-center",
+      "sha256": "e2d5bdfacf233633442aecbd3a0ab4826eafbee64491eea57762634c3ce63dd7"
+    },
+    {
+      "url": "https://rivian.com/spaces/el-segundo",
+      "sha256": "a847aed00116bc215fbd6d7169adb48b268f00021ac316ea89a9dd8fa81a401b"
+    },
+    {
+      "url": "https://rivian.com/spaces/fresno-service-demo-center",
+      "sha256": "74e4bc40cc3f6cdcd90c9b9f6fd48319bdcdc3ea94623f1a4afc667255d87d37"
+    },
+    {
+      "url": "https://rivian.com/spaces/glendale",
+      "sha256": "9b2eab51f3c23d1c8f920a0d01f3917558279b2d7feaf2024bded4b54bc80718"
+    },
+    {
+      "url": "https://rivian.com/spaces/irvine",
+      "sha256": "2b18adec5a5dc0b806c7c57c45d783418a080f2a7ee35fb16c4d66df020fd5bf"
+    },
+    {
+      "url": "https://rivian.com/spaces/joshua-tree",
+      "sha256": "c3d09560972abedf00cd6e1a87de83882d7fac2b351fedd436e5a6c5183515be"
+    },
+    {
+      "url": "https://rivian.com/spaces/la-jolla",
+      "sha256": "3f03f91295fbc3670aa3bb596a26e4065ba1cd8f26adab90a239c54ee2a9a959"
+    },
+    {
+      "url": "https://rivian.com/spaces/laguna-beach",
+      "sha256": "77b95b203a66a26db19c95e6151e4df883062c81feefd6bdcf8ec5edfb2ad2f7"
+    },
+    {
+      "url": "https://rivian.com/spaces/lake-forest-service-demo-center",
+      "sha256": "699bbd7702c5f8aee17b0523c3a5eb0cff588692642eb80687a3f28999d9e9f4"
+    },
+    {
+      "url": "https://rivian.com/spaces/milpitas-service-demo-center",
+      "sha256": "3b95910108429fc653b3942a68868841ec89a7ce3692fbb6cbd2870768886044"
+    },
+    {
+      "url": "https://rivian.com/spaces/palo-alto",
+      "sha256": "02c214f14a0ec2417072473cd142f3b4412d4d10b85b9b2061c1eee509c6f3ce"
+    },
+    {
+      "url": "https://rivian.com/spaces/pasadena",
+      "sha256": "0b0fe66f99e21f5123bbdd83ed4c2be41286bd07bfa56165003c1e82b802fcf0"
+    },
+    {
+      "url": "https://rivian.com/spaces/rocklin-service-demo-center",
+      "sha256": "ab861b7efe4eb5d5248e4f7dd799dce31cf30c22f8ca3d530fff7dac41627888"
+    },
+    {
+      "url": "https://rivian.com/spaces/san-diego-service-demo-center",
+      "sha256": "26b2965c5f37cb49a0a46b437ca946a06977e3251eb1cdc4658121ba4b8d7a4d"
+    },
+    {
+      "url": "https://rivian.com/spaces/san-diego",
+      "sha256": "8840f47406d7b45f32a3e2a4f1829643fd513d2cbad1cd41087fec3c0ddf8f8c"
+    },
+    {
+      "url": "https://rivian.com/spaces/san-francisco",
+      "sha256": "6f780507688a88dd26d3dcefc731e2a2915f57fc0895009059274dd9def4ddc1"
+    },
+    {
+      "url": "https://rivian.com/spaces/san-jose",
+      "sha256": "100503962ab17bf4dad8871a34b818656b27cbb223566be21d0478bf2c450f07"
+    },
+    {
+      "url": "https://rivian.com/spaces/south-san-francisco-service-demo-center",
+      "sha256": "a9ca8fa540298a09a446e8e5a3f0fb82d35c3a6061bf7279c3ad5d766191da0d"
+    },
+    {
+      "url": "https://rivian.com/spaces/van-nuys-service-demo-center",
+      "sha256": "eecd647c33ef234c693bfdc8e8030cd91359d7e5361bd2827b84aa2b80971148"
+    },
+    {
+      "url": "https://rivian.com/spaces/venice",
+      "sha256": "e1ba031856ac8a7b53d1ffb01837307ce7c47507f7195ce5f32e86cd20e1ec20"
+    },
+    {
+      "url": "https://rivian.com/spaces/ventura-service-demo-center",
+      "sha256": "afcd0f140505be194353da1b0091f65c844c893c44b0bdbf03c6e4cd529a344f"
+    },
+    {
+      "url": "https://rivian.com/spaces/vista-service-demo-center",
+      "sha256": "f6238d9fc05bdaf0eb39d98552fdf3a4da65c5cf5eb6e85672af0ef2dd88e446"
+    },
+    {
+      "url": "https://rivian.com/spaces/walnut-creek",
+      "sha256": "239080bbdd57175203e3a094816b8fb99d477265bce7155fe0f9febfdac4d591"
+    },
+    {
+      "url": "https://rivian.com/spaces/west-sacramento-service-demo-center",
+      "sha256": "9e7cf96be08b7d2817090415b5696a8a88cbf43f236884876c1ab960d96b68ab"
+    },
+    {
+      "url": "https://rivian.com/spaces/yosemite",
+      "sha256": "a34411caade4f45a5606cd50bf7930d2b19cac0a22b17229073425cb5d11b1b5"
+    },
+    {
+      "url": "https://rivian.com/spaces/lone-tree",
+      "sha256": "4e1bf940730dfb28a0c201168cf3c8bd8c19bb6e2e1b904c1ae7a194df0a9845"
+    },
+    {
+      "url": "https://rivian.com/spaces/louisville-service-demo-center",
+      "sha256": "5db4577c050ce153fc1c261c032526b55890025da22c83c76374dc0f61ade232"
+    },
+    {
+      "url": "https://rivian.com/spaces/miramar-service-demo-center",
+      "sha256": "70a55e793e7addd8ac4723f9144eeb617def2a4b6bdd7b1917acb7d68c433c51"
+    },
+    {
+      "url": "https://rivian.com/spaces/orlando-service-demo-center",
+      "sha256": "c85bd04a94fcb66b69bf12ba1c62fc1f7ce70df0abdb39ef8e346883b701d7df"
+    },
+    {
+      "url": "https://rivian.com/spaces/pompano-beach-service-demo-center",
+      "sha256": "abebff9d1e486622430a8df79b2fa3b016d2cc105f8e4c0d2633963975f668f5"
+    },
+    {
+      "url": "https://rivian.com/spaces/st-augustine-service-demo-center",
+      "sha256": "758548cce3e633ad106182d1ac920c4f6f4364b7b95e8a2855f8521f6b2484c1"
+    },
+    {
+      "url": "https://rivian.com/spaces/tampa-service-demo-center",
+      "sha256": "4e1500be04a313cec909dd7526d8a9a23c13b71627e6d52ed024c80612160954"
+    },
+    {
+      "url": "https://rivian.com/spaces/west-palm-beach",
+      "sha256": "da8657cc028587f0cf3d947af118dc828eb0f37ca307f6567dca26d08f17f552"
+    },
+    {
+      "url": "https://rivian.com/spaces/oakbrook",
+      "sha256": "75476a80f144ff557bb0c3d3abf9eca1a7709483acb3a5773e228a0f6f41b6a1"
+    },
+    {
+      "url": "https://rivian.com/spaces/skokie",
+      "sha256": "d451dea719e62fc0eb7344b66293723a6aa6a72313c5d75e35b4dc04c82de48b"
+    },
+    {
+      "url": "https://rivian.com/spaces/lynnfield",
+      "sha256": "05063ad37650c97377603e52ac5dd52e085ec53f79c0a22ddcff7624699e9608"
+    },
+    {
+      "url": "https://rivian.com/spaces/new-york",
+      "sha256": "5e86c07959d9bf254a4e4de4a4f9d41f07ee58a9bafa578fad9fc8f6c28978c2"
+    },
+    {
+      "url": "https://rivian.com/spaces/roslyn",
+      "sha256": "22c68153945006028f75937e5c8582ab4c0f93b8b40af7aa0898184a79a71782"
+    },
+    {
+      "url": "https://rivian.com/spaces/hamptons",
+      "sha256": "bb1122e929597dbb6799dfe7743e334753b5e3b284d455df692855eb4ddcd8c3"
+    },
+    {
+      "url": "https://rivian.com/spaces/west-henrietta-service-demo-center",
+      "sha256": "6de4ca58120c6903f164f1e82a007f3e32ed92cd40041e9e12de06efd7964b62"
+    },
+    {
+      "url": "https://rivian.com/spaces/white-plains",
+      "sha256": "11b1e92a8adf0a4a26ee53bd6ad447a489b9b9e3e87ef91458d968356debcd38"
+    },
+    {
+      "url": "https://rivian.com/spaces/woodbury-service-demo-center",
+      "sha256": "de098e16b12d581c12ea278ec7e169eec51710ee55c00e45954479881e99d0d4"
+    },
+    {
+      "url": "https://rivian.com/spaces/dallas",
+      "sha256": "493ec72e45e301cc06bd33a113de3ff6ea740f1c94570c7ca4e6167e51dff266"
     },
     {
       "url": "https://rivian.com/spaces/houston-service-demo-center",
-      "sha256": "b50668c2db67f44b38d466e31519de6a90745e408dea761aaec032ffdac4618b"
+      "sha256": "2027dc59f6ca60ad3419f11c821b02e5821e182d7d234c3863d15109bfb51e6b"
     },
     {
       "url": "https://rivian.com/spaces/katy-service-demo-center",
-      "sha256": "edd5446d93b7574ed6540e7841bc3ffbdc52e3ecf058e91ac1f5a8a2a830c774"
+      "sha256": "539ec4e29d0461c926c644c3604028875f8b9d7c02e7066211177eeef5e21f12"
     },
     {
       "url": "https://rivian.com/spaces/san-antonio-service-demo-center",
-      "sha256": "e3f6c8167c0a8c130f2ba606c5c04eacbd08f105f62edb2cf951d942bd50945b"
-    },
-    {
-      "url": "https://rivian.com/spaces/seattle",
-      "sha256": "d845894555bb1e491aef5622b3a1decdc02e7eb6bc2469f9c61664181e2499f8"
+      "sha256": "ce3ee77758c6b198103233d9cfb50c9881d2ba554701bb020a3d9acfb78a7041"
     },
     {
       "url": "https://rivian.com/spaces/seattle-service-demo-center",
-      "sha256": "c012d9b66e2ff9cee05645d7a196ae85082c696f4fc0a06aa81c1684818effa9"
+      "sha256": "86af72f4feb46de24d787345b525d2a8c26aa325fe316d7c114b2b2cf2d91048"
+    },
+    {
+      "url": "https://rivian.com/spaces/seattle",
+      "sha256": "2e6267d9f42e9bbd9b89d549481a3bcd96da21d73d64e7d6438dad4d69d623cc"
     }
   ],
   "limitations": [

@@ -11,8 +11,9 @@
       if(!card.hidden)count++;
     }
     for(const day of document.querySelectorAll('[data-update-day]'))day.hidden=![...day.querySelectorAll('[data-update-card]')].some(card=>!card.hidden);
-    document.getElementById('update-results').textContent=`${count} location update${count===1?'':'s'}`;
-    document.getElementById('updates-empty').hidden=count!==0;
+    const result=document.getElementById('update-results'),active=Boolean(type.value||kind.value||terms.length);
+    result.textContent=active?`${count} location update${count===1?'':'s'}`:result.dataset.defaultResult;
+    document.getElementById('updates-empty').hidden=!active||count!==0;
   }
   search.addEventListener('input',filter);type.addEventListener('change',filter);kind.addEventListener('change',filter);
   document.getElementById('update-reset').addEventListener('click',()=>{search.value='';type.value='';kind.value='';filter();search.focus();});

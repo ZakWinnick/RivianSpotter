@@ -8,11 +8,12 @@ function harness(reduce=false,width=1280){
   getCenter(){return{toArray:()=>camera.center.slice()};}getZoom(){return camera.zoom;}
   getBearing(){return camera.bearing;}getPitch(){return camera.pitch;}
   flyTo(next){flights.push(next);camera={...camera,...next};}
+  fitBounds(bounds,options){flights.push({bounds,...options});camera={...camera,bounds,padding:options.padding,bearing:options.bearing,pitch:options.pitch,offset:[0,0]};}
  }
  const ctx={window:{RivianSpotterConfig:{mapboxToken:'test'}},RivianSpotterConfig:{mapboxToken:'test'},LocationModel:M,mapboxgl:{Map,NavigationControl:class{},ScaleControl:class{}},document:{documentElement:{dataset:{}},getElementById:()=>({}),addEventListener(){}},setTimeout(){},clearTimeout(){},matchMedia:()=>({matches:reduce}),innerWidth:width};
  ctx.window.mapboxgl=ctx.mapboxgl;
  vm.runInNewContext(fs.readFileSync(require.resolve('../js/map.js'),'utf8'),ctx);
- const api=ctx.window.SpotterMap;api.init();
+ const api=ctx.window.SpotterMap;api.init();flights.length=0;
  return{api,flights,setCamera(next){camera={...camera,...next};},get camera(){return camera;}};
 }
 const p={id:1,lat:37,lng:-122,coordinatePrecision:'exact'};
@@ -35,11 +36,12 @@ test('coming-soon city pins focus at a city overview rather than a street addres
  const h=harness();h.api.focus({...p,status:'planned',coordinatePrecision:'city'});assert.equal(h.camera.zoom,9);h.api.clearFocus();assert.equal(h.camera.zoom,7);
 });
 
-test('Full Overview still resets the entire map independently of popup close',()=>{
+test('Full Overview fits the US and Canada beside the finder on every screen size',()=>{
  for(const width of [1280,390]){
   const h=harness(false,width);h.api.focus(p);h.api.clearFocus();h.api.resetOverview();
-  assert.equal(h.camera.zoom,width>760?3.4:2);assert.deepEqual(Array.from(h.camera.center),[-98,39]);
-  assert.deepEqual(Array.from(h.camera.offset),[0,0]);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.camera.bounds)),[[-124.6,25.2],[-67.2,49.4]]);
+  assert.equal(h.camera.bearing,0);assert.equal(h.camera.pitch,0);
+  assert.ok(width>760?h.camera.padding.top<h.camera.padding.bottom+20:h.camera.padding.bottom>150,'leaves room for the floating controls');
   const n=h.flights.length;h.api.clearFocus();assert.equal(h.flights.length,n);
  }
 });

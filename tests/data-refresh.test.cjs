@@ -33,6 +33,50 @@ test('Rocklin source-supported service and charging capabilities are independent
 test('Miramar visitor/demo operations remain open while service is explicitly upcoming',()=>{const x=api.directoryRecord(require('./fixtures/directory-edge-inputs.json').find(x=>x.slug==='miramar-service-demo-center'),{faq:[]},[],'2026-10-14');assert.equal(x.status,'open');assert.equal(x.serviceStatus,'planned');assert.equal(x.hours,'Mon–Sun: 9:00am–7:00pm');assert.equal(x.serviceHours,null);assert(!x.capabilities.includes('service'));assert(x.capabilities.includes('demo-drive'));assert(x.services.includes('Service coming soon'));assert(!x.services.includes('Service appointments'));});
 test('source verification and coordinate unknown are explicitly distinguished',()=>{const x=api.directoryRecord(require('./fixtures/directory-edge-inputs.json').find(x=>x.slug==='joshua-tree'),{faq:[]},[],'2026-10-14');assert.equal(x.coordinatePrecision,'unknown');assert.equal(x.verificationStatus,'verified');assert.match(x.verificationNote,/matching coordinate point is not available/);});
 
+test('a coming-soon notice under service hours keeps visiting and demo drives open',()=>{
+ const url='https://rivian.com/spaces/pompano-beach-service-demo-center';
+ const raw={slug:'pompano-beach-service-demo-center',name:'Pompano Beach Service and Demo Center',
+  address:'311 Racetrack Loop Suite 1100',cityLine:'Pompano Beach, FL 33069',
+  bookingUrl:'https://rivian.com/demo-drive/book?locationId=test',sourceUrl:url};
+ for (const serviceNotice of ['Service hours\nComing Soon!', 'Service hours: Coming Soon!']) {
+  const publishedText='General hours\nMon–Sun: 9am–6pm\n\n'+serviceNotice;
+  const result=api.directoryRecord({...raw,publishedText},{faq:[],badges:['Service appointments']},[],'2026-12-04');
+  assert.equal(result.status,'open');
+  assert.equal(result.serviceStatus,'planned');
+  assert.equal(result.hours,'Mon–Sun: 9am–6pm');
+  assert.equal(result.serviceHours,null);
+  assert(result.capabilities.includes('demo-drive'));
+  assert(!result.capabilities.includes('service'));
+ }
+});
+
+test('a location title badge overrides advance operating schedules',()=>{
+ const url='https://rivian.com/spaces/ventura-service-demo-center';
+ const raw={slug:'ventura-service-demo-center',name:'Ventura Service and Demo Center',
+  address:'6404 Auto Center Drive',cityLine:'Ventura, CA 93003',
+  publishedText:'Mon–Sun: 9am–6pm\nService hours\nMon–Fri: 9am–6pm',sourceUrl:url};
+ const html='<main><div><p>Coming Soon!</p></div><div><h1>Ventura, CA</h1></div></main>';
+ const planned=api.directoryRecord(raw,api.parseDetail(html,url),[],'2026-12-03');
+ assert.equal(planned.status,'planned');
+ assert.equal(planned.serviceStatus,'planned');
+ assert.equal(planned.serviceHours,'Mon–Fri: 9am–6pm');
+ assert(!planned.capabilities.includes('service'));
+ const unrelated='<main><div><h1>Ventura, CA</h1></div><aside><p>Coming Soon!</p></aside></main>';
+ const open=api.directoryRecord(raw,api.parseDetail(unrelated,url),[],'2026-12-03');
+ assert.equal(open.status,'open');
+ assert.equal(open.serviceStatus,'open');
+});
+
+test('a Space can publish its coming-soon badge in the description after its title hero',()=>{
+ const url='https://rivian.com/spaces/washington-dc';
+ const hero='<section data-ga-section="hero"><div><h1>Washington, DC</h1></div></section>';
+ const badge='<div class="rounded-micro"><div></div><div><p>Coming soon!</p></div></div>';
+ const description='<section data-ga-section="hero-description"><div>'+badge+'<p>Plan a visit.</p></div></section>';
+ assert.equal(api.parseDetail(hero+description,url).comingSoon,true);
+ assert.equal(api.parseDetail(hero+description.replace('hero-description','events'),url).comingSoon,false);
+ assert.equal(api.parseDetail(hero+description.replace('Coming soon!','Service coming soon!'),url).comingSoon,false);
+});
+
 test('Flight payload delimiters inside CSS and escaped text do not truncate service map data',()=>{
  const feature={type:'Feature',properties:{name:'Test service center'},geometry:{type:'Point',coordinates:[-120,40]}};
  const row='4f:'+JSON.stringify({className:'[body:has([data-footer-hidden])]:hidden',note:'Quoted "text" and a backslash \\ before ])',serviceCenterGeoJson:{features:[feature]}})+'\n';

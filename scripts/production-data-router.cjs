@@ -6,6 +6,12 @@ const SHELL_ORIGIN = 'https://production-shell.d3qy7654vf25z2.amplifyapp.com';
 const ROUTE_INDEX = 'data/beta-routes.json';
 const SHARED_PAGE = 'dynamic.html';
 const ROUTE_INDEX_TTL_MS = 30_000;
+const APPLE_APP_SITE_ASSOCIATION = {
+  applinks: { details: [{
+    appIDs: ['9KV4L2R733.com.rivianspotter.app'],
+    components: [{ '/': '/locations/?*', comment: 'Location pages' }],
+  }] },
+};
 const BETA_DATA_PATHS = new Set([
   '/api/v1/catalog.json',
   '/data/beta-bundle.json',
@@ -115,6 +121,14 @@ async function handleRequest(request, {
   const url = new URL(request.url);
   if (url.hostname !== BETA_HOST || !['GET', 'HEAD'].includes(request.method)) return null;
 
+  // Amplify redirects extensionless paths. Apple's association request must get JSON directly.
+  if (url.pathname === '/.well-known/apple-app-site-association') {
+    const body = request.method === 'HEAD' ? null : JSON.stringify(APPLE_APP_SITE_ASSOCIATION);
+    return new Response(body, {
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
+    });
+  }
+
   try {
     if (mode !== 'dynamic') {
       const target = routePath(url.pathname);
@@ -141,4 +155,4 @@ async function handleRequest(request, {
   }
 }
 
-module.exports = { BETA_HOST, DATA_ORIGIN, SHELL_ORIGIN, routePath, handleRequest };
+module.exports = { APPLE_APP_SITE_ASSOCIATION, BETA_HOST, DATA_ORIGIN, SHELL_ORIGIN, routePath, handleRequest };

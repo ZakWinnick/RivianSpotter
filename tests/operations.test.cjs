@@ -118,35 +118,9 @@ test('activation removes legacy caches without touching unrelated sites', async 
   assert.ok(w.stores.has(w.value('STATIC_CACHE')));
 });
 
-test('admin routes hand off to GitHub without exposing a maintenance interface', () => {
-  const destination = 'https://github.com/ZakWinnick/RivianSpotter/edit/main/data/locations.json';
-  for (const file of ['admin.html', 'admin-new.html']) {
-    const html = read(file);
-    assert.ok(!/type=["']password|settings\/tokens|adminPassword|Authorization|ADMIN_TOKEN|<form|review-queue|Update a place|canonical inventory/i.test(html));
-    assert.ok(html.includes(`content="0; url=${destination}"`));
-    assert.ok(html.includes(`href="${destination}"`));
-  }
-  assert.ok(!fs.existsSync(path.join(root,'js/admin/auth.js')));
-  assert.ok(!/Authorization|ADMIN_TOKEN|api\.github\.com|localStorage\.setItem/.test(read('js/admin.js')));
-  for (const deniedStorage of [false, true]) {
-    const removed = [], redirects = [];
-    const window = { location: { search: '?redirect=https://evil.example', replace: url => redirects.push(url) } };
-    for (const key of ['localStorage', 'sessionStorage']) Object.defineProperty(window, key, { get() {
-      if (deniedStorage) throw new Error('Storage denied');
-      return { removeItem: name => removed.push(name) };
-    }});
-    vm.runInNewContext(read('js/admin.js'), {window});
-    assert.deepEqual(redirects, [destination]);
-    if (!deniedStorage) assert(removed.includes('rivianAdminGitHubToken'));
-  }
-});
-
-test('retired PHP routes never read credentials, write files, or send email', () => {
-  for (const file of ['contact-handler.php', ...fs.readdirSync(path.join(root,'api')).filter(f => f.endsWith('.php')).map(f => `api/${f}`)]) {
-    const source = read(file);
-    assert.match(source, /http_response_code\(410\)/, `${file} is retired`);
-    assert.ok(!/file_put_contents|mail\(|\$_GET|\$_POST|ADMIN_TOKEN|loadEnv/.test(source), `${file} cannot mutate or authenticate`);
-  }
+test('retired admin, PHP and Apache files stay removed', () => {
+  for (const file of ['admin.html', 'admin-new.html', 'js/admin.js', 'contact-handler.php', '.htaccess', 'api'])
+    assert.ok(!fs.existsSync(path.join(root, file)), `${file} is retired`);
 });
 
 test('CI validates releases and the scheduled refresh publishes data only', () => {
@@ -277,7 +251,7 @@ test('crosshairs-only locator handles pending, granted and denied location reque
 });
 
 test('popup close restores its originating view, including switching locations and desktop resize',()=>{
- const app=read('js/app.js'),flow=app.slice(app.indexOf('  function select(id,'),app.indexOf('  function reset()'));
+ const app=read('js/app.js'),flow=app.slice(app.indexOf('  function renderDetail('),app.indexOf('  function reset()'));
  for(const initial of ['list','map']){
   const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{dataset:{},setAttribute(){},focus(){},hidden:true});return nodes.get(id);};
   let clearCount=0;const ctx={selected:null,view:initial,detailReturnView:'list',lastTrigger:null,innerWidth:390,

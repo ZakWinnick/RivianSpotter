@@ -72,7 +72,7 @@ struct ReceiptsView: View {
                     .foregroundStyle(.secondary).padding(.bottom, 20)
             }
         }.background(GuidePalette(scheme: scheme).paper)
-            .navigationTitle("Visit Receipts").inlineNavigationTitle()
+            .fixedListTitle("Visit Receipts", background: GuidePalette(scheme: scheme).paper)
             .sheet(item: $opened) { selection in
                 ReceiptSheet(visits: store.visits, start: selection.id).spotterEnvironment(store)
             }
@@ -114,7 +114,7 @@ struct ReceiptSheet: View {
                 Text("Receipts show the place and date. Your notes stay private.").font(.caption).foregroundStyle(.secondary)
             }.padding(.bottom, 16)
                 .background(GuidePalette(scheme: scheme).paper)
-                .navigationTitle(visits.count == 1 ? "Visit Receipt" : "Visit Receipts").inlineNavigationTitle()
+                .fixedListTitle(visits.count == 1 ? "Visit Receipt" : "Visit Receipts", background: GuidePalette(scheme: scheme).paper)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                     ToolbarItem(placement: .primaryAction) {
@@ -218,7 +218,7 @@ struct LocationDataView: View {
                 }
             }.padding(16).frame(maxWidth: 900).frame(maxWidth: .infinity)
         }.background(palette.paper)
-            .navigationTitle("Location Data").inlineNavigationTitle()
+            .fixedListTitle("Location Data", background: palette.paper)
     }
     private func heading(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -309,7 +309,7 @@ struct SettingsView: View {
                     #endif
                 }
             }
-            .navigationTitle("Settings").inlineNavigationTitle()
+            .fixedListTitle("Settings", background: GuidePalette(scheme: scheme).paper)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .tint(GuidePalette(scheme: scheme).accent)

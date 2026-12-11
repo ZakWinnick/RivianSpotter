@@ -1,6 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {publicEntry,append}=require('../scripts/update-location-feed.cjs');
 const {renderFeed}=require('../scripts/build-location-updates.cjs');
+const {cleanFeed}=require('../js/location-update-feed.js');
+const dynamicViews=require('../js/dynamic-views.js')(require('../js/location-model.js'),require('../js/components.js'),null);
 const event=(changes=[],kind='changed')=>({eventId:'a'.repeat(64),id:'test',name:'Test Station',type:'Rivian Adventure Network',city:'Test',state:'CA',url:'https://rivspotter.com/locations/test/',kind,changes});
 const options={date:'2026-10-21',sourceDates:{places:'2026-10-21',charging:'2026-10-21'}};
 const empty=()=>({schemaVersion:1,days:[]});
@@ -10,6 +12,62 @@ test('public updates omit map pin and precision changes, including pin-only entr
  const entry=publicEntry(event([...pins,{field:'Charger count',before:4,after:8}]));
  assert.deepEqual(entry.lines,['Charger count: 8 (previously 4).']);
  const feed=append(empty(),[event(pins)],options);assert.equal(feed.days.length,0);assert.equal(feed.latestCheck.date,options.date);
+});
+test('average power and ambiguous check-ins do not create public updates',()=>{
+ const changes=[
+  {field:'Average peak power (kW)',before:194,after:195},
+  {field:'Reported charger condition',before:'unknown',after:'operational'},
+  {field:'Reported charger condition',before:'offline',after:'inoperable'}
+ ];
+ assert.equal(publicEntry(event(changes)),null);
+ const mixed=publicEntry(event([...changes,{field:'Maximum power (kW)',before:200,after:300},
+  {field:'Connector types',before:'4 CCS',after:'4 NACS'}]));
+ assert.deepEqual(mixed.lines,['Maximum power (kW): 300 (previously 200).','Connector types: 4 NACS (previously 4 CCS).']);
+ assert.equal(mixed.chargerReport,false);
+ for(const [before,after] of [['operational','offline'],['inoperable','operational']]) {
+  const entry=publicEntry(event([{field:'Reported charger condition',before,after}]));
+  assert.equal(entry.chargerReport,true);
+  assert.match(entry.lines[0],/^Charger update:/);
+ }
+});
+test('public updates keep rating-only changes and keep ratings in mixed updates',()=>{
+ const rating={field:'Rating',before:'A',after:'B'};
+ const power={field:'Average peak power (kW)',before:194,after:195};
+ const hours={field:'Charging hours',after:'24 hours'};
+ const ratingOnly=publicEntry(event([rating]));
+ assert.deepEqual(ratingOnly.lines,['Rating: B (previously A).']);
+ const mixed=publicEntry(event([power,rating,hours]));
+ assert.deepEqual(mixed.lines,['Rating: B (previously A).','Charging hours: 24 hours — details added.']);
+ const feed=append(empty(),[event([rating,power])],options);
+ assert.deepEqual(cleanFeed(feed),feed);
+ for(const render of [renderFeed,dynamicViews.renderFeed]) {
+  assert.match(render(feed),/Rating: B \(previously A\)\./);
+  assert.doesNotMatch(render(feed),/Average peak power/);
+ }
+});
+test('individual charger configuration is public while observation metadata is private',()=>{
+ const old={name:'1A',connector:'CCS',powerKw:300,observedAt:'2026-10-21'};
+ const reread={...old,observedAt:'2026-10-22',availability:'unknown'};
+ const change=after=>event([{field:'Individual chargers',before:[old],after:[after]}]);
+ assert.equal(publicEntry(change(reread)),null);
+ assert.match(publicEntry(change({...reread,connector:'NACS'})).lines[0],/^Charger 1A: NACS/);
+});
+test('both renderers filter cached history and distinguish an empty latest day from no filter matches',()=>{
+ const feed=append(empty(),[event([{field:'Visiting hours',after:'9am–5pm'}])],options);
+ const [day]=feed.days,[entry]=day.entries;
+ const latest={...options,date:'2026-10-22'};
+ const noisy={...feed,latestCheck:latest,days:[
+  {date:latest.date,entries:[{...entry,chargerReport:true,lines:['Average peak power (kW): 195.','Charger update: Unknown (previously operational).']}]},
+  {...day,entries:[{...entry,lines:[...entry.lines,'Average peak power (kW): 195 (previously 194).']}]}
+ ]};
+ assert.deepEqual(cleanFeed(noisy).days,[day]);
+ assert.deepEqual(append(noisy,[],latest).days,[day]);
+ for(const render of [renderFeed,dynamicViews.renderFeed]) {
+  const html=render(noisy);
+  assert.match(html,/No notable changes in the latest check\./);
+  assert.match(html,/Visiting hours: 9am–5pm/);
+  assert.doesNotMatch(html,/id="day-2026-10-22"|Average peak power|Charger update/);
+ }
 });
 test('daily public feed deduplicates events without discarding history',()=>{
  const one=append(empty(),[event([{field:'Charger count',before:4,after:8}])],options);
@@ -33,8 +91,9 @@ test('rendered feed escapes source text, preserves details and offers filters',(
  assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>alert'));
  assert.ok(html.includes('update-search'));assert.ok(html.includes('update-type'));assert.ok(html.includes('/changelog.html'));
 });
-test('seeded public feed has no pin-only announcements or private delivery data',()=>{
+test('seeded public feed has no suppressed updates, empty days, or private delivery data',()=>{
  const feed=require('../data/location-updates.json');
- assert.ok(feed.days.flatMap(d=>d.entries).every(e=>!e.lines.some(l=>/^Map location:/.test(l))));
+ assert.deepEqual(cleanFeed(feed),feed);
+ assert(feed.days.some(day=>day.entries.some(entry=>entry.lines.length===1&&entry.lines[0].startsWith('Rating: '))));
  assert.ok(!/zak@|submissionId|alreadySent|send-response/.test(JSON.stringify(feed)));
 });

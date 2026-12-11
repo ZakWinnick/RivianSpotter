@@ -6,7 +6,7 @@ Release: 2026.42.26 (plus a deterministic data hash). Supported hosting is a sta
 
 `data/locations.json` is authoritative. `js/locations.js` and destination pages are generated, so edit the canonical inventory rather than those outputs. Read `docs/LOCATION_DATA.md` for the record schema, official-source refresh workflow, and evidence rules.
 
-Open `/admin` to continue directly to GitHub’s authenticated inventory editor. The extensionless, trailing-slash, `.html`, and legacy `admin-new` routes provide the same fixed handoff. No maintenance instructions, review queue, inventory editor, or browser credential form is published on these routes. GitHub enforces sign-in and repository write permissions; the public static redirect is not itself an authentication boundary. Propose changes in a pull request, preserve established IDs, record sources, and keep unknown details empty. Use a GitHub account with the appropriate repository permissions on GitHub itself.
+Edit `data/locations.json` on GitHub; no maintenance interface is published on the site. Propose changes in a pull request, preserve established IDs, record sources, and keep unknown details empty. Use a GitHub account with the appropriate repository permissions on GitHub itself.
 
 Corrections from visitors prepare an email in their email app. They must review and send the message themselves; the site does not claim to submit it, retain it, or send an automatic acknowledgement.
 
@@ -36,11 +36,7 @@ Activation deletes previous `rivianspotter-` cache versions, including the old m
 
 ## Retired server paths
 
-The old `api/*.php` and `contact-handler.php` files are inert retirement stubs: they respond with HTTP 410 and `Cache-Control: no-store` on a PHP host, without loading configuration, authenticating, writing, or sending email. GitHub Pages does not execute PHP and the static build excludes these files, so old endpoint requests there may return 404. Clients must load `/data/locations.json` instead.
-
-Legacy `js/admin/` scripts and generated maps were removed. The admin handoff script removes known legacy credential storage keys from local/session storage without reading their values. Existing browser credentials remain outside repository control until that device loads the maintenance page or clears site storage; repository maintainers can revoke any former access credentials on their issuing service. Historical Git commits are not rewritten by this change.
-
-`.htaccess` is only a defensive configuration for an optional Apache mirror. It is not used by GitHub Pages. Apache copies should publish `dist/`; the rules retire the old endpoints, deny hidden and tooling files, and avoid long-lived caching of mutable HTML/data/scripts.
+The retired PHP endpoints, admin handoff pages and Apache configuration were removed in December 2026. Old admin and API URLs now return 404.
 
 ## Rollback
 

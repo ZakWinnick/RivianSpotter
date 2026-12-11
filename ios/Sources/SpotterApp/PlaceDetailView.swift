@@ -431,6 +431,39 @@ extension View {
         self
         #endif
     }
+    /// Keep list titles in an opaque navigation bar, independent of scroll content.
+    func fixedListTitle(_ title: String, background: Color) -> some View {
+        #if os(iOS)
+        self.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title).font(.headline).lineLimit(1).accessibilityAddTraits(.isHeader)
+                }
+            }
+            .toolbar(.visible, for: .navigationBar)
+            .toolbarBackground(background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .preventListTitleMinimization()
+        #else
+        self.navigationTitle(title)
+        #endif
+    }
+
+    @ViewBuilder
+    private func preventListTitleMinimization() -> some View {
+        #if os(iOS)
+        // iOS 27 can minimize the entire navigation bar while a list scrolls.
+        // The replacement SwiftUI API has been reported to have a missing weak
+        // symbol on 27.0.0; keep that release on the existing behavior.
+        if #available(iOS 27.0.1, *) {
+            self.toolbarMinimizationBehavior(.never, for: .navigationBar)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
 }
 private struct CardButton: ViewModifier {
     let prominent: Bool

@@ -5,13 +5,17 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {load} from 'cheerio';
 import {permitDetails} from './permit-sites.mjs';
+import {addressKey} from './refresh-locations.cjs';
 export const SOURCE='https://rivian.com/experience/charging';
 const STATES=new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AB BC MB NB NL NS NT NU ON PE QC SK YT'.split(' '));
 export function parseComingSoon(source){
  // Export names are minified by upstream builds; identify the explicit map
  // source instead. Keep recognizing the old name so malformed old assets fail.
  if(!source.includes('coming-soon-chargers-source')&&!source.includes('TEMP_COMING_SOON_LOCATIONS'))return null;
- const raw=source.match(/["']coming-soon-chargers-source["'],\w+=(\[\{city:.*?\}\])/s)?.[1];
+ const raw=source.match(/["']coming-soon-chargers-source["'],\w+=(\[\{city:.*?\}\])/s)?.[1] ??
+  // Some builds inline the literal in the same export table as the map source.
+  // Follow only scalar export entries, so an adjacent module cannot supply rows.
+  source.match(/\.s\(\[(?:["'][\w$]+["'],0,(?:[\w$]+|["'][\w-]+["']),)*["'][\w$]+["'],0,["']coming-soon-chargers-source["'],(?:["'][\w$]+["'],0,(?:[\w$]+|["'][\w-]+["']),)*["'][\w$]+["'],0,(\[\{city:.*?\}\])(?=,|\])/s)?.[1];
  if(!raw)throw Error('Coming-soon source schema changed');
  const rows=JSON.parse(raw.replace(/([{,])(city|state|latitude|longitude):/g,'$1"$2":'));
  if(!rows.length||rows.length>1000)throw Error('Invalid coming-soon inventory size');
@@ -90,11 +94,20 @@ export function mergePlanned(active,rows,date,prior=[],report={},{retained: keep
   const old=oldBySource.get(p.sourceId);
   return old?.promotion?{...p,id:old.id,slug:old.slug,firstSeen:old.firstSeen,legacyIds:old.legacyIds,legacySlugs:old.legacySlugs,promotion:old.promotion}:p;
  });
- const linked=new Set(prior.filter(p=>p.promotion).map(p=>p.promotion.plannedSourceId));
+ const promotedStations=prior.filter(p=>p.promotion);
+ const linked=new Set(promotedStations.map(p=>p.promotion.plannedSourceId));
  // A permit site in a city Rivian has announced enriches that announcement; any other permit site
  // (including a second filing in an announced city) is listed on its own.
- const announcedCities=rows.map(placeKey);
- const permitOnly=permits.filter(s=>!announcedCities.includes(placeKey(s))||permits.filter(o=>placeKey(o)===placeKey(s)).length>1)
+ const announcedCities=rows.map(placeKey).filter(key=>!linked.has('RIVIAN-PLANNED-'+key));
+ // After a promotion, retained rows no longer include the old city announcement. Recognize
+ // its permit by the street address and nearby pin so another filing in that city stays visible.
+ const permitOnly=permits.filter(s=>{
+  const key=placeKey(s), street=addressKey(s.address.split(',')[0]);
+  const promoted=/^\d/.test(street)&&promotedStations.some(p=>
+   p.promotion.plannedSourceId==='RIVIAN-PLANNED-'+key &&
+   addressKey((p.displayAddress||p.address||'').split(',')[0])===street && distanceKm(s,p)<=0.25);
+  return !promoted&&(!announcedCities.includes(key)||permits.filter(o=>placeKey(o)===key).length>1);
+ })
   .map(s=>({city:s.city,state:s.state,latitude:s.lat,longitude:s.lng,permitOnly:true,address:s.address,sourceUrl:s.sourceUrl,coordinateSource:s.coordinateSource}));
  let planned=attachPermits(plannedRecords([...rows,...permitOnly],date,prior,{retained:keepDates}),permits,date).filter(p=>!linked.has(p.sourceId));
  const absorbed=new Set(planned.map(p=>p.absorbedSourceId).filter(Boolean));

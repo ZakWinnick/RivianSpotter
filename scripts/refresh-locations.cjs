@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const {load} = require('cheerio');
 const ROOT = path.resolve(__dirname, '..');
 const DIRECTORY = 'https://rivian.com/spaces/locations';
 const SERVICE_SOURCE = 'https://rivian.com/spaces/calgary-service-demo-center';
@@ -105,7 +106,14 @@ function parseDetail(html, url) {
  for (const line of flight.split('\n')) {
   try { walk(JSON.parse(line.slice(line.indexOf(':') + 1))); } catch { /* Flight import/text rows are not JSON objects. */ }
  }
- return { business, faq, badges, directionsUrl, features, sha256: hash(html) };
+ // Center pages display the status next to the title. Spaces can put the
+ // same badge in the description section immediately after the title hero.
+ const $ = load(html);
+ const title = $('h1').first();
+ const description = title.closest('[data-ga-section="hero"]').next('[data-ga-section="hero-description"]');
+ const badgesNearTitle = [title.parent().prev().text(), ...description.find('.rounded-micro > div > p').map((_, item) => $(item).text()).get()];
+ const comingSoon = badgesNearTitle.some(badge => /^(?:coming|opening)\s+soon[!.]?$/i.test(badge.trim()));
+ return { business, faq, badges, directionsUrl, features, comingSoon, sha256: hash(html) };
 }
 const EASTERN = ['CT','DE','DC','FL','GA','MA','MD','ME','MI','NC','NH','NJ','NY','OH','PA','RI','SC','VA','VT','WV'];
 const CENTRAL = ['AL','AR','IA','IL','KS','LA','MN','MO','MS','OK','TN','TX','WI'];
@@ -124,14 +132,16 @@ function timezoneFor(state, city) {
  if (state === 'QC') return 'America/Toronto';
  return null;
 }
+const SERVICE_COMING_SOON = /\bservice\s+(?:hours\s*:?\s*)?(?:coming|opening)\s+soon\b[!.]?/gi;
 function hoursFields(published) {
  const phones = [...published.matchAll(/(?:\+?1[ -]?)?\(\d{3}\)\s*\d{3}[ -]\d{4}/g)].map(m=>m[0]);
  const phone = phones[0] || '';
  let content = published.replace(phone, '').trim();
  const hoursExceptions = content.split('\n').filter(s => /closed on|holiday|special hours/i.test(s)).map(s => s.trim());
  content = content.split('\n').filter(s => !hoursExceptions.includes(s.trim())).join('\n').trim();
- const servicePlanned = /\bservice\s+(?:coming|opening)\s+soon\b/i.test(content);
- content = content.replace(/\bservice\s+(?:coming|opening)\s+soon\b/gi, '').trim();
+ const withoutServiceNotice = content.replace(SERVICE_COMING_SOON, '');
+ const servicePlanned = withoutServiceNotice !== content;
+ content = withoutServiceNotice.trim();
  const chargingSplit = content.split(/(?:RAN Chargers|Charging hours)\s*:?\s*/i);
  content = chargingSplit[0].trim();
  const chargingPhone = chargingSplit.length>1 ? phones.slice(1)[0] || '' : '';
@@ -155,8 +165,10 @@ function directoryRecord(raw, detail, features, date) {
  if (result.hoursExceptions.length) { result.publishedHoursExceptions = result.hoursExceptions.slice(); result.notes.push(...result.hoursExceptions.map(x => `Published hours exception: ${x} (year not specified).`)); result.hoursExceptions = []; }
  result.capabilities = type === 'Outpost' ? ['outpost','charging'] : ['see-vehicles'];
  const offersService = result.serviceHours || detail.badges?.some(x=>/service appointments/i.test(x));
+ if (detail.comingSoon && offersService) result.serviceStatus = 'planned';
  if (offersService && result.serviceStatus !== 'planned') result.capabilities.push('service');
- if (result.serviceStatus === 'planned') result.notes.push('Service coming soon; the published general/demo hours apply to the currently operating visitor location.');
+ if (detail.comingSoon) result.notes.push('The official location page lists this location as coming soon.');
+ else if (result.serviceStatus === 'planned') result.notes.push('Service coming soon; the published general/demo hours apply to the currently operating visitor location.');
  if ((result.chargingHours || detail.badges?.some(x=>/ev charging/i.test(x))) && !result.capabilities.includes('charging')) result.capabilities.push('charging');
  const noDemo = detail.faq.some(f => /demo drive/i.test(f.name || '') && /not at this|no demo|not available/i.test(f.acceptedAnswer?.text || ''));
  if (result.bookingUrl && !noDemo) result.capabilities.push('demo-drive');
@@ -165,7 +177,7 @@ function directoryRecord(raw, detail, features, date) {
   result.notes.push('Official detail FAQ says demo drives are not offered here; the directory also displays a booking link. Confirm with Rivian.');
   result.verificationStatus = 'needs-review';
  }
- result.status = /coming soon|opening soon/i.test(raw.publishedText.replace(/service\s+(?:coming|opening)\s+soon/gi,'')) ? 'planned' : /temporarily closed/i.test(raw.publishedText) ? 'temporarily-closed' : result.hours || result.serviceHours ? 'open' : 'unknown';
+ result.status = detail.comingSoon || /coming soon|opening soon/i.test(raw.publishedText.replace(SERVICE_COMING_SOON, '')) ? 'planned' : /temporarily closed/i.test(raw.publishedText) ? 'temporarily-closed' : result.hours || result.serviceHours ? 'open' : 'unknown';
  if (result.status === 'unknown') result.verificationStatus = 'needs-review';
  const listed = detail.business?.address;
  // Rivian's directory occasionally mistypes a street number (Charlotte: 3909 for 9309 Monroe Road).
@@ -206,7 +218,7 @@ function directoryRecord(raw, detail, features, date) {
   result.lat=pin.lat; result.lng=pin.lng; result.coordinatePrecision='map-pin'; result.coordinateSource=pin.directions;
  }
 
- if (feature && feature.properties.status === 'live' && result.serviceStatus !== 'planned' && !result.capabilities.includes('service')) { result.capabilities.push('service'); result.serviceStatus = 'open'; }
+ if (feature && feature.properties.status === 'live' && !detail.comingSoon && result.serviceStatus !== 'planned' && !result.capabilities.includes('service')) { result.capabilities.push('service'); result.serviceStatus = 'open'; }
  result.services = result.capabilities.map(x => ({'see-vehicles':'See vehicles','demo-drive':'Demo drives',service:'Service appointments',outpost:'Charging outpost',charging:'Charging'})[x]);
  if (result.serviceStatus === 'planned') result.services.push('Service coming soon');
  result.verificationNote = result.coordinatePrecision === 'unknown' ? 'Published location facts were checked against official sources; a matching coordinate point is not available.' : 'Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.';

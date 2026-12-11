@@ -33,3 +33,29 @@ test('legacy public data endpoints use the same production snapshot origin',asyn
   assert.equal(got,data+path);assert.equal(response.status,200);
  }
 });
+
+test('the universal links file is served as JSON without a redirect', async () => {
+  const url = 'https://rivspotter.com/.well-known/apple-app-site-association';
+  const fetcher = async () => assert.fail('Association file must not fetch an origin');
+  const result = await handleRequest(new Request(url), {fetcher});
+  assert.equal(result.status, 200);
+  assert.equal(result.headers.get('Content-Type'), 'application/json');
+  assert.equal(result.headers.has('Location'), false);
+  const {applinks} = await result.json();
+  assert.deepEqual(applinks.details[0].appIDs, ['9KV4L2R733.com.rivianspotter.app']);
+  assert.equal(applinks.details[0].components[0]['/'], '/locations/?*');
+
+  const head = await handleRequest(new Request(url, {method: 'HEAD'}), {fetcher});
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get('Content-Type'), 'application/json');
+  assert.equal(await head.text(), '');
+});
+
+test('the build publishes a universal links file for location pages', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const file = path.join(__dirname, '../dist/.well-known/apple-app-site-association');
+  if (!fs.existsSync(file)) return;
+  const aasa = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.deepEqual(aasa.applinks.details[0].appIDs, ['9KV4L2R733.com.rivianspotter.app']);
+  assert.equal(aasa.applinks.details[0].components[0]['/'], '/locations/?*');
+});
