@@ -1,0 +1,94 @@
+#!/bin/sh
+# App Store screenshots from the iOS Simulator, with a sample journal and a 9:41 status bar.
+#
+#   sh ios/Tools/capture-screenshots.sh            # iPhone and iPad, Light and Dark
+#   sh ios/Tools/capture-screenshots.sh iphone     # one device family
+#
+# Builds the Debug app, creates throwaway simulators (yours are left alone), seeds a sample
+# journal with -ScreenshotSample, and saves native-resolution PNGs under
+# ios/AppStore/Screenshots/<date>/. The simulators are deleted afterwards.
+set -eu
+cd "$(dirname "$0")/.."
+
+BUNDLE=com.rivianspotter.app
+ONLY="${1:-all}"
+STAMP="$(date +%Y-%m-%d)"
+OUT="$PWD/AppStore/Screenshots/$STAMP"
+DERIVED="$PWD/.build/screenshots"
+CREATED=""
+
+cleanup() {
+  for udid in $CREATED; do
+    xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
+    xcrun simctl delete "$udid" >/dev/null 2>&1 || true
+  done
+}
+trap cleanup EXIT
+
+echo "Building RivSpotter (Debug, Simulator)…"
+xcodebuild -project RivianSpotter.xcodeproj -scheme RivianSpotter -configuration Debug \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath "$DERIVED" -quiet build
+APP="$(find "$DERIVED/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)"
+[ -n "$APP" ] || { echo "Build finished but no .app was found." >&2; exit 1; }
+
+# The newest installed iOS runtime.
+RUNTIME="$(xcrun simctl list runtimes available | awk '/^iOS /{id=$NF} END{print id}')"
+[ -n "$RUNTIME" ] || { echo "No iOS Simulator runtime is installed. Add one in Xcode > Settings > Components." >&2; exit 1; }
+
+# First device type found from a list of names, so newer or older Xcode versions still work.
+device_type() {
+  for name in "$@"; do
+    id="$(xcrun simctl list devicetypes | grep -F "$name (" | head -1 | sed -E 's/.*\((com\.apple[^)]+)\).*/\1/')"
+    if [ -n "$id" ]; then echo "$id"; return 0; fi
+  done
+  return 0
+}
+
+shoot() { # udid file tab [open]
+  udid="$1"; file="$2"; tab="$3"; open="${4:-}"
+  if [ -n "$open" ]; then
+    xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" \
+      -ScreenshotSample YES -ScreenshotTab "$tab" -ScreenshotOpen "$open" >/dev/null
+  else
+    xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" \
+      -ScreenshotSample YES -ScreenshotTab "$tab" >/dev/null
+  fi
+  sleep 7 # launch, catalog check, photos and map tiles
+  xcrun simctl io "$udid" screenshot --type=png "$file" >/dev/null
+  echo "  $(basename "$file")"
+}
+
+capture() { # label folder prefix device-type-names…
+  label="$1"; folder="$2"; prefix="$3"; shift 3
+  type="$(device_type "$@")"
+  [ -n "$type" ] || { echo "No simulator for $label (tried: $*). Skipping." >&2; return; }
+  udid="$(xcrun simctl create "RivSpotter Screenshots $label" "$type" "$RUNTIME")"
+  CREATED="$CREATED $udid"
+  xcrun simctl boot "$udid"
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active \
+    --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+  xcrun simctl install "$udid" "$APP"
+  xcrun simctl privacy "$udid" grant location "$BUNDLE" || true
+  xcrun simctl location "$udid" set 37.9256,-122.5150 || true # Corte Madera, the sample Base Camp
+  mkdir -p "$OUT/$folder"
+  echo "$label → $OUT/$folder"
+  for look in light dark; do
+    xcrun simctl ui "$udid" appearance "$look"
+    shoot "$udid" "$OUT/$folder/$prefix-1-trips-$look.png" trips trip
+    shoot "$udid" "$OUT/$folder/$prefix-2-receipts-$look.png" lists receipts
+    shoot "$udid" "$OUT/$folder/$prefix-3-place-$look.png" locations place:18
+    shoot "$udid" "$OUT/$folder/$prefix-4-lists-$look.png" lists
+    shoot "$udid" "$OUT/$folder/$prefix-5-map-$look.png" map
+    shoot "$udid" "$OUT/$folder/$prefix-6-gallery-$look.png" locations
+  done
+}
+
+case "$ONLY" in all|iphone)
+  capture "iPhone" "iPhone 6.3-inch" iphone "iPhone 17 Pro" "iPhone 16 Pro" ;; esac
+case "$ONLY" in all|ipad)
+  capture "iPad" "iPad 13-inch" ipad "iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)" ;; esac
+
+echo "Done. Screenshots are in $OUT"
+open "$OUT" 2>/dev/null || true
