@@ -208,7 +208,8 @@ test('a Roamer station at a coming-soon site joins that site by location and sto
   const place = M.combineLocations([], [planned, listed], [near, far]).find(p => p.id === 1);
   assert.equal(place.roamer.matchedBy, 'location');
   const html = U.chargingDetails(place);
-  assert.match(html, /Rivian Roamer reports a station here as operational, with 10 chargers/);
+  assert.match(html, /A station here is reported as operational, with 10 chargers/);
+  assert.doesNotMatch(html.replace(/evroamer\.com|roamer-details/g, ''), /roamer/i, 'public copy never names the data source');
   assert.doesNotMatch(html, /station details have not been published/);
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'warnings-'));
@@ -218,4 +219,12 @@ test('a Roamer station at a coming-soon site joins that site by location and sto
   const warnings = require('../scripts/report-refresh-warnings.cjs').unmatchedRoamerStations(root);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /Somewhere, IL/);
+});
+
+test('public text never names the charging-network data source', () => {
+  for (const file of ['data/permit-sites.json', 'data/charging.json', 'data/locations.json']) {
+    const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    assert.doesNotMatch(text, /rivian roamer/i, `${file} names the data source in public text`);
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../js/components.js'), 'utf8').replace(/\/\/.*$/gm, ''), /`[^`]*rivian roamer/i);
 });
