@@ -119,20 +119,33 @@ struct RootView: View {
 
     /// Widget links: `rivspotter://place/<id>` opens a place; `nearby` and `location` show the
     /// Map with Near Me on, which asks for location access when it hasn't been decided.
+    /// Universal links: `https://rivspotter.com/locations/<slug>/` opens that place.
     private func openLink(_ url: URL) {
+        if ["https", "http"].contains(url.scheme ?? ""), ["rivspotter.com", "www.rivspotter.com"].contains(url.host ?? "") {
+            let parts = url.pathComponents.filter { $0 != "/" }
+            guard parts.count >= 2, parts[0] == "locations",
+                  let place = store.places.first(where: { $0.slug == parts[1] }) else { return }
+            openPlace(place.id)
+            return
+        }
         guard ["rivspotter", "rivianspotter"].contains(url.scheme ?? "") else { return }
-        showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
         switch url.host {
         case "place":
             guard let id = url.pathComponents.dropFirst().first, !id.isEmpty else { return }
-            widePath.append(Route.place(id))
-            paths[tab, default: NavigationPath()].append(Route.place(id))
+            openPlace(id)
         case "nearby", "location":
+            showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
             tab = .map; selection = .map
             widePath = NavigationPath(); paths[.map] = NavigationPath()
             mapRequest += 1; nearMeRequest = true
         default: break
         }
+    }
+
+    private func openPlace(_ id: String) {
+        showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
+        widePath.append(Route.place(id))
+        paths[tab, default: NavigationPath()].append(Route.place(id))
     }
 
     private var wide: some View {
