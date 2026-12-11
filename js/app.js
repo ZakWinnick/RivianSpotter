@@ -180,7 +180,11 @@
     if(overview){
       const active=all.filter(p=>p.listed!==false);
       const cards=keys=>keys.map(type=>`<button class="category-card" type="button" data-category="${e(type)}">${typeIcon({type})}<span class="category-count">${active.filter(p=>M.locationTypes(p).includes(type)).length}</span><strong>${e(categories[type].name)}</strong><small>${e(categories[type].description)}</small></button>`).join("");
-      $("browse-overview").innerHTML=`<div class="category-heading"><h2>Charging</h2><span>${active.filter(M.isCharging).length} locations</span></div><div class="category-grid">${cards(["RAN","Waypoint"])}</div><div class="category-heading"><h2>Rivian Places</h2><span>${active.filter(p=>!M.isCharging(p)).length} locations</span></div><div class="category-grid">${cards(["Space","Demo Center","Service Center","Outpost"])}</div>`;
+      // Some sites carry two types and count in both cards; say so, so the totals add up.
+      const both=(a,b)=>active.filter(p=>{const t=M.locationTypes(p);return t.includes(a)&&t.includes(b);}).length;
+      const note=(count,text)=>count?`<p class="category-note">${count} ${text}</p>`:"";
+      const networks=both("RAN","Waypoint"), serviceDemo=both("Service Center","Demo Center");
+      $("browse-overview").innerHTML=`<div class="category-heading"><h2>Charging</h2><span>${active.filter(M.isCharging).length} sites</span></div><div class="category-grid">${cards(["RAN","Waypoint"])}</div>${note(networks,`${networks===1?"site is":"sites are"} on both networks and count in each.`)}<div class="category-heading"><h2>Rivian Places</h2><span>${active.filter(p=>!M.isCharging(p)).length} places</span></div><div class="category-grid">${cards(["Space","Demo Center","Service Center","Outpost"])}</div>${note(serviceDemo,`Service + Demo ${serviceDemo===1?"Center counts":"Centers count"} in both.`)}`;
     }
   }
   function chooseMode(next,type="") {

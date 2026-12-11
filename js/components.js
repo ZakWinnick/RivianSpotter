@@ -167,6 +167,14 @@
       .map(([n, h]) => `<a href="${h}"${current === n ? ' aria-current="page"' : ""}><svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${tabIcons[n]}</svg><span>${n}</span></a>`)
       .join("")}<details class="more-menu"><summary>${moreIcon}<span>More</span></summary><div class="more-list">${secondaryLinks}</div></details></nav><nav class="page-links" aria-label="More pages">${secondaryLinks}</nav></header>`;
   }
+  // The iPhone app. Set live to true once the App Store listing is public; until then
+  // only the Safari banner tag ships (Safari ignores it for an app that isn't available).
+  const appStore = { id: "6825136178", live: false, url: "https://apps.apple.com/app/rivspotter/id6825136178" };
+  function appPromo(p) {
+    if (!appStore.live) return "";
+    const what = p ? `Check in at ${escape(p.name)}, keep private notes and plan trips with the RivSpotter app for iPhone and iPad.` : "Check in when you visit, keep private notes, plan trips and add a check-in widget with the RivSpotter app for iPhone and iPad.";
+    return `<p class="app-promo"><span>${what}</span> <a href="${appStore.url}" target="_blank" rel="noopener">Get the app ${icon("external")}</a></p>`;
+  }
   function footer() {
     return `<footer class="site-footer"><span>Independent and community maintained. Not affiliated with Rivian.</span><span><a href="/updates.html">Updates</a><a href="/stats.html">Location data</a><a href="/changelog.html">Changelog</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/contact.html">Report an update</a></span></footer>`;
   }
@@ -195,5 +203,5 @@
         .register("/service-worker.js", { updateViaCache: "none" })
         .catch(() => {});
   }
-  return { typeLabel, locationTypeLabel, parseRate, header, footer, icon, mount, chargingDetails, roamerDetails, hasReportedIssue, gradeBadge, gradePresentation, locationReliability, locationGrade, relatedPlaces };
+  return { typeLabel, locationTypeLabel, parseRate, header, footer, icon, mount, chargingDetails, roamerDetails, hasReportedIssue, gradeBadge, gradePresentation, locationReliability, locationGrade, relatedPlaces, appStore, appPromo };
 });

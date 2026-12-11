@@ -36,6 +36,26 @@
     if (permit.stalled) return `${permit.stageLabel} · No update since ${new Intl.DateTimeFormat("en-US", {month: "short", year: "numeric", timeZone: "UTC"}).format(new Date(permit.reportedOn + "T12:00:00Z"))}`;
     return permit.stage === "reported" ? "Coming Soon" : `Coming Soon · ${permit.stageLabel}`;
   }
+  // Nearby places for a location page. Tracker reports are kept apart from Rivian's own
+  // places so they never crowd them out; reports with no recent update are grouped last.
+  function nearbyGroups(p, list, {limit = 4, reportMiles = 150} = {}) {
+    const report = x => x.planningSource === "permit-filing";
+    const distance = x => isMapped(p) && isMapped(x) ? distanceMiles(p, x) : Infinity;
+    const sorted = list.filter(x => x.id !== p.id && x.state === p.state && x.country === p.country)
+      .map(x => [x, distance(x)])
+      .sort(([a, da], [b, db]) => da === db ? String(a.id).localeCompare(String(b.id), "en") : da - db);
+    const reports = sorted.filter(([x, d]) => report(x) && d <= reportMiles).map(([x]) => x);
+    return {
+      places: sorted.filter(([x]) => !report(x)).slice(0, limit).map(([x]) => x),
+      reports: reports.filter(x => !x.permit?.stalled),
+      olderReports: reports.filter(x => x.permit?.stalled),
+    };
+  }
+  // A short line that tells reports in the same city apart.
+  function reportDetail(p) {
+    const permit = p.permit || {};
+    return [permit.siteName || permit.address, permitLabel(p)].filter(Boolean).join(" · ");
+  }
   function addressLine(p) { return p.displayAddress || p.address || p.permit?.address || "Street address not listed"; }
   // Who published the record: Rivian, or (for a site Rivian hasn't announced) the tracker.
   function sourceLine(p) {
@@ -324,6 +344,8 @@
     isCharging,
     isMapped,
     permitLabel,
+    nearbyGroups,
+    reportDetail,
     addressLine,
     sourceLine,
     chargingSummary,

@@ -128,6 +128,14 @@ async function handleRequest(request, {
       return await proxy(request, origin, url.pathname.slice(1), fetcher);
     }
 
+    // Apple fetches this without following redirects and expects JSON.
+    if (url.pathname === '/.well-known/apple-app-site-association') {
+      const response = await proxy(request, shellOrigin, url.pathname.slice(1), fetcher);
+      if (response.status !== 200 && response.status !== 304) return errorResponse(request, 404);
+      response.headers.set('Content-Type', 'application/json');
+      return response;
+    }
+
     const page = dynamicPage(url.pathname);
     if (!page) return await proxy(request, shellOrigin, url.pathname.slice(1)+url.search, fetcher, {shellAsset:true});
     if (origin !== DATA_ORIGIN || shellOrigin !== SHELL_ORIGIN) throw new Error('Invalid beta origins');

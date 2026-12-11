@@ -107,18 +107,30 @@ function placePage(p, { official, directions, booking, nearby, exceptionText }) 
     phone ? `<a href="tel:${e(phone)}">${U.icon("phone")}<span>Call ${e(p.phone)}</span>${U.icon("chevron")}</a>` : "",
   ].join("");
   const note = p.status === "planned" && M.isCharging(p) ? "This is a planned location, not an available charging stop." : M.isCharging(p) ? "Charger count and maximum power are published station details. Hours, pricing and connector availability can vary by site." : p.type === "Service Center" ? "Service visits may require an appointment. Confirm availability directly with Rivian." : "Demo-drive availability and vehicle displays can vary. Use the official page to check before making a special trip.";
-  return `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Map</a><span aria-hidden="true">/</span><a href="/regions/${p.state.toLowerCase()}/">${e(regions[p.state] || p.state)}</a></nav><div class="place-layout"><div class="place-main">${photoFigure(p)}<header class="page-header place-header"><div class="location-title"><h1>${e(p.name)}</h1>${U.locationGrade(p)}</div><div class="pill-row"><span class="pill type-fill-${typeKey(p)}">${e(U.locationTypeLabel(p))}</span>${statusPill}</div>${chips ? `<div class="chip-row">${chips}</div>` : ""}</header>${hours}${nearby.length ? section("More places in " + e(regions[p.state] || p.state) + ".", '<p>Straight-line distances from this location. Approximate pins are marked “Approx.”</p>' + nearby.map(other => linkRow(other, p)).join("")) : ""}</div><aside class="place-side"><section class="card-section"><h2>${tile("arrow", "address")}Address</h2><address>${e(M.addressLine(p))}<br>${e(p.city)}, ${e(p.state)} ${e(p.postalCode || "")}<br>${country}</address></section>${directions ? `<a class="button primary button-large" href="${e(directions)}" target="_blank" rel="noopener">${U.icon("arrow")}Directions</a>` : ""}<nav class="link-group" aria-label="Location links">${links}</nav><div class="utility-actions"><button class="button" type="button" data-save="${p.id}" aria-pressed="false">${U.icon("save")}Save</button><button class="button" type="button" data-share="${p.id}">${U.icon("share")}Share</button><a class="button" href="/contact.html?location=${e(p.slug)}">Report an update</a></div><section class="card-section"><h2>${tile("calendar", "record")}Record</h2>${M.sourceLine(p) ? `<p class="source-date">${e(M.sourceLine(p))}</p>` : ""}<p class="muted">${note}</p><p class="fine-print"><a href="/about.html#sources">About our sources</a></p></section></aside></div>`;
+  return `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Map</a><span aria-hidden="true">/</span><a href="/regions/${p.state.toLowerCase()}/">${e(regions[p.state] || p.state)}</a></nav><div class="place-layout"><div class="place-main">${photoFigure(p)}<header class="page-header place-header"><div class="location-title"><h1>${e(p.name)}</h1>${U.locationGrade(p)}</div><div class="pill-row"><span class="pill type-fill-${typeKey(p)}">${e(U.locationTypeLabel(p))}</span>${statusPill}</div>${chips ? `<div class="chip-row">${chips}</div>` : ""}</header>${hours}${nearbyHtml(p, nearby)}</div><aside class="place-side"><section class="card-section"><h2>${tile("arrow", "address")}Address</h2><address>${e(M.addressLine(p))}<br>${e(p.city)}, ${e(p.state)} ${e(p.postalCode || "")}<br>${country}</address></section>${directions ? `<a class="button primary button-large" href="${e(directions)}" target="_blank" rel="noopener">${U.icon("arrow")}Directions</a>` : ""}<nav class="link-group" aria-label="Location links">${links}</nav><div class="utility-actions"><button class="button" type="button" data-save="${p.id}" aria-pressed="false">${U.icon("save")}Save</button><button class="button" type="button" data-share="${p.id}">${U.icon("share")}Share</button><a class="button" href="/contact.html?location=${e(p.slug)}">Report an update</a></div>${U.appPromo(p)}<section class="card-section"><h2>${tile("calendar", "record")}Record</h2>${M.sourceLine(p) ? `<p class="source-date">${e(M.sourceLine(p))}</p>` : ""}<p class="muted">${note}</p><p class="fine-print"><a href="/about.html#sources">About our sources</a></p></section></aside></div>`;
 }
+// Places with their own photo lead the gallery; each group stays A to Z.
+const galleryOrder = (a, b) => (photoFor(a)?.category === false ? 0 : 1) - (photoFor(b)?.category === false ? 0 : 1) || a.name.localeCompare(b.name) || String(a.id).localeCompare(String(b.id));
 function galleryCard(p) {
   const types = M.locationTypes(p);
   const photo = photoFor(p);
   const media = photo ? `<img src="${e(photo.imageURL)}" alt="" loading="lazy" decoding="async">${photo.category ? '<span class="card-badge">Category photo</span>' : ""}` : `<span class="card-symbol" aria-hidden="true">${U.icon(typeIconName[p.type] || "pin")}</span>`;
-  const line = M.isCharging(p) ? `${p.city}, ${p.state}` : (M.addressLine(p) || `${p.city}, ${p.state}`);
+  // A charging name is often just the city, so show the street there; otherwise show the city.
+  const street = p.displayAddress || p.address || p.permit?.address;
+  const line = M.isCharging(p) ? (street && p.name.startsWith(p.city) ? street : `${p.city}, ${p.state}`) : (M.addressLine(p) || `${p.city}, ${p.state}`);
   return `<a class="gallery-card type-fill-${typeKey(p)}" href="${M.locationUrl(p)}" data-types="${e(types.join("|"))}" data-search="${e([p.name, p.city, p.state, regions[p.state] || "", p.displayAddress || p.address || ""].join(" ").toLowerCase())}">${media}<span class="card-text"><span class="card-type">${e(U.locationTypeLabel(p))}${p.status === "planned" ? " · Coming Soon" : ""}</span><strong>${e(p.name)}</strong><span class="card-line">${e(line)}</span></span></a>`;
+}
+// Rivian's places first, then tracker reports; reports with no recent update stay listed but folded.
+function nearbyHtml(p, { places, reports, olderReports }) {
+  const region = e(regions[p.state] || p.state);
+  const placesHtml = places.length ? section("More places in " + region + ".", '<p>Straight-line distances from this location. Approximate pins are marked “Approx.”</p>' + places.map(other => linkRow(other, p)).join("")) : "";
+  const older = olderReports.length ? `<details class="older-reports"><summary>${olderReports.length} older ${olderReports.length === 1 ? "report" : "reports"} with no recent update</summary>${olderReports.map(other => linkRow(other, p)).join("")}</details>` : "";
+  const reportsHtml = reports.length || olderReports.length ? section("Reported nearby.", "<p>Charging sites reported from permits and construction, not yet on Rivian’s map.</p>" + reports.map(other => linkRow(other, p)).join("") + older) : "";
+  return placesHtml + reportsHtml;
 }
 function linkRow(p, origin = null) {
   const distance = origin ? M.placeDistanceLabel(origin, p) : null;
-  return `<a class="link-row" href="${M.locationUrl(p)}"><span><strong>${e(p.name)}</strong><br><small>${e(U.locationTypeLabel(p))} · ${e(p.city)}, ${e(p.state)}${p.status === "planned" ? ` · ${e(M.permitLabel(p))}` : ""}</small>${origin ? `<span class="place-distance">${e(distance || "Distance unavailable")}</span>` : ""}</span>${U.icon("chevron")}</a>`;
+  return `<a class="link-row" href="${M.locationUrl(p)}"><span><strong>${e(p.name)}</strong><br><small>${e(U.locationTypeLabel(p))} · ${p.planningSource === "permit-filing" ? e(M.reportDetail(p)) : `${e(p.city)}, ${e(p.state)}${p.status === "planned" ? ` · ${e(M.permitLabel(p))}` : ""}`}</small>${origin ? `<span class="place-distance">${e(distance || "Distance unavailable")}</span>` : ""}</span>${U.icon("chevron")}</a>`;
 }
 function section(title, body) {
   return `<section class="content-section"><h2>${title}</h2>${body}</section>`;
@@ -127,7 +139,7 @@ const renderFeed=feed=>updates.renderFeed(M,feed);
 const typeCards = [['RAN','Rivian Adventure Network','DC fast charging'],['Waypoint','Waypoints','Level 2 charging'],['Space','Spaces','See the vehicles'],['Demo Center','Demo Centers','Take a demo drive'],['Service Center','Service Centers','Service appointments'],['Outpost','Outposts','Charge and explore']];
 const heading=(title,body='')=>`<header class="page-header"><h1>${e(title)}</h1>${body?`<p>${e(body)}</p>`:''}</header>`;
 function gallery(list){
- const sorted=[...list].sort((a,b)=>a.name.localeCompare(b.name)||String(a.id).localeCompare(String(b.id)));
+ const sorted=[...list].sort(galleryOrder);
  return `<header class="page-header gallery-header"><h1>All Locations</h1><p>${sorted.length} places across North America</p></header><div class="gallery-tools" data-gallery-controls><div class="search-field"><label for="gallery-search" class="sr-only">Find a location</label><input id="gallery-search" type="search" placeholder="Find a location" autocomplete="off"></div><div class="type-chips" role="group" aria-label="Location type"><button type="button" data-gallery-type="" aria-pressed="true">All types</button>${typeCards.map(([type,name])=>`<button type="button" data-gallery-type="${e(type)}" aria-pressed="false"><i class="legend-dot type-fill-${typeColor[type]}"></i>${e(type==='RAN'?'RAN':name.replace(/s$/,''))}</button>`).join('')}</div></div><p id="gallery-count" class="muted gallery-count" role="status" aria-live="polite"></p><div class="gallery-grid" id="gallery">${sorted.map(galleryCard).join('')}</div><p class="notice" id="gallery-empty" hidden>No places match. Try another name, city or state.</p>`;
 }
 function browse(list){
@@ -142,7 +154,7 @@ function overview(list,snapshot){
 }
 function detailPage(list,p){
  const official=M.getOfficialLink(p),directions=M.getDirectionsUrl(p),booking=M.safeUrl(p.bookingUrl,'rivian.com');
- const nearby=list.filter(x=>x.id!==p.id&&x.state===p.state&&x.country===p.country).sort((a,b)=>{const da=M.isMapped(p)&&M.isMapped(a)?M.distanceMiles(p,a):Infinity,db=M.isMapped(p)&&M.isMapped(b)?M.distanceMiles(p,b):Infinity;return da===db?String(a.id).localeCompare(String(b.id),'en'):da-db;}).slice(0,4);
+ const nearby=M.nearbyGroups(p,list);
  const exceptionText=(p.hoursExceptions||[]).map(v=>typeof v==='string'?v:v.note||v.raw||v.text||(v.date?`${v.date}: ${v.closed?'Closed':v.hours||'Special hours'}`:'')).filter(Boolean).join('; ');
  return placePage(p,{official,directions,booking,nearby,exceptionText});
 }

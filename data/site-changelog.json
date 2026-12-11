@@ -2,6 +2,17 @@
   {
     "version": "Website",
     "date": "2026-12-11",
+    "title": "A clearer map",
+    "changes": [
+      "The map opens framed on the US and Canada on every screen, beside the search panel on larger screens.",
+      "Map clusters show the mix of place types inside them, in the same colors as the pins and legend.",
+      "Location pages list Rivian’s places first, then charging sites reported from permits and construction. Reports with no recent update stay listed and appear faded on the map.",
+      "All Locations opens with places that have their own photo, and charging cards show the street address."
+    ]
+  },
+  {
+    "version": "Website",
+    "date": "2026-12-11",
     "title": "Trips and charging detail",
     "changes": [
       "Plan Trips: build a private itinerary from any RivSpotter places, reorder stops, log dated visits, and share a recap. Trips stay in your browser.",
