@@ -13,7 +13,8 @@ const locations = require('./js/location-model.js').combineLocations(places, cha
 // Code changes must invalidate old shell caches, including when data has not changed.
 const shellHash = require('node:crypto').createHash('sha256');
 for (const file of ['index.html', 'dynamic.html', 'service-worker.js', 'css/style.css',
-  'js/components.js', 'js/app.js', 'js/map.js', 'js/snapshot-store.js', 'js/dynamic-views.js', 'js/location-update-feed.js', 'js/updates.js']) {
+  'js/components.js', 'js/ran-performance.js', 'js/app.js', 'js/map.js', 'js/snapshot-store.js', 'js/dynamic-views.js', 'js/location-update-feed.js', 'js/updates.js',
+  'trips.html', 'js/trips.js']) {
   shellHash.update(file).update(fs.readFileSync(path.join(root, file)));
 }
 const release = require('./package.json').version + '-' + shellHash.digest('hex').slice(0, 12);
@@ -32,8 +33,7 @@ function copy(file) {
 for (const file of [
   "index.html",
   "dynamic.html",
-  "admin.html",
-  "admin-new.html",
+  "trips.html",
   "offline.html",
   "service-worker.js",
   "manifest.json",
@@ -46,13 +46,14 @@ for (const file of [
   "js/snapshot-store.js",
   "js/dynamic-views.js",
   "js/location-update-feed.js",
+  "js/ran-performance.js",
+  "js/trips.js",
   "js/config.js",
   "js/updates.js",
   "js/locations.js",
   "js/charging.js",
   "js/roamer.js",
   "data/roamer.json",
-  "js/admin.js",
   "js/gallery.js",
   "assets/spotter-app-mark.png",
   "assets/spotter-social-card.png",
@@ -72,12 +73,6 @@ for (const file of [
   copy(file);
 const workerPath = path.join(dist, 'service-worker.js');
 fs.writeFileSync(workerPath, fs.readFileSync(workerPath, 'utf8').replace(/const RELEASE = '[^']+';/, `const RELEASE = '${release}';`));
-// Support both extensionless and legacy admin entry URLs. These pages contain
-// only an authentication handoff; no maintenance interface is published.
-for (const route of ["admin", "admin-new"]) {
-  fs.mkdirSync(path.join(dist, route), { recursive: true });
-  fs.copyFileSync(path.join(root, "admin.html"), path.join(dist, route, "index.html"));
-}
 let index = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 index = index.replace(
   '<div data-site-header data-active="Map"></div>',
@@ -96,8 +91,18 @@ for (const file of ["about.html", "privacy.html", "contact.html", "saved.html", 
   html=html.replace(/(<script defer src="\/js\/app\.js(?:\?[^"]*)?">)/, '<script defer src="/js/snapshot-store.js"></script>$1');
   fs.writeFileSync(path.join(dist,file),html);
 }
-fs.writeFileSync(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: https://rivspotter.com/sitemap.xml\n");
+fs.writeFileSync(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://rivspotter.com/sitemap.xml\n");
 fs.writeFileSync(path.join(dist, ".nojekyll"), "");
+// Universal links: rivspotter.com location pages open in the iOS app when it's installed.
+fs.mkdirSync(path.join(dist, ".well-known"), { recursive: true });
+fs.writeFileSync(path.join(dist, ".well-known/apple-app-site-association"), JSON.stringify({
+  applinks: { details: [{
+    appIDs: ["9KV4L2R733.com.rivianspotter.app"],
+    components: [{ "/": "/locations/?*", comment: "Location pages" }],
+  }] },
+}, null, 2) + "\n");
+// Safari on iPhone shows the App Store banner from this tag; it appears once the app is public.
+const appBanner = '<meta name="apple-itunes-app" content="app-id=' + require("./js/components.js").appStore.id + '">';
 function versionAssets(dir) {
   for (const name of fs.readdirSync(dir)) {
     const file = path.join(dir, name);
@@ -110,7 +115,8 @@ function versionAssets(dir) {
           .replace(
             /((?:src|href)="\/(?:js|css|vendor)\/[^"?]+\.(?:js|css))"/g,
             "$1?v=" + release + '"',
-          ),
+          )
+          .replace(/(<meta name="viewport"[^>]*>)(?![^]*apple-itunes-app)/, "$1" + appBanner),
       );
   }
 }

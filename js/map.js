@@ -7,8 +7,76 @@ window.SpotterMap = (() => {
     onSelect = () => {},
     selected = null,
     detailCenter = null,
-    timeout;
-  const overview = () => ({center: [-98, 39], zoom: innerWidth > 760 ? 3.4 : 2, bearing: 0, pitch: 0});
+    timeout,
+    clusterMarkers = {},
+    clustersOnScreen = {};
+  // The contiguous US and southern Canada, where nearly every place is. Fit it to
+  // the space the panels leave free instead of using one fixed zoom for every screen.
+  const overviewBounds = [[-124.6, 25.2], [-67.2, 49.4]];
+  // On wider screens the finder floats over the map, so the free area starts at its right edge.
+  const finderEdge = () => {
+    const finder = document.getElementById("finder")?.getBoundingClientRect?.();
+    return innerWidth > 760 && finder ? Math.round(finder.right) : 0;
+  };
+  // fitBounds keeps this padding on the map, so later camera moves stay framed beside the finder.
+  const overviewPadding = () => innerWidth > 760
+    ? {top: 72, bottom: 64, left: finderEdge() + 24, right: 56}
+    : {top: 132, bottom: 172, left: 16, right: 16};
+  function showOverview(duration) {
+    map.fitBounds(overviewBounds, {padding: overviewPadding(), bearing: 0, pitch: 0, duration});
+  }
+  // Cluster rings show the mix of place types inside, in the same colors as the pins.
+  const clusterTypes = [
+    ["Space", "#244e3c"], ["Demo Center", "#30536c"], ["Service Center", "#715a43"],
+    ["Outpost", "#59612e"], ["RAN", "#b4621a"], ["Waypoint", "#7062a4"],
+  ];
+  const clusterProperties = Object.fromEntries(clusterTypes.map(([type], index) =>
+    ["t" + index, ["+", ["case", ["==", ["get", "type"], type], 1, 0]]]));
+  function clusterElement(props) {
+    const total = props.point_count, radius = total >= 40 ? 27 : total >= 10 ? 22 : 18;
+    const ring = 6, size = radius * 2 + 4, center = size / 2, mid = radius - ring / 2;
+    const circumference = 2 * Math.PI * mid;
+    let offset = 0, arcs = "";
+    for (const [index, [, color]] of clusterTypes.entries()) {
+      const count = props["t" + index] || 0;
+      if (!count) continue;
+      const length = count / total * circumference;
+      arcs += '<circle cx="' + center + '" cy="' + center + '" r="' + mid + '" fill="none" stroke="' + color +
+        '" stroke-width="' + ring + '" stroke-dasharray="' + length.toFixed(2) + " " + (circumference - length).toFixed(2) +
+        '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 ' + center + " " + center + ')"/>';
+      offset += length;
+    }
+    const fill = document.documentElement.dataset.theme === "dark" ? "#3a3a3c" : "#2c2c2e";
+    const element = document.createElement("div");
+    element.className = "cluster-ring";
+    element.style.pointerEvents = "none";
+    element.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '" aria-hidden="true">' +
+      '<circle cx="' + center + '" cy="' + center + '" r="' + (radius + 1) + '" fill="#fff"/>' +
+      '<circle cx="' + center + '" cy="' + center + '" r="' + (radius - ring) + '" fill="' + fill + '"/>' + arcs +
+      '<text x="' + center + '" y="' + center + '" dy="0.35em" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" ' +
+      'font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif">' + props.point_count_abbreviated + "</text></svg>";
+    return element;
+  }
+  function clearClusterMarkers() {
+    for (const marker of Object.values(clustersOnScreen)) marker.remove();
+    clusterMarkers = {};
+    clustersOnScreen = {};
+  }
+  function updateClusterMarkers() {
+    if (!map?.getSource?.("places") || !map.isSourceLoaded?.("places")) return;
+    const next = {};
+    for (const feature of map.querySourceFeatures("places")) {
+      const props = feature.properties;
+      if (!props.cluster) continue;
+      const id = props.cluster_id;
+      if (next[id]) continue;
+      const marker = clusterMarkers[id] ??= new mapboxgl.Marker({element: clusterElement(props)}).setLngLat(feature.geometry.coordinates);
+      next[id] = marker;
+      if (!clustersOnScreen[id]) marker.addTo(map);
+    }
+    for (const id of Object.keys(clustersOnScreen)) if (!next[id]) clustersOnScreen[id].remove();
+    clustersOnScreen = next;
+  }
   const colors = [
     "match",
     ["get", "type"],
@@ -38,7 +106,7 @@ window.SpotterMap = (() => {
           type: "Feature",
           id: p.id,
           geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-          properties: { id: p.id, type: p.type, name: p.name, planned: p.status === "planned", combined: !!p.chargingNetworks },
+          properties: { id: p.id, type: p.type, name: p.name, planned: p.status === "planned", combined: !!p.chargingNetworks, stalled: !!p.permit?.stalled },
         })),
     };
   }
@@ -87,7 +155,10 @@ window.SpotterMap = (() => {
       cluster: true,
       clusterMaxZoom: 11,
       clusterRadius: 42,
+      clusterProperties,
     });
+    const rings = typeof mapboxgl.Marker === "function";
+    clearClusterMarkers();
     map.addLayer({
       id: "clusters",
       type: "circle",
@@ -98,9 +169,12 @@ window.SpotterMap = (() => {
         "circle-radius": ["step", ["get", "point_count"], 18, 10, 22, 40, 27],
         "circle-stroke-color": "#ffffff",
         "circle-stroke-width": 3,
+        // Kept for clicks when the rings draw on top.
+        "circle-opacity": rings ? 0 : 1,
+        "circle-stroke-opacity": rings ? 0 : 1,
       },
     });
-    map.addLayer({
+    if (!rings) map.addLayer({
       id: "cluster-count",
       type: "symbol",
       source: "places",
@@ -127,10 +201,13 @@ window.SpotterMap = (() => {
         ],
         "circle-stroke-width": ["case", ["boolean", ["feature-state", "selected"], false], 4, 2.5],
         "circle-stroke-color": ["case", ["==", ["get", "planned"], true], "#b4621a", ["==", ["get", "combined"], true], "#7062a4", "#ffffff"],
+        // Reports with no recent update stay on the map but recede.
+        "circle-opacity": ["case", ["==", ["get", "stalled"], true], 0.45, 1],
+        "circle-stroke-opacity": ["case", ["==", ["get", "stalled"], true], 0.45, 1],
       },
     });
     addTypeIcons();
-    map.addLayer({id:"place-icons",type:"symbol",source:"places",filter:["!",["has","point_count"]],layout:{"icon-image":["concat","spot-",["get","type"],["case",["==",["get","planned"],true],"-planned",""]],"icon-size":0.95,"icon-allow-overlap":true,"icon-ignore-placement":true}});
+    map.addLayer({id:"place-icons",type:"symbol",source:"places",filter:["!",["has","point_count"]],layout:{"icon-image":["concat","spot-",["get","type"],["case",["==",["get","planned"],true],"-planned",""]],"icon-size":0.95,"icon-allow-overlap":true,"icon-ignore-placement":true},paint:{"icon-opacity":["case",["==",["get","stalled"],true],0.45,1]}});
     if (selected) mark(selected);
   }
   function init(callback) {
@@ -153,7 +230,9 @@ window.SpotterMap = (() => {
           document.documentElement.dataset.theme === "dark"
             ? "mapbox://styles/mapbox/dark-v11"
             : "mapbox://styles/mapbox/light-v11",
-        ...overview(),
+        center: [-98, 39],
+        zoom: innerWidth > 760 ? 3.4 : 2,
+        projection: "mercator",
         minZoom: 2,
         maxZoom: 18,
         attributionControl: true,
@@ -168,12 +247,11 @@ window.SpotterMap = (() => {
         "bottom-left",
       );
       // The finder floats over the map on wider screens; frame the camera beside it.
-      const pad = () => {
-        const finder = document.getElementById("finder")?.getBoundingClientRect?.();
-        map?.setPadding?.({ left: innerWidth > 760 && finder ? Math.round(finder.right) : 0, top: 0, right: 0, bottom: 0 });
-      };
+      const pad = () => map?.setPadding?.({ left: finderEdge(), top: 0, right: 0, bottom: 0 });
       pad();
+      showOverview(0);
       window.addEventListener?.("resize", pad);
+      map.on("render", updateClusterMarkers);
       map.on("style.load", install);
       map.on("click", "places", (e) =>
         onSelect(Number(e.features[0].properties.id)),
@@ -215,6 +293,7 @@ window.SpotterMap = (() => {
   function update(list, fit = false) {
     points = list;
     if (ready && map?.getSource("places")) {
+      clearClusterMarkers();
       map.getSource("places").setData(geo(list));
       if (fit) fitAll();
     }
@@ -289,11 +368,7 @@ window.SpotterMap = (() => {
     detailCenter = null;
     if (!map) return;
     map.stop();
-    map.flyTo({
-      ...overview(),
-      offset: [0, 0],
-      duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500,
-    });
+    showOverview(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500);
   }
   function bounds() {
     if (!map || !ready) return null;
@@ -303,6 +378,7 @@ window.SpotterMap = (() => {
   function theme() {
     if (map) {
       ready = false;
+      clearClusterMarkers();
       map.setStyle(
         document.documentElement.dataset.theme === "dark"
           ? "mapbox://styles/mapbox/dark-v11"
