@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/app-store-screenshots]
-    paths: ['ios/**', '.github/workflows/app-store-screenshots.yml']
+    paths: ['ios/**', '!ios/AppStore/**', '.github/workflows/app-store-screenshots.yml']
 
 permissions:
   contents: read
