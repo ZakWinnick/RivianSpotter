@@ -118,13 +118,23 @@ test('activation removes legacy caches without touching unrelated sites', async 
   assert.ok(w.stores.has(w.value('STATIC_CACHE')));
 });
 
+test('the TestFlight upload uses only its App Store Connect key and never runs for pull requests', () => {
+  const testflight = read('.github/workflows/testflight.yml');
+  assert.doesNotMatch(testflight, /pull_request/);
+  assert.match(testflight, /permissions:\s*\n\s*contents: read/);
+  assert.doesNotMatch(testflight, /contents:\s*write|continue-on-error:\s*true/);
+  const used = [...new Set([...testflight.matchAll(/secrets\.([A-Z0-9_]+)/g)].map(m => m[1]))].sort();
+  assert.deepEqual(used, ['ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8']);
+});
+
 test('retired admin, PHP and Apache files stay removed', () => {
   for (const file of ['admin.html', 'admin-new.html', 'js/admin.js', 'contact-handler.php', '.htaccess', 'api'])
     assert.ok(!fs.existsSync(path.join(root, file)), `${file} is retired`);
 });
 
 test('CI validates releases and the scheduled refresh publishes data only', () => {
-  const workflows = fs.readdirSync(path.join(root,'.github/workflows')).filter(f => /\.ya?ml$/.test(f)).map(f => read(`.github/workflows/${f}`)).join('\n');
+  // TestFlight uploads are the one place that needs secrets; they are checked separately below.
+  const workflows = fs.readdirSync(path.join(root,'.github/workflows')).filter(f => /\.ya?ml$/.test(f) && f !== 'testflight.yml').map(f => read(`.github/workflows/${f}`)).join('\n');
   assert.match(workflows, /node --test tests\/\*\.test\.cjs/);
   assert.match(workflows, /npm run build/);
   assert.match(workflows, /node scripts\/audit-dependencies\.cjs/);
