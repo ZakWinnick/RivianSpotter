@@ -16,7 +16,7 @@ function run(host, local) {
     createElement: () => ({ setAttribute() {}, remove() {}, contentWindow: {} }),
     addEventListener() {},
   };
-  vm.runInNewContext(importer, { window, document, localStorage: local, location: { hostname: host, reload() { reloaded = true; } }, setTimeout() {}, JSON, Array, String, Date });
+  vm.runInNewContext(importer, { window, document, localStorage: local, location: { hostname: host, reload() { reloaded = true; } }, setTimeout() {}, JSON, Array, String, Date, Number, isFinite });
   return { get listener() { return listener; }, get frame() { return frame; }, get reloaded() { return reloaded; } };
 }
 
@@ -28,12 +28,22 @@ test('the explorer copies saved places and trips from rivspotter.com once', () =
   assert.equal(local.getItem('rivspotter-trips-v1'), null);
   page.listener({ origin: 'https://rivspotter.com', source: page.frame.contentWindow, data: { type: 'rivspotter-storage', data: {
     'rivian-spotter-saved': '["2","3"]', 'rivspotter-trips-v1': '{"trips":[]}', 'unrelated': 'x' } } });
-  assert.deepEqual(JSON.parse(local.getItem('rivian-spotter-saved')), ['1', '2', '3']);
+  assert.deepEqual(JSON.parse(local.getItem('rivian-spotter-saved')), [1, 2, 3]);
   assert.equal(local.getItem('rivspotter-trips-v1'), '{"trips":[]}');
   assert.equal(local.getItem('unrelated'), null);
   assert.ok(local.getItem('rivspotter-origin-import-v1'));
   assert.equal(page.reloaded, true);
   assert.equal(run('app.rivspotter.com', local).frame, undefined, 'runs only once');
+});
+
+test('saved places under older keys join the current list', () => {
+  const local = store({ 'rivian-spotter-saved': '[5]' });
+  const page = run('app.rivspotter.com', local);
+  page.listener({ origin: 'https://rivspotter.com', source: page.frame.contentWindow, data: { type: 'rivspotter-storage', data: {
+    rivian_favorites: '[{"id":7},{"id":5}]', rivianFavorites: '["8"]' } } });
+  assert.deepEqual(JSON.parse(local.getItem('rivian-spotter-saved')), [5, 7, 8]);
+  assert.equal(local.getItem('rivian_favorites'), null);
+  assert.equal(page.reloaded, true);
 });
 
 test('the import does nothing on other hosts and keeps existing trips', () => {

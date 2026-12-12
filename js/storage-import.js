@@ -6,33 +6,43 @@
   var OLD_ORIGIN = "https://rivspotter.com";
   var FLAG = "rivspotter-origin-import-v1";
   var SAVED = "rivian-spotter-saved";
-  var KEYS = [SAVED, "rivian_favorites", "rivianFavorites", "rivspotter-trips-v1"];
   if (location.hostname !== "app.rivspotter.com") return;
   try { if (localStorage.getItem(FLAG)) return; } catch (error) { return; }
 
-  function list(value) {
-    try { var parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch (error) { return []; }
+  var LEGACY = ["rivian_favorites", "rivianFavorites"];
+  var TRIPS = "rivspotter-trips-v1";
+
+  // Saved places may be ids or { id } objects under the current or an older key. The explorer
+  // reads only the current key once it exists, so every source is folded into it as numbers.
+  function ids(value) {
+    try {
+      var parsed = JSON.parse(value);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .map(function (x) { return Number(x && typeof x === "object" ? x.id : x); })
+        .filter(function (x) { return isFinite(x); });
+    } catch (error) { return []; }
   }
   function merge(data) {
     var changed = false;
-    KEYS.forEach(function (key) {
-      var incoming = data[key];
-      if (typeof incoming !== "string" || incoming.length > 1000000) return;
-      var current = localStorage.getItem(key);
-      if (current === null) {
-        localStorage.setItem(key, incoming);
-        changed = true;
-      } else if (key === SAVED) {
-        var seen = {}, combined = [];
-        list(current).concat(list(incoming)).forEach(function (id) {
-          if (!seen[String(id)]) { seen[String(id)] = true; combined.push(id); }
-        });
-        if (combined.length !== list(current).length) {
-          localStorage.setItem(key, JSON.stringify(combined));
-          changed = true;
-        }
-      }
-    });
+    var current = localStorage.getItem(SAVED);
+    var local = current === null
+      ? LEGACY.reduce(function (all, key) { return all.concat(ids(localStorage.getItem(key))); }, [])
+      : ids(current);
+    var incoming = [SAVED].concat(LEGACY).reduce(function (all, key) {
+      return typeof data[key] === "string" && data[key].length < 1000000 ? all.concat(ids(data[key])) : all;
+    }, []);
+    var seen = {}, combined = [];
+    local.concat(incoming).forEach(function (id) { if (!seen[id]) { seen[id] = true; combined.push(id); } });
+    if (combined.length && (current === null || combined.length !== local.length)) {
+      localStorage.setItem(SAVED, JSON.stringify(combined));
+      changed = true;
+    }
+    var trips = data[TRIPS];
+    if (typeof trips === "string" && trips.length < 1000000 && localStorage.getItem(TRIPS) === null) {
+      localStorage.setItem(TRIPS, trips);
+      changed = true;
+    }
     return changed;
   }
 
