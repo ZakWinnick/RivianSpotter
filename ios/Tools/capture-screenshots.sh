@@ -2,7 +2,10 @@
 # App Store screenshots from the iOS Simulator, with a sample journal and a 9:41 status bar.
 #
 #   sh ios/Tools/capture-screenshots.sh            # iPhone and iPad, Light and Dark
-#   sh ios/Tools/capture-screenshots.sh iphone     # one device family
+#   sh ios/Tools/capture-screenshots.sh iphone     # one device family: iphone, ipad or duo
+#
+# iPhone Duo: only the outer display. The simulator boots folded, and Apple's command-line
+# tools can't unfold it; take inner-display shots from Xcode's Device Hub.
 #
 # Builds the Debug app, creates throwaway simulators (yours are left alone), seeds a sample
 # journal with -ScreenshotSample, and saves native-resolution PNGs under
@@ -16,6 +19,7 @@ STAMP="$(date +%Y-%m-%d)"
 OUT="$PWD/AppStore/Screenshots/$STAMP"
 DERIVED="$PWD/.build/screenshots"
 CREATED=""
+DISPLAY_ARG="" # set per device; iPhone Duo has two screens
 
 cleanup() {
   [ -z "${CI:-}" ] || return 0 # CI machines are discarded; deleting simulators there only adds minutes.
@@ -72,7 +76,7 @@ shoot() { # udid file wait-seconds tab [open]
       -ScreenshotSample YES -ScreenshotTab "$tab" >/dev/null
   fi
   sleep "$wait" # launch splash, catalog check, photos and map tiles
-  xcrun simctl io "$udid" screenshot --type=png "$file" >/dev/null
+  xcrun simctl io "$udid" screenshot --type=png $DISPLAY_ARG "$file" >/dev/null
   echo "  $(basename "$file")"
 }
 
@@ -108,6 +112,10 @@ case "$ONLY" in all|iphone)
   capture "iPhone" "iPhone 6.3-inch" iphone "iPhone 17 Pro" "iPhone 16 Pro" ;; esac
 case "$ONLY" in all|ipad)
   capture "iPad" "iPad 13-inch" ipad "iPad Pro 13-inch (M5)" "iPad Pro 13-inch (M4)" ;; esac
+case "$ONLY" in all|duo)
+  DISPLAY_ARG="--display=primary" # the outer display, 1398 x 2034
+  capture "iPhone Duo" "iPhone Duo outer" duo-outer "iPhone Duo"
+  DISPLAY_ARG="" ;; esac
 
 echo "Done. Screenshots are in $OUT"
 [ -n "${CI:-}" ] || open "$OUT" 2>/dev/null || true

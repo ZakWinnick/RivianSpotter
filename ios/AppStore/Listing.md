@@ -1,6 +1,6 @@
 # App Store listing: RivSpotter 1.0
 
-**Current screenshots (December 11, 2026):** `Screenshots/2026-12-11/`, made with `ios/Tools/capture-screenshots.sh` (or the "App Store screenshots" GitHub workflow) from build 2026.50 with a sample journal. iPhone 6.3-inch at 1206 × 2622 and iPad 13-inch at 2064 × 2752, Light and Dark. Upload in this order: Trips, Visit Receipts, place page, Lists, Map, Spaces. They replace the October and November sets below, which remain as history.
+**Current screenshots (December 11, 2026):** `Screenshots/2026-12-11/`, made with `ios/Tools/capture-screenshots.sh` (or the "App Store screenshots" GitHub workflow) from build 2026.50 with a sample journal. iPhone 6.3-inch at 1206 × 2622, iPhone Duo outer display at 1398 × 2034 and iPad 13-inch at 2064 × 2752, Light and Dark. iPhone Duo inner-display (2007 × 2853) shots aren't in this set: the simulator can't be unfolded from the command line, so take those from Xcode's Device Hub. Duo screenshots become required in April 2027. Upload in this order: Trips, Visit Receipts, place page, Lists, Map, Spaces. They replace the October and November sets below, which remain as history.
 
 Copy these into App Store Connect. Screenshots are in `Screenshots/`, captured October 25, 2026 from the iPhone 17 Pro (iPhone with Dynamic Island, medium display, 1206 × 2622), iPhone Duo (1398 × 2034) and iPad Pro 13-inch (2064 × 2752) simulators with sample visits. Upload the light set; the dark set is there if you prefer it.
 
