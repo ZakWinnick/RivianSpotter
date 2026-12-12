@@ -8,7 +8,7 @@
   "networkCount": 170,
   "coverage": {
     "officialStationCount": 170,
-    "detailCount": 170,
+    "detailCount": 171,
     "freshDetailCount": 170,
     "checkedCount": 170,
     "missingDetailIds": [],
@@ -41,8 +41,8 @@
       }
     ]
   },
-  "stationCount": 170,
-  "detailCount": 170,
+  "stationCount": 171,
+  "detailCount": 171,
   "missingDetailIds": [],
   "scheduleEnabled": true,
   "cadence": "Daily network and station details, spaced 15 seconds apart; unfinished coverage resumes on the next run",
@@ -28610,6 +28610,52 @@
       "sourceUpdatedText": "Updated about 11 hours ago",
       "detailsObservedAt": "2026-12-12T14:27:41.935Z",
       "observedAt": "2026-12-12T13:51:29.143Z",
+      "networkListed": true
+    },
+    {
+      "sourceId": "US-RIV-L4502638854880079123",
+      "name": "Port Angeles, WA",
+      "sourceUrl": "https://evroamer.com/charging/sites/US-RIV-L4502638854880079123",
+      "lat": 48.10536,
+      "lng": -123.37881,
+      "reportedStatus": "Operational",
+      "access": "All EVs",
+      "reliabilityGrade": null,
+      "chargerCount": 8,
+      "connectorSummary": "8 NACS",
+      "averagePeakKw": null,
+      "rates": {
+        "Rivian": "$0.54",
+        "Other EVs": "$0.59"
+      },
+      "firstTracked": null,
+      "reliabilityTone": null,
+      "amenities": [
+        "Open to All",
+        "Plug & Charge",
+        "Coffee",
+        "Food",
+        "Restroom",
+        "Trailer OK"
+      ],
+      "maxKw": 300,
+      "detailRates": {
+        "Rivian": "$0.54",
+        "Other": "$0.59",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "chargers": [
+        {"name": "3A", "connector": "NACS", "powerKw": 300, "features": []},
+        {"name": "2B", "connector": "NACS", "powerKw": 300, "features": []},
+        {"name": "1A", "connector": "NACS", "powerKw": 300, "features": [{"label": "trailer friendly", "description": "trailer friendly"}]},
+        {"name": "4B", "connector": "NACS", "powerKw": 300, "features": [{"label": "trailer friendly", "description": "trailer friendly"}]},
+        {"name": "1B", "connector": "NACS", "powerKw": 300, "features": []},
+        {"name": "3B", "connector": "NACS", "powerKw": 300, "features": []},
+        {"name": "2A", "connector": "NACS", "powerKw": 300, "features": []},
+        {"name": "4A", "connector": "NACS", "powerKw": 300, "features": []}
+      ],
+      "detailsObservedAt": "2026-12-12T21:51:00.000Z",
+      "observedAt": "2026-12-12T21:51:00.000Z",
       "networkListed": true
     }
   ]

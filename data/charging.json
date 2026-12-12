@@ -3246,80 +3246,6 @@
     }
   },
   {
-    "id": 151518460561244,
-    "slug": "ran-coming-soon-wa-port-angeles-89ce23f585",
-    "name": "Port Angeles, WA",
-    "type": "RAN",
-    "network": "Rivian Adventure Network",
-    "sourceId": "RIVIAN-PLANNED-WA-port-angeles",
-    "sourceKind": "charging-map",
-    "sourceUrl": "https://rivian.com/experience/charging#map",
-    "planningSource": "rivian-coming-soon",
-    "address": null,
-    "displayAddress": null,
-    "city": "Port Angeles",
-    "state": "WA",
-    "country": "US",
-    "lat": 48.10536,
-    "lng": -123.37881,
-    "coordinatePrecision": "permit-address",
-    "coordinateSource": "Roamer site page directions pin (https://evroamer.com/charging/sites/US-RIV-L4502638854880079123)",
-    "chargerCount": null,
-    "maxKw": null,
-    "maxPowerLabel": null,
-    "reliabilityGrade": null,
-    "rivianOnly": null,
-    "capabilities": [
-      "charging"
-    ],
-    "services": [],
-    "status": "planned",
-    "listed": true,
-    "hours": null,
-    "chargingHours": null,
-    "timezone": null,
-    "phone": null,
-    "rivianUrl": null,
-    "bookingUrl": null,
-    "lastVerified": "2026-12-12",
-    "firstSeen": "2026-10-16",
-    "permit": {
-      "stage": "reported-open",
-      "stageLabel": "Reported open",
-      "address": "2737 E HWY 101, SUITE EV",
-      "reportedOn": "2026-12-12",
-      "sourceUrl": "https://x.com/RivianRoamer/status/2131857373073756160",
-      "sourceName": "RAN Tracker",
-      "sourceProfile": "https://x.com/rantracker",
-      "addressNote": "from the Roamer site page; Port Angeles, WA 98362. The November 9 report named the Safeway and gave no street address",
-      "firstReported": "2026-11-09",
-      "opening": {
-        "chargers": 8,
-        "connector": "NACS",
-        "maxKw": 300,
-        "trailerFriendly": 2,
-        "trailerStalls": [
-          "1A",
-          "4B"
-        ],
-        "rates": {
-          "Rivian": "$0.54",
-          "Other EVs": "$0.59"
-        },
-        "idleFee": "$0.50 a minute after 10 minutes",
-        "access": "Open to all EVs",
-        "working": "8 of 8",
-        "payment": "Plug & Charge or a card at the charger",
-        "amenities": [
-          "Coffee",
-          "food",
-          "restroom"
-        ],
-        "sourceUrl": "https://evroamer.com/charging/sites/US-RIV-L4502638854880079123"
-      }
-    }
-  },
-  {
     "id": 148370337553586,
     "slug": "ran-coming-soon-wa-tacoma-86f129349a",
     "name": "Tacoma, WA",
@@ -13625,6 +13551,46 @@
     "bookingUrl": null,
     "lastVerified": "2026-12-12",
     "firstSeen": "2026-10-14"
+  },
+  {
+    "id": 151518460561244,
+    "slug": "ran-coming-soon-wa-port-angeles-89ce23f585",
+    "name": "Port Angeles, WA",
+    "type": "RAN",
+    "network": "Rivian Adventure Network",
+    "sourceId": "US-RIV-L4502638854880079123",
+    "sourceKind": "charging-map",
+    "sourceUrl": "https://rivian.com/experience/charging#map",
+    "address": "2737 E Hwy 101, Port Angeles, WA 98362, USA",
+    "displayAddress": "2737 E Hwy 101",
+    "city": "Port Angeles",
+    "state": "WA",
+    "country": "US",
+    "lat": 48.10536,
+    "lng": -123.37881,
+    "coordinatePrecision": "map-pin",
+    "coordinateSource": "Roamer site page directions pin (https://evroamer.com/charging/sites/US-RIV-L4502638854880079123)",
+    "chargerCount": 8,
+    "maxKw": 300,
+    "maxPowerLabel": "Up to 300 kW",
+    "reliabilityGrade": null,
+    "rivianOnly": false,
+    "capabilities": [
+      "charging"
+    ],
+    "services": [
+      "DC Fast Charging"
+    ],
+    "status": "unknown",
+    "listed": true,
+    "hours": null,
+    "chargingHours": null,
+    "timezone": null,
+    "phone": null,
+    "rivianUrl": null,
+    "bookingUrl": null,
+    "lastVerified": "2026-12-12",
+    "firstSeen": "2026-10-16"
   },
   {
     "id": 85793015378558,

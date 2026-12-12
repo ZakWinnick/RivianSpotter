@@ -777,43 +777,6 @@
       "addressNote": "from RAN Tracker’s map"
     },
     {
-      "city": "Port Angeles",
-      "state": "WA",
-      "address": "2737 E HWY 101, SUITE EV",
-      "addressNote": "from the Roamer site page; Port Angeles, WA 98362. The November 9 report named the Safeway and gave no street address",
-      "stage": "reported-open",
-      "firstReported": "2026-11-09",
-      "reportedOn": "2026-12-12",
-      "sourceUrl": "https://x.com/RivianRoamer/status/2131857373073756160",
-      "lat": 48.10536,
-      "lng": -123.37881,
-      "coordinateSource": "Roamer site page directions pin (https://evroamer.com/charging/sites/US-RIV-L4502638854880079123)",
-      "opening": {
-        "chargers": 8,
-        "connector": "NACS",
-        "maxKw": 300,
-        "trailerFriendly": 2,
-        "trailerStalls": [
-          "1A",
-          "4B"
-        ],
-        "rates": {
-          "Rivian": "$0.54",
-          "Other EVs": "$0.59"
-        },
-        "idleFee": "$0.50 a minute after 10 minutes",
-        "access": "Open to all EVs",
-        "working": "8 of 8",
-        "payment": "Plug & Charge or a card at the charger",
-        "amenities": [
-          "Coffee",
-          "food",
-          "restroom"
-        ],
-        "sourceUrl": "https://evroamer.com/charging/sites/US-RIV-L4502638854880079123"
-      }
-    },
-    {
       "city": "Rockport",
       "state": "WA",
       "address": "52888 Rockport Park Rd",

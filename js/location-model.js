@@ -36,29 +36,6 @@
     if (permit.stalled) return `${permit.stageLabel} · No update since ${new Intl.DateTimeFormat("en-US", {month: "short", year: "numeric", timeZone: "UTC"}).format(new Date(permit.reportedOn + "T12:00:00Z"))}`;
     return permit.stage === "reported" ? "Coming Soon" : `Coming Soon · ${permit.stageLabel}`;
   }
-  function joinWords(items) {
-    if (items.length < 2) return items.join("");
-    if (items.length === 2) return `${items[0]} and ${items[1]}`;
-    return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
-  }
-  // Station facts a report stated. These stay on the report; they are not Rivian's published specs.
-  function openingFacts(permit) {
-    const opening = permit?.opening;
-    if (!opening) return [];
-    const rows = [
-      ["Chargers", `${opening.chargers} ${opening.connector}${opening.maxKw ? `, each rated to ${opening.maxKw} kW` : ""}`],
-      ["Trailer-friendly", opening.trailerStalls?.length ? joinWords(opening.trailerStalls) : String(opening.trailerFriendly)],
-      ["Rivian price", `${opening.rates.Rivian}/kWh`],
-      ["Other EVs", `${opening.rates["Other EVs"]}/kWh`],
-    ];
-    if (opening.idleFee) rows.push(["Idle fee", opening.idleFee]);
-    if (opening.access) rows.push(["Access", opening.access]);
-    if (opening.working) rows.push(["Reported working", opening.working]);
-    if (opening.payment) rows.push(["Payment", opening.payment]);
-    if (opening.amenities?.length) rows.push(["Amenities", joinWords(opening.amenities)]);
-    else if (opening.nearby?.length) rows.push(["Nearby", joinWords(opening.nearby)]);
-    return rows;
-  }
   // Nearby places for a location page. Tracker reports are kept apart from Rivian's own
   // places so they never crowd them out; reports with no recent update are grouped last.
   function nearbyGroups(p, list, {limit = 4, reportMiles = 150} = {}) {
@@ -390,7 +367,6 @@
     isCharging,
     isMapped,
     permitLabel,
-    openingFacts,
     nearbyGroups,
     roamerNearbyMatches,
     reportDetail,

@@ -118,22 +118,12 @@
       ? (permit.stage === "reported-open"
         ? `${escape(permit.sourceName)} reported a Rivian Adventure Network site open in ${place}, but Rivian’s charging map doesn’t list it.`
         : `Rivian hasn’t announced ${place}. ${escape(permit.sourceName)} reported a Rivian Adventure Network site here${permit.stage === "reported" ? "" : " from permit filings and site visits"}.`)
-      : permit?.stage === "reported-open"
-        ? `Rivian still lists ${place} as a future Rivian Adventure Network location. ${escape(permit.sourceName)} reported the site open, and Rivian’s charging map doesn’t list it.`
-        : `Rivian ${gone ? "previously listed" : "lists"} ${place} as a future Rivian Adventure Network location.${p.roamer?.matchedBy === "location" && !gone ? "" : " An opening date and station details have not been published."}`;
+      : `Rivian ${gone ? "previously listed" : "lists"} ${place} as a future Rivian Adventure Network location.${p.roamer?.matchedBy === "location" && !gone ? "" : " An opening date and station details have not been published."}`;
     const funding = permit?.stage === "funding-awarded" ? `<p class="charging-note">This site was awarded federal NEVI (National Electric Vehicle Infrastructure) charging funds, an early step before permits and construction.</p>` : "";
     const stalled = permit?.stalled ? `<p class="notice warning">No update since ${escape(permitDate(permit.reportedOn))}. Plans for this site may have changed or stopped.</p>` : "";
     const facts = permit ? [["Status", permit.stageLabel], permit.siteName ? ["Site", permit.siteName] : null, ["Address", permit.address + (permit.addressNote ? ` (${permit.addressNote})` : "")],
-      permit.firstReported && permit.firstReported !== permit.reportedOn ? ["First reported", permitDate(permit.firstReported)] : null, ["Last update", permitDate(permit.reportedOn)],
-      ...M.openingFacts(permit)].filter(Boolean) : [];
-    const detailSource = permit?.opening?.sourceUrl
-      ? `Station details are from <a href="${escape(permit.opening.sourceUrl)}" target="_blank" rel="noopener">the site page</a>. `
-      : (permit?.opening ? "Charger count, trailer-friendly stalls, prices, and nearby amenities are from that report. " : "");
-    const workingNote = permit?.opening?.working ? "The working count is that page’s snapshot, not live availability. " : "";
-    const reportNote = permit?.stage === "reported-open"
-      ? `${detailSource}${workingNote}Rivian’s charging map doesn’t list this station yet, so treat the report as unverified. The map pin is at the address above.`
-      : "The map pin is at the address above. Plans can change before a station opens.";
-    const permitHtml = permit ? `<h3 class="permit-heading">Site Status</h3><dl class="permit-facts">${facts.map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join("")}</dl><p class="charging-note">Reported by <a href="${escape(permit.sourceUrl)}" target="_blank" rel="noopener">${escape(permit.sourceName)}${permit.fromMap ? "’s map" : ""}</a>. ${reportNote}</p>` : "";
+      permit.firstReported && permit.firstReported !== permit.reportedOn ? ["First reported", permitDate(permit.firstReported)] : null, ["Last update", permitDate(permit.reportedOn)]].filter(Boolean) : [];
+    const permitHtml = permit ? `<h3 class="permit-heading">Site Status</h3><dl class="permit-facts">${facts.map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join("")}</dl><p class="charging-note">Reported by <a href="${escape(permit.sourceUrl)}" target="_blank" rel="noopener">${escape(permit.sourceName)}${permit.fromMap ? "’s map" : ""}</a>. The map pin is at the address above. Plans can change before a station opens.</p>` : "";
     const pinNote = permit ? "" : `<p class="charging-note">Approximate location from Rivian’s map. The exact charging-site address is not yet listed.</p>`;
     // Rivian's map still shows the site as coming soon, but a station here is already reported.
     // Public copy never names the network-data source.
