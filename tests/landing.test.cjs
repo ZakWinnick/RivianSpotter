@@ -18,6 +18,7 @@ test('the landing page points to the explorer, the App Store and its own assets'
   assert.match(html, /<html[^>]+data-app-store="pending"/);
   assert.match(html, /href="https:\/\/apps\.apple\.com\/app\/id6825136178"/);
   assert.match(html, /href="https:\/\/app\.rivspotter\.com\/"/);
+  for (const [tag] of html.matchAll(/<a [^>]*href="https:\/\/app\.rivspotter\.com\/"[^>]*>/g)) assert.match(tag, /target="_blank" rel="noopener"/, 'web app links open in a new tab');
   for (const [, url] of html.matchAll(/(?:src|href|srcset)="(\/[^"\s,]+)/g)) {
     assert.ok(url.startsWith('/landing/'), url);
     assert.ok(fs.existsSync(path.join(__dirname, '..', url)), url);
