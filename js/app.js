@@ -358,7 +358,7 @@
   async function share(id) {
     const p = find(id);
     if (!p) return;
-    const url = "https://rivspotter.com" + M.locationUrl(p);
+    const url = "https://app.rivspotter.com" + M.locationUrl(p);
     try {
       if (navigator.share)
         await navigator.share({ title: p.name + " · RivSpotter", url });
