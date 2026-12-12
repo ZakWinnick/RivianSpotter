@@ -130,7 +130,7 @@ async function refresh({
       try {
         const response = await fetchPage(`${ORIGIN}/charging/sites/${id}`, {
           signal: AbortSignal.timeout(25_000),
-          headers: { 'User-Agent': 'RivSpotter/1.0 (+https://rivspotter.com/about.html)' },
+          headers: { 'User-Agent': 'RivSpotter/1.0 (+https://app.rivspotter.com/about.html)' },
         });
         if (response.status === 429) {
           const retry = response.headers.get('retry-after');

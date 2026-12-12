@@ -172,9 +172,9 @@ struct RootView: View {
 
     /// Widget links: `rivspotter://place/<id>` opens a place; `nearby` and `location` show the
     /// Map with Near Me on, which asks for location access when it hasn't been decided.
-    /// Universal links: `https://rivspotter.com/locations/<slug>/` opens that place.
+    /// Universal links: `https://app.rivspotter.com/locations/<slug>/` (or the old rivspotter.com address) opens that place.
     private func openLink(_ url: URL) {
-        if ["https", "http"].contains(url.scheme ?? ""), ["rivspotter.com", "www.rivspotter.com"].contains(url.host ?? "") {
+        if ["https", "http"].contains(url.scheme ?? ""), ["rivspotter.com", "www.rivspotter.com", "app.rivspotter.com"].contains(url.host ?? "") {
             let parts = url.pathComponents.filter { $0 != "/" }
             guard parts.count >= 2, parts[0] == "locations",
                   let place = store.places.first(where: { $0.slug == parts[1] }) else { return }
