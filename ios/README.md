@@ -102,3 +102,9 @@ The product references are [ifoAppleStore](https://ifoapplestore.com/) for indep
 The user confirmed permission for these photographs when authorizing the TestFlight upload on October 20, 2026. This records the user’s confirmation, not a separate legal review of each source. See [photo sources](../data/location-photos.json).
 
 The October 20 catalog-wide photo search is recorded in [Photo Coverage](../docs/PHOTO_COVERAGE.md), with per-location queries and leads in `data/photo-coverage.json`. A lead is not a verified photo. Source matching and visual review are required before adding any candidate to `data/location-photos.json`.
+
+## TestFlight uploads
+
+`.github/workflows/testflight.yml` archives the app on a GitHub-hosted Mac (Xcode 27) and uploads it to App Store Connect. Start it from the Actions tab (optionally with a build number), or push a tag named `testflight/<anything>`. Without a build number it uses 35 plus the workflow's run number. Signing is automatic: Apple manages the distribution certificate in the cloud through the API key.
+
+It needs three repository secrets from an App Store Connect API key with the Admin role: `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (the full text of the `.p8` file). Update [What's New](RELEASE_NOTES.md) before each upload.
