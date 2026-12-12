@@ -17,7 +17,8 @@ function chargingInformation(p) {
       permit.firstReported && permit.firstReported !== permit.reportedOn ? fact('First reported', permit.firstReported) : null,
       fact('Last update', permit.reportedOn),
       ...openingFacts(permit).map(([title, value]) => fact(title, value)),
-      fact('About this information', `Reported by ${permit.sourceName}${permit.fromMap ? '’s map' : ''}. ${permit.stage === 'reported-open' ? `Until Rivian lists it, treat this as a report, not an available charging stop.${permit.opening ? ' Charger count, trailer-friendly stalls, prices, and nearby amenities are from that report.' : ''}` : 'This is a planned location, not an available charging stop.'} The map pin is at the address above.${permit.stage === 'reported-open' ? '' : ' Plans can change before a station opens.'}`),
+      fact('About this information', `Reported by ${permit.sourceName}${permit.fromMap ? '’s map' : ''}. ${permit.stage === 'reported-open' ? `Until Rivian lists it, treat this as a report, not an available charging stop.${permit.opening ? (permit.opening.sourceUrl ? ' Station details are from the site page.' : ' Charger count, trailer-friendly stalls, prices, and nearby amenities are from that report.') + (permit.opening.working ? ' The working count is that page’s snapshot, not live availability.' : '') : ''}` : 'This is a planned location, not an available charging stop.'} The map pin is at the address above.${permit.stage === 'reported-open' ? '' : ' Plans can change before a station opens.'}`),
+      fact('Details source', permit.opening?.sourceUrl),
     ], false, p.permit.sourceUrl)];
   }
   const r = p.roamer;
