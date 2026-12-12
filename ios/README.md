@@ -83,7 +83,7 @@ open 'ios/.build/RivianSpotter Preview.app'
 
 The standalone test runner executes the same persistence/catalog tests as XCTest, using small assertion adapters because Command Line Tools do not include XCTest. The desktop preview compiles the shared SwiftUI screens for macOS in a 440 × 820 content window with the same bottom navigation; that is not a substitute for iPhone simulator testing. Its journal is stored separately under `~/Library/Application Support/RivianSpotter-Preview/`. The preview script prefers an installed macOS 26.5 SDK because the macOS 27 Command Line Tools on this machine omit SwiftUI's new macro plugin. If Xcode is selected but its first-launch setup is unfinished, prefix the preview build command with `DEVELOPER_DIR=/Library/Developer/CommandLineTools` to use the existing Command Line Tools installation.
 
-App Store screenshots: run `sh ios/Tools/capture-screenshots.sh` (needs full Xcode with an iOS Simulator runtime). It builds the Debug app, seeds a sample journal, sets a 9:41 status bar and saves Light and Dark PNGs for iPhone and iPad under `ios/AppStore/Screenshots/<date>/`. The Home Screen widget isn't covered; capture it by hand.
+App Store screenshots: run `sh ios/Tools/capture-screenshots.sh` (needs full Xcode with an iOS Simulator runtime). It builds the Debug app, seeds a sample journal, sets a 9:41 status bar and saves Light and Dark PNGs for iPhone, iPad and the iPhone Duo outer display (`iphone`, `ipad` or `duo`) under `ios/AppStore/Screenshots/<date>/`. The Home Screen widget isn't covered; capture it by hand.
 
 Before each App Store or TestFlight release, update [What’s New](RELEASE_NOTES.md) for the people using the app; keep build-by-build test evidence in [VERIFICATION.md](VERIFICATION.md).
 

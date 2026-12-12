@@ -4,7 +4,7 @@ name: App Store screenshots
 on:
   workflow_dispatch:
   push:
-    branches: [claude/app-store-screenshots]
+    branches: [claude/app-store-screenshots, claude/duo-screenshots]
     paths: ['ios/**', '!ios/AppStore/**', '.github/workflows/app-store-screenshots.yml']
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        family: [iphone, ipad]
+        family: [iphone, ipad, duo]
     steps:
       - uses: actions/checkout@v4
         with:
