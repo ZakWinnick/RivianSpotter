@@ -36,6 +36,23 @@
     if (permit.stalled) return `${permit.stageLabel} · No update since ${new Intl.DateTimeFormat("en-US", {month: "short", year: "numeric", timeZone: "UTC"}).format(new Date(permit.reportedOn + "T12:00:00Z"))}`;
     return permit.stage === "reported" ? "Coming Soon" : `Coming Soon · ${permit.stageLabel}`;
   }
+  function joinWords(items) {
+    if (items.length < 2) return items.join("");
+    if (items.length === 2) return `${items[0]} and ${items[1]}`;
+    return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+  }
+  // Station facts a report stated. These stay on the report; they are not Rivian's published specs.
+  function openingFacts(permit) {
+    const opening = permit?.opening;
+    if (!opening) return [];
+    return [
+      ["Chargers", `${opening.chargers} ${opening.connector}`],
+      ["Trailer-friendly", String(opening.trailerFriendly)],
+      ["Rivian price", `${opening.rates.Rivian}/kWh`],
+      ["Other EVs", `${opening.rates["Other EVs"]}/kWh`],
+      ["Nearby", joinWords(opening.nearby)],
+    ];
+  }
   // Nearby places for a location page. Tracker reports are kept apart from Rivian's own
   // places so they never crowd them out; reports with no recent update are grouped last.
   function nearbyGroups(p, list, {limit = 4, reportMiles = 150} = {}) {
@@ -367,6 +384,7 @@
     isCharging,
     isMapped,
     permitLabel,
+    openingFacts,
     nearbyGroups,
     roamerNearbyMatches,
     reportDetail,

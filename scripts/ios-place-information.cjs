@@ -1,5 +1,5 @@
 const { parseRate, hasReportedIssue, locationReliability } = require('../js/components.js');
-const { locationTypes } = require('../js/location-model.js');
+const { locationTypes, openingFacts } = require('../js/location-model.js');
 const day = value => value ? String(value).slice(0, 10) : 'Date unavailable';
 const fact = (title, value) => value == null || value === '' ? null : { title, value: String(value) };
 const section = (title, facts, expandable = false, sourceURL = null) => ({title, facts: facts.filter(Boolean), expandable, sourceURL});
@@ -16,7 +16,8 @@ function chargingInformation(p) {
       fact('Address', permit.address + (permit.addressNote ? ` (${permit.addressNote})` : '')),
       permit.firstReported && permit.firstReported !== permit.reportedOn ? fact('First reported', permit.firstReported) : null,
       fact('Last update', permit.reportedOn),
-      fact('About this information', `Reported by ${permit.sourceName}${permit.fromMap ? '’s map' : ''}. ${permit.stage === 'reported-open' ? 'Until Rivian lists it, treat this as not an available charging stop.' : 'This is a planned location, not an available charging stop.'} The map pin is at the address above. Plans can change before a station opens.`),
+      ...openingFacts(permit).map(([title, value]) => fact(title, value)),
+      fact('About this information', `Reported by ${permit.sourceName}${permit.fromMap ? '’s map' : ''}. ${permit.stage === 'reported-open' ? `Until Rivian lists it, treat this as a report, not an available charging stop.${permit.opening ? ' Charger count, trailer-friendly stalls, prices, and nearby amenities are from that report.' : ''}` : 'This is a planned location, not an available charging stop.'} The map pin is at the address above.${permit.stage === 'reported-open' ? '' : ' Plans can change before a station opens.'}`),
     ], false, p.permit.sourceUrl)];
   }
   const r = p.roamer;

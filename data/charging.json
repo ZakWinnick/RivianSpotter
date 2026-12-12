@@ -3284,16 +3284,30 @@
     "lastVerified": "2026-12-12",
     "firstSeen": "2026-10-16",
     "permit": {
-      "stage": "under-construction",
-      "stageLabel": "Under construction",
+      "stage": "reported-open",
+      "stageLabel": "Reported open",
       "address": "Safeway",
-      "reportedOn": "2026-11-09",
-      "sourceUrl": "https://x.com/RANtracker/status/2119917974094332344",
+      "reportedOn": "2026-12-12",
+      "sourceUrl": "https://x.com/RivianRoamer/status/2131857373073756160",
       "sourceName": "RAN Tracker",
       "sourceProfile": "https://x.com/rantracker",
       "siteName": "Safeway",
       "addressNote": "the Safeway on U.S. Highway 101; the post gives no street address",
-      "firstReported": "2026-11-09"
+      "firstReported": "2026-11-09",
+      "opening": {
+        "chargers": 8,
+        "connector": "NACS",
+        "trailerFriendly": 2,
+        "rates": {
+          "Rivian": "$0.54",
+          "Other EVs": "$0.59"
+        },
+        "nearby": [
+          "Coffee",
+          "food",
+          "restrooms"
+        ]
+      }
     }
   },
   {

@@ -34,6 +34,7 @@ export function validatePermitSites(data){
   if(typeof s.coordinateSource!=='string'||!s.coordinateSource)throw Error(`Permit site needs coordinateSource: ${where}`);
   if(s.firstReported!=null&&!/^\d{4}-\d{2}-\d{2}$/.test(s.firstReported))throw Error(`firstReported must be YYYY-MM-DD: ${where}`);
   if(s.addressNote!=null&&typeof s.addressNote!=='string')throw Error(`addressNote must be text: ${where}`);
+  validateOpening(s,where);
   const key=`${s.state}:${s.city.trim().toLowerCase()}:${s.address.trim().toLowerCase()}`;
   if(keys.has(key))throw Error(`Duplicate permit site: ${s.address}, ${where}`);keys.add(key);
  }
@@ -52,5 +53,24 @@ export function permitDetails(site,date=new Date().toISOString().slice(0,10)){
  const stalled=site.reportedOn<cutoff.toISOString().slice(0,10);
  return {stage:site.stage,stageLabel:STAGES[site.stage],address:site.address,reportedOn:site.reportedOn,sourceUrl:site.sourceUrl,sourceName:site.sourceName,sourceProfile:site.sourceProfile,
   ...(site.siteName?{siteName:site.siteName}:{}),...(site.addressNote?{addressNote:site.addressNote}:{}),...(site.firstReported?{firstReported:site.firstReported}:{}),
+  ...(site.opening?{opening:site.opening}:{}),
   ...(site.fromMap?{fromMap:true}:{}),...(stalled?{stalled:true}:{})};
+}
+
+// Facts a post states about a station it says is open, when Rivian's map still doesn't list it.
+const OPENING_KEYS=new Set(['chargers','connector','trailerFriendly','rates','nearby']);
+const CONNECTORS=new Set(['NACS','CCS','J1772']);
+function validateOpening(s,where){
+ if(s.opening==null)return;
+ if(s.stage!=='reported-open')throw Error(`An opening report belongs on a reported-open site: ${where}`);
+ const o=s.opening;
+ if(!o||typeof o!=='object'||Array.isArray(o))throw Error(`opening must be an object: ${where}`);
+ for(const key of Object.keys(o))if(!OPENING_KEYS.has(key))throw Error(`opening.${key} is not a stated opening fact: ${where}`);
+ if(!Number.isInteger(o.chargers)||o.chargers<1||o.chargers>64)throw Error(`opening.chargers must be a count from the post: ${where}`);
+ if(!CONNECTORS.has(o.connector))throw Error(`opening.connector must be NACS, CCS, or J1772: ${where}`);
+ if(!Number.isInteger(o.trailerFriendly)||o.trailerFriendly<0||o.trailerFriendly>o.chargers)throw Error(`opening.trailerFriendly must be a count no higher than the chargers: ${where}`);
+ const rates=o.rates;
+ if(!rates||typeof rates!=='object'||Array.isArray(rates)||Object.keys(rates).sort().join('|')!=='Other EVs|Rivian')throw Error(`opening.rates needs Rivian and Other EVs prices: ${where}`);
+ if(!/^\$\d+\.\d{2}$/.test(rates.Rivian)||!/^\$\d+\.\d{2}$/.test(rates['Other EVs']))throw Error(`opening prices must look like $0.54: ${where}`);
+ if(!Array.isArray(o.nearby)||!o.nearby.length||o.nearby.length>8||o.nearby.some(item=>typeof item!=='string'||!item.trim()||item.length>40))throw Error(`opening.nearby must list the nearby amenities from the post: ${where}`);
 }
