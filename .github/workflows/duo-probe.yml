@@ -22,12 +22,12 @@ jobs:
           udid="$(xcrun simctl create probe "$type")"
           xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
           set +e
-          xcrun devicectl help device simulate 2>&1
-          for sub in $(xcrun devicectl help device simulate 2>&1 | awk '/SUBCOMMANDS:/{f=1;next} f&&/^  [a-z]/{print $1}'); do echo "=== simulate $sub"; xcrun devicectl help device simulate $sub 2>&1; done
-          xcrun devicectl help device orientation 2>&1
-          xcrun devicectl device info displays --device "$udid" 2>&1
           mkdir -p out
-          for d in 1 3; do xcrun simctl io "$udid" screenshot --type=png --display=$d out/before-$d.png && sips -g pixelWidth -g pixelHeight out/before-$d.png; done
+          xcrun simctl io "$udid" screenConfig --display=3 power on 2>&1
+          xcrun simctl io "$udid" screenConfig --display=1 power off 2>&1
+          sleep 10
+          xcrun devicectl device info displays --device "$udid" 2>&1 | grep -E 'LCD|primary|backlight'
+          for d in 1 3; do xcrun simctl io "$udid" screenshot --type=png --display=$d out/power-$d.png; done
           true
       - uses: actions/upload-artifact@v4
         if: always()
