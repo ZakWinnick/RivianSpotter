@@ -126,8 +126,12 @@
     const facts = permit ? [["Status", permit.stageLabel], permit.siteName ? ["Site", permit.siteName] : null, ["Address", permit.address + (permit.addressNote ? ` (${permit.addressNote})` : "")],
       permit.firstReported && permit.firstReported !== permit.reportedOn ? ["First reported", permitDate(permit.firstReported)] : null, ["Last update", permitDate(permit.reportedOn)],
       ...M.openingFacts(permit)].filter(Boolean) : [];
+    const detailSource = permit?.opening?.sourceUrl
+      ? `Station details are from <a href="${escape(permit.opening.sourceUrl)}" target="_blank" rel="noopener">the site page</a>. `
+      : (permit?.opening ? "Charger count, trailer-friendly stalls, prices, and nearby amenities are from that report. " : "");
+    const workingNote = permit?.opening?.working ? "The working count is that page’s snapshot, not live availability. " : "";
     const reportNote = permit?.stage === "reported-open"
-      ? `${permit.opening ? "Charger count, trailer-friendly stalls, prices, and nearby amenities are from that report. " : ""}Rivian’s charging map doesn’t list this station yet, so treat the report as unverified. The map pin is at the address above.`
+      ? `${detailSource}${workingNote}Rivian’s charging map doesn’t list this station yet, so treat the report as unverified. The map pin is at the address above.`
       : "The map pin is at the address above. Plans can change before a station opens.";
     const permitHtml = permit ? `<h3 class="permit-heading">Site Status</h3><dl class="permit-facts">${facts.map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join("")}</dl><p class="charging-note">Reported by <a href="${escape(permit.sourceUrl)}" target="_blank" rel="noopener">${escape(permit.sourceName)}${permit.fromMap ? "’s map" : ""}</a>. ${reportNote}</p>` : "";
     const pinNote = permit ? "" : `<p class="charging-note">Approximate location from Rivian’s map. The exact charging-site address is not yet listed.</p>`;

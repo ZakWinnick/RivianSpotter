@@ -7,7 +7,9 @@
    The pin comes from geocoding the permit address with OpenStreetMap Nominatim. Pass --lat and
    --lng instead to enter coordinates yourself. Updating a site already in the file keeps its pin
    when --lat and --lng are omitted. A reported-open post can add an opening report with
-   --chargers --connector --trailer-friendly --rivian-price --other-price --nearby.
+   --chargers --connector --trailer-friendly --rivian-price --other-price and --nearby or
+   --amenities. Optional: --max-kw --trailer-stalls --idle-fee --access --working --payment
+   --opening-source.
    Then run `npm run refresh:permits` so merging publishes it. */
 import fs from 'node:fs';
 import {PERMIT_FILE,STAGES,validatePermitSites} from './permit-sites.mjs';
@@ -30,15 +32,24 @@ export function upsertSite(data,site){
   return validatePermitSites({...data,sites:sites.sort((a,b)=>a.state.localeCompare(b.state)||a.city.localeCompare(b.city)||a.address.localeCompare(b.address))});
 }
 
+const list=text=>text.split(',').map(item=>item.trim()).filter(Boolean);
 export function openingFromFlags(value){
-  const chargers=value('--chargers'),connector=value('--connector'),trailer=value('--trailer-friendly'),rivian=value('--rivian-price'),other=value('--other-price'),nearby=value('--nearby');
-  const given=[chargers,connector,trailer,rivian,other,nearby];
-  if(!given.some(Boolean))return undefined;
-  if(!given.every(Boolean))throw Error('An opening report needs --chargers --connector --trailer-friendly --rivian-price --other-price --nearby');
+  const chargers=value('--chargers'),connector=value('--connector'),trailer=value('--trailer-friendly'),rivian=value('--rivian-price'),other=value('--other-price'),nearby=value('--nearby'),amenities=value('--amenities');
+  const given=[chargers,connector,trailer,rivian,other];
+  if(!given.some(Boolean)&&!nearby&&!amenities)return undefined;
+  if(!given.every(Boolean)||(!nearby&&!amenities))throw Error('An opening report needs --chargers --connector --trailer-friendly --rivian-price --other-price and --nearby or --amenities');
   const money=amount=>/^\$\d+\.\d{2}$/.test(amount)?amount:/^\d+\.\d{2}$/.test(amount)?`$${amount}`:null;
   const rivianPrice=money(rivian),otherPrice=money(other);
   if(!rivianPrice||!otherPrice)throw Error('Prices must look like 0.54 or $0.54');
-  return {chargers:Number(chargers),connector,trailerFriendly:Number(trailer),rates:{Rivian:rivianPrice,'Other EVs':otherPrice},nearby:nearby.split(',').map(item=>item.trim()).filter(Boolean)};
+  const opening={chargers:Number(chargers),connector,trailerFriendly:Number(trailer),rates:{Rivian:rivianPrice,'Other EVs':otherPrice},...(nearby?{nearby:list(nearby)}:{}),...(amenities?{amenities:list(amenities)}:{})};
+  if(value('--max-kw'))opening.maxKw=Number(value('--max-kw'));
+  if(value('--trailer-stalls'))opening.trailerStalls=list(value('--trailer-stalls'));
+  if(value('--idle-fee'))opening.idleFee=value('--idle-fee');
+  if(value('--access'))opening.access=value('--access');
+  if(value('--working'))opening.working=value('--working');
+  if(value('--payment'))opening.payment=value('--payment');
+  if(value('--opening-source'))opening.sourceUrl=value('--opening-source');
+  return opening;
 }
 
 async function main(){

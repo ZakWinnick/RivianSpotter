@@ -45,13 +45,19 @@
   function openingFacts(permit) {
     const opening = permit?.opening;
     if (!opening) return [];
-    return [
-      ["Chargers", `${opening.chargers} ${opening.connector}`],
-      ["Trailer-friendly", String(opening.trailerFriendly)],
+    const rows = [
+      ["Chargers", `${opening.chargers} ${opening.connector}${opening.maxKw ? `, each rated to ${opening.maxKw} kW` : ""}`],
+      ["Trailer-friendly", opening.trailerStalls?.length ? joinWords(opening.trailerStalls) : String(opening.trailerFriendly)],
       ["Rivian price", `${opening.rates.Rivian}/kWh`],
       ["Other EVs", `${opening.rates["Other EVs"]}/kWh`],
-      ["Nearby", joinWords(opening.nearby)],
     ];
+    if (opening.idleFee) rows.push(["Idle fee", opening.idleFee]);
+    if (opening.access) rows.push(["Access", opening.access]);
+    if (opening.working) rows.push(["Reported working", opening.working]);
+    if (opening.payment) rows.push(["Payment", opening.payment]);
+    if (opening.amenities?.length) rows.push(["Amenities", joinWords(opening.amenities)]);
+    else if (opening.nearby?.length) rows.push(["Nearby", joinWords(opening.nearby)]);
+    return rows;
   }
   // Nearby places for a location page. Tracker reports are kept apart from Rivian's own
   // places so they never crowd them out; reports with no recent update are grouped last.

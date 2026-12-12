@@ -164,8 +164,36 @@ test('an opening update keeps the existing pin and records only stated station f
   assert.deepEqual(twice.sites[0].opening, { chargers: 8, connector: 'NACS', trailerFriendly: 2, rates: { Rivian: '$0.54', 'Other EVs': '$0.59' }, nearby: ['Coffee', 'food', 'restrooms'] });
   const file = s => ({ schemaVersion: 1, source: { name: 'RAN Tracker', url: 'https://x.com/rantracker' }, sites: [s] });
   assert.throws(() => validatePermitSites(file(site({ stage: 'under-construction', opening }))), /reported-open/);
-  assert.throws(() => validatePermitSites(file(site({ stage: 'reported-open', opening: { ...opening, maxKw: 300 } }))), /maxKw/);
+  assert.throws(() => validatePermitSites(file(site({ stage: 'reported-open', opening: { ...opening, hours: '24/7' } }))), /hours/);
   assert.throws(() => validatePermitSites(file(site({ stage: 'reported-open', opening: { ...opening, trailerFriendly: 9 } }))), /trailerFriendly/);
+});
+
+test('a site page can add the address, rated power, named stalls, and a working snapshot', async () => {
+  const { mergePlanned } = await api();
+  const opening = { chargers: 8, connector: 'NACS', maxKw: 300, trailerFriendly: 2, trailerStalls: ['1A', '4B'],
+    rates: { Rivian: '$0.54', 'Other EVs': '$0.59' }, idleFee: '$0.50 a minute after 10 minutes', access: 'Open to all EVs',
+    working: '8 of 8', payment: 'Plug & Charge or a card at the charger', amenities: ['Coffee', 'food', 'restroom'],
+    sourceUrl: 'https://evroamer.com/charging/sites/US-RIV-L4502638854880079123' };
+  const permit = site({ stage: 'reported-open', address: '2737 E HWY 101, SUITE EV', lat: 48.10536, lng: -123.37881, opening });
+  const [p] = mergePlanned([], [announcement], '2026-12-12', [], {}, { permits: [permit] });
+  assert.equal(p.chargerCount, null);
+  assert.equal(p.maxKw, null);
+  assert.deepEqual([p.lat, p.lng], [48.10536, -123.37881]);
+  const html = U.chargingDetails(p);
+  assert.match(html, /8 NACS, each rated to 300 kW/);
+  assert.match(html, /1A and 4B/);
+  assert.match(html, /\$0\.50 a minute after 10 minutes/);
+  assert.match(html, /Open to all EVs/);
+  assert.match(html, /8 of 8/);
+  assert.match(html, /Plug &amp; Charge or a card at the charger/);
+  assert.match(html, /Coffee, food, and restroom/);
+  assert.match(html, /2737 E HWY 101, SUITE EV/);
+  assert.match(html, /evroamer\.com\/charging\/sites\/US-RIV-L4502638854880079123/);
+  assert.match(html, /not live availability/);
+  const [section] = informationFor(p);
+  assert.equal(section.facts.find(f => f.title === 'Reported working').value, '8 of 8');
+  assert.match(section.facts.find(f => f.title === 'About this information').value, /snapshot, not live availability/);
+  assert.equal(section.facts.find(f => f.title === 'Details source').value, opening.sourceUrl);
 });
 
 test('a reported opening on an announced city shows the report and leaves Rivian’s charger count empty', async () => {

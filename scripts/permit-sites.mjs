@@ -57,20 +57,33 @@ export function permitDetails(site,date=new Date().toISOString().slice(0,10)){
   ...(site.fromMap?{fromMap:true}:{}),...(stalled?{stalled:true}:{})};
 }
 
-// Facts a post states about a station it says is open, when Rivian's map still doesn't list it.
-const OPENING_KEYS=new Set(['chargers','connector','trailerFriendly','rates','nearby']);
+// Facts a report states about a station it says is open, when Rivian's map still doesn't list it.
+const OPENING_KEYS=new Set(['chargers','connector','maxKw','trailerFriendly','trailerStalls','rates','idleFee','access','working','payment','nearby','amenities','sourceUrl']);
 const CONNECTORS=new Set(['NACS','CCS','J1772']);
+const SHORT=/^https:\/\/(?:evroamer|rivianroamer)\.com\/charging\/sites\/US-RIV-L\d+$/;
+function words(list,label,where){
+ if(!Array.isArray(list)||!list.length||list.length>8||list.some(item=>typeof item!=='string'||!item.trim()||item.length>40))throw Error(`${label} must list the amenities from the source: ${where}`);
+}
 function validateOpening(s,where){
  if(s.opening==null)return;
  if(s.stage!=='reported-open')throw Error(`An opening report belongs on a reported-open site: ${where}`);
  const o=s.opening;
  if(!o||typeof o!=='object'||Array.isArray(o))throw Error(`opening must be an object: ${where}`);
  for(const key of Object.keys(o))if(!OPENING_KEYS.has(key))throw Error(`opening.${key} is not a stated opening fact: ${where}`);
- if(!Number.isInteger(o.chargers)||o.chargers<1||o.chargers>64)throw Error(`opening.chargers must be a count from the post: ${where}`);
+ if(!Number.isInteger(o.chargers)||o.chargers<1||o.chargers>64)throw Error(`opening.chargers must be a count from the source: ${where}`);
  if(!CONNECTORS.has(o.connector))throw Error(`opening.connector must be NACS, CCS, or J1772: ${where}`);
+ if(o.maxKw!=null&&(!Number.isInteger(o.maxKw)||o.maxKw<1||o.maxKw>2000))throw Error(`opening.maxKw must be a rated kilowatt figure from the source: ${where}`);
  if(!Number.isInteger(o.trailerFriendly)||o.trailerFriendly<0||o.trailerFriendly>o.chargers)throw Error(`opening.trailerFriendly must be a count no higher than the chargers: ${where}`);
+ if(o.trailerStalls!=null){
+  if(!Array.isArray(o.trailerStalls)||o.trailerStalls.length!==o.trailerFriendly||o.trailerStalls.some(name=>typeof name!=='string'||!/^[0-9]{1,2}[A-Z]$/.test(name))||new Set(o.trailerStalls).size!==o.trailerStalls.length)throw Error(`opening.trailerStalls must name each trailer-friendly stall: ${where}`);
+ }
  const rates=o.rates;
  if(!rates||typeof rates!=='object'||Array.isArray(rates)||Object.keys(rates).sort().join('|')!=='Other EVs|Rivian')throw Error(`opening.rates needs Rivian and Other EVs prices: ${where}`);
  if(!/^\$\d+\.\d{2}$/.test(rates.Rivian)||!/^\$\d+\.\d{2}$/.test(rates['Other EVs']))throw Error(`opening prices must look like $0.54: ${where}`);
- if(!Array.isArray(o.nearby)||!o.nearby.length||o.nearby.length>8||o.nearby.some(item=>typeof item!=='string'||!item.trim()||item.length>40))throw Error(`opening.nearby must list the nearby amenities from the post: ${where}`);
+ if(o.nearby==null&&o.amenities==null)throw Error(`opening needs nearby amenities or site amenities from the source: ${where}`);
+ if(o.nearby!=null)words(o.nearby,'opening.nearby',where);
+ if(o.amenities!=null)words(o.amenities,'opening.amenities',where);
+ for(const [key,limit] of [['idleFee',80],['access',80],['payment',120]])if(o[key]!=null&&(typeof o[key]!=='string'||!o[key].trim()||o[key].length>limit))throw Error(`opening.${key} must be the source text: ${where}`);
+ if(o.working!=null){const match=/^(\d+) of (\d+)$/.exec(o.working);if(!match||Number(match[2])!==o.chargers||Number(match[1])>o.chargers)throw Error(`opening.working must be the source’s reported working count: ${where}`);}
+ if(o.sourceUrl!=null&&!SHORT.test(o.sourceUrl))throw Error(`opening.sourceUrl must be the Roamer site page: ${where}`);
 }
