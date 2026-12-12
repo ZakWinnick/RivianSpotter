@@ -2,6 +2,149 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-12",
+      "entries": [
+        {
+          "id": "a94b6663a3cf6b19c1b333fa4986f4dd42451b469bfe49e4cc09e2ff041d552c",
+          "locationId": "84211511368349",
+          "name": "Breezewood, PA",
+          "type": "Rivian Adventure Network",
+          "city": "Breezewood",
+          "region": "PA",
+          "url": "/locations/ran-breezewood-pa-4c97052958/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 9 (previously 6).",
+            "Connector types: 6 CCS, 3 NACS (previously 6 CCS).",
+            "Charger 3A: NACS, 300 kW — details added.",
+            "Charger 3B: NACS, 300 kW — details added.",
+            "Charger 3C: NACS, 300 kW — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "def415e0ab585f62d572185d80cb636c46443d4da5bf9552ad157a8148ce020e",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 10 (previously 8)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "666955467d59e5b36a29afa374b66a1864d123dfd4ebfdf0bc47973a5807454e",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 3 (previously 4)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "b6fc1ebcfd76bb13a7a3ad01b39abe118b01ca03a9507085547c446ccccf92d2",
+          "locationId": "59983626444287",
+          "name": "Meridian, ID",
+          "type": "Rivian Adventure Network",
+          "city": "Meridian",
+          "region": "ID",
+          "url": "/locations/ran-coming-soon-id-meridian-368e06afdb/",
+          "kind": "now-active",
+          "lines": [
+            "Previously marked coming soon; now on Rivian’s charging map with station details. Rivian doesn’t publish whether a charging site is open.",
+            "Address: 3597 East Monarch Sky Lane, Meridian, ID 83646, USA — details added.",
+            "Services: Added DC Fast Charging.",
+            "Location status: Not confirmed (previously Coming soon).",
+            "Charger count: 12 — details added.",
+            "Maximum power (kW): 300 — details added.",
+            "Vehicle access: Open to other EVs.",
+            "Connector types: 12 NACS — details added.",
+            "Site features: Added Coffee, Food, Open to All, Plug & Charge, Trailer OK.",
+            "Charger 1A: NACS, 300 kW — details added.",
+            "Charger 1B: NACS, 300 kW — details added.",
+            "Charger 2A: NACS, 300 kW — details added.",
+            "Charger 2B: NACS, 300 kW — details added.",
+            "Charger 3A: NACS, 300 kW — details added.",
+            "Charger 3B: NACS, 300 kW — details added.",
+            "Charger 4A: NACS, 300 kW — details added.",
+            "Charger 4B: NACS, 300 kW — details added.",
+            "Charger 5A: NACS, 300 kW — details added.",
+            "Charger 5B: NACS, 300 kW — details added.",
+            "Charger 6A: NACS, 300 kW, trailer friendly — details added.",
+            "Charger 6B: NACS, 300 kW, trailer friendly — details added.",
+            "Reported vehicle access: All EVs — details added.",
+            "Charging prices: Other EVs: $0.53/kWh (previously not published).",
+            "Charging prices: Rivian vehicles: $0.48/kWh (previously not published).",
+            "Idle fee: $0.50/min (after 10m) — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "7363f03c478b557480b7b1d26ba98ab8e7b1570a67fba42f275651908eb07267",
+          "locationId": "159778910286754",
+          "name": "Oak Brook, IL",
+          "type": "Rivian Adventure Network",
+          "city": "Oak Brook",
+          "region": "IL",
+          "url": "/locations/ran-coming-soon-il-oak-brook-91516d2171/",
+          "kind": "now-active",
+          "lines": [
+            "Previously marked coming soon; now on Rivian’s charging map with station details. Rivian doesn’t publish whether a charging site is open.",
+            "Address: 100 Oakbrook Center, Oak Brook, IL 60523, USA — details added.",
+            "Services: Added DC Fast Charging.",
+            "Location status: Not confirmed (previously Coming soon).",
+            "Charger count: 10 — details added.",
+            "Maximum power (kW): 300 — details added.",
+            "Vehicle access: Open to other EVs.",
+            "Connector types: 10 NACS — details added.",
+            "Site features: Added Coffee, Food, Lodging, Open to All, Plug & Charge, Trailer OK.",
+            "Charger 1A: NACS, 300 kW — details added.",
+            "Charger 1B: NACS, 300 kW — details added.",
+            "Charger 2A: NACS, 300 kW — details added.",
+            "Charger 3A: NACS, 300 kW — details added.",
+            "Charger 3B: NACS, 300 kW — details added.",
+            "Charger 4A: NACS, 300 kW — details added.",
+            "Charger 4B: NACS, 300 kW — details added.",
+            "Charger 5A: NACS, 300 kW — details added.",
+            "Charger 5B: NACS, 300 kW — details added.",
+            "Charger 2B: NACS, 300 kW, trailer friendly — details added.",
+            "Reported vehicle access: All EVs — details added.",
+            "Charging prices: Other EVs: $0.54/kWh (previously not published).",
+            "Charging prices: Rivian vehicles: $0.49/kWh (previously not published).",
+            "Idle fee: $0.50/min (after 10m) — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d68e05418dcd53dae79538eff56499573471070472de8c5fb8d57e93607ea217",
+          "locationId": "141",
+          "name": "Ventura, CA - Service + Demo Center",
+          "type": "Demo Center",
+          "city": "Ventura",
+          "region": "CA",
+          "url": "/locations/ventura-service-demo-center/",
+          "kind": "now-active",
+          "lines": [
+            "Previously marked coming soon; the location is now listed as open.",
+            "Services: Added Service appointments; no longer lists Service coming soon.",
+            "Visit options: Added Service.",
+            "Location status: Open (previously Coming soon).",
+            "Service status: Open (previously Coming soon)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-11",
       "entries": [
         {
@@ -13731,11 +13874,11 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "sourceDates": {
-      "places": "2026-12-11",
-      "charging": "2026-12-11",
-      "chargingDetails": "2026-12-11"
+      "places": "2026-12-12",
+      "charging": "2026-12-12",
+      "chargingDetails": "2026-12-12"
     },
     "partialDetails": false
   }
