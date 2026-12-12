@@ -1,0 +1,45 @@
+name: Duo simulator probe
+on:
+  push:
+    branches: [claude/duo-screenshots]
+    paths: ['.github/workflows/duo-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - name: Probe
+        run: |
+          set -x
+          newest="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$newest"; xcodebuild -version
+          xcrun simctl list runtimes available
+          xcrun simctl list devicetypes | grep -i -E 'duo|fold' || true
+          type="$(xcrun simctl list devicetypes | grep -i 'iPhone Duo' | head -1 | sed -E 's/.*\((com\.apple[^)]+)\).*/\1/')"
+          echo "type=$type"
+          udid="$(xcrun simctl create probe "$type")"
+          xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
+          xcrun simctl help 2>&1 | head -80 || true
+          xcrun simctl io help 2>&1 || true
+          xcrun simctl io "$udid" enumerate 2>&1 || true
+          xcrun devicectl help 2>&1 | head -60 || true
+          xcrun devicectl device help 2>&1 || true
+          xcrun devicectl device motion help 2>&1 || true
+          xcrun devicectl device motion hinge-angle --help 2>&1 || true
+          xcrun devicectl device capture screenshot --help 2>&1 || true
+          xcrun devicectl list devices 2>&1 | head -20 || true
+          mkdir -p out
+          xcrun simctl io "$udid" screenshot --type=png out/default.png; sips -g pixelWidth -g pixelHeight out/default.png
+          for d in internal external inner outer cover 0 1 2; do xcrun simctl io "$udid" screenshot --type=png --display=$d out/d-$d.png 2>&1 && sips -g pixelWidth -g pixelHeight out/d-$d.png; done
+          xcrun devicectl device motion hinge-angle --device "$udid" --timeout 5 2>&1 || true
+          for a in "180" "--angle 180" "--degrees 180" "set 180" "--value 180"; do echo "== try $a"; xcrun devicectl device motion hinge-angle --device "$udid" $a 2>&1 || true; done
+          sleep 5
+          xcrun simctl io "$udid" enumerate 2>&1 || true
+          xcrun simctl io "$udid" screenshot --type=png out/after.png; sips -g pixelWidth -g pixelHeight out/after.png
+          for d in internal external inner outer 0 1; do xcrun simctl io "$udid" screenshot --type=png --display=$d out/a-$d.png 2>&1 && sips -g pixelWidth -g pixelHeight out/a-$d.png; done
+          true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: duo-probe, path: out/, if-no-files-found: warn }
