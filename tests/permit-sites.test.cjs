@@ -99,6 +99,32 @@ test('refreshing permits after a promotion keeps distinct local permits only', a
   assert.deepEqual(records.find(p => p.sourceId === station.sourceId), promoted);
 });
 
+test('promoted permits keep their identity when a shopping center uses different addresses or pins', async () => {
+  const { mergePlanned, retainedComingSoonRows } = await api();
+  const permit = site();
+  const earlier = mergePlanned([], [announcement], '2026-10-23', [], {}, { permits: [permit] });
+  const [permitOnly] = mergePlanned([], [], '2026-10-23', [], {}, { permits: [permit] });
+  const separatePermit = site({ address: '102 Main St', reportedOn: '2026-12-02' });
+
+  for (const facts of [{ address: '100 Main Street', lat: 45.684 }, { address: '200 Market Ave', lat: 45.6801 }]) {
+    const station = { ...earlier[0], ...facts, id: 9, slug: 'ran-bozeman-station', sourceId: 'US-RIV-L9',
+      planningSource: undefined, permit: undefined, status: 'unknown',
+      coordinatePrecision: 'map-pin', chargerCount: 6, firstSeen: '2026-12-01' };
+    const [published] = mergePlanned([station], [announcement], '2026-12-01', earlier, {}, { permits: [permit] });
+    assert.equal(published.id, earlier[0].id);
+    assert.equal(published.promotion.permitSourceId, permitOnly.sourceId);
+
+    // A saved refresh may already have promoted the city without recording the permit identity.
+    const { permitSourceId, ...oldPromotion } = published.promotion;
+    for (const existing of [published, { ...published, promotion: oldPromotion }]) {
+      const records = mergePlanned([existing], retainedComingSoonRows([existing]), '2026-12-02', [existing], {},
+        { retained: true, permits: [permit, separatePermit] });
+      assert.deepEqual(records.filter(p => p.status === 'planned').map(p => p.permit.address), [separatePermit.address]);
+      assert.deepEqual(records.find(p => p.sourceId === station.sourceId), published);
+    }
+  }
+});
+
 test('the app gets the permit facts, source link, and pin', async () => {
   const { mergePlanned } = await api();
   const [p] = mergePlanned([], [], '2026-10-23', [], {}, { permits: [site()] });
