@@ -72,9 +72,11 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            archive | tee "$RUNNER_TEMP/archive.log" | grep -E '^(\*\*|error|warning: .*sign)' || true
+            archive > "$RUNNER_TEMP/archive.log" 2>&1 || { tail -80 "$RUNNER_TEMP/archive.log"; exit 1; }
+          grep -E '^\*\* ARCHIVE' "$RUNNER_TEMP/archive.log"
           test -d "$RUNNER_TEMP/RivSpotter.xcarchive"
-      - name: Upload to App Store Connect
+      - name: Export the signed app
+        timeout-minutes: 20
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -85,7 +87,7 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>teamID</key><string>9KV4L2R733</string>
             <key>signingStyle</key><string>automatic</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
@@ -98,7 +100,24 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             2>&1 | tee "$RUNNER_TEMP/export.log"
-          grep -q -E 'Upload succeeded|EXPORT SUCCEEDED' "$RUNNER_TEMP/export.log"
+          ls -la "$RUNNER_TEMP/export"
+          ipa="$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)"
+          test -f "$ipa"
+          echo "IPA_PATH=$ipa" >> "$GITHUB_ENV"
+      - name: Upload to App Store Connect
+        timeout-minutes: 25
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          # altool reads the key from API_PRIVATE_KEYS_DIR as AuthKey_<key id>.p8.
+          mkdir -p "$RUNNER_TEMP/keys"
+          cp "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/keys" xcrun altool --upload-app --type ios \
+            --file "$IPA_PATH" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
+            --output-format normal 2>&1 | tee "$RUNNER_TEMP/upload.log"
+          grep -q -i -E 'UPLOAD SUCCEEDED|No errors uploading' "$RUNNER_TEMP/upload.log"
           echo "Uploaded build $BUILD_NUMBER. TestFlight shows it after Apple finishes processing." >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the logs
         if: always()
@@ -108,7 +127,8 @@ jobs:
           path: |
             ${{ runner.temp }}/archive.log
             ${{ runner.temp }}/export.log
+            ${{ runner.temp }}/upload.log
           if-no-files-found: ignore
       - name: Remove the API key
         if: always()
-        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP"/keys/AuthKey_*.p8
