@@ -53,6 +53,10 @@ struct RootView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: Destination? = .map
+    #if DEBUG
+    /// A screenshot screen to push once the sidebar has applied its new selection, which clears the path.
+    @State private var pendingScreenshotRoute: Route?
+    #endif
     @State private var widePath = NavigationPath()
     @State private var tab = Tab.map
     @State private var paths: [Tab: NavigationPath] = [:]
@@ -93,11 +97,17 @@ struct RootView: View {
     }
 
     #if DEBUG
-    /// App Store screenshots: `-ScreenshotTab lists|map|browse` selects a tab or sidebar item, and
-    /// `-ScreenshotOpen place:<id>|data|receipts|regions|glossary` pushes a screen. Debug builds only.
+    /// App Store screenshots: `-ScreenshotTab trips|locations|lists|map|browse` selects a tab or
+    /// sidebar item, `-ScreenshotOpen place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary` pushes a
+    /// screen, and `-ScreenshotSample YES` fills an empty journal with sample visits, saves, a Base
+    /// Camp and a trip. See `ios/Tools/capture-screenshots.sh`. Debug builds only.
     private func openScreenshotRoute() {
         let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "ScreenshotSample") { seedScreenshotJournal() }
+        let initialSelection = selection
         switch defaults.string(forKey: "ScreenshotTab") {
+        case "trips": tab = .trips; selection = .trips
+        case "locations": tab = .locations; selection = .all
         case "lists": tab = .lists; selection = .lists
         case "map": tab = .map; selection = .map
         case "browse": tab = .browse
@@ -110,10 +120,53 @@ struct RootView: View {
         case "receipts": route = .destination(.receipts)
         case "regions": route = .destination(.regions)
         case "glossary": route = .destination(.glossary)
+        case "trip":
+            guard let trip = store.trips.first else { return }
+            route = .trip(trip.id)
+        case let value where value.hasPrefix("type:"):
+            guard let type = PlaceType(rawValue: String(value.dropFirst("type:".count))) else { return }
+            route = .destination(.type(type))
         default: route = .place(String(open.dropFirst("place:".count)))
         }
-        widePath.append(route)
+        // A new sidebar selection resets the wide path after this runs, so push there afterwards.
+        if selection != initialSelection { pendingScreenshotRoute = route } else { widePath.append(route) }
         paths[tab, default: NavigationPath()].append(route)
+    }
+
+    /// A believable California journal for screenshots. Runs only on an empty journal with no trips.
+    private func seedScreenshotJournal() {
+        guard store.journal.visits.isEmpty, store.journal.savedPlaces.isEmpty, store.trips.isEmpty else { return }
+        let now = Date(), day: TimeInterval = 86_400
+        let cortemadera = "136055300967291", sanFrancisco = "18", asilomar = "175138114099633",
+            pismo = "180247158082072", ventura = "242062678117749", laguna = "13"
+        let visits: [(String, PlaceType, Double, String)] = [
+            (cortemadera, .ran, 1, "Quick top-up before heading south."),
+            (sanFrancisco, .space, 2, "Coffee and a look at the R2."),
+            (asilomar, .waypoint, 3, "Sunset at the beach while it charged."),
+            ("79", .space, 9, ""),
+            ("12", .outpost, 21, "Stars were unreal."),
+            ("89", .service, 34, ""),
+            (pismo, .ran, 47, ""),
+        ]
+        var logged: [String: UUID] = [:]
+        for (id, type, daysAgo, note) in visits {
+            guard let place = store.place(id: id) else { continue }
+            store.perform { journal in
+                logged[id] = try journal.checkIn(at: place, type: type, date: now - daysAgo * day, note: note).id
+            }
+        }
+        for id in ["90", "7", "193319961661884"] {
+            if let place = store.place(id: id) { store.perform { try $0.toggleSaved(place) } }
+        }
+        if let home = store.place(id: cortemadera) { store.perform { try $0.setBaseCamp(home) } }
+        store.performTrip { trips in
+            let trip = try trips.create(name: "Highway 1 weekend")
+            for id in [cortemadera, sanFrancisco, asilomar, pismo, ventura, laguna] {
+                guard let place = store.place(id: id) else { continue }
+                try trips.add(place: place, to: trip)
+                if let visit = logged[id], id != pismo { try trips.attach(visit: visit, to: place.id, in: trip) }
+            }
+        }
     }
     #endif
 
@@ -186,6 +239,9 @@ struct RootView: View {
         .onChange(of: selection) { _, value in
             widePath = NavigationPath()
             if value == .map { mapRequest += 1 }
+            #if DEBUG
+            if let route = pendingScreenshotRoute { widePath.append(route); pendingScreenshotRoute = nil }
+            #endif
         }
     }
 

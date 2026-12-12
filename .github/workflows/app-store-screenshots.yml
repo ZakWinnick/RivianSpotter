@@ -1,0 +1,52 @@
+name: App Store screenshots
+
+# Runs ios/Tools/capture-screenshots.sh on a GitHub-hosted Mac and attaches the PNGs to the run.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/app-store-screenshots]
+    paths: ['ios/**', '!ios/AppStore/**', '.github/workflows/app-store-screenshots.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-screenshots
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iphone, ipad]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The app uses iOS 27 SDK APIs, so build with the newest Xcode on the runner.
+      - name: Select the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          newest="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
+      - name: Make sure an iOS Simulator runtime matches that Xcode
+        run: |
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-version | cut -d. -f1)"
+          if ! xcrun simctl list runtimes available | grep -q "^iOS $sdk"; then
+            xcodebuild -downloadPlatform iOS
+          fi
+          xcrun simctl list runtimes available
+      - name: Capture screenshots
+        run: sh ios/Tools/capture-screenshots.sh ${{ matrix.family }}
+      - name: Attach screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots-${{ matrix.family }}
+          path: ios/AppStore/Screenshots/20*/
+          if-no-files-found: warn
+          retention-days: 14
