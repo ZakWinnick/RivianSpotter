@@ -173,8 +173,9 @@ h3 { font-size: 1.125rem; line-height: 1.25; letter-spacing: -0.01em; font-weigh
 /* Devices */
 .devices .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .devices-art { display: flex; align-items: flex-end; justify-content: center; gap: clamp(14px, 3vw, 32px); }
-.devices-art .device-tablet { width: 52%; }
-.devices-art .device-fold { width: 28%; }
+.devices-art .device-tablet { width: 46%; }
+.devices-art .device-phone { width: 20%; }
+.devices-art .device-fold { width: 25%; }
 @media (max-width: 860px) {
   .devices .wrap { grid-template-columns: minmax(0, 1fr); }
   .devices-art { order: 2; }
