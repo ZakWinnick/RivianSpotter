@@ -782,13 +782,27 @@
       "address": "Safeway",
       "addressNote": "the Safeway on U.S. Highway 101; the post gives no street address",
       "siteName": "Safeway",
-      "stage": "under-construction",
+      "stage": "reported-open",
       "firstReported": "2026-11-09",
-      "reportedOn": "2026-11-09",
-      "sourceUrl": "https://x.com/RANtracker/status/2119917974094332344",
+      "reportedOn": "2026-12-12",
+      "sourceUrl": "https://x.com/RivianRoamer/status/2131857373073756160",
       "lat": 48.1061,
       "lng": -123.380361,
-      "coordinateSource": "OpenStreetMap Nominatim geocode of the Safeway supermarket on U.S. Highway 101 (© OpenStreetMap contributors)"
+      "coordinateSource": "OpenStreetMap Nominatim geocode of the Safeway supermarket on U.S. Highway 101 (© OpenStreetMap contributors)",
+      "opening": {
+        "chargers": 8,
+        "connector": "NACS",
+        "trailerFriendly": 2,
+        "rates": {
+          "Rivian": "$0.54",
+          "Other EVs": "$0.59"
+        },
+        "nearby": [
+          "Coffee",
+          "food",
+          "restrooms"
+        ]
+      }
     },
     {
       "city": "Rockport",

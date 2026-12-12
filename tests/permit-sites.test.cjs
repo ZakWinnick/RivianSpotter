@@ -146,6 +146,54 @@ test('adding a permit site through the helper validates and replaces the same ad
   assert.throws(() => upsertSite(empty, { ...entry, stage: 'rumored' }));
 });
 
+test('an opening update keeps the existing pin and records only stated station facts', async () => {
+  const { upsertSite, openingFromFlags } = await import('../scripts/add-permit-site.mjs');
+  const { validatePermitSites } = await permits();
+  const empty = { schemaVersion: 1, source: { name: 'RAN Tracker', url: 'https://x.com/rantracker' }, sites: [] };
+  const { sourceName, sourceProfile, ...entry } = site({ addressNote: 'the post gives no street address', siteName: 'Safeway', firstReported: '2026-11-09', coordinateSource: 'existing pin' });
+  const once = upsertSite(empty, entry);
+  const value = flag => ({ '--chargers': '8', '--connector': 'NACS', '--trailer-friendly': '2', '--rivian-price': '0.54', '--other-price': '0.59', '--nearby': 'Coffee, food, restrooms' })[flag];
+  const opening = openingFromFlags(value);
+  const twice = upsertSite(once, { city: entry.city, state: entry.state, address: entry.address, stage: 'reported-open', reportedOn: '2026-12-12', sourceUrl: 'https://x.com/RivianRoamer/status/2131857373073756160', opening });
+  assert.equal(twice.sites.length, 1);
+  assert.equal(twice.sites[0].addressNote, 'the post gives no street address');
+  assert.equal(twice.sites[0].siteName, 'Safeway');
+  assert.equal(twice.sites[0].firstReported, '2026-11-09');
+  assert.equal(twice.sites[0].lat, entry.lat);
+  assert.equal(twice.sites[0].coordinateSource, 'existing pin');
+  assert.deepEqual(twice.sites[0].opening, { chargers: 8, connector: 'NACS', trailerFriendly: 2, rates: { Rivian: '$0.54', 'Other EVs': '$0.59' }, nearby: ['Coffee', 'food', 'restrooms'] });
+  const file = s => ({ schemaVersion: 1, source: { name: 'RAN Tracker', url: 'https://x.com/rantracker' }, sites: [s] });
+  assert.throws(() => validatePermitSites(file(site({ stage: 'under-construction', opening }))), /reported-open/);
+  assert.throws(() => validatePermitSites(file(site({ stage: 'reported-open', opening: { ...opening, maxKw: 300 } }))), /maxKw/);
+  assert.throws(() => validatePermitSites(file(site({ stage: 'reported-open', opening: { ...opening, trailerFriendly: 9 } }))), /trailerFriendly/);
+});
+
+test('a reported opening on an announced city shows the report and leaves Rivian’s charger count empty', async () => {
+  const { mergePlanned } = await api();
+  const opening = { chargers: 8, connector: 'NACS', trailerFriendly: 2, rates: { Rivian: '$0.54', 'Other EVs': '$0.59' }, nearby: ['Coffee', 'food', 'restrooms'] };
+  const permit = site({ stage: 'reported-open', reportedOn: '2026-12-12', firstReported: '2026-11-09', opening, sourceUrl: 'https://x.com/RivianRoamer/status/2131857373073756160' });
+  const [p] = mergePlanned([], [announcement], '2026-12-12', [], {}, { permits: [permit] });
+  assert.equal(p.planningSource, 'rivian-coming-soon');
+  assert.equal(p.status, 'planned');
+  assert.equal(p.chargerCount, null);
+  assert.equal(p.lat, permit.lat);
+  assert.deepEqual(p.permit.opening, opening);
+  const html = U.chargingDetails(p);
+  assert.match(html, /Reported open · Not on Rivian’s map/);
+  assert.match(html, /8 NACS/);
+  assert.match(html, /\$0\.54\/kWh/);
+  assert.match(html, /\$0\.59\/kWh/);
+  assert.match(html, /Coffee, food, and restrooms/);
+  assert.match(html, /2131857373073756160/);
+  assert.match(html, /treat the report as unverified/);
+  assert.doesNotMatch(html, /station details have not been published/);
+  const [section] = informationFor(p);
+  assert.equal(section.facts.find(f => f.title === 'Chargers').value, '8 NACS');
+  assert.equal(section.facts.find(f => f.title === 'Trailer-friendly').value, '2');
+  assert.equal(section.facts.find(f => f.title === 'Nearby').value, 'Coffee, food, and restrooms');
+  assert.match(section.facts.find(f => f.title === 'About this information').value, /from that report/);
+});
+
 test('old reports read as no recent update, and reported-open sites say Rivian doesn’t list them', async () => {
   const { mergePlanned } = await api();
   const [old] = mergePlanned([], [], '2026-10-23', [], {}, { permits: [site({ reportedOn: '2023-06-07' })] });
@@ -180,7 +228,7 @@ test('the published inventory includes every change in the permit file', async (
   const { applyPermitSites } = await import('../scripts/apply-permit-sites.mjs'), { loadPermitSites } = await permits();
   const published = require('../data/charging.json');
   const facts = list => list.filter(p => p.status === 'planned').map(p => JSON.stringify([p.sourceId, p.lat, p.lng, p.coordinatePrecision,
-    p.permit && [p.permit.stage, p.permit.address, p.permit.reportedOn, p.permit.sourceUrl, p.permit.siteName, p.permit.addressNote]])).sort();
+    p.permit && [p.permit.stage, p.permit.address, p.permit.reportedOn, p.permit.sourceUrl, p.permit.siteName, p.permit.addressNote, p.permit.opening || null]])).sort();
   assert.deepEqual(facts(published), facts(applyPermitSites(published, loadPermitSites().sites, new Date().toISOString().slice(0, 10))),
     'Run npm run refresh:permits && npm run build, then commit the data files');
 });
