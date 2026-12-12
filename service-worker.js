@@ -1,5 +1,5 @@
 /* Public offline cache. Bump release for changes to shell assets. */
-const RELEASE = '2026.50.2';
+const RELEASE = '2026.50.3';
 const CACHE_VERSION = `rivianspotter-${RELEASE}`;
 const STATIC_CACHE = `${CACHE_VERSION}-shell`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;

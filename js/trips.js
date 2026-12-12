@@ -158,7 +158,7 @@
         </button></li>`).join("");
       if (!trip) {
         renderedTripId = null;
-        editor.innerHTML = '<section class="trips-card trip-empty"><h2>Plan a trip</h2><p>Create a trip to start adding stops.</p></section>';
+        editor.innerHTML = '<section class="trips-card trip-empty"><h2>Plan a Trip</h2><p>Create a trip to start adding stops.</p></section>';
         return;
       }
 
@@ -174,7 +174,7 @@
           <span class="trip-counts"><span class="tag">${stopCount(trip)}</span><span class="tag">${visitCount(trip)}</span></span>
         </div>
         <div class="form-field trip-search">
-          <label for="trip-search">Add a stop</label>
+          <label for="trip-search">Add a Stop</label>
           <input id="trip-search" type="search" placeholder="Search by location, city, or state" autocomplete="off">
         </div>
         <div id="trip-results"></div>
@@ -184,7 +184,7 @@
       ${trip.stops.length ? `<details class="trips-card trip-recap" id="trip-recap"${recapOpen ? " open" : ""}>
         <summary>Trip Recap</summary>
         <label class="trip-include-notes"><input id="trip-share-notes" type="checkbox"${includeNotes ? " checked" : ""}> Include visit notes in shared recap</label>
-        <label class="sr-only" for="trip-recap-text">Recap text</label>
+        <label class="sr-only" for="trip-recap-text">Recap Text</label>
         <textarea id="trip-recap-text" rows="7" readonly></textarea>
         <div class="trip-actions"><button class="button primary" type="button" data-copy>Copy Recap</button>
         ${typeof navigator.share === "function" ? '<button class="button" type="button" data-share>Share Recap</button>' : ""}</div>
