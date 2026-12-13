@@ -1,0 +1,55 @@
+name: Announce new locations
+
+# After each successful refresh: queue one @RivianSpotter post on X (through Buffer) when a location
+# opened, was announced or was added, and send the daily email digest once per Pacific day.
+# ops/announcements.json records what went out and holds the on/off switch.
+on:
+  workflow_run:
+    workflows: ['Refresh official location and charging data']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Show what would be posted and emailed without sending anything
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: announce
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Post to X and send the digest
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          AGENTMAIL_API_KEY: ${{ secrets.AGENTMAIL_API_KEY }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: node scripts/announce.cjs $([ "$DRY_RUN" = true ] && echo --dry-run)
+      - name: Save the ledger
+        if: always()
+        run: |
+          git diff --quiet -- ops/announcements.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ops/announcements.json
+          git commit -m 'Record location announcements [skip ci]'
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          echo '::error::Could not save ops/announcements.json; announcements may repeat until it is saved.'
+          exit 1
