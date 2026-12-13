@@ -228,3 +228,13 @@ test('public text never names the charging-network data source', () => {
   }
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../js/components.js'), 'utf8').replace(/\/\/.*$/gm, ''), /`[^`]*rivian roamer/i);
 });
+test('the extra daily runs fetch only stations that have no details yet',async()=>{
+ const f=detailImportFixture(),calls=[];
+ const fetchImpl=async url=>{calls.push(url);return new Response(detailFor(url));};
+ try{
+  await api.refresh({...f,maxDetails:5,fetchImpl,pause:async()=>{}});
+  calls.length=0;fs.mkdirSync(path.join(f.dir,'midday'));fs.copyFileSync(path.join(f.cacheDir,'network.html'),path.join(f.dir,'midday/network.html'));
+  const midday=await api.refresh({...f,cacheDir:path.join(f.dir,'midday'),missingOnly:true,maxDetails:3,fetchImpl,pause:async()=>{}});
+  assert.equal(midday.detailCount,8);assert.deepEqual(calls.map(u=>u.split('/').pop()),['US-RIV-L5','US-RIV-L6','US-RIV-L7']);
+ }finally{fs.rmSync(f.dir,{recursive:true,force:true});}
+});
