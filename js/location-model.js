@@ -219,6 +219,8 @@
   }
   function getHoursState(p, now = new Date(), mode = "general") {
     if(mode === "general" && p.type === "Service Center") mode = "service";
+    // A charging station's only schedule is its charging hours.
+    if(mode === "general" && isCharging(p)) mode = "charging";
     const labels = {
       planned: "Coming soon",
       "temporarily-closed": "Temporarily closed",
