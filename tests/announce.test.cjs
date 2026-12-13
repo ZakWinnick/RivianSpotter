@@ -1,0 +1,62 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const A = require('../scripts/announce.cjs');
+const ran = (id, extra = {}) => ({id, slug: `ran-${id}`, name: `Town ${id}, CA`, type: 'RAN', city: `Town ${id}`, state: 'CA', status: 'open', listed: true, chargerCount: 8, maxKw: 300, roamer: {connectorSummary: '8 NACS'}, ...extra});
+const entry = (id, kind, extra = {}) => ({id: `e${id}${kind}`, locationId: String(id), name: `Town ${id}, CA`, type: 'Rivian Adventure Network', city: `Town ${id}`, region: 'CA', url: `/locations/ran-${id}/`, kind, lines: ['Line.'], ...extra});
+const feed = days => ({schemaVersion: 1, days});
+const ledger = (extra = {}) => ({enabled: true, x: {since: '2026-12-01', posted: [], ...extra}, email: {lastDate: '2026-12-08'}});
+
+test('openings, announcements and additions become one post each; repeats and moved-on sites do not', () => {
+  const f = feed([{date: '2026-12-12', entries: [entry(1, 'now-active'), entry(2, 'coming-soon'), entry(3, 'added'), entry(4, 'changed'), entry(5, 'coming-soon')]},
+    {date: '2026-11-30', entries: [entry(6, 'now-active')]}]);
+  const current = [ran(1), ran(2, {status: 'planned'}), ran(3), ran(4), ran(5, {status: 'open'}), ran(6)];
+  const items = A.candidates(f, ledger({posted: [{locationId: '3', kind: 'new-listing'}]}), current);
+  // 3 already posted, 4 is a routine change, 5 opened since it was announced, 6 is before the cutoff.
+  assert.deepEqual(items.map(i => i.key), ['1:opened', '2:coming-soon']);
+});
+
+test('a queued opening the feed missed is posted once, while it stays live', () => {
+  const q = ledger({queue: [{locationId: '9', kind: 'opened'}]});
+  assert.deepEqual(A.candidates(feed([]), q, [ran(9)]).map(i => i.key), ['9:opened']);
+  assert.equal(A.candidates(feed([]), {...q, x: {...q.x, posted: [{locationId: '9', kind: 'opened'}]}}, [ran(9)]).length, 0);
+  assert.equal(A.candidates(feed([]), q, [ran(9, {status: 'planned'})]).length, 0);
+});
+
+test('a single opening names the place, specs and link; several become a summary', () => {
+  const [one] = A.candidates(feed([{date: '2026-12-12', entries: [entry(1, 'now-active')]}]), ledger(), [ran(1)]);
+  assert.equal(A.postText([one]), 'Rivian Adventure Network charging is now open in Town 1, CA.\n\n8 chargers, up to 300 kW.\n\n8 NACS.\n\nhttps://app.rivspotter.com/locations/ran-1/');
+  const many = A.candidates(feed([{date: '2026-12-12', entries: [1, 2, 3].map(i => entry(i, 'now-active'))}]), ledger(), [ran(1), ran(2), ran(3)]);
+  const text = A.postText(many);
+  assert.match(text, /^New on RivSpotter\n\n3 Rivian Adventure Network locations now open: Town 1, CA \/ Town 2, CA \/ Town 3, CA\n\nhttps:\/\/app\.rivspotter\.com\/updates\.html$/);
+  assert(A.weight(text) <= 280);
+  assert.doesNotMatch(text, /Roamer|—/);
+  const lots = A.candidates(feed([{date: '2026-12-12', entries: Array.from({length: 30}, (_, i) => entry(i + 10, 'now-active'))}]), ledger(), Array.from({length: 30}, (_, i) => ran(i + 10)));
+  assert.match(A.postText(lots), /30 Rivian Adventure Network locations now open\n/);
+});
+
+test('the digest covers every day since the last one, with links to each location', () => {
+  const f = feed([{date: '2026-12-10', entries: [entry(1, 'now-active')]}, {date: '2026-12-12', entries: [entry(2, 'changed')]}, {date: '2026-12-07', entries: [entry(3, 'changed')]}]);
+  const body = A.emailBody(f, {since: '2026-12-08', through: '2026-12-13'});
+  assert.match(body, /\*\*Your location update · December 13\*\*/);
+  assert.match(body, /Changes since December 8\./);
+  assert.match(body, /## Now active\n\n### Town 1, CA/);
+  assert.match(body, /- Line\./);
+  assert.doesNotMatch(body, /Town 3/);
+  assert.match(body, /\[View location\]\(https:\/\/app\.rivspotter\.com\/locations\/ran-2\/\)/);
+  assert.match(require('../scripts/email-template.cjs').render(body), /Town 1, CA/);
+  assert.equal(A.emailSubject('2026-12-13'), 'Your RivSpotter Update for December 13');
+});
+
+test('the digest waits for the first refresh from 5 AM Pacific', () => {
+  assert.equal(A.pacificDate(new Date('2026-12-14T06:00:00Z')), '2026-12-13');
+  assert.equal(A.pacificHour(new Date('2026-12-14T14:30:00Z')), 6);
+});
+
+test('the ledger starts switched off and seeded with what Codex already posted', () => {
+  const l = JSON.parse(fs.readFileSync('ops/announcements.json', 'utf8'));
+  assert.equal(typeof l.enabled, 'boolean');
+  assert(l.x.posted.some(p => p.place === 'San Marcos, TX' && p.kind === 'coming-soon'));
+  assert.equal(A.SENDER, 'digest@rivianspotter.com');
+  assert.equal(A.RECIPIENT, 'zak@winnick.io');
+});

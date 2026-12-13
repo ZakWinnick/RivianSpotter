@@ -134,7 +134,7 @@ test('retired admin, PHP and Apache files stay removed', () => {
 
 test('CI validates releases and the scheduled refresh publishes data only', () => {
   // TestFlight uploads are the one place that needs secrets; they are checked separately below.
-  const workflows = fs.readdirSync(path.join(root,'.github/workflows')).filter(f => /\.ya?ml$/.test(f) && f !== 'testflight.yml').map(f => read(`.github/workflows/${f}`)).join('\n');
+  const workflows = fs.readdirSync(path.join(root,'.github/workflows')).filter(f => /\.ya?ml$/.test(f) && !['testflight.yml', 'announce.yml'].includes(f)).map(f => read(`.github/workflows/${f}`)).join('\n');
   assert.match(workflows, /node --test tests\/\*\.test\.cjs/);
   assert.match(workflows, /npm run build/);
   assert.match(workflows, /node scripts\/audit-dependencies\.cjs/);
@@ -272,4 +272,13 @@ test('popup close restores its originating view, including switching locations a
   vm.runInNewContext('closeDetail();',ctx);assert.equal(ctx.view,initial);assert.equal(get('detail').hidden,true);assert.equal(clearCount,1);
   vm.runInNewContext('select(1);innerWidth=1280;closeDetail();',ctx);assert.equal(ctx.view,initial);
  }
+});
+
+test('the announce workflow runs only after a successful main refresh and uses only its two keys', () => {
+  const yml = read('.github/workflows/announce.yml');
+  assert.match(yml, /workflows: \['Refresh official location and charging data'\]/);
+  assert.match(yml, /github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.head_branch == 'main'/);
+  assert.doesNotMatch(yml, /pull_request|--force/);
+  assert.deepEqual([...new Set([...yml.matchAll(/secrets\.([A-Z_]+)/g)].map(m => m[1]))].sort(), ['AGENTMAIL_API_KEY', 'BUFFER_API_KEY']);
+  assert.match(yml, /\[skip ci\]/);
 });
