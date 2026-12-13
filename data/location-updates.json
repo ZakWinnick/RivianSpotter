@@ -2,6 +2,81 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-13",
+      "entries": [
+        {
+          "id": "031b257bfda1ba0c0145f5bf27e7d168780b7c6933d99c443d580c6303b1c730",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "dc323f66359c8358845fc2e7e20b7b1de881eace6c7a55c0b628e8fe3db11c13",
+          "locationId": "231354624041867",
+          "name": "Bozeman, MT",
+          "type": "Rivian Adventure Network",
+          "city": "Bozeman",
+          "region": "MT",
+          "url": "/locations/ran-bozeman-mt-d26a721fa1/",
+          "kind": "changed",
+          "lines": [
+            "Rating: No longer published (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "b53cd27ea4de290e44b8d0fea9301da85de1f6f2046140acfe49074d72276ab1",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 8 (previously 10)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "adbe6b74091a5ec6849f9100188c2137b149ce46503a70a5763f33721c3708ad",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 4 (previously 3)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "fe7675a59a3d1a624891868f7e8d38f78ed28f1ba4369cde0cc712d9383baae0",
+          "locationId": "151518460561244",
+          "name": "Port Angeles, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Port Angeles",
+          "region": "WA",
+          "url": "/locations/ran-coming-soon-wa-port-angeles-89ce23f585/",
+          "kind": "changed",
+          "lines": [
+            "Address: 2737 E HWY 101, SUITE EV, Port Angeles, WA 98362, USA (previously 2737 E Hwy 101, Port Angeles, WA 98362, USA)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-12",
       "entries": [
         {
@@ -13874,11 +13949,11 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "sourceDates": {
-      "places": "2026-12-12",
-      "charging": "2026-12-12",
-      "chargingDetails": "2026-12-12"
+      "places": "2026-12-13",
+      "charging": "2026-12-13",
+      "chargingDetails": "2026-12-13"
     },
     "partialDetails": false
   }

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "sourceUrl": "https://rivian.com/experience/charging#map",
   "tileSource": "https://api.rivianservices.com/map-chargers/tiles/chrg2",
   "coverage": [
@@ -32,10 +32,10 @@
   "pinZoom": 12,
   "tilesScanned": 544,
   "splitTiles": 0,
-  "requests": 899,
+  "requests": 929,
   "comingSoon": {
     "count": 36,
-    "observedAt": "2026-12-12T13:51:28.645Z",
+    "observedAt": "2026-12-13T21:24:56.387Z",
     "sourceUrl": "https://rivian.com/experience/charging#map",
     "assetUrl": "https://rivian.com/root/_next/static/chunks/3fvh48g96x5x8.js",
     "sha256": "e544d1af69b55da3340c0bbcbf39010a4014e3b74a8e1b0164997bfbefedd3ad"
@@ -50,27 +50,10 @@
     "Waypoint": 208
   },
   "promotions": {
-    "promoted": [
-      {
-        "plannedSourceId": "RIVIAN-PLANNED-IL-oak-brook",
-        "activeSourceId": "US-RIV-L6476414993163849482",
-        "matchedAt": "2026-12-12",
-        "activeFirstSeen": "2026-12-12",
-        "method": "announced-city-new-local-station",
-        "distanceKm": 0.41
-      },
-      {
-        "plannedSourceId": "RIVIAN-PLANNED-ID-meridian",
-        "activeSourceId": "US-RIV-L9600438059178369762",
-        "matchedAt": "2026-12-12",
-        "activeFirstSeen": "2026-12-12",
-        "method": "announced-city-new-local-station",
-        "distanceKm": 0.01
-      }
-    ],
+    "promoted": [],
     "unresolved": []
   },
   "added": [],
   "removed": [],
-  "sha256": "096c95ae77bd25d0b4b7b956e81c4d7e814fd932751c0861e892de6a8ec89916"
+  "sha256": "d7bdaff5cd0548d47fcc994cc260add990183a2cb74bee94d4bfc03e033673fd"
 }
