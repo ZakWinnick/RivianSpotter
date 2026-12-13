@@ -62,7 +62,8 @@ export function normalize(feature, date, previous) {
     reliabilityGrade:/^[A-F][+-]?$/.test(p.score || '') ? p.score : null,
     rivianOnly:typeof p.rivianonly==='boolean'?p.rivianonly:null,
     capabilities:['charging'],services:[NETWORKS[p.network]==='RAN'?'DC Fast Charging':'Level 2 Charging'],
-    status:'unknown',listed:true,hours:null,chargingHours:null,timezone:null,phone:null,rivianUrl:null,bookingUrl:null,
+    // Rivian's map lists only operating stations. Hours stay null unless a source publishes them.
+    status:'open',listed:true,hours:null,chargingHours:null,timezone:null,phone:null,rivianUrl:null,bookingUrl:null,
     lastVerified:date,firstSeen:previous?.firstSeen || date};
 }
 export function validateRefresh(records, prior=[], {minimum=100,maxLoss=0.15}={}) {
