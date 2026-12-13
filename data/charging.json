@@ -13590,7 +13590,17 @@
     "rivianUrl": null,
     "bookingUrl": null,
     "lastVerified": "2026-12-12",
-    "firstSeen": "2026-10-16"
+    "firstSeen": "2026-10-16",
+    "legacyIds": [],
+    "legacySlugs": [],
+    "promotion": {
+      "plannedSourceId": "RIVIAN-PLANNED-WA-port-angeles",
+      "activeSourceId": "US-RIV-L4502638854880079123",
+      "matchedAt": "2026-12-12",
+      "activeFirstSeen": "2026-12-12",
+      "method": "announced-city-new-local-station",
+      "distanceKm": 0.14
+    }
   },
   {
     "id": 85793015378558,
