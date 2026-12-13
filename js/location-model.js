@@ -117,7 +117,12 @@
   function combineLocations(places, chargers, observations = []) {
     const byId = new Map(observations.map(p=>[p.sourceId,p]));
     const nearby = roamerNearbyMatches(chargers, observations);
-    chargers = groupChargingSites(chargers.map(p=>({...p,roamer:byId.get(p.sourceId) || nearby.get(p.sourceId) || null})));
+    chargers = groupChargingSites(chargers.map(p=>{
+      const roamer = byId.get(p.sourceId) || nearby.get(p.sourceId) || null;
+      // Rivian's map publishes no hours; use the network report's access hours when it has them.
+      const reportedHours = p.status !== "planned" && !p.chargingHours && /^(?:open )?24\/7$/i.test(String(roamer?.hours || "").trim()) ? "Open 24/7" : null;
+      return {...p, roamer, ...(reportedHours ? {chargingHours: reportedHours} : {})};
+    }));
     const active = chargers.filter(p=>p.listed!==false&&p.status!=="planned");
     return [...places.map(p=>({...p, chargingStations: active.filter(c=>c.state===p.state && isMapped(p) && distanceMiles(p,c)<=0.15)
       .map(c=>({id:c.id,slug:c.slug,name:c.name,type:c.type,chargerCount:c.chargerCount,maxKw:c.maxKw}))})),
@@ -226,11 +231,12 @@
         label: "Service " + labels[p.serviceStatus].toLowerCase(),
       };
     const unknown = { state: "unknown", label: mode === "charging" ? "Charging hours not listed" : "Hours not listed" };
-    if (
-      !p.timezone ||
-      p.status !== "open"
-    )
-      return unknown;
+    if (p.status !== "open") return unknown;
+    // Round-the-clock hours do not depend on the local time zone.
+    const hoursText = mode === "service" ? p.serviceHours : mode === "charging" ? p.chargingHours : p.hours;
+    if (!(p.hoursExceptions || []).length && /^(?:open )?24\/7$/i.test(String(hoursText || "").trim()))
+      return { state: "open", label: "Open 24/7" };
+    if (!p.timezone) return unknown;
     let local;
     try {
       local = Object.fromEntries(

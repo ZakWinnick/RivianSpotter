@@ -26,7 +26,7 @@ test('charging importer retains station facts, omits live availability and keeps
  const waypoint=normalize(fixtures[0],'2026-10-14'),ran=normalize(fixtures[1],'2026-10-14');
  assert.equal(waypoint.type,'Waypoint'); assert.equal(ran.type,'RAN');
  assert.equal(ran.chargerCount,6);assert.equal(ran.maxKw,300);assert.equal(ran.rivianOnly,false);
- assert(!('available' in ran));assert(!('score' in ran));assert.equal(ran.hours,null);assert.equal(ran.status,'unknown');
+ assert(!('available' in ran));assert(!('score' in ran));assert.equal(ran.hours,null);assert.equal(ran.status,'open');
  const renamed=normalize({...fixtures[1],properties:{...fixtures[1].properties,name:'A New Name'}},'2026-10-15',ran);
  assert.equal(renamed.id,ran.id);assert.equal(renamed.slug,ran.slug);assert.equal(renamed.firstSeen,ran.firstSeen);
  assert.equal(M.getOfficialLink(ran),null);assert.equal(M.isMapped(ran),true);

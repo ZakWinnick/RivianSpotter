@@ -50,6 +50,8 @@ function normalize(data){
    fields['Pricing']=stable(energy?{Energy:r.detailRates.Energy}:{Rivian:rate(r.detailRates?.Rivian,r.rates?.Rivian),'Other EVs':rate(r.detailRates?.Other,r.rates?.['Other EVs'])});
    fields['Idle fee']=stable(r.detailRates?.Idle);
   }
+  // Snapshots before Dec 13, 2026 recorded live charging stations as 'unknown'; they mean 'open'.
+  if(['RAN','Waypoint'].includes(p.type)&&p.status==='unknown'&&p.listed!==false&&p.chargerCount!=null)fields['Location status']='open';
   return {id:String(p.id),aliases:(p.legacyIds||[]).map(String),name:p.name,type:p.type==='RAN'?'Rivian Adventure Network':p.type,city:p.city,state:p.state,listed:p.listed!==false,url:BASE+M.locationUrl(p),fields};
  });
 }
