@@ -60,6 +60,7 @@
   // Who published the record: Rivian, or (for a site Rivian hasn't announced) the tracker.
   function sourceLine(p) {
     if (p.planningSource === "permit-filing" && p.permit) return `Reported by ${p.permit.sourceName} · ${formatDate(p.permit.reportedOn)}`;
+    if (Number.isFinite(Date.parse(p.lastVerifiedAt))) return `Updated from Rivian · ${formatCheckTime(p.lastVerifiedAt)}`;
     return p.lastVerified ? `Updated from Rivian · ${formatDate(p.lastVerified)}` : "";
   }
   function chargingSummary(p) {
@@ -134,6 +135,15 @@
           year: "numeric",
           timeZone: "UTC",
         }).format(d);
+  }
+  // Refresh times read in Pacific Time, where the schedule runs, with the zone named.
+  function formatCheckTime(value) {
+    const d = new Date(value);
+    if (Number.isNaN(+d)) return "Date unavailable";
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit",
+      timeZone: "America/Los_Angeles", timeZoneName: "short",
+    }).format(d);
   }
   function clock(s) {
     const m = s.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
@@ -379,6 +389,7 @@
     safeUrl,
     coordinates,
     formatDate,
+    formatCheckTime,
     schedule,
     getHoursState,
     distanceMiles,
