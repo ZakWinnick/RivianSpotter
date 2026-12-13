@@ -112,3 +112,17 @@ test('a still-announced city keeps its announcement beside an older existing sta
  assert.equal(merged.length,2);assert.equal(merged.find(x=>x.id===p.id).status,'planned');
  assert.equal(report.promoted.length,0);assert.equal(report.unresolved.length,0);
 });
+test('a live station that took over an announced city keeps working while Rivian still announces that city',async()=>{
+ const {mergePlanned}=await api(),{validateRefresh}=await import('../scripts/refresh-charging.mjs');
+ const published=require('../data/charging.json');
+ // A live station that carries a planned identity must say which announcement it replaced,
+ // or the next refresh lists the announcement again under the same id.
+ for(const p of published.filter(p=>p.status!=='planned'&&/^ran-(coming-soon|permit)-/.test(p.slug)))
+  assert(p.promotion?.plannedSourceId||p.promotion?.permitSourceId,`${p.name} reuses a planned identity without promotion evidence`);
+ const promoted=published.filter(p=>p.promotion?.plannedSourceId?.startsWith('RIVIAN-PLANNED-'));
+ const announcements=promoted.map(p=>({city:p.city,state:p.state,latitude:p.lat,longitude:p.lng}));
+ const active=published.filter(p=>p.sourceId.startsWith('US-RIV-')&&p.listed!==false).map(({promotion,...p})=>p);
+ const merged=mergePlanned(active,announcements,'2099-01-01',published,{},{permits:[]});
+ assert.doesNotThrow(()=>validateRefresh(merged,published));
+ for(const p of promoted)assert.equal(merged.filter(m=>m.id===p.id).length,1,p.name);
+});

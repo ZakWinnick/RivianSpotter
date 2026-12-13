@@ -71,7 +71,11 @@ export function validateRefresh(records, prior=[], {minimum=100,maxLoss=0.15}={}
     const n=current.filter(p=>p.type===type).length, old=prior.filter(p=>p.type===type&&p.listed!==false&&p.status!=='planned').length;
     if(n<minimum || (old && n<old*(1-maxLoss))) throw Error(`Incomplete ${type} inventory: ${n}, previously ${old}`);
   }
-  for(const key of ['id','slug','sourceId']) if(new Set(records.map(p=>p[key])).size!==records.length) throw Error(`Duplicate charging ${key}`);
+  for(const key of ['id','slug','sourceId']) {
+    const seen=new Set(), dupes=new Set();
+    for(const p of records) (seen.has(p[key])?dupes:seen).add(p[key]);
+    if(dupes.size) throw Error(`Duplicate charging ${key}: ${[...dupes].slice(0,5).map(v=>`${v} (${records.filter(p=>p[key]===v).map(p=>p.name+' '+(p.sourceKind||'')+' '+(p.status||'')).join(' / ')})`).join('; ')}`);
+  }
 }
 async function pool(items, fn, concurrency=4) {
   let next=0, failure;
