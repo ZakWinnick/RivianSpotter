@@ -236,3 +236,14 @@ test('a Demo Center that offers service is labeled a Service + Demo Center', () 
   assert.equal(U.locationTypeLabel(charlotte), 'Service + Demo Center');
   assert.deepEqual(require("../js/location-model.js").locationTypes(charlotte), ["Demo Center", "Service Center"]);
 });
+
+test('a live charging station shows its reported 24/7 hours without a time zone', () => {
+ const station={id:1,slug:'ran-x',name:'X',type:'RAN',sourceId:'US-RIV-L1',status:'open',listed:true,chargerCount:8,lat:37,lng:-120,coordinatePrecision:'map-pin',timezone:null,chargingHours:null,capabilities:['charging']};
+ const [p]=model.combineLocations([],[station],[{sourceId:'US-RIV-L1',hours:'24/7'}]);
+ assert.equal(p.chargingHours,'Open 24/7');
+ assert.deepEqual(model.getHoursState(p,new Date(),'charging'),{state:'open',label:'Open 24/7'});
+ const [unreported]=model.combineLocations([],[station],[]);
+ assert.equal(model.getHoursState(unreported,new Date(),'charging').state,'unknown');
+ const [planned]=model.combineLocations([],[{...station,status:'planned'}],[{sourceId:'US-RIV-L1',hours:'24/7'}]);
+ assert.equal(planned.chargingHours,null);
+});
