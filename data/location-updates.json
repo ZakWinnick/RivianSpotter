@@ -5,6 +5,20 @@
       "date": "2026-12-14",
       "entries": [
         {
+          "id": "25d38e4754f65c831092ead2636c0c2180599fed3c9727da15130820fa039e5e",
+          "locationId": "63",
+          "name": "Austin, TX",
+          "type": "Space",
+          "city": "Austin",
+          "region": "TX",
+          "url": "/locations/austin/",
+          "kind": "changed",
+          "lines": [
+            "Visiting hours: Sun-Sat: 10:00am–7:00pm (previously Sun-Thur: 10:00am–7:00pm Fri-Sat: 10:00am–8:00pm)."
+          ],
+          "chargerReport": false
+        },
+        {
           "id": "def415e0ab585f62d572185d80cb636c46443d4da5bf9552ad157a8148ce020e",
           "locationId": "136055300967291",
           "name": "Corte Madera, CA",
@@ -47,6 +61,20 @@
           "chargerReport": true
         },
         {
+          "id": "d2329fe79c76e2742899c034e6b53a88f3c185334a868b37f838ca5c05ae5f17",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Reported as working again (previously offline)."
+          ],
+          "chargerReport": true
+        },
+        {
           "id": "c2c73509a6c989ea5d2ef84ab57978d10ff7518f2cc56e1d6d0d3c35cd4c46d4",
           "locationId": "250914427379211",
           "name": "Port Angeles, WA",
@@ -77,6 +105,21 @@
           "lines": [
             "Charging prices: Rivian vehicles: not published (previously $0.45/kWh).",
             "Charging prices: Charging: $0.43/kWh (previously not published)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d5b3c6038494a4fe481d5bfa1b6c34daacce8d61e37b710d6ecb7b8fbc35b66d",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Charging: not published (previously $0.43/kWh).",
+            "Charging prices: Rivian vehicles: $0.45/kWh (previously not published)."
           ],
           "chargerReport": false
         }
@@ -14079,6 +14122,6 @@
       "charging": "2026-12-14",
       "chargingDetails": "2026-12-14"
     },
-    "partialDetails": false
+    "partialDetails": true
   }
 }
