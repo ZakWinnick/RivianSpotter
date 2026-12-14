@@ -2,6 +2,87 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-14",
+      "entries": [
+        {
+          "id": "def415e0ab585f62d572185d80cb636c46443d4da5bf9552ad157a8148ce020e",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 10 (previously 8)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "666955467d59e5b36a29afa374b66a1864d123dfd4ebfdf0bc47973a5807454e",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 3 (previously 4)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "6fc50689c6179e4ecf3c3aed52f929a61071981a320fa389f367ae0d1285e044",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Offline (previously operational)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "c2c73509a6c989ea5d2ef84ab57978d10ff7518f2cc56e1d6d0d3c35cd4c46d4",
+          "locationId": "250914427379211",
+          "name": "Port Angeles, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Port Angeles",
+          "region": "WA",
+          "url": "/locations/ran-port-angeles-wa-e4349140db/",
+          "kind": "added",
+          "lines": [
+            "2737 E Hwy 101, Port Angeles, WA 98362, USA",
+            "8 chargers · up to 300 kW · 8 NACS",
+            "Other EVs: $0.59/kWh",
+            "Rivian: $0.54/kWh",
+            "Open to other EVs.",
+            "On site: Coffee, Food, Open to All, Plug & Charge, Restroom, Trailer OK"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "74cc09bd534040337075205996c26a397d9adbfd5fe35ceafe11f36bef534bb6",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Rivian vehicles: not published (previously $0.45/kWh).",
+            "Charging prices: Charging: $0.43/kWh (previously not published)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-13",
       "entries": [
         {
@@ -13992,12 +14073,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "sourceDates": {
       "places": "2026-12-14",
       "charging": "2026-12-14",
       "chargingDetails": "2026-12-14"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
