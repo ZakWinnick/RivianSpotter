@@ -19,6 +19,20 @@
           "chargerReport": false
         },
         {
+          "id": "3f9a4eadd278827c927217ce2c1960ee0deb936bdcd1835366fa33b653963c23",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
           "id": "dc323f66359c8358845fc2e7e20b7b1de881eace6c7a55c0b628e8fe3db11c13",
           "locationId": "231354624041867",
           "name": "Bozeman, MT",
@@ -61,6 +75,20 @@
           "chargerReport": false
         },
         {
+          "id": "d2329fe79c76e2742899c034e6b53a88f3c185334a868b37f838ca5c05ae5f17",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Reported as working again (previously offline)."
+          ],
+          "chargerReport": true
+        },
+        {
           "id": "fe7675a59a3d1a624891868f7e8d38f78ed28f1ba4369cde0cc712d9383baae0",
           "locationId": "151518460561244",
           "name": "Port Angeles, WA",
@@ -71,6 +99,21 @@
           "kind": "changed",
           "lines": [
             "Address: 2737 E HWY 101, SUITE EV, Port Angeles, WA 98362, USA (previously 2737 E Hwy 101, Port Angeles, WA 98362, USA)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d5b3c6038494a4fe481d5bfa1b6c34daacce8d61e37b710d6ecb7b8fbc35b66d",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Charging: not published (previously $0.43/kWh).",
+            "Charging prices: Rivian vehicles: $0.45/kWh (previously not published)."
           ],
           "chargerReport": false
         }
@@ -13951,10 +13994,10 @@
   "latestCheck": {
     "date": "2026-12-13",
     "sourceDates": {
-      "places": "2026-12-13",
-      "charging": "2026-12-13",
-      "chargingDetails": "2026-12-13"
+      "places": "2026-12-14",
+      "charging": "2026-12-14",
+      "chargingDetails": "2026-12-14"
     },
-    "partialDetails": false
+    "partialDetails": true
   }
 }
