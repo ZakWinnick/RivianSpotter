@@ -1,0 +1,284 @@
+/* Optional RivSpotter account: Sign in with Apple and private sync of saved places with the
+   RivSpotter service, shared with the iPhone app. Signed out, nothing here contacts the service
+   and saved places stay in this browser only. */
+(function () {
+  "use strict";
+  const API = "https://nap82e5n7f.execute-api.us-east-1.amazonaws.com";
+  const CLIENT_ID = "com.rivianspotter.web";
+  // Apple only returns to the addresses registered for the web service.
+  const ORIGINS = ["https://beta.rivspotter.com", "https://app.rivspotter.com"];
+  const APPLE_JS = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
+  const ACCOUNT_KEY = "rivspotter-account", SYNC_KEY = "rivspotter-account-sync", SAVED_KEY = "rivian-spotter-saved";
+  const available = ORIGINS.includes(location.origin);
+
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const write = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+  const listeners = new Set();
+  let account = read(ACCOUNT_KEY, null); // { refresh, profile, syncOn, askToSync }
+  let access = null, accessExpiry = 0, syncing = false, problem = "", timer = null, catalog = null;
+  const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
+  const saveAccount = () => { write(ACCOUNT_KEY, account); notify(); };
+
+  function state() {
+    const ledger = account ? read(SYNC_KEY, {}) : {};
+    return { available, profile: account?.profile || null, syncOn: !!account?.syncOn, askToSync: !!account?.askToSync,
+      syncing, problem, lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
+      visits: ledger.account === account?.profile?.id ? Object.values(ledger.visits || {}) : [] };
+  }
+
+  class ApiError extends Error {
+    constructor(status, code, message) { super(message || "RivSpotter couldn’t complete that. Try again later."); this.status = status; this.code = code; }
+  }
+  async function api(method, path, { body, token } = {}) {
+    let res;
+    try {
+      res = await fetch(API + path, { method, headers: { Accept: "application/json",
+        ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: "Bearer " + token } : {}) },
+        body: body ? JSON.stringify(body) : undefined });
+    } catch { throw new ApiError(0, "offline", "Couldn’t reach RivSpotter. Your saved places are kept in this browser and will sync later."); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(res.status, data.error || "error", data.error === "clock_ahead"
+      ? "This computer’s clock is ahead. Correct the date and time, then sync again." : data.message);
+    return data;
+  }
+
+  function end(message = "") {
+    clearTimeout(timer);
+    account = null; access = null; accessExpiry = 0; problem = message;
+    write(ACCOUNT_KEY, null); write(SYNC_KEY, null); notify();
+  }
+  async function token() {
+    if (access && accessExpiry - Date.now() > 60_000) return access;
+    if (!account?.refresh) throw new ApiError(401, "signed_out");
+    try {
+      const r = await api("POST", "/v1/session/refresh", { body: { refreshToken: account.refresh } });
+      access = r.accessToken; accessExpiry = Date.now() + r.expiresIn * 1000;
+      account.refresh = r.refreshToken; write(ACCOUNT_KEY, account);
+      return access;
+    } catch (error) {
+      if (error.status === 401) {
+        end("You were signed out. Sign in again to keep syncing.");
+        throw new ApiError(401, "signed_out");
+      }
+      throw error;
+    }
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (window.AppleID) return resolve();
+      const s = document.createElement("script");
+      s.src = src; s.async = true; s.onload = resolve; s.onerror = () => reject(new Error("Couldn’t load Sign in with Apple."));
+      document.head.append(s);
+    });
+  }
+  const randomHex = (bytes) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+  async function signIn() {
+    problem = ""; notify();
+    if (!available) { problem = "Sign in works on beta.rivspotter.com."; notify(); return; }
+    try {
+      await loadScript(APPLE_JS);
+      const nonce = randomHex(32), redirectUri = location.origin + "/auth/apple";
+      window.AppleID.auth.init({ clientId: CLIENT_ID, scope: "", redirectURI: redirectUri, state: randomHex(16), nonce, usePopup: true });
+      const result = await window.AppleID.auth.signIn();
+      const r = await api("POST", "/v1/session", { body: { identityToken: result.authorization.id_token,
+        authorizationCode: result.authorization.code, nonce, platform: "web", redirectUri } });
+      access = r.accessToken; accessExpiry = Date.now() + r.expiresIn * 1000;
+      const previous = read("rivspotter-account-choice", {})[r.user.id];
+      account = { refresh: r.refreshToken, profile: r.user, syncOn: previous === true, askToSync: previous === undefined };
+      saveAccount();
+      if (account.syncOn) sync();
+    } catch (error) {
+      // Closing Apple's window isn't a problem worth reporting.
+      if (error?.error === "popup_closed_by_user" || error?.error === "user_cancelled_authorize") return;
+      problem = error?.error === "popup_blocked_by_browser" ? "Allow pop-ups for this site, then sign in again."
+        : error?.message || "Sign in with Apple didn’t finish."; notify();
+    }
+  }
+
+  function setSync(on) {
+    if (!account) return;
+    account.syncOn = on; account.askToSync = false;
+    const choices = read("rivspotter-account-choice", {}); choices[account.profile.id] = on; write("rivspotter-account-choice", choices);
+    saveAccount();
+    if (on) sync();
+  }
+
+  async function signOut() {
+    try { await api("DELETE", "/v1/session", { token: await token() }); } catch {}
+    end();
+  }
+  async function deleteAccount() {
+    try {
+      const profile = await api("DELETE", "/v1/me", { token: await token() });
+      const when = profile.deletion ? new Date(profile.deletion.permanentAt) : null;
+      end(when ? `Your account is scheduled for deletion on ${when.toLocaleDateString(undefined, { dateStyle: "long" })}. Sign in again before then to keep it.` : "");
+      return true;
+    } catch (error) { problem = error.message; notify(); return false; }
+  }
+  async function rename(name) {
+    try {
+      const clean = String(name || "").trim();
+      account.profile = await api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: await token() });
+      problem = ""; saveAccount(); return true;
+    } catch (error) { problem = error.message; notify(); return false; }
+  }
+
+  // --- Saved place sync ---------------------------------------------------------------------
+  // The browser keeps the server's newest revision for each saved key and the saved list as of the
+  // last sync. Places added or removed here since then are this browser's changes; everything else
+  // follows the account, which the iPhone app also writes to.
+  const localSaved = () => {
+    const v = read(SAVED_KEY, []);
+    return Array.isArray(v) ? [...new Set(v.map((x) => Number(typeof x === "object" ? x?.id : x)).filter(Number.isFinite))] : [];
+  };
+  async function iosPlace(id) {
+    if (!catalog) {
+      const res = await fetch("/api/v1/catalog.json", { cache: "no-cache" });
+      if (!res.ok) throw new ApiError(res.status, "catalog", "Couldn’t load locations to sync. Try again later.");
+      const data = await res.json(), byId = new Map();
+      for (const p of data.places || []) { byId.set(String(p.id), p); for (const alias of p.aliases || []) if (!byId.has(String(alias))) byId.set(String(alias), p); }
+      catalog = byId;
+    }
+    return catalog.get(String(id)) || null;
+  }
+  const newer = (a, b) => (a.updatedAt !== b.updatedAt ? a.updatedAt > b.updatedAt : a.revision > b.revision);
+  const revision = () => (crypto.randomUUID ? crypto.randomUUID() : randomHex(16)).toUpperCase();
+
+  async function sync() {
+    if (!account?.syncOn || syncing) return;
+    syncing = true; notify();
+    const id = account.profile.id;
+    let ledger = read(SYNC_KEY, {});
+    if (ledger.account !== id) ledger = { account: id, cursor: 0, items: {}, visits: {}, baseline: null };
+    try {
+      for (let more = true; more;) {
+        const page = await api("GET", "/v1/journal?since=" + encodeURIComponent(ledger.cursor), { token: await token() });
+        for (const item of page.items) {
+          const known = ledger.items[item.key];
+          if (known && !newer(item, known)) continue;
+          ledger.items[item.key] = { revision: item.revision, updatedAt: item.updatedAt, deleted: !!item.deleted };
+          if (item.key.startsWith("visit:")) {
+            delete ledger.visits[item.key];
+            if (!item.deleted) try {
+              const v = JSON.parse(item.payload);
+              ledger.visits[item.key] = { placeId: String(v.place?.id), name: v.place?.name, city: v.place?.city,
+                region: v.place?.region, type: v.type, visitedAt: v.visitedAt };
+            } catch {}
+          }
+        }
+        ledger.cursor = page.cursor; more = page.more;
+      }
+      // Saved places on the account, then this browser's own adds and removals on top.
+      const remote = new Set(Object.entries(ledger.items).filter(([k, v]) => k.startsWith("saved:") && !v.deleted)
+        .map(([k]) => Number(k.slice(6))).filter(Number.isFinite));
+      const here = localSaved(), baseline = new Set(ledger.baseline || []);
+      // The first sync on a browser uploads everything saved here (the person agreed to it).
+      const added = here.filter((x) => !baseline.has(x) && !remote.has(x));
+      const removed = ledger.baseline ? [...baseline].filter((x) => !here.includes(x) && remote.has(x)) : [];
+      const changes = [], now = Date.now();
+      for (const placeId of added) {
+        const place = await iosPlace(placeId);
+        if (!place) continue;
+        changes.push({ key: "saved:" + place.id, revision: revision(), updatedAt: now, payload: JSON.stringify(place) });
+      }
+      for (const placeId of removed) changes.push({ key: "saved:" + placeId, revision: revision(), updatedAt: now, deleted: true });
+      for (let i = 0; i < changes.length; i += 500) {
+        const batch = changes.slice(i, i + 500);
+        const result = await api("POST", "/v1/journal", { body: { changes: batch }, token: await token() });
+        for (const change of batch) if (result.applied.includes(change.key))
+          ledger.items[change.key] = { revision: change.revision, updatedAt: change.updatedAt, deleted: !!change.deleted };
+        if (result.full?.length) problem = "Your RivSpotter journal is full, so some places are saved only in this browser.";
+      }
+      const finalSaved = [...new Set([...remote, ...added])].filter((x) => !removed.includes(x));
+      write(SAVED_KEY, finalSaved);
+      ledger.baseline = finalSaved; ledger.lastSync = Date.now();
+      write(SYNC_KEY, ledger);
+      if (!problem.startsWith("Your RivSpotter journal")) problem = "";
+      window.dispatchEvent(new Event("rivspotter:saved-synced"));
+    } catch (error) {
+      if (error.code !== "signed_out") problem = error.message;
+      write(SYNC_KEY, ledger);
+    } finally { syncing = false; notify(); }
+  }
+  function scheduleSync(delay = 1500) {
+    if (!account?.syncOn) return;
+    clearTimeout(timer); timer = setTimeout(sync, delay);
+  }
+
+  window.addEventListener("rivspotter:saved-edited", () => scheduleSync());
+  window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) scheduleSync(); if (ev.key === ACCOUNT_KEY) { account = read(ACCOUNT_KEY, null); notify(); } });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleSync(300); });
+  scheduleSync(300);
+
+  // --- The account card and Visited list on the You page ------------------------------------
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const appleLogo = '<svg viewBox="0 0 17 20" width="15" height="18" aria-hidden="true" fill="currentColor"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1ZM11.5 3C12.2 2.2 12.7 1.1 12.5 0c-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1.1 2.9 1.1.1 2.2-.6 3-1.4Z"/></svg>';
+  function relative(ms) {
+    const mins = Math.round((Date.now() - ms) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return `${mins} min ago`;
+    const hours = Math.round(mins / 60);
+    return hours < 24 ? `${hours} hr ago` : new Date(ms).toLocaleDateString();
+  }
+  function renderCard(el, s) {
+    if (!s.available) { el.hidden = true; return; }
+    el.hidden = false;
+    const note = s.problem ? `<p class="account-problem">${esc(s.problem)}</p>` : "";
+    if (!s.profile) {
+      el.innerHTML = `<h2>RivSpotter Account</h2><p>Optional. Sign in to sync your saved places with the RivSpotter app on iPhone and your other browsers, and to see the visits you log in the app. Your journal stays private.</p><button class="button apple-sign-in" type="button" data-account="sign-in">${appleLogo}<span>Sign in with Apple</span></button>${note}`;
+      return;
+    }
+    const p = s.profile, name = p.displayName || p.alias;
+    const status = !s.syncOn ? "Journal sync is off" : s.syncing ? "Syncing…" : s.lastSync ? `Synced ${relative(s.lastSync)}` : "Journal sync is on";
+    const ask = s.askToSync
+      ? `<p>Sync your saved places to your account, so they appear in the iPhone app and your other browsers?</p><div class="account-actions"><button class="button primary" type="button" data-account="sync-on">Sync My Journal</button><button class="button" type="button" data-account="sync-off">Not Now</button></div>`
+      : `<div class="account-actions">${s.syncOn ? `<button class="button" type="button" data-account="sync"${s.syncing ? " disabled" : ""}>Sync Now</button>` : `<button class="button primary" type="button" data-account="sync-on">Turn On Journal Sync</button>`}</div>`;
+    el.innerHTML = `<div class="account-head"><span class="account-avatar" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</span><div><h2>${esc(name)}</h2><p class="muted">${esc(status)}</p></div></div>${ask}${note}
+      <details class="account-settings"><summary>Account Settings</summary>
+        <form data-account="rename"><label for="account-name">Display Name</label><div class="account-row"><input id="account-name" name="name" maxlength="30" autocomplete="nickname" placeholder="${esc(p.alias)}" value="${esc(p.displayName || "")}"><button class="button" type="submit">Save Name</button></div>
+        <p class="muted">Optional, 2 to 30 characters. Without one, you appear as ${esc(p.alias)}. Your journal is never public.</p></form>
+        ${s.syncOn ? '<button class="button" type="button" data-account="sync-off">Turn Off Journal Sync</button>' : ""}
+        <button class="button" type="button" data-account="sign-out">Sign Out</button>
+        <p class="muted">Signing out keeps your saved places in this browser.</p>
+        <button class="button danger" type="button" data-account="delete">Delete Account</button>
+        <p class="muted">Your account and its synced journal are hidden at once and permanently deleted after 30 days. Sign in again within 30 days to restore it.</p>
+      </details>`;
+  }
+  function renderVisits(el, s) {
+    const visits = s.profile && s.syncOn ? [...s.visits].sort((a, b) => String(b.visitedAt).localeCompare(String(a.visitedAt))) : [];
+    el.hidden = !visits.length;
+    el.innerHTML = visits.length ? `<h2>Visited</h2><p class="muted">${visits.length} ${visits.length === 1 ? "visit" : "visits"} logged in the RivSpotter app.</p><ul class="visit-list">${visits.map((v) => {
+      const day = v.visitedAt ? new Date(v.visitedAt) : null;
+      return `<li><span class="visit-name">${esc(v.name)}</span><span class="muted">${esc([v.city, v.region].filter(Boolean).join(", "))}${day && !isNaN(day) ? " · " + esc(day.toLocaleDateString(undefined, { dateStyle: "medium" })) : ""}</span></li>`;
+    }).join("")}</ul>` : "";
+  }
+  function mount() {
+    const card = document.getElementById("account-card"), visits = document.getElementById("visited-results");
+    if (!card) return;
+    card.addEventListener("click", async (ev) => {
+      const action = ev.target.closest("[data-account]")?.dataset.account;
+      if (action === "sign-in") signIn();
+      else if (action === "sync-on") setSync(true);
+      else if (action === "sync-off") setSync(false);
+      else if (action === "sync") sync();
+      else if (action === "sign-out") signOut();
+      else if (action === "delete" && confirm("Delete your RivSpotter account? It’s permanently deleted after 30 days. Sign in again before then to restore it.")) deleteAccount();
+    });
+    card.addEventListener("submit", (ev) => { if (ev.target.dataset.account === "rename") { ev.preventDefault(); rename(ev.target.elements.name.value); } });
+    window.RivAccount.subscribe((s) => {
+      // Keep the settings open, and any name being typed, across re-renders from background syncs.
+      const open = card.querySelector("details.account-settings")?.open;
+      const input = card.querySelector("#account-name"), typing = input && document.activeElement === input ? input.value : null;
+      renderCard(card, s);
+      if (open) card.querySelector("details.account-settings")?.setAttribute("open", "");
+      if (typing != null) { const next = card.querySelector("#account-name"); if (next) { next.value = typing; next.focus(); } }
+      if (visits) renderVisits(visits, s);
+    });
+  }
+
+  window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync,
+    subscribe(fn) { listeners.add(fn); fn(state()); return () => listeners.delete(fn); } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();

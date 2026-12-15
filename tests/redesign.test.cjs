@@ -8,7 +8,7 @@ const place = (slug, type, extra = {}) => ({ id: slug.length * 101, slug, name: 
 
 test('header carries the app tabs with the map as home', () => {
   const html = U.header('Map');
-  for (const [name, href] of [['Locations', '/locations/'], ['Map', '/'], ['Saved', '/saved.html'], ['Browse', '/regions/']])
+  for (const [name, href] of [['Locations', '/locations/'], ['Map', '/'], ['You', '/saved.html'], ['Browse', '/regions/']])
     assert.match(html, new RegExp(`href="${href.replace(/[.]/g, '\\.')}"[^>]*>.*?<span>${name}</span>`));
   assert.match(html, /href="\/"\s+aria-current="page"/);
   assert.doesNotMatch(html, /iPhone app/);
