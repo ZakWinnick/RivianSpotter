@@ -88,7 +88,7 @@ function tile(name, tone) {
 function photoFigure(p, eager = true) {
   const photo = photoFor(p);
   if (!photo) return `<div class="place-photo place-photo-empty type-fill-${typeKey(p)}" aria-hidden="true">${U.icon(typeIconName[p.type] || "pin")}</div>`;
-  const credit = photo.category ? "Category photo" : `Photo via ${e(M.titleCase(photo.credit.replace(/^Photo via /, "")))}`;
+  const credit = photo.category ? "Category Photo" : `Photo via ${e(M.titleCase(photo.credit.replace(/^Photo via /, "")))}`;
   const source = ["rivian.com", "plugshare.com", "loc8nearme.com"].map((d) => M.safeUrl(photo.sourceURL, d)).find(Boolean);
   return `<figure class="place-photo"><img src="${e(photo.imageURL)}" alt="${e(photo.description || p.name)}"${eager ? "" : ' loading="lazy"'} decoding="async"><figcaption>${source && !photo.category ? `<a href="${e(source)}" target="_blank" rel="noopener">${credit} ${U.icon("external")}</a>` : credit}</figcaption></figure>`;
 }
