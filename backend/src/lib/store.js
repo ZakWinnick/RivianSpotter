@@ -1,0 +1,85 @@
+'use strict';
+// Storage for the single DynamoDB table, behind a small interface so tests can use memory.
+// Items are plain objects with `pk` and `sk`.
+
+function createDynamoStore(tableName) {
+  // The AWS SDK v3 ships with the Lambda Node.js runtime, so it is required only here.
+  const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+  const { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, QueryCommand, TransactWriteCommand, UpdateCommand } = require('@aws-sdk/lib-dynamodb');
+  const doc = DynamoDBDocumentClient.from(new DynamoDBClient({}), { marshallOptions: { removeUndefinedValues: true } });
+  return {
+    async get(pk, sk) { return (await doc.send(new GetCommand({ TableName: tableName, Key: { pk, sk }, ConsistentRead: true }))).Item || null; },
+    async put(item, { ifAbsent = false } = {}) {
+      try {
+        await doc.send(new PutCommand({ TableName: tableName, Item: item,
+          ...(ifAbsent ? { ConditionExpression: 'attribute_not_exists(pk)' } : {}) }));
+        return true;
+      } catch (error) { if (error.name === 'ConditionalCheckFailedException') return false; throw error; }
+    },
+    /** Writes `item` only if the stored item's `field` still equals `expected` (or is absent when expected is null). */
+    async putIf(item, field, expected) {
+      try {
+        await doc.send(new PutCommand({ TableName: tableName, Item: item,
+          ConditionExpression: expected === null ? 'attribute_not_exists(pk)' : '#f = :v',
+          ...(expected === null ? {} : { ExpressionAttributeNames: { '#f': field }, ExpressionAttributeValues: { ':v': expected } }) }));
+        return true;
+      } catch (error) { if (error.name === 'ConditionalCheckFailedException') return false; throw error; }
+    },
+    async delete(pk, sk) { await doc.send(new DeleteCommand({ TableName: tableName, Key: { pk, sk } })); },
+    async query(pk, prefix = '') {
+      const items = []; let start;
+      do {
+        const page = await doc.send(new QueryCommand({ TableName: tableName, ConsistentRead: true, ExclusiveStartKey: start,
+          KeyConditionExpression: prefix ? 'pk = :pk AND begins_with(sk, :p)' : 'pk = :pk',
+          ExpressionAttributeValues: prefix ? { ':pk': pk, ':p': prefix } : { ':pk': pk } }));
+        items.push(...(page.Items || [])); start = page.LastEvaluatedKey;
+      } while (start);
+      return items;
+    },
+    async increment(pk, sk, field, by = 1) {
+      const out = await doc.send(new UpdateCommand({ TableName: tableName, Key: { pk, sk },
+        UpdateExpression: 'ADD #f :n', ExpressionAttributeNames: { '#f': field }, ExpressionAttributeValues: { ':n': by }, ReturnValues: 'UPDATED_NEW' }));
+      return out.Attributes[field];
+    },
+    async transact(puts) {
+      await doc.send(new TransactWriteCommand({ TransactItems: puts.map((p) => ({ Put: { TableName: tableName, Item: p.item,
+        ...(p.ifAbsent ? { ConditionExpression: 'attribute_not_exists(pk)' } : {}) } })) }));
+    },
+  };
+}
+
+function createMemoryStore() {
+  const rows = new Map();
+  const key = (pk, sk) => `${pk}\u0000${sk}`;
+  const clone = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
+  return {
+    rows,
+    async get(pk, sk) { return clone(rows.get(key(pk, sk))); },
+    async put(item, { ifAbsent = false } = {}) {
+      if (ifAbsent && rows.has(key(item.pk, item.sk))) return false;
+      rows.set(key(item.pk, item.sk), clone(item)); return true;
+    },
+    async putIf(item, field, expected) {
+      const current = rows.get(key(item.pk, item.sk));
+      if (expected === null ? current : (!current || current[field] !== expected)) return false;
+      rows.set(key(item.pk, item.sk), clone(item)); return true;
+    },
+    async delete(pk, sk) { rows.delete(key(pk, sk)); },
+    async query(pk, prefix = '') {
+      return [...rows.values()].filter((r) => r.pk === pk && r.sk.startsWith(prefix))
+        .sort((a, b) => (a.sk < b.sk ? -1 : a.sk > b.sk ? 1 : 0)).map(clone);
+    },
+    async increment(pk, sk, field, by = 1) {
+      const row = rows.get(key(pk, sk)) || { pk, sk };
+      row[field] = (row[field] || 0) + by; rows.set(key(pk, sk), row); return row[field];
+    },
+    async transact(puts) {
+      if (puts.some((p) => p.ifAbsent && rows.has(key(p.item.pk, p.item.sk)))) {
+        const error = new Error('Transaction cancelled'); error.name = 'TransactionCanceledException'; throw error;
+      }
+      for (const p of puts) rows.set(key(p.item.pk, p.item.sk), clone(p.item));
+    },
+  };
+}
+
+module.exports = { createDynamoStore, createMemoryStore };

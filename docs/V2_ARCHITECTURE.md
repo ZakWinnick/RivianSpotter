@@ -24,9 +24,9 @@ This builds on the [cross-platform community plan](superpowers/plans/2026-11-15-
 | Email | SES from `notify@rivspotter.com` | Moderator alerts for people who choose email. |
 | Secrets | SSM Parameter Store (SecureString) | Free, unlike Secrets Manager. |
 | Infrastructure | AWS SAM template in `backend/`, deployed by GitHub Actions | Reviewable in pull requests. GitHub signs in to AWS with OIDC, so no AWS keys live in the repo or its secrets. |
-| Spend | AWS Budget alert at $50 per month | Emails at 80% and 100% of the forecast. An alert doesn't stop spending. |
+| Spend | The existing "RivSpotter monthly AWS costs" budget at $50 | An alert doesn't stop spending. |
 
-Region: us-west-2, next to the Amplify site.
+Region: us-east-1, next to the Amplify site.
 
 ## Sign-in and Sessions
 
@@ -126,7 +126,7 @@ Assumes 2,000 accounts, 20,000 check-ins and 1,000 photos per month.
 ## Setup Only Zak Can Do
 
 1. **Apple Developer:** turn on Sign in with Apple for `com.rivianspotter.app`. Create a Services ID for the web with `app.rivspotter.com` as the domain and return URL. Create one key with Sign in with Apple and Apple Push Notifications enabled. Add its Key ID and `.p8` file as GitHub secrets; the deploy job moves them into SSM.
-2. **AWS:** keep the AWS connector signed in so I can create the GitHub deploy role and the budget alert.
+2. **AWS:** keep the AWS connector signed in so I can create the backend deploy role. The $50 budget and the GitHub sign-in to AWS already exist.
 3. **App Store Connect:** answer the privacy questions for account data and user photos before submission.
 
 I can add the SES and `media.rivspotter.com` DNS records through Cloudflare.
@@ -140,8 +140,10 @@ I can add the SES and `media.rivspotter.com` DNS records through Cloudflare.
 5. Alerts: follow, push, moderator email.
 6. Release: TestFlight and a hidden web flag, then the iOS v2 submission. The web flag turns on when Apple approves.
 
-## Decisions for Zak
+## Decisions
 
-1. **Trailmaster:** most qualifying check-ins in total, as drafted? Or most distinct locations, which can't be won by checking in at the same charger every two hours?
-2. **Abuse limits:** is 30 qualifying check-ins a day the right cap?
-3. **Reports:** should a photo or review be hidden automatically after three separate reports, before a moderator looks at it?
+Confirmed by Zak on December 14, 2026:
+
+1. **Trailmaster** counts total qualifying check-ins.
+2. **Daily cap:** 30 qualifying check-ins per account per day.
+3. **Reports:** a photo or review is hidden automatically after three separate reports, until a moderator reviews it.
