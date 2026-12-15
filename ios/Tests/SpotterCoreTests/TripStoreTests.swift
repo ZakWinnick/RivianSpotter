@@ -82,4 +82,30 @@ final class TripStoreTests: XCTestCase {
         XCTAssertThrowsError(try store.moveStop(in: trip, from: 0, to: 2))
         XCTAssertEqual(try TripStore(url: folder.appendingPathComponent("trips.json")).trips.first?.stops.count, 1)
     }
+    func testMoveStopsMatchesListReorderingAndRenamePersists() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("trips.json")
+        let store = try TripStore(url: url)
+        let trip = try store.create(name: "Coast")
+        let places = Array(try Catalog.bundled().places.prefix(4))
+        for place in places { try store.add(place: place, to: trip) }
+        let ids = places.map(\.id)
+        // Drag the first stop to the end: SwiftUI reports destination == count.
+        try store.moveStops(in: trip, fromOffsets: IndexSet(integer: 0), toOffset: 4)
+        XCTAssertEqual(store.trips[0].stops.map(\.id), [ids[1], ids[2], ids[3], ids[0]])
+        // Drag the last stop to the top.
+        try store.moveStops(in: trip, fromOffsets: IndexSet(integer: 3), toOffset: 0)
+        XCTAssertEqual(store.trips[0].stops.map(\.id), ids)
+        // Move two stops together, keeping their order.
+        try store.moveStops(in: trip, fromOffsets: IndexSet([0, 2]), toOffset: 4)
+        XCTAssertEqual(store.trips[0].stops.map(\.id), [ids[1], ids[3], ids[0], ids[2]])
+        XCTAssertThrowsError(try store.moveStops(in: trip, fromOffsets: IndexSet(integer: 9), toOffset: 0))
+        XCTAssertThrowsError(try store.moveStops(in: trip, fromOffsets: IndexSet(integer: 0), toOffset: 5))
+        try store.rename(id: trip, to: "  Highway 1  ")
+        XCTAssertThrowsError(try store.rename(id: trip, to: " "))
+        let reopened = try TripStore(url: url).trips[0]
+        XCTAssertEqual(reopened.name, "Highway 1")
+        XCTAssertEqual(reopened.stops.map(\.id), [ids[1], ids[3], ids[0], ids[2]])
+    }
 }
