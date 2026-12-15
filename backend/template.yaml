@@ -62,6 +62,41 @@ Resources:
           Properties:
             ApiId: !Ref HttpApi
 
+  PurgeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: rivspotter-api-purge
+      Description: Permanently deletes accounts whose 30-day deletion window has ended
+      CodeUri: src/
+      Handler: index.purge
+      Timeout: 300
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Table
+          PARAMETER_PREFIX: /rivspotter/api
+          APPLE_TEAM_ID: 9KV4L2R733
+          APPLE_BUNDLE_ID: com.rivianspotter.app
+          APPLE_SERVICES_ID: !Ref AppleServicesId
+          APPLE_KEY_ID: !Ref AppleKeyId
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/rivspotter/api/*
+      Events:
+        Daily:
+          Type: Schedule
+          Properties:
+            Schedule: cron(30 10 * * ? *)
+            Description: Daily account-deletion purge
+
+  PurgeLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/rivspotter-api-purge
+      RetentionInDays: 14
+
   ApiLogs:
     Type: AWS::Logs::LogGroup
     Properties:

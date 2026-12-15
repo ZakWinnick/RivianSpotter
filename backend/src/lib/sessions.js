@@ -1,7 +1,7 @@
 'use strict';
 // Sessions: a 15-minute access token (HS256 JWT) and a rotating 60-day refresh token. Refresh
-// tokens are stored only as SHA-256 hashes. Presenting a refresh token that was already rotated
-// out means it leaked, so the whole session is revoked.
+// tokens are `<session>.<generation>.<secret>`, and only the current generation's hash is stored.
+// Any older generation presented again means a token leaked, so the whole session is revoked.
 const crypto = require('node:crypto');
 const jwt = require('./jwt');
 const { HttpError } = require('./http');
@@ -15,16 +15,15 @@ function createSessions({ store, secret, now = () => Date.now() }) {
     const iat = Math.floor(now() / 1000);
     return jwt.signHS256({ sub: userId, sid: sessionId, roles, iat, exp: iat + ACCESS_SECONDS, typ: 'access' }, secret);
   }
+  const expiry = () => Math.floor(now() / 1000) + REFRESH_SECONDS;
   async function issue(user, platform) {
     const sessionId = crypto.randomUUID();
     const token = crypto.randomBytes(32).toString('base64url');
     const at = now();
     await store.put({ pk: `SESSION#${sessionId}`, sk: 'SESSION', userId: user.id, platform,
-      hash: sha256(token), previousHash: null, createdAt: at, rotatedAt: at,
-      expiresAt: Math.floor(at / 1000) + REFRESH_SECONDS });
-    await store.put({ pk: `USER#${user.id}`, sk: `SESSIONREF#${sessionId}`, sessionId, createdAt: at, platform,
-      expiresAt: Math.floor(at / 1000) + REFRESH_SECONDS });
-    return { accessToken: accessToken(user.id, sessionId, user.roles || []), refreshToken: `${sessionId}.${token}`,
+      generation: 1, hash: sha256(token), createdAt: at, rotatedAt: at, expiresAt: expiry() });
+    await store.put({ pk: `USER#${user.id}`, sk: `SESSIONREF#${sessionId}`, sessionId, createdAt: at, platform, expiresAt: expiry() });
+    return { accessToken: accessToken(user.id, sessionId, user.roles || []), refreshToken: `${sessionId}.1.${token}`,
       expiresIn: ACCESS_SECONDS };
   }
   async function revoke(sessionId, userId) {
@@ -35,24 +34,28 @@ function createSessions({ store, secret, now = () => Date.now() }) {
     for (const ref of await store.query(`USER#${userId}`, 'SESSIONREF#')) await revoke(ref.sessionId, userId);
   }
   async function refresh(refreshToken, loadUser) {
-    const match = /^([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/.exec(refreshToken || '');
+    const match = /^([0-9a-f-]{36})\.([1-9][0-9]{0,8})\.([A-Za-z0-9_-]{43})$/.exec(refreshToken || '');
     if (!match) throw new HttpError(401, 'invalid_refresh_token');
-    const [, sessionId, token] = match;
+    const [, sessionId, gen, token] = match;
+    const generation = Number(gen);
     const session = await store.get(`SESSION#${sessionId}`, 'SESSION');
     if (!session || session.expiresAt * 1000 <= now()) throw new HttpError(401, 'invalid_refresh_token');
-    const hash = sha256(token);
-    if (hash !== session.hash) {
-      if (hash === session.previousHash) await revoke(sessionId, session.userId);
+    // An old generation, or the current one with the wrong secret, is a replayed or forged token.
+    if (generation !== session.generation || sha256(token) !== session.hash) {
+      if (generation <= session.generation) await revoke(sessionId, session.userId);
       throw new HttpError(401, 'invalid_refresh_token');
     }
     const user = await loadUser(session.userId);
     if (!user || user.deletion) { await revoke(sessionId, session.userId); throw new HttpError(401, 'invalid_refresh_token'); }
     const next = crypto.randomBytes(32).toString('base64url');
-    const rotated = await store.putIf({ ...session, hash: sha256(next), previousHash: hash, rotatedAt: now(),
-      expiresAt: Math.floor(now() / 1000) + REFRESH_SECONDS }, 'hash', hash);
+    const rotated = await store.putIf({ ...session, generation: generation + 1, hash: sha256(next), rotatedAt: now(),
+      expiresAt: expiry() }, 'hash', session.hash);
     // Two refreshes raced with the same token: the loser gets a 401 and signs in again.
     if (!rotated) throw new HttpError(401, 'invalid_refresh_token');
-    return { accessToken: accessToken(user.id, sessionId, user.roles || []), refreshToken: `${sessionId}.${next}`,
+    // Keep the account's list of sessions alive as long as the session, so revokeAll finds it.
+    await store.put({ pk: `USER#${user.id}`, sk: `SESSIONREF#${sessionId}`, sessionId, createdAt: session.createdAt,
+      platform: session.platform, expiresAt: expiry() });
+    return { accessToken: accessToken(user.id, sessionId, user.roles || []), refreshToken: `${sessionId}.${generation + 1}.${next}`,
       expiresIn: ACCESS_SECONDS };
   }
   /** Checks an access token and that its session still exists, so sign-out and deletion take effect at once. */

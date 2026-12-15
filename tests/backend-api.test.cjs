@@ -84,6 +84,32 @@ test('refresh tokens rotate, and reusing an old one ends the session', async () 
   assert.equal((await call('GET', '/v1/me', { token: next.body.accessToken })).status, 401);
 });
 
+test('replaying a refresh token from any earlier rotation ends the session', async () => {
+  const { call } = setup();
+  const first = (await call('POST', '/v1/session', { body: { identityToken: appleToken() } })).body;
+  const second = (await call('POST', '/v1/session/refresh', { body: { refreshToken: first.refreshToken } })).body;
+  const third = (await call('POST', '/v1/session/refresh', { body: { refreshToken: second.refreshToken } })).body;
+  assert.match(third.refreshToken, /\.3\./);
+  assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: first.refreshToken } })).status, 401);
+  assert.equal((await call('GET', '/v1/me', { token: third.accessToken })).status, 401);
+  assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: third.refreshToken } })).status, 401);
+});
+
+test('a session kept alive past 60 days is still ended when the account is deleted', async () => {
+  let clock = Date.UTC(2026, 11, 14);
+  const { call, store } = setup({ now: () => clock });
+  const token = () => appleToken({ iat: Math.floor(clock / 1000), exp: Math.floor(clock / 1000) + 600 });
+  let s = (await call('POST', '/v1/session', { body: { identityToken: token() } })).body;
+  for (let day = 0; day < 4; day++) {
+    clock += 30 * 86400000;
+    s = (await call('POST', '/v1/session/refresh', { body: { refreshToken: s.refreshToken } })).body;
+  }
+  const [ref] = await store.query(`USER#${s.user?.id ?? JSON.parse(Buffer.from(s.accessToken.split('.')[1], 'base64url')).sub}`, 'SESSIONREF#');
+  assert.ok(ref.expiresAt * 1000 > clock + 59 * 86400000, 'the reference expires with the session');
+  assert.equal((await call('DELETE', '/v1/me', { token: s.accessToken })).status, 202);
+  assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: s.refreshToken } })).status, 401);
+});
+
 test('signing out ends only that session', async () => {
   const { call } = setup();
   const a = (await call('POST', '/v1/session', { body: { identityToken: appleToken() } })).body;
@@ -186,3 +212,95 @@ test('CORS allows only RivSpotter origins, and unknown routes are 404', async ()
   assert.equal((await call('GET', '/v1/nothing')).status, 404);
   assert.equal((await call('POST', '/v1/session', { body: undefined })).status, 401);
 });
+
+test('accounts are permanently deleted after 30 days, and signing in then starts fresh', async () => {
+  let clock = Date.UTC(2026, 11, 14);
+  const store = createMemoryStore();
+  const fetch = async () => ({ ok: true, json: async () => ({ keys: [jwk] }) });
+  const apple = createApple({ audiences: [BUNDLE], fetch, now: () => clock });
+  apple.revoke = async () => true;
+  const app = createApp({ store, apple, secret: 'x'.repeat(48), now: () => clock, log: { error() {}, warn() {} } });
+  const call = async (method, path, { body, token } = {}) => {
+    const res = await app({ rawPath: path, requestContext: { http: { method } }, headers: token ? { authorization: `Bearer ${token}` } : {},
+      body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : undefined };
+  };
+  const identityToken = () => appleToken({ iat: Math.floor(clock / 1000), exp: Math.floor(clock / 1000) + 600 });
+  const s = (await call('POST', '/v1/session', { body: { identityToken: identityToken() } })).body;
+  await call('POST', '/v1/journal', { token: s.accessToken, body: { changes: [{ key: `visit:${ID1}`, revision: 'rev-aaaaaaaa', updatedAt: clock, payload: visit(ID1, 'private') }] } });
+  await call('DELETE', '/v1/me', { token: s.accessToken });
+  clock += 29 * 86400000;
+  assert.deepEqual(await app.purgeDue(), { purged: 0 });
+  clock += 2 * 86400000;
+  assert.deepEqual(await app.purgeDue(), { purged: 1 });
+  assert.equal([...store.rows.values()].filter((r) => JSON.stringify(r).includes(s.user.id)).length, 0, 'nothing of the account remains');
+  const again = (await call('POST', '/v1/session', { body: { identityToken: identityToken() } })).body;
+  assert.notEqual(again.user.id, s.user.id);
+  assert.equal((await call('GET', '/v1/journal', { token: again.accessToken })).body.items.length, 0);
+});
+
+test('signing in after 30 days never restores a deleted account, even before the purge runs', async () => {
+  let clock = Date.UTC(2026, 11, 14);
+  const { call } = setup({ now: () => clock });
+  const identityToken = () => appleToken({ iat: Math.floor(clock / 1000), exp: Math.floor(clock / 1000) + 600 });
+  const s = (await call('POST', '/v1/session', { body: { identityToken: identityToken() } })).body;
+  await call('DELETE', '/v1/me', { token: s.accessToken });
+  clock += 31 * 86400000;
+  const again = await call('POST', '/v1/session', { body: { identityToken: identityToken() } });
+  assert.equal(again.status, 201);
+  assert.notEqual(again.body.user.id, s.user.id);
+});
+
+test('a change written while another device reads is never left behind its cursor', async () => {
+  let clock = Date.UTC(2026, 11, 14);
+  const { call } = setup({ now: () => clock });
+  const { accessToken: token } = (await call('POST', '/v1/session', { body: { identityToken: appleToken({ iat: clock / 1000, exp: clock / 1000 + 600 }) } })).body;
+  const many = Array.from({ length: 100 }, (_, i) => {
+    const id = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+    return { key: `visit:${id}`, revision: 'rev-aaaaaaaa', updatedAt: clock, payload: visit(id) };
+  });
+  await call('POST', '/v1/journal', { token, body: { changes: many } });
+  const read = (await call('GET', '/v1/journal', { token })).body;
+  assert.equal(read.items.length, 100);
+  assert.ok(read.cursor <= clock - 15000 + 200, 'the cursor trails the clock');
+  // A change stamped a little after the read, as a slower concurrent request would be.
+  clock += 5;
+  await call('POST', '/v1/journal', { token, body: { changes: [{ key: `visit:${ID2}`, revision: 'rev-bbbbbbbb', updatedAt: clock, payload: visit(ID2) }] } });
+  const next = (await call('GET', '/v1/journal', { token, query: { since: String(read.cursor) } })).body;
+  assert.ok(next.items.some((i) => i.key === `visit:${ID2}`));
+});
+
+test('large journals download in pages under the Lambda response limit', async () => {
+  const clock = Date.UTC(2026, 11, 14);
+  let tick = 0;
+  const { call } = setup({ now: () => clock + tick++ });
+  const { accessToken: token } = (await call('POST', '/v1/session', { body: { identityToken: appleToken({ iat: clock / 1000, exp: clock / 1000 + 600 }) } })).body;
+  const big = 'x'.repeat(15000);
+  for (let batch = 0; batch < 18; batch++) {
+    const changes = Array.from({ length: 25 }, (_, i) => {
+      const id = `00000000-0000-4000-8000-${String(batch * 25 + i).padStart(12, '0')}`;
+      return { key: `visit:${id}`, revision: 'rev-aaaaaaaa', updatedAt: clock, payload: JSON.stringify({ id, note: big }) };
+    });
+    assert.equal((await call('POST', '/v1/journal', { token, body: { changes } })).status, 200);
+  }
+  const seen = new Set();
+  let since = 0, pages = 0, more = true;
+  while (more) {
+    const res = await call('GET', '/v1/journal', { token, query: { since: String(since) } });
+    assert.ok(JSON.stringify(res.body).length < 6 * 1024 * 1024 - 100000, 'each page fits in a Lambda response');
+    res.body.items.forEach((i) => seen.add(i.key));
+    ({ cursor: since, more } = res.body);
+    pages++;
+    assert.ok(pages < 10);
+  }
+  assert.ok(pages >= 2);
+  assert.equal(seen.size, 450);
+});
+
+test('a deleted account can no longer use an access token that was issued before', async () => {
+  const { call } = setup();
+  const s = (await call('POST', '/v1/session', { body: { identityToken: appleToken() } })).body;
+  await call('DELETE', '/v1/me', { token: s.accessToken });
+  assert.equal((await call('GET', '/v1/journal', { token: s.accessToken })).status, 401);
+});
+

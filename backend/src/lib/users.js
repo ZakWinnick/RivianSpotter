@@ -31,7 +31,9 @@ function createUsers({ store, now = () => Date.now() }) {
     const link = await store.get(`APPLE#${sub}`, 'USER');
     if (link) {
       const user = await get(link.userId);
-      if (user) return { user, created: false };
+      // Past the 30 days the old account is gone for good, even if the daily purge hasn't run yet.
+      if (user && user.deletion && user.deletion.permanentAt <= now()) await purge(user.id);
+      else if (user) return { user, created: false };
     }
     const user = { id: crypto.randomUUID(), alias: alias(), displayName: null, isPublic: false, roles: [],
       createdAt: now(), email: email || null, appleSub: sub, deletion: null };
@@ -82,6 +84,23 @@ function createUsers({ store, now = () => Date.now() }) {
     await store.put({ pk: 'DELETION', sk: `${user.deletion.permanentAt}#${id}`, userId: id });
     return user;
   }
+  /** Permanently removes an account and everything stored under it. */
+  async function purge(id) {
+    const user = await get(id);
+    for (const item of await store.query(`USER#${id}`)) {
+      if (item.sk.startsWith('SESSIONREF#')) await store.delete(`SESSION#${item.sessionId}`, 'SESSION');
+      await store.delete(item.pk, item.sk);
+    }
+    if (user?.appleSub) {
+      const link = await store.get(`APPLE#${user.appleSub}`, 'USER');
+      if (link?.userId === id) await store.delete(`APPLE#${user.appleSub}`, 'USER');
+    }
+    if (user?.deletion) await store.delete('DELETION', `${user.deletion.permanentAt}#${id}`);
+  }
+  /** Accounts whose 30 days have passed. */
+  async function dueForDeletion() {
+    return (await store.query('DELETION')).filter((m) => Number(m.sk.split('#')[0]) <= now()).map((m) => m.userId);
+  }
   async function cancelDeletion(user) {
     if (!user.deletion) return user;
     await store.delete('DELETION', `${user.deletion.permanentAt}#${user.id}`);
@@ -89,7 +108,7 @@ function createUsers({ store, now = () => Date.now() }) {
     await save(user);
     return user;
   }
-  return { get, save, forApple, update, setRoles, requestDeletion, cancelDeletion };
+  return { get, save, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, dueForDeletion };
 }
 
 module.exports = { createUsers, publicProfile, alias, DELETION_DAYS };

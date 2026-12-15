@@ -10,6 +10,9 @@ const REVISION = /^[0-9A-Za-z-]{8,64}$/;
 const MAX_PAYLOAD = 16 * 1024;
 const MAX_BATCH = 500;
 const MAX_ITEMS = 20_000;
+const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
+/** Longer than a request can run (the Lambda timeout is 10 s). */
+const SETTLE_MS = 15_000;
 /** A device clock running fast can't make a change win forever: later times are capped at the server's. */
 const FUTURE_SLACK_MS = 5 * 60 * 1000;
 
@@ -44,20 +47,35 @@ function createJournal({ store, now = () => Date.now() }) {
   const shape = (item) => ({ key: item.key, revision: item.revision, updatedAt: item.updatedAt,
     deleted: item.deleted, payload: item.payload, changedAt: item.changedAt });
 
-  /** Items changed after `since` (server time, ms), and the cursor to pass next time. */
+  /**
+   * Items changed after `since` (server time, ms), at most about 4 MB at a time. `more` says to
+   * call again with `cursor` at once. The final cursor trails the clock by a margin longer than a
+   * request can run, so a change still being written elsewhere is never behind it; re-reading
+   * the overlap is harmless because merging is idempotent.
+   */
   async function changes(userId, since = 0) {
-    const all = await store.query(pk(userId), 'J#');
-    const items = all.filter((i) => i.changedAt > since).sort((a, b) => a.changedAt - b.changedAt).map(shape);
-    // Two writes can share a millisecond; the overlap makes a re-read harmless and nothing is skipped.
-    const cursor = Math.max(since, ...all.map((i) => i.changedAt), 0);
-    return { items, cursor: Math.max(0, cursor - 1) };
+    const queried = now();
+    const all = (await store.query(pk(userId), 'J#')).filter((i) => i.changedAt > since)
+      .sort((a, b) => a.changedAt - b.changedAt || (a.key < b.key ? -1 : 1));
+    const items = [];
+    let bytes = 0;
+    for (let i = 0; i < all.length; i++) {
+      const item = shape(all[i]);
+      bytes += Buffer.byteLength(JSON.stringify(item));
+      items.push(item);
+      // Never split one millisecond across pages, so the continuation cursor can be strict.
+      if (bytes > MAX_RESPONSE_BYTES && i + 1 < all.length && all[i + 1].changedAt !== all[i].changedAt) {
+        return { items, cursor: all[i].changedAt, more: true };
+      }
+    }
+    const newest = items.length ? items[items.length - 1].changedAt : since;
+    return { items, cursor: Math.max(0, Math.min(newest, queried - SETTLE_MS)), more: false };
   }
 
   async function apply(userId, batch) {
     if (!Array.isArray(batch)) throw new HttpError(400, 'invalid_batch');
     if (batch.length > MAX_BATCH) throw new HttpError(413, 'batch_too_large', `Send at most ${MAX_BATCH} changes at once.`);
-    const at = now();
-    const valid = batch.map((c) => validate(c, at));
+    const valid = batch.map((c) => validate(c, now()));
     const existing = new Map((await store.query(pk(userId), 'J#')).map((i) => [i.key, i]));
     const adding = new Set(valid.filter((c) => !existing.has(c.key)).map((c) => c.key)).size;
     if (existing.size + adding > MAX_ITEMS) throw new HttpError(413, 'journal_full');
@@ -68,11 +86,13 @@ function createJournal({ store, now = () => Date.now() }) {
       const prior = latest.get(change.key);
       if (!prior || newer(change, prior)) latest.set(change.key, change);
     }
-    let tick = 0;
+    let last = 0;
     for (const change of latest.values()) {
       const current = existing.get(change.key);
       if (current && !newer(change, current)) { kept.push(change.key); continue; }
-      const item = { pk: pk(userId), sk: `J#${change.key}`, ...change, changedAt: at + tick++ };
+      // Stamped just before each write, and strictly increasing within the batch.
+      last = Math.max(now(), last + 1);
+      const item = { pk: pk(userId), sk: `J#${change.key}`, ...change, changedAt: last };
       const stored = current ? await store.putIf(item, 'revision', current.revision) : await store.put(item, { ifAbsent: true });
       // Another request changed this key in between; the client re-reads and merges again.
       if (stored) applied.push(change.key); else kept.push(change.key);
@@ -87,4 +107,4 @@ function createJournal({ store, now = () => Date.now() }) {
   return { changes, apply, all };
 }
 
-module.exports = { createJournal, validate, MAX_BATCH, KEY };
+module.exports = { createJournal, validate, MAX_BATCH, KEY, SETTLE_MS };

@@ -15,7 +15,7 @@ function createApp({ store, apple, secret, now = () => Date.now(), log = console
   async function signedIn(event) {
     const auth = await sessions.authenticate(bearer(event));
     const user = await users.get(auth.userId);
-    if (!user) throw new HttpError(401, 'unauthorized');
+    if (!user || user.deletion) throw new HttpError(401, 'unauthorized');
     return { ...auth, user };
   }
 
@@ -77,7 +77,14 @@ function createApp({ store, apple, secret, now = () => Date.now(), log = console
     },
   };
 
-  return async function handle(event) {
+  /** The daily job: permanently deletes accounts whose 30-day window has ended. */
+  async function purgeDue() {
+    const due = await users.dueForDeletion();
+    for (const id of due) await users.purge(id);
+    return { purged: due.length };
+  }
+
+  async function handle(event) {
     const route = `${event.requestContext?.http?.method} ${event.rawPath}`;
     if (event.requestContext?.http?.method === 'OPTIONS') return json(event, 204);
     const handler = routes[route];
@@ -93,7 +100,9 @@ function createApp({ store, apple, secret, now = () => Date.now(), log = console
       log.error?.('unhandled', route, error);
       return json(event, 500, { error: 'server_error' });
     }
-  };
+  }
+  handle.purgeDue = purgeDue;
+  return handle;
 }
 
 let ready;
@@ -114,8 +123,11 @@ async function production() {
   return createApp({ store: createDynamoStore(process.env.TABLE_NAME), apple, secret });
 }
 
-exports.handler = async (event) => {
-  ready ??= production().catch((error) => { ready = undefined; throw error; });
-  return (await ready)(event);
+const app = () => (ready ??= production().catch((error) => { ready = undefined; throw error; }));
+exports.handler = async (event) => (await app())(event);
+exports.purge = async () => {
+  const result = await (await app()).purgeDue();
+  console.log(JSON.stringify(result));
+  return result;
 };
 exports.createApp = createApp;
