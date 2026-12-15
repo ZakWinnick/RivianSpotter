@@ -60,7 +60,7 @@ private final class PlaceArtworkCache {
                 #else
                 let image = UIImage(cgImage: cgImage)
                 #endif
-                let artwork = PlaceArtwork(image: image, kind: place.photo?.isCategory == true ? "Category image" : "")
+                let artwork = PlaceArtwork(image: image, kind: place.photo?.isCategory == true ? "Category Image" : "")
                 self.cache.setObject(artwork, forKey: key, cost: cgImage.width * cgImage.height * 4)
                 return artwork
             } catch { return nil }
@@ -157,7 +157,7 @@ struct PlaceDetailPhoto: View {
             PlaceImageView(place: place).aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .accessibilityElement().accessibilityLabel(place.showsCategoryPhoto ? "Rivian \(place.typeLabel) charger"
-                                                           : place.photo?.description ?? "No photo")
+                                                           : place.photo?.description ?? "No Photo")
             if place.categoryImage == nil, let photo = place.photo {
                 HStack(spacing: 4) {
                     if let url = photo.safeSourceURL { Link("\(photo.credit) ↗", destination: url) } else { Text(photo.credit) }
@@ -205,7 +205,7 @@ struct PlaceCard: View {
             .contentShape(RoundedRectangle(cornerRadius: 10))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([place.name, place.typeLabel, subtitle ?? place.cardSubtitle,
-                                 place.statusGroup == .comingSoon ? "Coming soon" : nil, visited ? "Visited" : nil]
+                                 place.statusGroup == .comingSoon ? "Coming Soon" : nil, visited ? "Visited" : nil]
                 .compactMap { $0 }.joined(separator: ", "))
     }
     private var labels: some View {

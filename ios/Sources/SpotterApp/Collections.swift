@@ -223,7 +223,7 @@ struct LocationDataView: View {
                 chartCard("Locations by Feature") {
                     let features = GlossaryEntry.features(in: places).map { feature in (name: feature, count: places.filter { $0.siteFeatures.contains(feature) }.count) }
                     Chart(features, id: \.name) { item in
-                        BarMark(x: .value("Locations", item.count), y: .value("Feature", item.name))
+                        BarMark(x: .value("Locations", item.count), y: .value("Feature", item.name.titleCased))
                             .foregroundStyle(GlossaryEntry.feature(item.name).color)
                     }.frame(height: CGFloat(features.count) * 26 + 20)
                 }
@@ -295,7 +295,7 @@ struct SettingsView: View {
                 } footer: { Text("The location you think of as home. It syncs privately with iCloud.") }
                 Section {
                     settingLabel("Location Updates", "arrow.triangle.2.circlepath", .blue)
-                    Text(store.catalogCheckedAt.map { "Last checked \($0.formatted(date: .abbreviated, time: .shortened))" }
+                    Text(store.catalogCheckedAt.map { "Last Checked \($0.formatted(date: .abbreviated, time: .shortened))" }
                          ?? "Using the location directory included with this app.").font(.footnote).foregroundStyle(.secondary)
                     if let notice = store.catalogNotice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
                     Button(store.updatingCatalog ? "Checking…" : "Check for Updates") {
@@ -346,7 +346,7 @@ private struct ArrivalDetectionSection: View {
     var body: some View {
         Section {
             Toggle(isOn: Binding(get: { monitor.enabled }, set: { monitor.setEnabled($0) })) {
-                Label { Text("Update widget when I arrive").font(.body.weight(.semibold)) } icon: {
+                Label { Text("Update Widget When I Arrive").font(.body.weight(.semibold)) } icon: {
                     IconTile(symbol: "location.circle.fill", color: .orange, size: 28)
                 }
             }

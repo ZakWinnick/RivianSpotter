@@ -18,7 +18,7 @@ struct PlaceDetail: View {
         if let place = store.place(id: placeID) {
             PlaceDetailContent(place: place)
         } else {
-            ContentUnavailableView("Location unavailable", systemImage: "mappin.slash",
+            ContentUnavailableView("Location Unavailable", systemImage: "mappin.slash",
                                    description: Text("This location is no longer in the directory."))
         }
     }
@@ -61,7 +61,7 @@ private struct PlaceDetailContent: View {
                 if !place.siteFeatures.isEmpty {
                     TagFlow(spacing: 6) {
                         ForEach(place.siteFeatures, id: \.self) { feature in
-                            Button { sheet = .info(.feature(feature)) } label: { Pill(text: feature, style: .chip) }
+                            Button { sheet = .info(.feature(feature)) } label: { Pill(text: feature.titleCased, style: .chip) }
                                 .buttonStyle(.plain).accessibilityHint("Shows what this feature means")
                         }
                     }
@@ -70,8 +70,8 @@ private struct PlaceDetailContent: View {
                 actions
                 if place.hours != nil || place.serviceHours != nil {
                     InfoCard(title: "Hours", symbol: "clock.fill", color: .blue) {
-                        if let hours = place.hours { DetailFact(title: "Visiting hours", value: hours) }
-                        if let hours = place.serviceHours { DetailFact(title: "Service hours", value: hours) }
+                        if let hours = place.hours { DetailFact(title: "Visiting Hours", value: hours) }
+                        if let hours = place.serviceHours { DetailFact(title: "Service Hours", value: hours) }
                     }
                 }
                 recordCard
@@ -215,12 +215,12 @@ private struct PlaceDetailContent: View {
                 Text("Status: \(place.statusLabel)").font(.subheadline.weight(.semibold))
                 if let checked = place.checkedOn, let date = Self.isoDay.date(from: checked) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Listing checked: \(date.formatted(date: .long, time: .omitted))").font(.subheadline.weight(.semibold))
+                        Text("Listing Checked: \(date.formatted(date: .long, time: .omitted))").font(.subheadline.weight(.semibold))
                         Text(date, format: .relative(presentation: .named)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 if let url = place.safeSourceURL {
-                    Link("Published source ↗", destination: url).font(.caption.weight(.semibold))
+                    Link("Published Source ↗", destination: url).font(.caption.weight(.semibold))
                 }
             }
         }
@@ -237,12 +237,12 @@ private struct PlaceDetailContent: View {
     @ViewBuilder private func informationCard(_ section: PlaceInformation) -> some View {
         let (symbol, color) = sectionStyle(section.title)
         if section.expandable {
-            InfoCard(title: section.title, symbol: symbol, color: color) {
-                DisclosureGroup("Show details") { informationFacts(section).padding(.top, 10) }
+            InfoCard(title: section.title.titleCased, symbol: symbol, color: color) {
+                DisclosureGroup("Show Details") { informationFacts(section).padding(.top, 10) }
                     .font(.subheadline)
             }
         } else {
-            InfoCard(title: section.title, symbol: symbol, color: color,
+            InfoCard(title: section.title.titleCased, symbol: symbol, color: color,
                      reliability: (place.information ?? []).filter { $0.metrics != nil }.count > 1 ? section.reliability : nil) {
                 informationFacts(section)
             }
@@ -275,7 +275,7 @@ private struct PlaceDetailContent: View {
                     ForEach(Array(metrics.enumerated()), id: \.offset) { _, metric in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(metric.value).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
-                            Text(metric.title).font(.caption).foregroundStyle(palette.secondary)
+                            Text(metric.title.titleCased).font(.caption).foregroundStyle(palette.secondary)
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(10)
                             .background(palette.paper, in: RoundedRectangle(cornerRadius: 8))
                     }
@@ -287,7 +287,7 @@ private struct PlaceDetailContent: View {
             }
             ForEach(Array(facts.enumerated()), id: \.offset) { _, fact in
                 if fact.title == "Connectors" { WebsiteTags(values: [fact.value]) }
-                else { DetailFact(title: fact.title, value: fact.value) }
+                else { DetailFact(title: fact.title.titleCased, value: fact.value) }
             }
             if let url = section.safeSourceURL { Link("Source ↗", destination: url).font(.caption.weight(.semibold)) }
         }.textSelection(.enabled)
@@ -337,7 +337,7 @@ private struct PlaceDetailContent: View {
     /// Reports in the same city are told apart by site name or street, as on the website.
     private func nearbyCaption(_ other: Place) -> String {
         guard other.planningSource == "permit-filing", let permit = other.permit else { return other.cardCaption }
-        return [other.shortTypeLabel, permit.siteName ?? permit.address, permit.label ?? permit.stageLabel].joined(separator: " · ")
+        return [other.shortTypeLabel, permit.siteName ?? permit.address, (permit.label ?? permit.stageLabel).titleCased].joined(separator: " · ")
     }
     private func nearbyRow(_ other: Place) -> some View {
         NavigationLink(value: Route.place(other.id)) {
@@ -345,7 +345,7 @@ private struct PlaceDetailContent: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(other.guideName).font(.subheadline.weight(.semibold))
                     Text(nearbyCaption(other)).font(.caption).foregroundStyle(.secondary)
-                    Text(place.distanceLabel(to: other) ?? "Distance unavailable")
+                    Text(place.distanceLabel(to: other) ?? "Distance Unavailable")
                         .font(.caption).monospacedDigit().foregroundStyle(.secondary)
                 }.fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -770,7 +770,7 @@ private struct ChargingCurveChart: View {
         .chartYAxis { AxisMarks(position: .leading) { value in
             AxisGridLine(); AxisValueLabel { if let v = value.as(Double.self) { Text("\(Int(v))") } }
         } }
-        .chartXAxisLabel("Battery charge", alignment: .center)
+        .chartXAxisLabel("Battery Charge", alignment: .center)
         .chartYAxisLabel("kW")
         .frame(height: 200)
         .accessibilityLabel("Charging power in kilowatts by battery percentage")

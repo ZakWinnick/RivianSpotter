@@ -213,11 +213,11 @@ public struct Place: Codable, Identifiable, Equatable, Sendable {
         return NearbyGroups(places: nearest, reports: reports, olderReports: older)
     }
     public var statusLabel: String {
-        if !listed { return "No longer listed" }
+        if !listed { return "No Longer Listed" }
         switch status {
-        case "planned": return permit.map { $0.label ?? "Coming soon · \($0.stageLabel)" } ?? "Coming soon"
-        case "open": return "Operating location"
-        case "temporarily-closed": return "Temporarily closed"
+        case "planned": return permit.map { ($0.label ?? "Coming Soon · \($0.stageLabel)").titleCased } ?? "Coming Soon"
+        case "open": return "Operating Location"
+        case "temporarily-closed": return "Temporarily Closed"
         case "closed": return "Closed"
         default: return "Listed by Rivian"
         }
@@ -265,7 +265,7 @@ public extension Place {
 
 public struct PlaceFilter: Sendable {
     public enum Status: String, CaseIterable, Sendable {
-        case all = "All statuses", listed = "Listed", planned = "Coming Soon", unlisted = "No Longer Listed"
+        case all = "All Statuses", listed = "Listed", planned = "Coming Soon", unlisted = "No Longer Listed"
     }
     public var type: PlaceType? = nil
     public var status: Status = .all
@@ -419,5 +419,52 @@ public struct Catalog: Codable, Sendable {
     }
     public func resolving(_ saved: Place) -> Place {
         place(for: saved.id) ?? saved.aliases.compactMap { place(for: $0) }.first ?? saved
+    }
+}
+
+// MARK: - Title case
+
+public extension String {
+    /// Title case for headings, buttons, tabs, menu items and labels (not sentences), the same
+    /// rule as the website: every word capitalized except articles, coordinating conjunctions and
+    /// prepositions of three letters or fewer in the middle. Each " · " or ": " part is its own
+    /// title. Words with a capital after the first letter, or a digit, stay as written (kW,
+    /// iCloud, RivSpotter, R1S), and so do units. Used for labels that arrive with the directory,
+    /// whose original wording the App Store version still matches on.
+    var titleCased: String {
+        let small: Set<String> = ["a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet", "as", "at", "by",
+                                  "in", "of", "off", "on", "per", "to", "up", "via", "vs"]
+        let units: Set<String> = ["kw", "kwh", "mi", "km", "min", "mph", "hr", "hrs", "am", "pm"]
+        func word(_ word: Substring, edge: Bool) -> String {
+            guard let first = word.first, first.isLowercase, first.isLetter else { return String(word) }
+            if word.dropFirst().contains(where: { $0.isUppercase || $0.isNumber }) { return String(word) }
+            let lower = word.lowercased()
+            if units.contains(lower) || (!edge && small.contains(lower)) { return String(word) }
+            return first.uppercased() + word.dropFirst()
+        }
+        func title(_ part: Substring) -> String {
+            // Split into words and the spaces, hyphens and slashes between them.
+            var tokens: [(text: Substring, isWord: Bool)] = []
+            var start = part.startIndex
+            for index in part.indices where " -/".contains(part[index]) {
+                if start < index { tokens.append((part[start..<index], true)) }
+                tokens.append((part[index...index], false))
+                start = part.index(after: index)
+            }
+            if start < part.endIndex { tokens.append((part[start...], true)) }
+            let words = tokens.indices.filter { tokens[$0].isWord }
+            return tokens.indices.map { index -> String in
+                let token = tokens[index]
+                guard token.isWord else { return String(token.text) }
+                let lead = token.text.prefix { "(\"“‘'".contains($0) }
+                return String(lead) + word(token.text.dropFirst(lead.count), edge: index == words.first || index == words.last)
+            }.joined()
+        }
+        var result = "", rest = self[...]
+        while let separator = rest.range(of: #"\s+[·—–]\s+|:\s+"#, options: .regularExpression) {
+            result += title(rest[..<separator.lowerBound]) + rest[separator]
+            rest = rest[separator.upperBound...]
+        }
+        return result + title(rest)
     }
 }

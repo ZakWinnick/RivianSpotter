@@ -61,11 +61,11 @@ struct AccountCard: View {
         }
     }
     private var status: String {
-        if !account.syncOn { return "Journal sync is off" }
+        if !account.syncOn { return "Journal Sync Is Off" }
         if account.syncing { return "Syncing…" }
-        if account.waitingForNetwork { return "Waiting for a connection" }
+        if account.waitingForNetwork { return "Waiting for a Connection" }
         if let date = account.lastSync { return "Synced \(date.formatted(.relative(presentation: .named)))" }
-        return "Journal sync is on"
+        return "Journal Sync Is On"
     }
 }
 
