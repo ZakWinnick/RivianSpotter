@@ -8,7 +8,7 @@ out="${1:-.build/widget-states}"
 mkdir -p .build/widget-harness "$out"
 swiftc -parse-as-library -D WIDGET_HARNESS -swift-version 5 -target "$(uname -m)-apple-macos14.0" \
   Sources/SpotterCore/Place.swift Sources/SpotterCore/CatalogUpdates.swift Sources/SpotterCore/Journal.swift \
-  Sources/SpotterCore/CloudJournalStorage.swift Sources/SpotterCore/CheckInSuggestion.swift \
+  Sources/SpotterCore/CloudJournalStorage.swift Sources/SpotterCore/AccountSync.swift Sources/SpotterCore/CheckInSuggestion.swift \
   Sources/SpotterCore/SharedStore.swift Sources/SpotterCore/PlacesSnapshot.swift \
   Sources/SpotterWidget/WidgetStore.swift Sources/SpotterWidget/CheckInProvider.swift Sources/SpotterWidget/WidgetLocation.swift \
   Sources/SpotterWidget/MapSnapshot.swift Sources/SpotterWidget/CheckInIntents.swift Sources/SpotterWidget/CheckInViews.swift \
