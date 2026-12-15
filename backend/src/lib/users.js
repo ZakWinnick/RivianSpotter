@@ -1,0 +1,154 @@
+'use strict';
+// Accounts. Each has a random ID, a public "Spotter" alias, optional display name, privacy
+// setting, roles and a deletion state. An Apple subject maps to one account.
+const crypto = require('node:crypto');
+const { HttpError } = require('./http');
+
+const ALIAS_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const ROLES = new Set(['admin', 'moderator']);
+const DELETION_DAYS = 30;
+
+function alias() {
+  const bytes = crypto.randomBytes(4);
+  return `Spotter ${[...bytes].map((b) => ALIAS_CHARS[b % ALIAS_CHARS.length]).join('')}`;
+}
+
+function publicProfile(user) {
+  return { id: user.id, alias: user.alias, displayName: user.displayName || null, isPublic: Boolean(user.isPublic),
+    roles: user.roles || [], createdAt: user.createdAt,
+    deletion: user.deletion ? { requestedAt: user.deletion.requestedAt, permanentAt: user.deletion.permanentAt } : null };
+}
+
+function createUsers({ store, now = () => Date.now() }) {
+  async function get(id) {
+    const item = await store.get(`USER#${id}`, 'PROFILE');
+    return item ? item.user : null;
+  }
+  /**
+   * Read-modify-write on a profile, conditioned on its version, so concurrent changes (an edit
+   * racing a deletion request) never overwrite each other. Retries a few times on a conflict.
+   */
+  async function mutate(id, change) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const item = await store.get(`USER#${id}`, 'PROFILE');
+      if (!item) throw new HttpError(404, 'not_found');
+      const user = item.user;
+      const result = await change(user);
+      const version = (item.version || 0) + 1;
+      const saved = item.version === undefined
+        ? await store.putIf({ pk: `USER#${id}`, sk: 'PROFILE', user, version }, 'pk', `USER#${id}`)
+        : await store.putIf({ pk: `USER#${id}`, sk: 'PROFILE', user, version }, 'version', item.version);
+      if (saved) return result === undefined ? user : result;
+    }
+    throw new HttpError(409, 'conflict', 'Your account changed at the same time. Try again.');
+  }
+
+  /** Finds the account for an Apple subject, creating it on first sign-in. */
+  async function forApple(sub, { email = null } = {}) {
+    const link = await store.get(`APPLE#${sub}`, 'USER');
+    if (link) {
+      const user = await get(link.userId);
+      // Past the 30 days the old account is gone for good, even if the daily purge hasn't run yet.
+      if (user && user.deletion && user.deletion.permanentAt <= now()) await purge(user.id);
+      else if (user) return { user, created: false };
+      // A link whose account is gone (an interrupted purge) is cleared so a new account can be made.
+      else await store.deleteIf(`APPLE#${sub}`, 'USER', 'userId', link.userId);
+    }
+    const user = { id: crypto.randomUUID(), alias: alias(), displayName: null, isPublic: false, roles: [],
+      createdAt: now(), email: email || null, appleSub: sub, deletion: null };
+    try {
+      await store.transact([
+        { item: { pk: `APPLE#${sub}`, sk: 'USER', userId: user.id }, ifAbsent: true },
+        { item: { pk: `USER#${user.id}`, sk: 'PROFILE', user, version: 0 }, ifAbsent: true },
+      ]);
+    } catch (error) {
+      // Two first sign-ins raced; use the account the other one created.
+      const winner = await store.get(`APPLE#${sub}`, 'USER');
+      if (winner) return { user: await get(winner.userId), created: false };
+      throw error;
+    }
+    return { user, created: true };
+  }
+
+  async function update(id, changes) {
+    return mutate(id, (user) => {
+    if ('displayName' in changes) {
+      const name = changes.displayName === null ? null : String(changes.displayName).trim().replace(/\s+/g, ' ');
+      if (name !== null && (name.length < 2 || name.length > 30 || /[<>@]|https?:/i.test(name))) {
+        throw new HttpError(400, 'invalid_display_name', 'Use 2 to 30 characters, without links or @.');
+      }
+      user.displayName = name || null;
+    }
+    if ('isPublic' in changes) user.isPublic = changes.isPublic === true;
+    });
+  }
+
+  async function setRoles(id, roles) {
+    return mutate(id, (user) => { user.roles = [...new Set(roles)].filter((r) => ROLES.has(r)).sort(); });
+  }
+
+  /** Starts the 30-day deletion window. Signing in again during the window restores the account. */
+  async function requestDeletion(id) {
+    // The queue marker is written first: if the profile write then fails, the purge finds a marker
+    // whose account isn't marked and just removes it. The reverse order could strand a marked
+    // account that no marker would ever purge.
+    const requestedAt = now();
+    const permanentAt = requestedAt + DELETION_DAYS * 86_400_000;
+    await store.put({ pk: 'DELETION', sk: `${permanentAt}#${id}`, userId: id });
+    const user = await mutate(id, (u) => {
+      if (!u.deletion) u.deletion = { requestedAt, permanentAt }; // a repeat request keeps the first deadline
+    });
+    if (user.deletion.permanentAt !== permanentAt) await store.delete('DELETION', `${permanentAt}#${id}`);
+    return user;
+  }
+  /**
+   * Permanently removes an account and everything stored under it, if its deletion is still
+   * requested and due. The profile goes last, so an interrupted purge can simply run again.
+   */
+  async function purge(id) {
+    const user = await get(id);
+    if (!user || !user.deletion || user.deletion.permanentAt > now()) return false;
+    // Only while the link still names this account: a sign-in racing this purge may already have
+    // made the replacement account and linked it.
+    if (user.appleSub) await store.deleteIf(`APPLE#${user.appleSub}`, 'USER', 'userId', id);
+    // A page of keys at a time, deleted before the next page is read, so memory stays small.
+    let startKey;
+    do {
+      const page = await store.keysPage(`USER#${id}`, 200, startKey);
+      for (const item of page.items) {
+        if (item.sk === 'PROFILE') continue;
+        if (item.sk.startsWith('SESSIONREF#')) await store.delete(`SESSION#${item.sessionId}`, 'SESSION');
+        await store.delete(item.pk, item.sk);
+      }
+      startKey = page.next;
+    } while (startKey);
+    await store.delete(`USER#${id}`, 'PROFILE');
+    return true;
+  }
+  /** Accounts whose 30 days have passed. */
+  async function dueForDeletion() {
+    return (await store.query('DELETION')).filter((m) => Number(m.sk.split('#')[0]) <= now());
+  }
+  /** Runs every due marker. A marker that no longer matches the account's state is just removed. */
+  async function purgeDue() {
+    let purged = 0;
+    for (const marker of await dueForDeletion()) {
+      if (await purge(marker.userId)) purged++;
+      await store.delete('DELETION', marker.sk);
+    }
+    return purged;
+  }
+  async function cancelDeletion(user) {
+    if (!user.deletion) return user;
+    // Removes only the marker for the request this restore cancels. A deletion requested after
+    // the restore keeps its own marker; any other leftover marker is dropped by the purge, which
+    // checks the account's own deadline before deleting anything.
+    let canceled = null;
+    const restored = await mutate(user.id, (u) => { canceled = u.deletion; u.deletion = null; });
+    if (canceled) await store.delete('DELETION', `${canceled.permanentAt}#${user.id}`);
+    return restored;
+  }
+  return { get, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
+}
+
+module.exports = { createUsers, publicProfile, alias, DELETION_DAYS };

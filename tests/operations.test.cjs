@@ -134,7 +134,7 @@ test('retired admin, PHP and Apache files stay removed', () => {
 
 test('CI validates releases and the scheduled refresh publishes data only', () => {
   // TestFlight uploads are the one place that needs secrets; they are checked separately below.
-  const workflows = fs.readdirSync(path.join(root,'.github/workflows')).filter(f => /\.ya?ml$/.test(f) && !['testflight.yml', 'announce.yml'].includes(f)).map(f => read(`.github/workflows/${f}`)).join('\n');
+  const workflows = fs.readdirSync(path.join(root,'.github/workflows')).filter(f => /\.ya?ml$/.test(f) && !['testflight.yml', 'announce.yml', 'backend.yml'].includes(f)).map(f => read(`.github/workflows/${f}`)).join('\n');
   assert.match(workflows, /node --test tests\/\*\.test\.cjs/);
   assert.match(workflows, /npm run build/);
   assert.match(workflows, /node scripts\/audit-dependencies\.cjs/);
@@ -282,3 +282,18 @@ test('the announce workflow runs only after a successful main refresh and uses o
   assert.deepEqual([...new Set([...yml.matchAll(/secrets\.([A-Z_]+)/g)].map(m => m[1]))].sort(), ['AGENTMAIL_API_KEY', 'BUFFER_API_KEY']);
   assert.match(yml, /\[skip ci\]/);
 });
+
+test('the community API deploy uses only the Apple sign-in secrets and a role, never AWS keys', () => {
+  const yml = read('.github/workflows/backend.yml');
+  assert.deepEqual([...new Set([...yml.matchAll(/secrets\.([A-Z_]+)/g)].map(m => m[1]))].sort(),
+    ['APPLE_SERVICES_ID', 'APPLE_SIGNIN_KEY_ID', 'APPLE_SIGNIN_PRIVATE_KEY']);
+  assert.match(yml, /id-token: write/);
+  assert.match(yml, /role-to-assume: arn:aws:iam::\d+:role\/RivSpotter-GitHub-Backend/);
+  assert.doesNotMatch(yml, /aws-access-key-id|aws-secret-access-key/);
+  assert.match(yml, /branches: \[main\]/);
+  assert.match(yml, /node --test tests\/backend-\*\.test\.cjs/);
+  // The key goes into Parameter Store from a private file, never as a command-line argument.
+  assert.match(yml, /umask 077/);
+  assert.match(yml, /--value "file:\/\/\$key_file"/);
+});
+
