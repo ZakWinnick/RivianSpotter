@@ -366,8 +366,9 @@ struct PlacesMap: View {
         if let region = fittedRegion(places), region.span.latitudeDelta < 30, region.span.longitudeDelta < 50 {
             return .region(region)
         }
-        // The lower 48 states, plus southern Canada. On a tall phone the width decides the zoom.
-        return .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 39.5, longitude: -97),
-            span: MKCoordinateSpan(latitudeDelta: 26, longitudeDelta: 52)))
+        // The lower 48 states, fitted to the open part of the map; on a phone the width decides the zoom.
+        let northwest = MKMapPoint(CLLocationCoordinate2D(latitude: 49.5, longitude: -125))
+        let southeast = MKMapPoint(CLLocationCoordinate2D(latitude: 24.5, longitude: -66.5))
+        return .rect(MKMapRect(x: northwest.x, y: northwest.y, width: southeast.x - northwest.x, height: southeast.y - northwest.y))
     }
 }
