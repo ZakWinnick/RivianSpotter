@@ -179,10 +179,12 @@ test('journal changes are validated before anything is written', async () => {
     assert.ok([400, 413].includes(res.status), JSON.stringify(change).slice(0, 80));
   }
   assert.equal((await call('GET', '/v1/journal', { token })).body.items.length, 0, 'a bad change rejects the whole batch');
-  // A fast device clock can't win forever: its time is capped at the server's.
-  await call('POST', '/v1/journal', { token, body: { changes: [{ ...good, updatedAt: clock + 365 * 86400000 }] } });
-  const [item] = (await call('GET', '/v1/journal', { token })).body.items;
-  assert.ok(item.updatedAt <= clock + 5 * 60 * 1000);
+  // A change from a clock far ahead is refused the same way every time, so retries stay idempotent.
+  for (let i = 0; i < 2; i++) {
+    const ahead = await call('POST', '/v1/journal', { token, body: { changes: [{ ...good, updatedAt: clock + 365 * 86400000 }] } });
+    assert.equal(ahead.status, 400);
+    assert.equal(ahead.body.error, 'clock_ahead');
+  }
   assert.equal((await call('GET', '/v1/journal')).status, 401);
   const tooMany = Array.from({ length: 501 }, () => good);
   assert.equal((await call('POST', '/v1/journal', { token, body: { changes: tooMany } })).status, 413);
@@ -302,5 +304,40 @@ test('a deleted account can no longer use an access token that was issued before
   const s = (await call('POST', '/v1/session', { body: { identityToken: appleToken() } })).body;
   await call('DELETE', '/v1/me', { token: s.accessToken });
   assert.equal((await call('GET', '/v1/journal', { token: s.accessToken })).status, 401);
+});
+
+test('two deletion requests then a sign-in never purge the restored account', async () => {
+  let clock = Date.UTC(2026, 11, 14);
+  const store = createMemoryStore();
+  const fetch = async () => ({ ok: true, json: async () => ({ keys: [jwk] }) });
+  const apple = createApple({ audiences: [BUNDLE], fetch, now: () => clock });
+  apple.revoke = async () => true;
+  const app = createApp({ store, apple, secret: 'x'.repeat(48), now: () => clock, log: { error() {}, warn() {} } });
+  const call = async (method, path, { body, token } = {}) => {
+    const res = await app({ rawPath: path, requestContext: { http: { method } }, headers: token ? { authorization: `Bearer ${token}` } : {},
+      body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : undefined };
+  };
+  const identityToken = () => appleToken({ iat: Math.floor(clock / 1000), exp: Math.floor(clock / 1000) + 600 });
+  const a = (await call('POST', '/v1/session', { body: { identityToken: identityToken() } })).body;
+  const b = (await call('POST', '/v1/session', { body: { identityToken: identityToken() } })).body;
+  // Both requests authenticate before either marks the account.
+  await Promise.all([call('DELETE', '/v1/me', { token: a.accessToken }), (async () => { clock += 1; return call('DELETE', '/v1/me', { token: b.accessToken }); })()]);
+  clock += 1000;
+  const back = (await call('POST', '/v1/session', { body: { identityToken: identityToken() } })).body;
+  assert.equal(back.user.id, a.user.id);
+  clock += 31 * 86400000;
+  assert.deepEqual(await app.purgeDue(), { purged: 0 });
+  assert.equal((await call('GET', '/v1/me', { token: (await call('POST', '/v1/session', { body: { identityToken: identityToken() } })).body.accessToken })).body.id, a.user.id);
+});
+
+test('an interrupted purge never locks the person out', async () => {
+  const { call, store } = setup();
+  const s = (await call('POST', '/v1/session', { body: { identityToken: appleToken() } })).body;
+  // Simulate a purge that removed the profile but stopped before clearing the Apple link.
+  await store.delete(`USER#${s.user.id}`, 'PROFILE');
+  const again = await call('POST', '/v1/session', { body: { identityToken: appleToken() } });
+  assert.equal(again.status, 201);
+  assert.notEqual(again.body.user.id, s.user.id);
 });
 

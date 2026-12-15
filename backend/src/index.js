@@ -79,9 +79,7 @@ function createApp({ store, apple, secret, now = () => Date.now(), log = console
 
   /** The daily job: permanently deletes accounts whose 30-day window has ended. */
   async function purgeDue() {
-    const due = await users.dueForDeletion();
-    for (const id of due) await users.purge(id);
-    return { purged: due.length };
+    return { purged: await users.purgeDue() };
   }
 
   async function handle(event) {

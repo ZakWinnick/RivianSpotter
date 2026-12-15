@@ -34,6 +34,8 @@ function createUsers({ store, now = () => Date.now() }) {
       // Past the 30 days the old account is gone for good, even if the daily purge hasn't run yet.
       if (user && user.deletion && user.deletion.permanentAt <= now()) await purge(user.id);
       else if (user) return { user, created: false };
+      // A link whose account is gone (an interrupted purge) is cleared so a new account can be made.
+      else await store.delete(`APPLE#${sub}`, 'USER');
     }
     const user = { id: crypto.randomUUID(), alias: alias(), displayName: null, isPublic: false, roles: [],
       createdAt: now(), email: email || null, appleSub: sub, deletion: null };
@@ -84,31 +86,47 @@ function createUsers({ store, now = () => Date.now() }) {
     await store.put({ pk: 'DELETION', sk: `${user.deletion.permanentAt}#${id}`, userId: id });
     return user;
   }
-  /** Permanently removes an account and everything stored under it. */
+  /**
+   * Permanently removes an account and everything stored under it, if its deletion is still
+   * requested and due. The profile goes last, so an interrupted purge can simply run again.
+   */
   async function purge(id) {
     const user = await get(id);
-    for (const item of await store.query(`USER#${id}`)) {
-      if (item.sk.startsWith('SESSIONREF#')) await store.delete(`SESSION#${item.sessionId}`, 'SESSION');
-      await store.delete(item.pk, item.sk);
-    }
-    if (user?.appleSub) {
+    if (!user || !user.deletion || user.deletion.permanentAt > now()) return false;
+    if (user.appleSub) {
       const link = await store.get(`APPLE#${user.appleSub}`, 'USER');
       if (link?.userId === id) await store.delete(`APPLE#${user.appleSub}`, 'USER');
     }
-    if (user?.deletion) await store.delete('DELETION', `${user.deletion.permanentAt}#${id}`);
+    for (const item of await store.query(`USER#${id}`)) {
+      if (item.sk === 'PROFILE') continue;
+      if (item.sk.startsWith('SESSIONREF#')) await store.delete(`SESSION#${item.sessionId}`, 'SESSION');
+      await store.delete(item.pk, item.sk);
+    }
+    await store.delete(`USER#${id}`, 'PROFILE');
+    return true;
   }
   /** Accounts whose 30 days have passed. */
   async function dueForDeletion() {
-    return (await store.query('DELETION')).filter((m) => Number(m.sk.split('#')[0]) <= now()).map((m) => m.userId);
+    return (await store.query('DELETION')).filter((m) => Number(m.sk.split('#')[0]) <= now());
+  }
+  /** Runs every due marker. A marker that no longer matches the account's state is just removed. */
+  async function purgeDue() {
+    let purged = 0;
+    for (const marker of await dueForDeletion()) {
+      if (await purge(marker.userId)) purged++;
+      await store.delete('DELETION', marker.sk);
+    }
+    return purged;
   }
   async function cancelDeletion(user) {
     if (!user.deletion) return user;
-    await store.delete('DELETION', `${user.deletion.permanentAt}#${user.id}`);
+    // Two deletion requests can leave two markers; clear every one for this account.
+    for (const marker of await store.query('DELETION')) if (marker.userId === user.id) await store.delete('DELETION', marker.sk);
     user.deletion = null;
     await save(user);
     return user;
   }
-  return { get, save, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, dueForDeletion };
+  return { get, save, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
 }
 
 module.exports = { createUsers, publicProfile, alias, DELETION_DAYS };

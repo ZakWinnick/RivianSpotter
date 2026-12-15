@@ -13,8 +13,10 @@ const MAX_ITEMS = 20_000;
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 /** Longer than a request can run (the Lambda timeout is 10 s). */
 const SETTLE_MS = 15_000;
-/** A device clock running fast can't make a change win forever: later times are capped at the server's. */
+/** A change dated further ahead than this is refused, so a fast device clock can't win forever.
+ *  Refusing (rather than capping) keeps a retried change exactly the same each time. */
 const FUTURE_SLACK_MS = 5 * 60 * 1000;
+const PAGE_ITEMS = 100;
 
 const newer = (a, b) => a.updatedAt !== b.updatedAt ? a.updatedAt > b.updatedAt : a.revision > b.revision;
 
@@ -25,7 +27,10 @@ function validate(change, now) {
   if (typeof key !== 'string' || !KEY.test(key)) throw new HttpError(400, 'invalid_key', `Unsupported journal key: ${String(key).slice(0, 80)}`);
   if (typeof revision !== 'string' || !REVISION.test(revision)) throw new HttpError(400, 'invalid_revision');
   if (!Number.isFinite(updatedAt) || updatedAt < Date.UTC(2020, 0, 1)) throw new HttpError(400, 'invalid_updated_at');
-  updatedAt = Math.min(Math.floor(updatedAt), now + FUTURE_SLACK_MS);
+  updatedAt = Math.floor(updatedAt);
+  if (updatedAt > now + FUTURE_SLACK_MS) {
+    throw new HttpError(400, 'clock_ahead', 'This device’s clock is ahead. Check Date & Time in Settings, then sync again.');
+  }
   if (deleted !== true && deleted !== false) throw new HttpError(400, 'invalid_change');
   if (deleted) payload = null;
   else {
@@ -44,6 +49,9 @@ function validate(change, now) {
 
 function createJournal({ store, now = () => Date.now() }) {
   const pk = (userId) => `USER#${userId}`;
+  // Journal items also sit on the `byChange` index (changeOwner, changedAt), so a sync reads only
+  // what changed instead of the whole journal.
+  const owner = (userId) => `JOURNAL#${userId}`;
   const shape = (item) => ({ key: item.key, revision: item.revision, updatedAt: item.updatedAt,
     deleted: item.deleted, payload: item.payload, changedAt: item.changedAt });
 
@@ -55,30 +63,36 @@ function createJournal({ store, now = () => Date.now() }) {
    */
   async function changes(userId, since = 0) {
     const queried = now();
-    const all = (await store.query(pk(userId), 'J#')).filter((i) => i.changedAt > since)
-      .sort((a, b) => a.changedAt - b.changedAt || (a.key < b.key ? -1 : 1));
     const items = [];
-    let bytes = 0;
-    for (let i = 0; i < all.length; i++) {
-      const item = shape(all[i]);
-      bytes += Buffer.byteLength(JSON.stringify(item));
-      items.push(item);
-      // Never split one millisecond across pages, so the continuation cursor can be strict.
-      if (bytes > MAX_RESPONSE_BYTES && i + 1 < all.length && all[i + 1].changedAt !== all[i].changedAt) {
-        return { items, cursor: all[i].changedAt, more: true };
+    let bytes = 0, startKey, lastAt = since;
+    for (;;) {
+      const page = await store.changesAfter(owner(userId), since, PAGE_ITEMS, startKey);
+      for (const raw of page.items) {
+        // Never split one millisecond across pages, so the continuation cursor can be strict.
+        if (bytes > MAX_RESPONSE_BYTES && raw.changedAt !== lastAt) return { items, cursor: lastAt, more: true };
+        const item = shape(raw);
+        bytes += Buffer.byteLength(JSON.stringify(item));
+        items.push(item);
+        lastAt = raw.changedAt;
       }
+      startKey = page.next;
+      if (!startKey) break;
     }
-    const newest = items.length ? items[items.length - 1].changedAt : since;
-    return { items, cursor: Math.max(0, Math.min(newest, queried - SETTLE_MS)), more: false };
+    return { items, cursor: Math.max(0, Math.min(lastAt, queried - SETTLE_MS)), more: false };
   }
 
   async function apply(userId, batch) {
     if (!Array.isArray(batch)) throw new HttpError(400, 'invalid_batch');
     if (batch.length > MAX_BATCH) throw new HttpError(413, 'batch_too_large', `Send at most ${MAX_BATCH} changes at once.`);
     const valid = batch.map((c) => validate(c, now()));
-    const existing = new Map((await store.query(pk(userId), 'J#')).map((i) => [i.key, i]));
-    const adding = new Set(valid.filter((c) => !existing.has(c.key)).map((c) => c.key)).size;
-    if (existing.size + adding > MAX_ITEMS) throw new HttpError(413, 'journal_full');
+    const keys = [...new Set(valid.map((c) => c.key))];
+    const existing = new Map();
+    for (let i = 0; i < keys.length; i += 100) {
+      for (const item of await store.batchGet(keys.slice(i, i + 100).map((k) => ({ pk: pk(userId), sk: `J#${k}` })))) existing.set(item.key, item);
+    }
+    const adding = keys.filter((k) => !existing.has(k)).length;
+    const count = (await store.get(pk(userId), 'JCOUNT'))?.count || 0;
+    if (count + adding > MAX_ITEMS) throw new HttpError(413, 'journal_full');
     const applied = [], kept = [];
     // Within one batch the newest change to a key wins, the same as across batches.
     const latest = new Map();
@@ -92,8 +106,9 @@ function createJournal({ store, now = () => Date.now() }) {
       if (current && !newer(change, current)) { kept.push(change.key); continue; }
       // Stamped just before each write, and strictly increasing within the batch.
       last = Math.max(now(), last + 1);
-      const item = { pk: pk(userId), sk: `J#${change.key}`, ...change, changedAt: last };
+      const item = { pk: pk(userId), sk: `J#${change.key}`, ...change, changedAt: last, changeOwner: owner(userId) };
       const stored = current ? await store.putIf(item, 'revision', current.revision) : await store.put(item, { ifAbsent: true });
+      if (stored && !current) await store.increment(pk(userId), 'JCOUNT', 'count', 1);
       // Another request changed this key in between; the client re-reads and merges again.
       if (stored) applied.push(change.key); else kept.push(change.key);
     }

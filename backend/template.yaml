@@ -29,6 +29,14 @@ Resources:
       AttributeDefinitions:
         - { AttributeName: pk, AttributeType: S }
         - { AttributeName: sk, AttributeType: S }
+        - { AttributeName: changeOwner, AttributeType: S }
+        - { AttributeName: changedAt, AttributeType: N }
+      GlobalSecondaryIndexes:
+        - IndexName: byChange
+          KeySchema:
+            - { AttributeName: changeOwner, KeyType: HASH }
+            - { AttributeName: changedAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
       KeySchema:
         - { AttributeName: pk, KeyType: HASH }
         - { AttributeName: sk, KeyType: RANGE }

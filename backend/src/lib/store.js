@@ -5,7 +5,7 @@
 function createDynamoStore(tableName) {
   // The AWS SDK v3 ships with the Lambda Node.js runtime, so it is required only here.
   const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-  const { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand, QueryCommand, TransactWriteCommand, UpdateCommand } = require('@aws-sdk/lib-dynamodb');
+  const { DynamoDBDocumentClient, BatchGetCommand, GetCommand, PutCommand, DeleteCommand, QueryCommand, TransactWriteCommand, UpdateCommand } = require('@aws-sdk/lib-dynamodb');
   const doc = DynamoDBDocumentClient.from(new DynamoDBClient({}), { marshallOptions: { removeUndefinedValues: true } });
   return {
     async get(pk, sk) { return (await doc.send(new GetCommand({ TableName: tableName, Key: { pk, sk }, ConsistentRead: true }))).Item || null; },
@@ -35,6 +35,25 @@ function createDynamoStore(tableName) {
         items.push(...(page.Items || [])); start = page.LastEvaluatedKey;
       } while (start);
       return items;
+    },
+    /** Up to 100 items by key, in no particular order. */
+    async batchGet(keys) {
+      if (!keys.length) return [];
+      const out = []; let pending = keys.map(({ pk, sk }) => ({ pk, sk }));
+      for (let attempt = 0; pending.length && attempt < 5; attempt++) {
+        const res = await doc.send(new BatchGetCommand({ RequestItems: { [tableName]: { Keys: pending, ConsistentRead: true } } }));
+        out.push(...(res.Responses?.[tableName] || []));
+        pending = res.UnprocessedKeys?.[tableName]?.Keys || [];
+      }
+      if (pending.length) throw new Error('batchGet left keys unprocessed');
+      return out;
+    },
+    /** Items on the change index for `owner` with `changedAt` after `since`, oldest first, a page at a time. */
+    async changesAfter(owner, since, limit, startKey) {
+      const res = await doc.send(new QueryCommand({ TableName: tableName, IndexName: 'byChange', Limit: limit,
+        ExclusiveStartKey: startKey, KeyConditionExpression: 'changeOwner = :o AND changedAt > :s',
+        ExpressionAttributeValues: { ':o': owner, ':s': since } }));
+      return { items: res.Items || [], next: res.LastEvaluatedKey };
     },
     async increment(pk, sk, field, by = 1) {
       const out = await doc.send(new UpdateCommand({ TableName: tableName, Key: { pk, sk },
@@ -68,6 +87,15 @@ function createMemoryStore() {
     async query(pk, prefix = '') {
       return [...rows.values()].filter((r) => r.pk === pk && r.sk.startsWith(prefix))
         .sort((a, b) => (a.sk < b.sk ? -1 : a.sk > b.sk ? 1 : 0)).map(clone);
+    },
+    async batchGet(keys) { return keys.map(({ pk, sk }) => clone(rows.get(key(pk, sk)))).filter(Boolean); },
+    async changesAfter(owner, since, limit, startKey) {
+      const all = [...rows.values()].filter((r) => r.changeOwner === owner && r.changedAt > since)
+        .sort((a, b) => a.changedAt - b.changedAt || (a.sk < b.sk ? -1 : 1));
+      const from = startKey ? all.findIndex((r) => r.pk === startKey.pk && r.sk === startKey.sk) + 1 : 0;
+      const page = all.slice(from, from + limit);
+      const last = page[page.length - 1];
+      return { items: page.map(clone), next: from + limit < all.length && last ? { pk: last.pk, sk: last.sk } : undefined };
     },
     async increment(pk, sk, field, by = 1) {
       const row = rows.get(key(pk, sk)) || { pk, sk };
