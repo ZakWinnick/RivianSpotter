@@ -374,7 +374,7 @@ struct PlacesMap: View {
         }
         // The lower 48 states. A fixed camera rather than a fitted region: MapKit fits regions
         // unpredictably under the floating controls' safe-area padding.
-        var distance = 20_000_000.0
+        var distance = 24_000_000.0
         #if DEBUG
         let tuned = UserDefaults.standard.double(forKey: "MapOverviewDistance"); if tuned > 0 { distance = tuned }
         #endif
