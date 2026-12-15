@@ -19,4 +19,4 @@ The account and journal-sync service behind v2. Design: [docs/V2_ARCHITECTURE.md
 | `GET /v1/me`, `PATCH /v1/me` | Profile: alias, display name, public or private |
 | `DELETE /v1/me` | Start account deletion: 30 days, then permanent |
 | `GET /v1/journal?since=` | Journal items changed after a cursor |
-| `POST /v1/journal` | `{ changes: [{ key, revision, updatedAt, deleted, payload }] }`; the newest change to each key wins |
+| `POST /v1/journal` | `{ changes: [{ key, revision, updatedAt, deleted, payload }] }`; the newest change to each key wins. Returns `applied` and `kept` keys, plus `full` for new keys refused at the 20,000-item limit (413 `journal_full` when nothing else in the batch went through) |

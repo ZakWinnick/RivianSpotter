@@ -71,7 +71,8 @@ function createJournal({ store, now = () => Date.now() }) {
         // Never split one millisecond across pages, so the continuation cursor can be strict.
         if (bytes > MAX_RESPONSE_BYTES && raw.changedAt !== lastAt) return { items, cursor: lastAt, more: true };
         const item = shape(raw);
-        bytes += Buffer.byteLength(JSON.stringify(item));
+        // Counted as it will be sent: inside the JSON body string, which Lambda escapes again.
+        bytes += Buffer.byteLength(JSON.stringify(JSON.stringify(item)));
         items.push(item);
         lastAt = raw.changedAt;
       }
@@ -90,14 +91,7 @@ function createJournal({ store, now = () => Date.now() }) {
     for (let i = 0; i < keys.length; i += 100) {
       for (const item of await store.batchGet(keys.slice(i, i + 100).map((k) => ({ pk: pk(userId), sk: `J#${k}` })))) existing.set(item.key, item);
     }
-    // Room for new keys is reserved atomically before writing, so two devices can't both pass the
-    // limit. Edits and deletions of existing keys never need room, so a full journal still syncs.
-    const adding = keys.filter((k) => !existing.has(k)).length;
-    if (adding && !(await store.reserve(pk(userId), 'JCOUNT', 'count', adding, MAX_ITEMS))) {
-      throw new HttpError(413, 'journal_full', 'Your journal is full. Delete some visits or saved places to add more.');
-    }
-    let unused = adding;
-    const applied = [], kept = [];
+    const applied = [], kept = [], full = [];
     // Within one batch the newest change to a key wins, the same as across batches.
     const latest = new Map();
     for (const change of valid) {
@@ -111,14 +105,23 @@ function createJournal({ store, now = () => Date.now() }) {
       // Stamped just before each write, and strictly increasing within the batch.
       last = Math.max(now(), last + 1);
       const item = { pk: pk(userId), sk: `J#${change.key}`, ...change, changedAt: last, changeOwner: owner(userId) };
-      const stored = current ? await store.putIf(item, 'revision', current.revision) : await store.put(item, { ifAbsent: true });
-      if (stored && !current) unused--;
-      // Another request changed this key in between; the client re-reads and merges again.
-      if (stored) applied.push(change.key); else kept.push(change.key);
+      if (current) {
+        // Edits and deletions of existing keys need no room, so a full journal still syncs.
+        // Another request changed this key in between; the client re-reads and merges again.
+        if (await store.putIf(item, 'revision', current.revision)) applied.push(change.key); else kept.push(change.key);
+        continue;
+      }
+      // A new key and its place in the count are written together, so concurrent uploads can't
+      // pass the limit and a failed write can't use up room.
+      const result = await store.createCounted(item, { pk: pk(userId), sk: 'JCOUNT', field: 'count' }, MAX_ITEMS);
+      if (result === 'created') applied.push(change.key);
+      else if (result === 'exists') kept.push(change.key);
+      else full.push(change.key);
     }
-    // Give back room reserved for new keys that weren't written (kept or lost a race).
-    if (unused > 0) await store.increment(pk(userId), 'JCOUNT', 'count', -unused);
-    return { applied, kept };
+    if (full.length && !applied.length && !kept.length) {
+      throw new HttpError(413, 'journal_full', 'Your journal is full. Delete some visits or saved places to add more.');
+    }
+    return full.length ? { applied, kept, full } : { applied, kept };
   }
 
   /** Every live (non-deleted) item, for import checks and export. */

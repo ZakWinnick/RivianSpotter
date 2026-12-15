@@ -420,3 +420,39 @@ test('a failed profile write after a deletion request never strands the account'
   assert.equal(await users.get(user.id), null);
 });
 
+test('a failed write for a new key leaves no room used up', async () => {
+  const { createJournal } = require('../backend/src/lib/journal.js');
+  const store = createMemoryStore();
+  const journal = createJournal({ store });
+  await store.put({ pk: 'USER#u', sk: 'JCOUNT', count: 19_999 });
+  const change = { key: 'visit:00000000-0000-4000-8000-0000000000aa', revision: 'rev-aaaaaaaa', updatedAt: Date.now(),
+    payload: JSON.stringify({ id: '00000000-0000-4000-8000-0000000000aa' }) };
+  store.failCreate = true;
+  await assert.rejects(journal.apply('u', [change]));
+  store.failCreate = false;
+  assert.equal((await store.get('USER#u', 'JCOUNT')).count, 19_999);
+  assert.deepEqual((await journal.apply('u', [change])).applied, [change.key]);
+});
+
+test('download pages stay under the Lambda limit even when payloads need heavy escaping', async () => {
+  const { createJournal } = require('../backend/src/lib/journal.js');
+  const store = createMemoryStore();
+  const journal = createJournal({ store });
+  const at = Date.now() - 60_000;
+  const batch = [];
+  for (let i = 0; i < 450; i++) {
+    const id = `place${i}`;
+    batch.push({ key: `saved:${id}`, revision: 'rev-aaaaaaaa', updatedAt: at, payload: JSON.stringify({ id, note: '\\'.repeat(3950) }) });
+  }
+  await journal.apply('u', batch);
+  let cursor = 0, pages = 0, seen = 0, more = true;
+  while (more) {
+    const page = await journal.changes('u', cursor);
+    const response = { statusCode: 200, headers: {}, body: JSON.stringify(page) };
+    assert.ok(Buffer.byteLength(JSON.stringify(response)) < 6 * 1024 * 1024);
+    seen += page.items.length; cursor = page.cursor; more = page.more; pages++;
+  }
+  assert.ok(pages > 1);
+  assert.equal(seen, 450);
+});
+

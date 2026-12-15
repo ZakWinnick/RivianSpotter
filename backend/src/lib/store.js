@@ -62,14 +62,27 @@ function createDynamoStore(tableName) {
         ProjectionExpression: 'pk, sk, sessionId' }));
       return { items: res.Items || [], next: res.LastEvaluatedKey };
     },
-    /** Adds `by` to a counter only if the result stays at or under `max`. */
-    async reserve(pk, sk, field, by, max) {
+    /**
+     * Creates `item` and adds one to a counter in one transaction, only if the item doesn't exist
+     * and the counter stays at or under `max`. Returns 'created', 'exists' or 'full'. Nothing is
+     * held ahead of the write, so a failed or timed-out request can't leave the counter too high.
+     */
+    async createCounted(item, counter, max) {
       try {
-        await doc.send(new UpdateCommand({ TableName: tableName, Key: { pk, sk }, UpdateExpression: 'ADD #f :n',
-          ConditionExpression: 'attribute_not_exists(#f) OR #f <= :limit',
-          ExpressionAttributeNames: { '#f': field }, ExpressionAttributeValues: { ':n': by, ':limit': max - by } }));
-        return true;
-      } catch (error) { if (error.name === 'ConditionalCheckFailedException') return false; throw error; }
+        await doc.send(new TransactWriteCommand({ TransactItems: [
+          { Put: { TableName: tableName, Item: item, ConditionExpression: 'attribute_not_exists(pk)' } },
+          { Update: { TableName: tableName, Key: { pk: counter.pk, sk: counter.sk }, UpdateExpression: 'ADD #f :one',
+            ConditionExpression: 'attribute_not_exists(#f) OR #f < :max',
+            ExpressionAttributeNames: { '#f': counter.field }, ExpressionAttributeValues: { ':one': 1, ':max': max } } },
+        ] }));
+        return 'created';
+      } catch (error) {
+        if (error.name !== 'TransactionCanceledException') throw error;
+        const [put, count] = error.CancellationReasons || [];
+        if (put?.Code === 'ConditionalCheckFailed') return 'exists';
+        if (count?.Code === 'ConditionalCheckFailed') return 'full';
+        throw error;
+      }
     },
     async increment(pk, sk, field, by = 1) {
       const out = await doc.send(new UpdateCommand({ TableName: tableName, Key: { pk, sk },
@@ -120,10 +133,13 @@ function createMemoryStore() {
       return { items: page.map(({ pk: p, sk, sessionId }) => ({ pk: p, sk, sessionId })),
         next: from + limit < all.length ? { pk, sk: page[page.length - 1].sk } : undefined };
     },
-    async reserve(pk, sk, field, by, max) {
-      const row = rows.get(key(pk, sk)) || { pk, sk };
-      if ((row[field] || 0) + by > max) return false;
-      row[field] = (row[field] || 0) + by; rows.set(key(pk, sk), row); return true;
+    async createCounted(item, counter, max) {
+      if (rows.has(key(item.pk, item.sk))) return 'exists';
+      const row = rows.get(key(counter.pk, counter.sk)) || { pk: counter.pk, sk: counter.sk };
+      if ((row[counter.field] || 0) >= max) return 'full';
+      if (this.failCreate) throw new Error('write failed');
+      row[counter.field] = (row[counter.field] || 0) + 1; rows.set(key(counter.pk, counter.sk), row);
+      rows.set(key(item.pk, item.sk), clone(item)); return 'created';
     },
     async increment(pk, sk, field, by = 1) {
       const row = rows.get(key(pk, sk)) || { pk, sk };
