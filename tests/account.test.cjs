@@ -163,3 +163,28 @@ test('location page save buttons follow a sync', () => {
   const src = fs.readFileSync(path.join(__dirname, '../js/dynamic-views.js'), 'utf8');
   assert.match(src, /addEventListener\('rivspotter:saved-synced'/);
 });
+
+test('one catalog request serves every lookup in a sync', async () => {
+  const state = { items: [] };
+  const b = browser({ storage: signedIn({ 'rivian-spotter-saved': '[23,41,230]' }), server: journalServer(state) });
+  await b.account.sync();
+  assert.equal(b.calls.filter((c) => c.url === '/api/v1/catalog.json').length, 1);
+  assert.deepEqual(state.uploads.map((c) => c.key).sort(), ['saved:23', 'saved:41']);
+});
+
+test('turning sync off while a sync runs stops its uploads', async () => {
+  const state = { items: [] };
+  let b;
+  const server = journalServer(state);
+  b = browser({ storage: signedIn({ 'rivian-spotter-saved': '[23]' }), server: async (url, method, body) => {
+    if (method === 'GET') b.account.setSync(false);
+    return server(url, method, body);
+  } });
+  await b.account.sync();
+  assert.equal((state.uploads || []).length, 0);
+});
+
+test('a sync refreshes the saved-only map filter', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
+  assert.match(src, /saved-synced[\s\S]{0,800}else if \(\$\("saved-filter"\)\?\.checked\) render\(\);/);
+});

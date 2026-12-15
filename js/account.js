@@ -136,16 +136,18 @@
     const v = read(SAVED_KEY, []);
     return Array.isArray(v) ? [...new Set(v.map((x) => Number(typeof x === "object" ? x?.id : x)).filter(Number.isFinite))] : [];
   };
-  async function iosPlace(id) {
-    if (!catalog) {
+  // One catalog request per page, shared by every lookup (a failed one is retried next sync).
+  function loadCatalog() {
+    catalog ||= (async () => {
       const res = await fetch("/api/v1/catalog.json", { cache: "no-cache" });
       if (!res.ok) throw new ApiError(res.status, "catalog", "Couldn’t load locations to sync. Try again later.");
       const data = await res.json(), byId = new Map();
       for (const p of data.places || []) { byId.set(String(p.id), p); for (const alias of p.aliases || []) if (!byId.has(String(alias))) byId.set(String(alias), p); }
-      catalog = byId;
-    }
-    return catalog.get(String(id)) || null;
+      return byId;
+    })().catch((error) => { catalog = null; throw error; });
+    return catalog;
   }
+  async function iosPlace(id) { return (await loadCatalog()).get(String(id)) || null; }
   const newer = (a, b) => (a.updatedAt !== b.updatedAt ? a.updatedAt > b.updatedAt : a.revision > b.revision);
   const revision = () => (crypto.randomUUID ? crypto.randomUUID() : randomHex(16)).toUpperCase();
 
@@ -191,7 +193,10 @@
         changes.push({ key: "saved:" + place.id, revision: revision(), updatedAt: now, payload: JSON.stringify(place) });
       }
       for (const placeId of removed) changes.push({ key: "saved:" + placeId, revision: revision(), updatedAt: now, deleted: true });
+      // Turning sync off, or another tab switching accounts, stops this sync where it is.
+      const stillOn = () => account?.syncOn && account.profile.id === id;
       for (let i = 0; i < changes.length; i += 500) {
+        if (!stillOn()) return;
         const batch = changes.slice(i, i + 500);
         let result;
         try { result = await api("POST", "/v1/journal", { body: { changes: batch }, token: await token() }); }
@@ -201,8 +206,7 @@
         for (const key of result.full || []) refused.add(Number(key.slice(6)));
         if (result.full?.length) problem = "Your RivSpotter journal is full, so some places are saved only in this browser.";
       }
-      // Nothing from this sync is kept if another tab switched accounts while it ran.
-      if (account?.profile?.id !== id) return;
+      if (!stillOn()) return;
       const synced = [...new Set([...remote, ...added])].filter((x) => !removed.includes(x));
       // Places saved or removed here while this sync ran are kept as they are, and go up next time.
       const latest = localSaved(), during = { added: latest.filter((x) => !snapshot.includes(x)), removed: snapshot.filter((x) => !latest.includes(x)) };

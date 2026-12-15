@@ -93,6 +93,7 @@
       b.innerHTML = U.icon("save") + (on ? "Saved" : "Save");
     });
     if (page === "saved") renderSaved();
+    else if ($("saved-filter")?.checked) render();
   });
   function params() {
     return new URLSearchParams(location.search);
