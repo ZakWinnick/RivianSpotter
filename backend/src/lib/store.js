@@ -55,6 +55,22 @@ function createDynamoStore(tableName) {
         ExpressionAttributeValues: { ':o': owner, ':s': since } }));
       return { items: res.Items || [], next: res.LastEvaluatedKey };
     },
+    /** Keys (and session IDs) under `pk`, a page at a time, without the payloads. */
+    async keysPage(pk, limit, startKey) {
+      const res = await doc.send(new QueryCommand({ TableName: tableName, ConsistentRead: true, Limit: limit, ExclusiveStartKey: startKey,
+        KeyConditionExpression: 'pk = :pk', ExpressionAttributeValues: { ':pk': pk },
+        ProjectionExpression: 'pk, sk, sessionId' }));
+      return { items: res.Items || [], next: res.LastEvaluatedKey };
+    },
+    /** Adds `by` to a counter only if the result stays at or under `max`. */
+    async reserve(pk, sk, field, by, max) {
+      try {
+        await doc.send(new UpdateCommand({ TableName: tableName, Key: { pk, sk }, UpdateExpression: 'ADD #f :n',
+          ConditionExpression: 'attribute_not_exists(#f) OR #f <= :limit',
+          ExpressionAttributeNames: { '#f': field }, ExpressionAttributeValues: { ':n': by, ':limit': max - by } }));
+        return true;
+      } catch (error) { if (error.name === 'ConditionalCheckFailedException') return false; throw error; }
+    },
     async increment(pk, sk, field, by = 1) {
       const out = await doc.send(new UpdateCommand({ TableName: tableName, Key: { pk, sk },
         UpdateExpression: 'ADD #f :n', ExpressionAttributeNames: { '#f': field }, ExpressionAttributeValues: { ':n': by }, ReturnValues: 'UPDATED_NEW' }));
@@ -96,6 +112,18 @@ function createMemoryStore() {
       const page = all.slice(from, from + limit);
       const last = page[page.length - 1];
       return { items: page.map(clone), next: from + limit < all.length && last ? { pk: last.pk, sk: last.sk } : undefined };
+    },
+    async keysPage(pk, limit, startKey) {
+      const all = [...rows.values()].filter((r) => r.pk === pk).sort((a, b) => (a.sk < b.sk ? -1 : 1));
+      const from = startKey ? all.findIndex((r) => r.sk === startKey.sk) + 1 : 0;
+      const page = all.slice(from, from + limit);
+      return { items: page.map(({ pk: p, sk, sessionId }) => ({ pk: p, sk, sessionId })),
+        next: from + limit < all.length ? { pk, sk: page[page.length - 1].sk } : undefined };
+    },
+    async reserve(pk, sk, field, by, max) {
+      const row = rows.get(key(pk, sk)) || { pk, sk };
+      if ((row[field] || 0) + by > max) return false;
+      row[field] = (row[field] || 0) + by; rows.set(key(pk, sk), row); return true;
     },
     async increment(pk, sk, field, by = 1) {
       const row = rows.get(key(pk, sk)) || { pk, sk };

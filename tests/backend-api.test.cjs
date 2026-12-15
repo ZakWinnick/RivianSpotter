@@ -375,3 +375,48 @@ test('the web code exchange uses only a registered return URL', async () => {
   assert.ok(call);
 });
 
+test('the journal limit holds against concurrent uploads, and a full journal still syncs edits', async () => {
+  const { createJournal } = require('../backend/src/lib/journal.js');
+  const store = createMemoryStore();
+  const journal = createJournal({ store });
+  const at = Date.now();
+  await store.put({ pk: 'USER#u', sk: 'JCOUNT', count: 19_999 });
+  const item = (id) => ({ key: `visit:${id}`, revision: 'rev-aaaaaaaa', updatedAt: at, payload: JSON.stringify({ id }) });
+  const results = await Promise.allSettled([
+    journal.apply('u', [item('00000000-0000-4000-8000-000000000001')]),
+    journal.apply('u', [item('00000000-0000-4000-8000-000000000002')]),
+  ]);
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+  assert.equal((await store.get('USER#u', 'JCOUNT')).count, 20_000);
+  // Editing or deleting an existing key needs no room.
+  const done = results.find((r) => r.status === 'fulfilled');
+  const key = done.value.applied[0];
+  const id = key.slice(6);
+  const edit = await journal.apply('u', [{ key, revision: 'rev-bbbbbbbb', updatedAt: at + 1, deleted: true }]);
+  assert.deepEqual(edit.applied, [key]);
+  assert.equal((await store.get('USER#u', 'JCOUNT')).count, 20_000);
+  assert.ok(id);
+});
+
+test('a failed profile write after a deletion request never strands the account', async () => {
+  const { createUsers } = require('../backend/src/lib/users.js');
+  let clock = Date.UTC(2026, 11, 14);
+  const store = createMemoryStore();
+  const users = createUsers({ store, now: () => clock });
+  const { user } = await users.forApple('001234.fail');
+  const putIf = store.putIf.bind(store);
+  store.putIf = async () => { throw new Error('write failed'); };
+  await assert.rejects(users.requestDeletion(user.id));
+  store.putIf = putIf;
+  // The marker exists but the account isn't marked, so the purge removes only the marker.
+  clock += 31 * 86400000;
+  assert.equal(await users.purgeDue(), 0);
+  assert.equal((await store.query('DELETION')).length, 0);
+  assert.ok(await users.get(user.id));
+  // A fresh request then works normally.
+  await users.requestDeletion(user.id);
+  clock += 31 * 86400000;
+  assert.equal(await users.purgeDue(), 1);
+  assert.equal(await users.get(user.id), null);
+});
+

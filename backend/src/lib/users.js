@@ -89,12 +89,16 @@ function createUsers({ store, now = () => Date.now() }) {
 
   /** Starts the 30-day deletion window. Signing in again during the window restores the account. */
   async function requestDeletion(id) {
+    // The queue marker is written first: if the profile write then fails, the purge finds a marker
+    // whose account isn't marked and just removes it. The reverse order could strand a marked
+    // account that no marker would ever purge.
+    const requestedAt = now();
+    const permanentAt = requestedAt + DELETION_DAYS * 86_400_000;
+    await store.put({ pk: 'DELETION', sk: `${permanentAt}#${id}`, userId: id });
     const user = await mutate(id, (u) => {
-      if (u.deletion) return; // already requested; keep the first deadline
-      const requestedAt = now();
-      u.deletion = { requestedAt, permanentAt: requestedAt + DELETION_DAYS * 86_400_000 };
+      if (!u.deletion) u.deletion = { requestedAt, permanentAt }; // a repeat request keeps the first deadline
     });
-    await store.put({ pk: 'DELETION', sk: `${user.deletion.permanentAt}#${id}`, userId: id });
+    if (user.deletion.permanentAt !== permanentAt) await store.delete('DELETION', `${permanentAt}#${id}`);
     return user;
   }
   /**
@@ -108,11 +112,17 @@ function createUsers({ store, now = () => Date.now() }) {
       const link = await store.get(`APPLE#${user.appleSub}`, 'USER');
       if (link?.userId === id) await store.delete(`APPLE#${user.appleSub}`, 'USER');
     }
-    for (const item of await store.query(`USER#${id}`)) {
-      if (item.sk === 'PROFILE') continue;
-      if (item.sk.startsWith('SESSIONREF#')) await store.delete(`SESSION#${item.sessionId}`, 'SESSION');
-      await store.delete(item.pk, item.sk);
-    }
+    // A page of keys at a time, deleted before the next page is read, so memory stays small.
+    let startKey;
+    do {
+      const page = await store.keysPage(`USER#${id}`, 200, startKey);
+      for (const item of page.items) {
+        if (item.sk === 'PROFILE') continue;
+        if (item.sk.startsWith('SESSIONREF#')) await store.delete(`SESSION#${item.sessionId}`, 'SESSION');
+        await store.delete(item.pk, item.sk);
+      }
+      startKey = page.next;
+    } while (startKey);
     await store.delete(`USER#${id}`, 'PROFILE');
     return true;
   }
