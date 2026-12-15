@@ -133,7 +133,8 @@
   // last sync. Places added or removed here since then are this browser's changes; everything else
   // follows the account, which the iPhone app also writes to.
   const localSaved = () => {
-    const v = read(SAVED_KEY, []);
+    // Older versions of the site kept the list under other names; the site still reads them.
+    const v = read(SAVED_KEY, null) ?? read("rivian_favorites", null) ?? read("rivianFavorites", []);
     return Array.isArray(v) ? [...new Set(v.map((x) => Number(typeof x === "object" ? x?.id : x)).filter(Number.isFinite))] : [];
   };
   // One catalog request per page, shared by every lookup (a failed one is retried next sync).

@@ -188,3 +188,11 @@ test('a sync refreshes the saved-only map filter', () => {
   const src = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
   assert.match(src, /saved-synced[\s\S]{0,800}else if \(\$\("saved-filter"\)\?\.checked\) render\(\);/);
 });
+
+test('a saved list kept under an older storage name is synced, not lost', async () => {
+  const state = { items: [] };
+  const b = browser({ storage: signedIn({ rivian_favorites: '[23]' }), server: journalServer(state) });
+  await b.account.sync();
+  assert.deepEqual(state.uploads.map((c) => c.key), ['saved:23']);
+  assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), [23]);
+});
