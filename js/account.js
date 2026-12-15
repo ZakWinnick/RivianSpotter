@@ -9,13 +9,16 @@
   const ORIGINS = ["https://beta.rivspotter.com", "https://app.rivspotter.com"];
   const APPLE_JS = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
   const ACCOUNT_KEY = "rivspotter-account", SYNC_KEY = "rivspotter-account-sync", SAVED_KEY = "rivian-spotter-saved";
+  // The short-lived access token is shared by every tab, so a reload or another tab reuses it
+  // instead of spending the refresh token again.
+  const ACCESS_KEY = "rivspotter-account-access";
   const available = ORIGINS.includes(location.origin);
 
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const write = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch {} };
   const listeners = new Set();
   let account = read(ACCOUNT_KEY, null); // { refresh, profile, syncOn, askToSync }
-  let catalogMissed = false, access = null, accessFor = null, accessExpiry = 0, syncing = false, problem = "", timer = null, catalog = null;
+  let catalogMissed = false, syncing = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
   const saveAccount = () => { write(ACCOUNT_KEY, account); notify(); };
 
@@ -44,27 +47,45 @@
 
   function end(message = "") {
     clearTimeout(timer);
-    account = null; access = null; accessFor = null; accessExpiry = 0; problem = message;
-    write(ACCOUNT_KEY, null); write(SYNC_KEY, null); notify();
+    account = null; problem = message;
+    write(ACCOUNT_KEY, null); write(SYNC_KEY, null); write(ACCESS_KEY, null); notify();
+  }
+  const keepAccess = (r, owner) => write(ACCESS_KEY, { token: r.accessToken, owner, expiry: Date.now() + r.expiresIn * 1000 });
+  function sharedAccess(owner) {
+    const a = read(ACCESS_KEY, null);
+    return a && a.owner === owner && a.expiry - Date.now() > 60_000 ? a.token : null;
   }
   async function token() {
-    // A token belongs to one account; another tab may have switched accounts since.
-    if (access && accessFor === account?.profile?.id && accessExpiry - Date.now() > 60_000) return access;
-    if (!account?.refresh) throw new ApiError(401, "signed_out");
-    const owner = account.profile.id;
-    try {
-      const r = await api("POST", "/v1/session/refresh", { body: { refreshToken: account.refresh } });
-      if (account?.profile?.id !== owner) throw new ApiError(409, "account_changed", "");
-      access = r.accessToken; accessFor = owner; accessExpiry = Date.now() + r.expiresIn * 1000;
-      account.refresh = r.refreshToken; write(ACCOUNT_KEY, account);
-      return access;
-    } catch (error) {
-      if (error.status === 401) {
-        end("You were signed out. Sign in again to keep syncing.");
-        throw new ApiError(401, "signed_out");
+    const owner = account?.profile?.id;
+    if (!account?.refresh || !owner) throw new ApiError(401, "signed_out");
+    const shared = sharedAccess(owner);
+    if (shared) return shared;
+    // One tab refreshes at a time. Refresh tokens rotate on every use, and two tabs spending the
+    // same one would look like a stolen token to the service, which ends the session.
+    const refresh = async () => {
+      const stored = read(ACCOUNT_KEY, null);
+      if (!stored?.refresh) { account = null; notify(); throw new ApiError(401, "signed_out"); }
+      if (stored.profile?.id !== owner) throw new ApiError(409, "account_changed", "");
+      // Another tab may have refreshed while this one waited.
+      const ready = sharedAccess(owner);
+      if (ready) { account = stored; return ready; }
+      try {
+        const r = await api("POST", "/v1/session/refresh", { body: { refreshToken: stored.refresh } });
+        const latest = read(ACCOUNT_KEY, null);
+        if (latest?.profile?.id !== owner) throw new ApiError(409, "account_changed", "");
+        account = { ...latest, refresh: r.refreshToken };
+        write(ACCOUNT_KEY, account); keepAccess(r, owner);
+        return r.accessToken;
+      } catch (error) {
+        if (error.status === 401) {
+          end("You were signed out. Sign in again to keep syncing.");
+          throw new ApiError(401, "signed_out");
+        }
+        throw error;
       }
-      throw error;
-    }
+    };
+    const locks = typeof navigator === "undefined" ? null : navigator.locks;
+    return locks?.request ? locks.request("rivspotter-account-refresh", refresh) : refresh();
   }
 
   function loadScript(src) {
@@ -87,7 +108,7 @@
       const result = await window.AppleID.auth.signIn();
       const r = await api("POST", "/v1/session", { body: { identityToken: result.authorization.id_token,
         authorizationCode: result.authorization.code, nonce, platform: "web", redirectUri } });
-      access = r.accessToken; accessFor = r.user.id; accessExpiry = Date.now() + r.expiresIn * 1000;
+      keepAccess(r, r.user.id);
       const previous = read("rivspotter-account-choice", {})[r.user.id];
       account = { refresh: r.refreshToken, profile: r.user, syncOn: previous === true, askToSync: previous === undefined };
       saveAccount();
@@ -234,8 +255,9 @@
 
   window.addEventListener("rivspotter:saved-edited", () => scheduleSync());
   window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) { window.dispatchEvent(new Event("rivspotter:saved-synced")); scheduleSync(); } if (ev.key === ACCOUNT_KEY) {
-    // Another tab signed in, out, or switched accounts: this tab's token is no longer valid.
-    account = read(ACCOUNT_KEY, null); access = null; accessFor = null; accessExpiry = 0; notify();
+    // Another tab signed in, out, refreshed, or switched accounts. The shared access token is
+    // checked against the account on every use, so only the account needs reloading here.
+    account = read(ACCOUNT_KEY, null); notify();
   } });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleSync(300); });
   scheduleSync(300);

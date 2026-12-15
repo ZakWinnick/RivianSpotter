@@ -6,8 +6,9 @@ const source = fs.readFileSync(path.join(__dirname, '../js/account.js'), 'utf8')
 const API = 'https://nap82e5n7f.execute-api.us-east-1.amazonaws.com';
 
 // Runs js/account.js in a stand-in browser with a stand-in account service.
-function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server } = {}) {
-  const store = new Map(Object.entries(storage));
+function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server, shared } = {}) {
+  // Pages in the same browser share one storage: pass the first page's store as `shared`.
+  const store = shared || new Map(Object.entries(storage));
   const calls = [], events = [];
   const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   const catalog = { places: [{ id: '23', aliases: ['230'], name: 'Walnut Creek, CA', types: ['Space'] }, { id: '41', aliases: [], name: 'Bend, OR', types: ['RAN'] }] };
@@ -214,4 +215,56 @@ test('a change made in another tab refreshes this page before it saves again', (
   const b = browser({ storage: signedIn(), server: journalServer(state) });
   b.fire('storage', { key: 'rivian-spotter-saved' });
   assert.ok(b.events.includes('rivspotter:saved-synced'));
+});
+
+test('a reload or another tab reuses the access token instead of spending the refresh token again', async () => {
+  const refreshes = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') { refreshes.push(body.refreshToken); return { body: { accessToken: 'a' + refreshes.length, refreshToken: 'r' + (refreshes.length + 1), expiresIn: 900 } }; }
+    if (url.startsWith('/v1/journal?since=')) return { body: { items: [], cursor: 0, more: false } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const first = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: true }) } });
+  await first.account.sync();
+  const reloaded = browser({ server, shared: first.store });
+  await reloaded.account.sync();
+  assert.deepEqual(refreshes, ['r1'], 'the second page used the shared access token');
+  const auth = reloaded.calls.filter((c) => c.url.includes('/v1/journal')).length;
+  assert.equal(auth, 1);
+});
+
+test('a tab that waited refreshes with the newest refresh token, not the one it loaded with', async () => {
+  const refreshes = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') {
+      refreshes.push(body.refreshToken);
+      // The service rejects anything but the current token.
+      if (body.refreshToken !== 'r' + refreshes.length) return { status: 401, body: { error: 'invalid_refresh_token' } };
+      return { body: { accessToken: 'a' + refreshes.length, refreshToken: 'r' + (refreshes.length + 1), expiresIn: 0 } };
+    }
+    if (url.startsWith('/v1/journal?since=')) return { body: { items: [], cursor: 0, more: false } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const a = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: true }) } });
+  const b = browser({ server, shared: a.store }); // both tabs loaded holding r1
+  await a.account.sync(); // a spends r1; access expires at once (expiresIn 0)
+  await b.account.sync(); // b must use r2 from storage, without a storage event
+  assert.deepEqual(refreshes, ['r1', 'r2']);
+  assert.ok(b.account.state().profile, 'still signed in');
+  assert.equal(JSON.parse(a.store.get('rivspotter-account')).refresh, 'r3');
+});
+
+test('signing out clears the shared access token', async () => {
+  const server = async (url) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url.startsWith('/v1/journal?since=')) return { body: { items: [], cursor: 0, more: false } };
+    if (url === '/v1/session') return { status: 204, body: {} };
+    throw new Error('unexpected ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: true }) } });
+  await b.account.sync();
+  assert.ok(b.store.has('rivspotter-account-access'));
+  await b.account.signOut();
+  assert.equal(b.store.has('rivspotter-account-access'), false);
+  assert.equal(b.store.has('rivspotter-account'), false);
 });
