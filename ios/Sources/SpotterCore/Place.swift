@@ -132,6 +132,8 @@ public struct Place: Codable, Identifiable, Equatable, Sendable {
     public var permit: PlacePermit? = nil
     /// "rivian-coming-soon" or "permit-filing" for planned sites.
     public var planningSource: String? = nil
+    /// The Rivian Adventure Network station ID ("US-RIV-L…") that keys `RanPerformance`.
+    public var stationID: String? = nil
 
     public var safeBookingURL: URL? {
         guard let bookingURL, let url = URL(string: bookingURL), url.scheme == "https",
@@ -180,13 +182,24 @@ public struct Place: Codable, Identifiable, Equatable, Sendable {
         return "\(prefix)\(value) mi"
     }
     /// Matches the website's four closest listed places within the same state or province.
-    public func nearbyPlaces(in places: [Place]) -> [Place] {
-        Array(places.filter { $0.id != id && $0.listed && $0.region == region && $0.country == country }
-            .sorted {
-                let a = straightLineDistanceMiles(to: $0) ?? .infinity
-                let b = straightLineDistanceMiles(to: $1) ?? .infinity
-                return a == b ? $0.id < $1.id : a < b
-            }.prefix(4))
+    public func nearbyPlaces(in places: [Place]) -> [Place] { nearbyGroups(in: places).places }
+
+    /// Nearby places as the website groups them: the closest Rivian places in the same state or
+    /// province, then charging sites reported from permits and construction within 150 miles,
+    /// with reports that have gone quiet kept apart.
+    public struct NearbyGroups: Equatable, Sendable {
+        public let places: [Place]
+        public let reports: [Place]
+        public let olderReports: [Place]
+    }
+    public func nearbyGroups(in places: [Place], limit: Int = 4, reportMiles: Double = 150) -> NearbyGroups {
+        let sorted = places.filter { $0.id != id && $0.listed && $0.region == region && $0.country == country }
+            .map { ($0, straightLineDistanceMiles(to: $0) ?? .infinity) }
+            .sorted { $0.1 == $1.1 ? $0.0.id < $1.0.id : $0.1 < $1.1 }
+        let reports = sorted.filter { $0.0.planningSource == "permit-filing" && $0.1 <= reportMiles }.map(\.0)
+        return NearbyGroups(places: Array(sorted.filter { $0.0.planningSource != "permit-filing" }.prefix(limit).map(\.0)),
+                            reports: reports.filter { $0.permit?.stalled != true },
+                            olderReports: reports.filter { $0.permit?.stalled == true })
     }
     public var statusLabel: String {
         if !listed { return "No longer listed" }

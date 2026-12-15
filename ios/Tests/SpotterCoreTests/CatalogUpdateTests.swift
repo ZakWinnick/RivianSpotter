@@ -18,7 +18,8 @@ final class CatalogUpdateTests: XCTestCase {
         func site(_ id: String, _ lat: Any, _ changes: [String: Any] = [:]) throws -> Place {
             var json = template
             json.merge(["id": id, "latitude": lat, "longitude": 0, "region": "CA", "country": "US",
-                        "coordinatePrecision": "exact", "listed": true, "status": "open"]) { _, new in new }
+                        "coordinatePrecision": "exact", "listed": true, "status": "open",
+                        "planningSource": NSNull(), "permit": NSNull()]) { _, new in new }
             json.merge(changes) { _, new in new }
             return try JSONDecoder().decode(Place.self, from: JSONSerialization.data(withJSONObject: json))
         }
@@ -39,6 +40,19 @@ final class CatalogUpdateTests: XCTestCase {
         let otherRegion = try site("other", 0.1, ["region": "NV"])
         XCTAssertEqual(origin.nearbyPlaces(in: [far, unknown, origin, unlisted, otherRegion, near]).map(\.id), ["near", "far", "unknown"])
         XCTAssertEqual(origin.nearbyPlaces(in: [near, far, unknown, approximate, west, east]).count, 4)
+        // Reported sites are listed apart, within 150 miles, with quiet ones kept apart again.
+        func report(_ id: String, _ latitude: Double, stalled: Bool) throws -> Place {
+            try site(id, latitude, ["status": "planned", "coordinatePrecision": "permit-address", "planningSource": "permit-filing",
+                                    "permit": ["stage": "permitted", "stageLabel": "Permitted", "address": "1 Main St",
+                                               "reportedOn": "2026-11-01", "sourceURL": "https://example.com", "sourceName": "Tracker",
+                                               "stalled": stalled]])
+        }
+        let fresh = try report("fresh", 1, stalled: false), quiet = try report("quiet", 1.5, stalled: true)
+        let distant = try report("distant", 3, stalled: false)
+        let groups = origin.nearbyGroups(in: [fresh, quiet, distant, near, far])
+        XCTAssertEqual(groups.places.map(\.id), ["near", "far"])
+        XCTAssertEqual(groups.reports.map(\.id), ["fresh"])
+        XCTAssertEqual(groups.olderReports.map(\.id), ["quiet"])
     }
 
     private func changedCatalog(revision: Int64? = nil) throws -> Data {

@@ -122,7 +122,19 @@ struct StandaloneTests {
             do { try syncTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
-        print("\(cases.count + moves.count + snapshots.count + syncs.count + 17) cases, \(failures) failures")
+        let ranTests = RanPerformanceTests()
+        let rans: [(String, () throws -> Void)] = [
+            ("RAN feed reads charger status and curves", ranTests.testReadsStatusAndCurves),
+            ("RAN feed leaves out values the website wouldn't show", ranTests.testLeavesOutValuesTheWebsiteWouldNotShow),
+            ("RAN feed rejects other schemas", { ranTests.testRejectsOtherSchemas() }),
+            ("Catalog RAN places carry station IDs", ranTests.testCatalogRANPlacesCarryStationIDs)
+        ]
+        for (name, run) in rans {
+            let before = failures
+            do { try run() } catch { failure("\(name): \(error)") }
+            if failures == before { print("PASS: \(name)") }
+        }
+        print("\(cases.count + moves.count + snapshots.count + syncs.count + rans.count + 17) cases, \(failures) failures")
         if failures > 0 { exit(1) }
     }
 }
