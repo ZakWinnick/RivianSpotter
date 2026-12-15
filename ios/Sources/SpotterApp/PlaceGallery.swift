@@ -85,7 +85,7 @@ extension PlaceArtwork {
 
 /// Loads a place's photo for views that render offline, such as a shared visit receipt.
 @MainActor func loadPlaceImage(_ place: Place) async -> Image? {
-    if let image = place.categoryImage { return image }
+    if place.showsCategoryPhoto { return nil }
     return await PlaceArtworkCache.shared.artwork(for: place)?.swiftUIImage
 }
 

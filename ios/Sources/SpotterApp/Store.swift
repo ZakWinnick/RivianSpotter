@@ -8,7 +8,16 @@ import SpotterCore
 
 @MainActor
 final class SpotterStore: ObservableObject {
-    @Published private(set) var places: [Place] = []
+    @Published private(set) var places: [Place] = [] { didSet { indexPlaces() } }
+    /// Every ID and alias in the directory, so lookups don't scan all places on each screen draw.
+    private var placeIndex: [String: Place] = [:]
+    private func indexPlaces() {
+        var index: [String: Place] = [:]
+        for place in places {
+            for id in [place.id] + place.aliases where index[id] == nil { index[id] = place }
+        }
+        placeIndex = index
+    }
     @Published private(set) var journal = Journal()
     @Published private(set) var trips: [Trip] = []
     @Published private(set) var tripsAvailable = false
@@ -71,6 +80,7 @@ final class SpotterStore: ObservableObject {
             let cacheURL = directory.appendingPathComponent("directory-cache.json")
             let cached = CatalogSnapshot.cached(at: cacheURL, unlessOlderThan: bundled)
             places = cached?.catalog.places ?? bundled?.places ?? []
+            indexPlaces() // didSet doesn't run during init
             catalogCheckedAt = cached?.checkedAt
             catalogUpdates = CatalogUpdates(cacheURL: cacheURL, snapshot: cached,
                                             minimumRevision: bundled?.revision ?? 0)
@@ -149,7 +159,7 @@ final class SpotterStore: ObservableObject {
         updatingCatalog = false
     }
     func currentPlace(_ saved: Place) -> Place {
-        Catalog(schemaVersion: 1, places: places).resolving(saved)
+        placeIndex[saved.id] ?? saved.aliases.lazy.compactMap { self.placeIndex[$0] }.first ?? saved
     }
     private func apply(_ repository: JournalRepository) {
         journal = repository.journal
@@ -178,7 +188,7 @@ final class SpotterStore: ObservableObject {
     /// A place by ID or alias: the current directory first, then the copy kept with a visit,
     /// saved place, or Base Camp so journal entries still open after a listing is removed.
     func place(id: String) -> Place? {
-        if let place = places.first(where: { $0.id == id || $0.aliases.contains(id) }) { return place }
+        if let place = placeIndex[id] { return place }
         let kept = journal.visits.map(\.place) + journal.savedPlaces + [journal.baseCamp].compactMap { $0 }
             + trips.flatMap { $0.stops.map(\.place) }
         return kept.first { $0.id == id || $0.aliases.contains(id) }

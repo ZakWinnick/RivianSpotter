@@ -396,8 +396,7 @@ struct DestinationView: View {
             }
         case .settings: EmptyView()
         case .map:
-            CategoryBrowseView(kind: nil, open: { navigate(.place($0.id)) }, back: nil, mapRequest: mapRequest,
-                               nearMeRequest: nearMeRequest)
+            MapScreen(open: { navigate(.place($0.id)) }, mapRequest: mapRequest, nearMeRequest: nearMeRequest)
                 .navigationTitle("Map").hiddenNavigationBar()
         default: GalleryView(destination: destination)
         }

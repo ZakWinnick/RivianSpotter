@@ -4,201 +4,235 @@ import MapKit
 import SpotterCore
 #endif
 
-struct CategoryBrowseView: View {
-    let kind: PlaceType?
+/// The Map tab: a full-screen map with floating search, type chips that double as the legend,
+/// and Near Me. The list button swaps the map for a list of the same results.
+struct MapScreen: View {
     let open: (Place) -> Void
-    let back: (() -> Void)?
+    let mapRequest: Int
+    /// Set from outside (a widget link) to turn Near Me on; cleared once it's on.
+    @Binding var nearMeRequest: Bool
     @EnvironmentObject private var store: SpotterStore
     @EnvironmentObject private var location: LocationService
     @Environment(\.colorScheme) private var scheme
     @State private var search = ""
     @FocusState private var searchFocused: Bool
-    @State private var showMap: Bool
+    @State private var showMap = true
     @State private var unmappedOnly = false
-    let mapRequest: Int
-    /// Set from outside (a widget link) to turn Near Me on; cleared once it's on.
-    @Binding var nearMeRequest: Bool
     @State private var filters = PlaceFilter()
     @State private var showFilters = false
     @State private var nearby = false
-    @ScaledMetric(relativeTo: .body) private var cardWidth = 160.0
     private var palette: GuidePalette { .init(scheme: scheme) }
-    init(kind: PlaceType?, open: @escaping (Place) -> Void, back: (() -> Void)?, mapRequest: Int = 0,
-         nearMeRequest: Binding<Bool> = .constant(false)) {
-        self.kind = kind; self.open = open; self.back = back; self.mapRequest = mapRequest; _nearMeRequest = nearMeRequest
-        _showMap = State(initialValue: kind == nil)
-    }
+
     private var places: [Place] {
-        let matches = store.places.filter { (kind == nil || $0.browseTypes.contains(kind!)) && $0.matches(search) && filters.matches($0, saved: store.isSaved($0)) }
+        let matches = store.places.filter { $0.matches(search) && filters.matches($0, saved: store.isSaved($0)) }
         guard nearby, location.location != nil else { return matches }
-        return matches.sorted {
-            let first = location.distance(to: $0) ?? .greatestFiniteMagnitude
-            let second = location.distance(to: $1) ?? .greatestFiniteMagnitude
-            return first == second ? $0.name < $1.name : first < second
-        }
+        return location.nearestFirst(matches)
     }
-    private var visiblePlaces: [Place] { unmappedOnly ? places.filter { !$0.hasMapCoordinates } : places }
+    private var listPlaces: [Place] { unmappedOnly ? places.filter { !$0.hasMapCoordinates } : places }
+    /// Status, state and Saved: the filters that live in the sheet. Type is on the chips.
+    private var sheetFilterCount: Int { filters.activeCount - (filters.type == nil ? 0 : 1) }
+
     private func returnToMap() {
         searchFocused = false
         unmappedOnly = false
         showMap = true
     }
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    if unmappedOnly {
-                        Button(action: returnToMap) { Label("Back to Map", systemImage: "chevron.left").font(.subheadline.weight(.semibold)).frame(minHeight: 44) }
-                            .buttonStyle(.plain)
-                    } else if let back {
-                        Button(action: back) { Image(systemName: "chevron.left").frame(width: 32, height: 44) }
-                            .buttonStyle(.plain).accessibilityLabel("Back to Browse")
-                    }
-                    if !unmappedOnly { Text(kind?.browseTitle ?? "Map").guideFont(17, .semibold).lineLimit(1) }
-                    Spacer()
-                    Button {
-                        if nearby { nearby = false; location.cancel() } else { nearby = true; location.request() }
-                    } label: {
-                        Image(systemName: nearby ? "location.fill" : "location").frame(width: 44, height: 44)
-                            .foregroundStyle(nearby ? GuidePalette.charcoal : palette.ink)
-                            .background(nearby ? GuidePalette.yellow : .clear, in: Circle())
-                    }.buttonStyle(.plain)
-                        .accessibilityLabel(location.requesting ? "Locating, tap to stop" : "Near me")
-                        .accessibilityAddTraits(nearby ? .isSelected : [])
-                    Button {
-                        if showMap { searchFocused = false; showMap = false } else { returnToMap() }
-                    } label: {
-                        Image(systemName: showMap ? (kind == nil ? "list.bullet" : "square.grid.2x2") : "map").frame(width: 44, height: 44)
-                    }.buttonStyle(.plain).accessibilityLabel(showMap ? (kind == nil ? "Show list" : "Show gallery") : "Show map")
-                }
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(palette.secondary)
-                    TextField("Find a location", text: $search).textFieldStyle(.plain).guideFont(15).submitLabel(.search)
-                        .focused($searchFocused).onSubmit { searchFocused = false }
-                        .accessibilityLabel("Search \(kind?.browseTitle ?? "all locations")")
-                    if !search.isEmpty {
-                        Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }
-                            .buttonStyle(.plain).accessibilityLabel("Clear category search")
-                    }
-                }.padding(.horizontal, 12).frame(minHeight: 46)
-                    .background(palette.surface, in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(palette.line, lineWidth: 1))
-                HStack {
-                    Text(nearby && location.location != nil ? "\(visiblePlaces.count) \(visiblePlaces.count == 1 ? "location" : "locations") · Nearest first" : "\(visiblePlaces.count) \(visiblePlaces.count == 1 ? "location" : "locations")")
-                        .guideFont(13).foregroundStyle(palette.secondary)
-                    Spacer()
-                    Button { searchFocused = false; showFilters = true } label: {
-                        Label(filters.activeCount == 0 ? "Filters" : "Filters (\(filters.activeCount))", systemImage: "line.3.horizontal.decrease")
-                            .font(.subheadline.weight(.semibold)).frame(minHeight: 36)
-                    }.buttonStyle(.plain).accessibilityLabel("Filter locations")
-                }
-                if unmappedOnly {
-                    Text("Locations without map pins").font(.headline)
-                    Text("These listings do not have verified coordinates yet. Published addresses and other details are still available.")
-                        .font(.caption).foregroundStyle(palette.secondary)
-                }
-                if filters.activeCount > 0 {
-                    HStack {
-                        Text([filters.type?.displayName, filters.status == .all ? nil : filters.status.rawValue,
-                              filters.region.isEmpty ? nil : filters.region, filters.savedOnly ? "Saved" : nil].compactMap { $0 }.joined(separator: " · "))
-                            .font(.caption).foregroundStyle(palette.secondary)
-                        Spacer()
-                        Button("Clear") { filters = PlaceFilter() }.font(.caption.weight(.semibold))
-                    }
-                }
-                if let notice = store.catalogBanner { Text(notice).guideFont(13).foregroundStyle(palette.secondary) }
-                if nearby, let message = location.message {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(message).guideFont(12).foregroundStyle(palette.secondary)
-                        HStack {
-                            Button("Try Again") { location.request() }.buttonStyle(.plain)
-                            #if os(iOS)
-                            if location.needsSettings, let url = URL(string: UIApplication.openSettingsURLString) {
-                                Link("Open Settings", destination: url)
-                            }
-                            #endif
-                        }.guideFont(12, .semibold)
-                    }
-                }
-            }.padding(.horizontal, 16).padding(.top, 0).padding(.bottom, 10)
-            if showMap {
-                ZStack {
-                    PlacesMap(places: places, open: open, userLocation: nearby ? location.location : nil)
-                    if places.isEmpty {
-                        ContentUnavailableView("No matching locations", systemImage: "mappin.slash", description: Text("Try another search or clear your filters."))
-                            .background(.regularMaterial)
-                    } else if !places.contains(where: \.hasMapCoordinates) {
-                        ContentUnavailableView("No map pins available", systemImage: "mappin.slash", description: Text("Switch to the list to view these locations."))
-                            .background(.regularMaterial)
-                    }
-                }
-                if places.contains(where: { !$0.hasMapCoordinates }) {
-                    Button { searchFocused = false; unmappedOnly = true; showMap = false } label: {
-                        Text("\(places.filter { !$0.hasMapCoordinates }.count) without a map pin · View list")
-                            .font(.caption).frame(maxWidth: .infinity, minHeight: 36)
-                    }
-                }
-                MapKey().padding(.horizontal, 12).padding(.vertical, 10).background(palette.surface)
-            } else {
-                ScrollView {
-                    if visiblePlaces.isEmpty {
-                        Text("No locations match your search.").guideFont(15).foregroundStyle(palette.secondary)
-                            .frame(maxWidth: .infinity).padding(24)
-                    } else if kind == nil || unmappedOnly {
-                        LazyVStack(spacing: 10) {
-                            ForEach(visiblePlaces) { place in
-                                Button { open(place) } label: {
-                                    PlaceRow(place: place, distance: nearby ? location.distanceLabel(to: place) : nil)
-                                        .padding(.horizontal, 14).background(palette.surface, in: RoundedRectangle(cornerRadius: 12))
-                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.line))
-                                }.buttonStyle(.plain)
-                            }
-                        }.padding(.horizontal, 16).padding(.bottom, 20)
-                    } else {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: cardWidth), spacing: 7)], spacing: 7) {
-                            ForEach(visiblePlaces) { place in
-                                Button { open(place) } label: {
-                                    PlaceCard(place: place, subtitle: nearby ? location.distanceLabel(to: place) : nil)
-                                }.buttonStyle(.plain)
-                            }
-                        }.padding(.horizontal, 16).padding(.bottom, 22)
-                    }
-                }.scrollDismissesKeyboard(.immediately)
-                    .refreshable { await store.refreshCatalog(force: true) }
-            }
-        }.onChange(of: mapRequest) { _, _ in returnToMap() }
-            .onChange(of: nearMeRequest, initial: true) { _, requested in
-                guard requested else { return }
-                nearMeRequest = false
-                nearby = true; location.request()
-            }
-            .sheet(isPresented: $showFilters) { filterSheet.spotterEnvironment(store) }
+    private func toggleNearby() {
+        if nearby { nearby = false; location.cancel() } else { nearby = true; location.request() }
     }
+
+    var body: some View {
+        let results = places
+        Group {
+            if showMap {
+                ZStack(alignment: .top) {
+                    PlacesMap(places: results, open: open, userLocation: nearby ? location.location : nil)
+                        .ignoresSafeArea(edges: .top)
+                    if results.isEmpty {
+                        ContentUnavailableView("No Matching Locations", systemImage: "mappin.slash",
+                                               description: Text("Try another search or clear your filters."))
+                            .background(.regularMaterial).allowsHitTesting(false)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        controls(count: results.count, floating: true)
+                        notices(results)
+                    }.padding(.horizontal, 12).padding(.top, 6)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    floatingButton(nearby ? "location.fill" : "location", label: location.requesting ? "Locating, tap to stop" : "Near Me",
+                                   selected: nearby, action: toggleNearby)
+                        .padding(.trailing, 12).padding(.bottom, 12)
+                }
+                .overlay(alignment: .bottomLeading) {
+                    let unpinned = results.filter { !$0.hasMapCoordinates }.count
+                    if unpinned > 0 {
+                        Button { searchFocused = false; unmappedOnly = true; showMap = false } label: {
+                            Text("\(unpinned) Without a Map Pin").font(.caption.weight(.semibold))
+                                .padding(.horizontal, 12).frame(minHeight: 36).background(.regularMaterial, in: Capsule())
+                        }.buttonStyle(.plain).padding(.leading, 12).padding(.bottom, 16)
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    controls(count: listPlaces.count, floating: false).padding(.horizontal, 16)
+                    if unmappedOnly {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Locations Without Map Pins").font(.headline)
+                            Text("These listings don’t have verified coordinates yet. Published addresses and other details are still available.")
+                                .font(.caption).foregroundStyle(palette.secondary)
+                        }.padding(.horizontal, 16)
+                    }
+                    notices(results).padding(.horizontal, 16)
+                    ScrollView {
+                        if listPlaces.isEmpty {
+                            Text("No locations match your search.").guideFont(15).foregroundStyle(palette.secondary)
+                                .frame(maxWidth: .infinity).padding(24)
+                        } else {
+                            LazyVStack(spacing: 10) {
+                                ForEach(listPlaces) { place in
+                                    Button { open(place) } label: {
+                                        PlaceRow(place: place, distance: nearby ? location.distanceLabel(to: place) : nil)
+                                            .padding(.horizontal, 14).background(palette.surface, in: RoundedRectangle(cornerRadius: 12))
+                                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.line))
+                                    }.buttonStyle(.plain)
+                                }
+                            }.padding(.horizontal, 16).padding(.bottom, 20)
+                        }
+                    }.scrollDismissesKeyboard(.immediately)
+                        .refreshable { await store.refreshCatalog(force: true) }
+                }.padding(.top, 6).background(palette.paper)
+            }
+        }
+        .onChange(of: mapRequest) { _, _ in returnToMap() }
+        .onChange(of: nearMeRequest, initial: true) { _, requested in
+            guard requested else { return }
+            nearMeRequest = false
+            nearby = true; location.request()
+        }
+        .sheet(isPresented: $showFilters) { filterSheet.spotterEnvironment(store) }
+    }
+
+    /// Search, the list or map switch, and the type chips. Floating over the map, each control
+    /// gets a material background so it reads against any map tiles.
+    private func controls(count: Int, floating: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                if unmappedOnly {
+                    floatingButton("chevron.left", label: "Back to Map", selected: false, action: returnToMap)
+                }
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(palette.secondary)
+                    TextField("Find a Location", text: $search).textFieldStyle(.plain).submitLabel(.search)
+                        .focused($searchFocused).onSubmit { searchFocused = false }
+                        .accessibilityLabel("Search all locations")
+                    if !search.isEmpty {
+                        Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(palette.secondary) }
+                            .buttonStyle(.plain).accessibilityLabel("Clear search")
+                    }
+                    Text("\(count)").font(.caption.weight(.semibold).monospacedDigit()).foregroundStyle(palette.secondary)
+                        .accessibilityLabel("\(count) \(count == 1 ? "location" : "locations")")
+                }
+                .padding(.horizontal, 14).frame(minHeight: 46)
+                .background(floating ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(palette.surface), in: Capsule())
+                .overlay(Capsule().stroke(palette.line, lineWidth: floating ? 0 : 1))
+                .shadow(color: .black.opacity(floating ? 0.12 : 0), radius: 8, y: 2)
+                if !unmappedOnly {
+                    floatingButton(showMap ? "list.bullet" : "map", label: showMap ? "Show List" : "Show Map", selected: false) {
+                        if showMap { searchFocused = false; showMap = false } else { returnToMap() }
+                    }
+                }
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(PlaceType.allCases) { type in
+                        let on = filters.type == type
+                        Button { filters.type = on ? nil : type } label: {
+                            HStack(spacing: 5) {
+                                Circle().fill(Color(hex: type.mapColorHex)).frame(width: 9, height: 9)
+                                    .overlay(Circle().stroke(.white.opacity(on ? 0.9 : 0), lineWidth: 1.5))
+                                Text(type.chipTitle)
+                            }
+                            .font(.footnote.weight(.semibold)).padding(.horizontal, 11).frame(minHeight: 34)
+                            .foregroundStyle(on ? .white : palette.ink)
+                            .background(on ? AnyShapeStyle(Color(hex: type.mapColorHex)) : (floating ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(palette.surface)), in: Capsule())
+                        }.buttonStyle(.plain)
+                            .accessibilityLabel(type.displayName).accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                    Button { searchFocused = false; showFilters = true } label: {
+                        Label(sheetFilterCount == 0 ? "Filters" : "Filters (\(sheetFilterCount))", systemImage: "line.3.horizontal.decrease")
+                            .font(.footnote.weight(.semibold)).padding(.horizontal, 11).frame(minHeight: 34)
+                            .foregroundStyle(sheetFilterCount > 0 ? palette.onAccent : palette.ink)
+                            .background(sheetFilterCount > 0 ? AnyShapeStyle(palette.accent) : (floating ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(palette.surface)), in: Capsule())
+                    }.buttonStyle(.plain).accessibilityLabel("More filters")
+                }.padding(.vertical, 2)
+            }.scrollClipDisabled()
+        }
+    }
+
+    @ViewBuilder private func notices(_ results: [Place]) -> some View {
+        let lines = [store.catalogBanner, nearby && location.location != nil && location.message == nil ? "Nearest first" : nil].compactMap { $0 }
+        if !lines.isEmpty || (nearby && location.message != nil) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(lines, id: \.self) { Text($0) }
+                if nearby, let message = location.message {
+                    Text(message)
+                    HStack(spacing: 14) {
+                        Button("Try Again") { location.request() }.buttonStyle(.plain)
+                        #if os(iOS)
+                        if location.needsSettings, let url = URL(string: UIApplication.openSettingsURLString) {
+                            Link("Open Settings", destination: url)
+                        }
+                        #endif
+                    }.fontWeight(.semibold).foregroundStyle(palette.accent)
+                }
+            }.font(.caption).foregroundStyle(palette.secondary)
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .background(showMap ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(Color.clear), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    private func floatingButton(_ symbol: String, label: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 46, height: 46)
+                .foregroundStyle(selected ? palette.onAccent : palette.ink)
+                .background(selected ? AnyShapeStyle(palette.accent) : AnyShapeStyle(.regularMaterial), in: Circle())
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+        }.buttonStyle(.plain).accessibilityLabel(label).accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private var filterSheet: some View {
         NavigationStack {
             Form {
-                if kind == nil {
-                    Picker("Category", selection: $filters.type) {
-                        Text("All categories").tag(PlaceType?.none)
-                        ForEach(PlaceType.allCases) { Text($0.displayName).tag(Optional($0)) }
-                    }
-                }
                 Picker("Status", selection: $filters.status) {
                     ForEach(PlaceFilter.Status.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-                Picker("State or province", selection: $filters.region) {
-                    Text("All states and provinces").tag("")
-                    ForEach(Array(Set(store.places.filter { kind == nil || $0.browseTypes.contains(kind!) }.map(\.region))).sorted(), id: \.self) {
-                        Text($0).tag($0)
+                Picker("State or Province", selection: $filters.region) {
+                    Text("All States and Provinces").tag("")
+                    ForEach(Array(Set(store.places.map(\.region))).sorted { RegionNames.name($0) < RegionNames.name($1) }, id: \.self) {
+                        Text(RegionNames.name($0)).tag($0)
                     }
                 }
-                Toggle("Saved places only", isOn: $filters.savedOnly)
+                Toggle("Saved Places Only", isOn: $filters.savedOnly)
                 Section {
-                    Text("\(visiblePlaces.count) matching locations").foregroundStyle(.secondary)
+                    Text("\(places.count) matching \(places.count == 1 ? "location" : "locations")").foregroundStyle(.secondary)
                     Button("Reset Filters") { filters = PlaceFilter() }
                 }
             }.fixedListTitle("Filters", background: palette.paper)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showFilters = false } } }
+        }.presentationDetents([.medium, .large])
+    }
+}
+
+extension PlaceType {
+    /// Short labels for the map's type chips.
+    var chipTitle: String {
+        switch self {
+        case .ran: "RAN"
+        case .waypoint: "Waypoints"
+        case .space: "Spaces"
+        case .demo: "Demo"
+        case .service: "Service"
+        case .outpost: "Outposts"
         }
     }
 }

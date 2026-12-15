@@ -18,7 +18,9 @@ struct ReceiptCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack {
-                if let image { image.resizable().scaledToFill() } else { PlaceImageView(place: place) }
+                // A receipt is a record of this place, so a stand-in category photo is never used.
+                if place.showsCategoryPhoto { TypeArtwork(type: visit.type) }
+                else if let image { image.resizable().scaledToFill() } else { PlaceImageView(place: place) }
             }.frame(height: compact ? 64 : 150).frame(maxWidth: .infinity).clipped()
                 .overlay(LinearGradient(colors: [.clear, Self.paper], startPoint: .center, endPoint: .bottom))
             VStack(alignment: .leading, spacing: compact ? 3 : 6) {
@@ -47,6 +49,18 @@ struct ReceiptCard: View {
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Visit receipt: \(place.name), \(place.cardLocality), visited \(visit.visitedAt.formatted(date: .long, time: .omitted))")
+    }
+}
+
+/// The location type's color and symbol, for a place with no photo of its own.
+struct TypeArtwork: View {
+    let type: PlaceType
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(hex: type.mapColorHex), Color(hex: type.mapColorHex).opacity(0.7)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Image(systemName: type.symbol).font(.system(size: 40, weight: .light)).foregroundStyle(.white.opacity(0.5))
+        }
     }
 }
 
