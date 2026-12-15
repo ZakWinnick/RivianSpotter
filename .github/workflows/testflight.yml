@@ -61,7 +61,7 @@ jobs:
           echo "Uploading version $version build $build" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Note the development certificates
         # Automatic signing makes a new Apple Development certificate on every fresh runner.
-        # Recording what exists now lets the last step revoke only the one this run made.
+        # Recording what exists now lets the last step revoke only the new one whose key is on this runner.
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -146,7 +146,10 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           [ -x "$RUNNER_TEMP/ascenv/bin/python" ] && [ -f "$RUNNER_TEMP/AuthKey.p8" ] || { echo "Nothing to clean up."; exit 0; }
-          ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/ascenv/bin/python" ios/Tools/asc-dev-certs.py revoke-new "$RUNNER_TEMP/dev-certs.json"
+          # SHA-1 hashes of the signing identities (certificate plus private key) on this runner.
+          security find-identity -p codesigning | awk '$1 ~ /^[0-9]+\)$/ {print $2}' | sort -u > "$RUNNER_TEMP/identities.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/identities.txt" | tr -d ' ') signing identities on this runner"
+          ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/ascenv/bin/python" ios/Tools/asc-dev-certs.py revoke-new "$RUNNER_TEMP/dev-certs.json" "$RUNNER_TEMP/identities.txt"
       - name: Remove the API key
         if: always()
         run: rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP"/keys/AuthKey_*.p8
