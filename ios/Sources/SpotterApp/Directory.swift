@@ -78,12 +78,7 @@ struct RootView: View {
     private var palette: GuidePalette { .init(scheme: scheme) }
     var body: some View {
         GeometryReader { geometry in
-            // The sidebar layout on iPad, the iPhone Duo's inner display (a regular width even in
-            // portrait, at 669 pt) and wide windows; the tab bar everywhere else.
-            var fits = geometry.size.width >= 700 || (sizeClass == .regular && geometry.size.width >= 600)
-            #if DEBUG
-            if let debugWide { fits = debugWide }
-            #endif
+            let fits = wantsWide(geometry.size.width)
             let isWide = shownWide ?? fits
             Group {
                 if isWide { wide } else { compact }
@@ -299,6 +294,15 @@ struct RootView: View {
         guard let place = store.baseCamp else { showBaseCampPicker = true; return }
         if wide { selection = .baseCamp; highlightedSidebarAction = nil }
         else { paths[.browse, default: []].append(Route.place(place.id)) }
+    }
+
+    /// The sidebar layout on iPad, the iPhone Duo's inner display (a regular width even in
+    /// portrait, at 669 pt) and wide windows; the tab bar everywhere else.
+    private func wantsWide(_ width: CGFloat) -> Bool {
+        #if DEBUG
+        if let debugWide { return debugWide }
+        #endif
+        return width >= 700 || (sizeClass == .regular && width >= 600)
     }
 
     /// Carries the screen you're on between the tab bar and the sidebar when the window crosses
