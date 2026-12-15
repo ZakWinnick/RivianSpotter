@@ -103,9 +103,11 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store.refresh(); store.location.refreshAuthorization(); store.sync.refreshAccount()
+                store.account.scheduleSync(after: 0)
                 Task { await store.refreshCatalog() }
             }
         }
+        .journalSyncConsent(store.account)
         .alert("Couldn’t complete that", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
             Button("OK") { store.error = nil }
         } message: { Text(store.error ?? "") }
@@ -276,7 +278,7 @@ struct RootView: View {
             stack(.map) { DestinationView(destination: .map, mapRequest: mapRequest, nearMeRequest: $nearMeRequest) }
                 .tabItem { Label("Map", systemImage: "map") }.tag(Tab.map)
             stack(.lists) { DestinationView(destination: .lists) }
-                .tabItem { Label("Lists", systemImage: "list.bullet.rectangle.portrait") }.tag(Tab.lists)
+                .tabItem { Label("You", systemImage: "person.crop.circle") }.tag(Tab.lists)
             stack(.browse) {
                 List { DirectoryRows(wide: false, settings: { showSettings = true }, baseCamp: { openBaseCamp(wide: false) }) }
                     .fixedListTitle("Browse", background: palette.paper)
@@ -351,7 +353,7 @@ private struct DirectoryRows: View {
             Section("\(places.count) Locations") {
                 row(.trips, "Trips", "point.topleft.down.to.point.bottomright.curvepath")
                 row(.all, "All Locations", "square.grid.2x2")
-                row(.lists, "Lists", "list.bullet.rectangle.portrait")
+                row(.lists, "You", "person.crop.circle")
                 row(.visited, "Visited", "checkmark.seal", count: store.visitedPlaces.count)
                 row(.saved, "Saved", "bookmark", count: store.journal.savedPlaces.count)
             }
@@ -821,6 +823,7 @@ struct ListsView: View {
         let share = store.places.isEmpty ? 0 : Double(inDirectory) / Double(store.places.count)
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                AccountCard()
                 HStack(spacing: 10) {
                     StatTile(value: "\(visited.count)", label: "Places Visited", symbol: "checkmark.seal.fill")
                     StatTile(value: share.formatted(.percent.precision(.fractionLength(1))), label: "Of All Locations")
@@ -874,7 +877,7 @@ struct ListsView: View {
                 .frame(maxWidth: .infinity)
         }
         .background(palette.paper)
-        .fixedListTitle("Lists", background: palette.paper)
+        .fixedListTitle("You", background: palette.paper)
         .sheet(isPresented: $showBaseCampPicker) { BaseCampPicker().spotterEnvironment(store) }
     }
     private func listRow(_ destination: Destination, _ title: String, _ symbol: String, _ color: Color, _ count: Int) -> some View {

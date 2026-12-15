@@ -1,5 +1,11 @@
 # What’s New in RivSpotter
 
+## Version 2027.1 (TestFlight, internal)
+
+**RivSpotter accounts.** Sign in with Apple from the new You tab (formerly Lists) to sync your visits, notes, saved places and Base Camp with your RivSpotter account. Accounts are optional, and the app asks before uploading anything. Your iCloud journal stays as it is.
+
+**Account controls.** Choose a display name, turn journal sync on or off, sign out, or delete your account. A deleted account is permanently removed after 30 days; signing in again before then restores it.
+
 ## Version 2026.51
 
 **A bigger map.** The Map now fills the screen. Search floats at the top, and the location types sit right under it as chips: tap one to show only that type. Clusters show the mix of types inside them, and Near Me is one tap away in the corner.

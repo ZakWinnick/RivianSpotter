@@ -1,0 +1,312 @@
+import SwiftUI
+import AuthenticationServices
+import CryptoKit
+import Security
+#if SWIFT_PACKAGE
+import SpotterCore
+#endif
+
+/// The optional RivSpotter account: Sign in with Apple, sessions, and private journal sync with the
+/// RivSpotter service. Signed out, nothing here runs and the journal stays in private iCloud only.
+struct AccountProfile: Codable, Equatable {
+    struct Deletion: Codable, Equatable { let requestedAt: Double; let permanentAt: Double }
+    let id: String
+    let alias: String
+    var displayName: String?
+    var isPublic: Bool
+    var deletion: Deletion?
+    var shownName: String { displayName ?? alias }
+}
+
+enum AccountError: LocalizedError {
+    case unavailable, signedOut, offline
+    case server(status: Int, code: String, message: String?)
+    var errorDescription: String? {
+        switch self {
+        case .unavailable: "RivSpotter accounts aren’t available in this version."
+        case .signedOut: "You were signed out. Sign in again to keep syncing."
+        case .offline: "Couldn’t reach RivSpotter. Your journal is saved on this device and will sync later."
+        case .server(_, "clock_ahead", _): "This device’s clock is ahead. Check Date & Time in Settings, then sync again."
+        case .server(_, _, let message?): message
+        case .server(let status, let code, nil): "RivSpotter couldn’t complete that (\(status) \(code)). Try again later."
+        }
+    }
+    var code: String? { if case .server(_, let code, _) = self { code } else { nil } }
+}
+
+/// The RivSpotter service, at the address in the app's Info.plist (`RSCommunityAPI`).
+struct CommunityAPI {
+    let base: URL
+    static var configured: CommunityAPI? {
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "RSCommunityAPI") as? String,
+              let url = URL(string: value), url.scheme == "https" else { return nil }
+        return CommunityAPI(base: url)
+    }
+
+    func send<Response: Decodable>(_ method: String, _ path: String, query: [URLQueryItem] = [],
+                                   body: (any Encodable)? = nil, token: String? = nil) async throws -> Response {
+        let data = try await raw(method, path, query: query, body: body, token: token)
+        return try JSONDecoder().decode(Response.self, from: data)
+    }
+
+    @discardableResult
+    func raw(_ method: String, _ path: String, query: [URLQueryItem] = [], body: (any Encodable)? = nil,
+             token: String? = nil) async throws -> Data {
+        var components = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        if !query.isEmpty { components.queryItems = query }
+        var request = URLRequest(url: components.url!, timeoutInterval: 30)
+        request.httpMethod = method
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode(body)
+        }
+        let data: Data, response: URLResponse
+        do { (data, response) = try await URLSession.shared.data(for: request) }
+        catch { throw AccountError.offline }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            struct Problem: Decodable { let error: String; let message: String? }
+            let problem = try? JSONDecoder().decode(Problem.self, from: data)
+            throw AccountError.server(status: status, code: problem?.error ?? "error", message: problem?.message)
+        }
+        return data
+    }
+}
+
+/// The refresh token, kept in the Keychain on this device only.
+enum AccountKeychain {
+    private static let service = "com.rivianspotter.account"
+    private static func query() -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "refresh"]
+    }
+    static func read() -> String? {
+        var item: CFTypeRef?
+        var search = query(); search[kSecReturnData as String] = true
+        guard SecItemCopyMatching(search as CFDictionary, &item) == errSecSuccess, let data = item as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+    static func write(_ token: String?) {
+        SecItemDelete(query() as CFDictionary)
+        guard let token else { return }
+        var item = query()
+        item[kSecValueData as String] = Data(token.utf8)
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(item as CFDictionary, nil)
+    }
+}
+
+@MainActor
+final class AccountSession: ObservableObject {
+    @Published private(set) var profile: AccountProfile?
+    @Published private(set) var syncOn = false
+    @Published private(set) var syncing = false
+    @Published private(set) var lastSync: Date?
+    @Published private(set) var problem: String?
+    /// Set after a sign-in on this device until the person decides whether to sync their journal.
+    @Published var askToSync = false
+    /// After a deletion request: when the account will be gone for good.
+    @Published var deletionNotice: Date?
+
+    private let api = CommunityAPI.configured
+    var available: Bool { api != nil }
+    private var accessToken: String?
+    private var accessExpiry = Date.distantPast
+    private var nonce = ""
+    private var storage: CloudJournalStorage?
+    private var ledgerURL: URL?
+    private var onMerged: () -> Void = {}
+    private var pendingSync: Task<Void, Never>?
+    private let defaults = UserDefaults.standard
+
+    init() {
+        if let data = defaults.data(forKey: "account.profile"), let saved = try? JSONDecoder().decode(AccountProfile.self, from: data),
+           AccountKeychain.read() != nil {
+            profile = saved
+            syncOn = defaults.bool(forKey: "account.sync.\(saved.id)")
+        }
+    }
+
+    /// Called once the journal is open. `onMerged` reloads the app's view of the journal.
+    func attach(storage: CloudJournalStorage, directory: URL, onMerged: @escaping () -> Void) {
+        self.storage = storage
+        ledgerURL = directory.appendingPathComponent("account-sync.json")
+        self.onMerged = onMerged
+        if let profile, let ledgerURL { lastSync = SyncLedger.load(from: ledgerURL, accountID: profile.id).lastSync }
+        scheduleSync(after: 1)
+    }
+
+    // MARK: Sign in with Apple
+
+    func prepare(_ request: ASAuthorizationAppleIDRequest) {
+        var bytes = [UInt8](repeating: 0, count: 32)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        // Apple puts this value in the identity token, and the service checks that it matches.
+        nonce = SHA256.hash(data: Data(bytes)).map { String(format: "%02x", $0) }.joined()
+        request.nonce = nonce
+        request.requestedScopes = []
+    }
+
+    func complete(_ result: Result<ASAuthorization, Error>) async {
+        problem = nil
+        guard case .success(let authorization) = result else {
+            if case .failure(let error) = result, (error as? ASAuthorizationError)?.code != .canceled {
+                problem = "Sign in with Apple didn’t finish. \(error.localizedDescription)"
+            }
+            return
+        }
+        guard let api, let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let identity = credential.identityToken.flatMap({ String(data: $0, encoding: .utf8) }) else {
+            problem = AccountError.unavailable.localizedDescription; return
+        }
+        struct Request: Encodable { let identityToken: String; let authorizationCode: String?; let nonce: String; let platform = "ios" }
+        struct Response: Decodable { let accessToken: String; let refreshToken: String; let expiresIn: Double; let user: AccountProfile; let created: Bool }
+        do {
+            let response: Response = try await api.send("POST", "v1/session", body: Request(
+                identityToken: identity, authorizationCode: credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) },
+                nonce: nonce))
+            store(access: response.accessToken, refresh: response.refreshToken, expiresIn: response.expiresIn)
+            setProfile(response.user)
+            if defaults.object(forKey: "account.sync.\(response.user.id)") == nil { askToSync = true }
+            else { syncOn = defaults.bool(forKey: "account.sync.\(response.user.id)"); scheduleSync(after: 0) }
+        } catch { problem = error.localizedDescription }
+    }
+
+    func setSync(_ on: Bool) {
+        guard let profile else { return }
+        defaults.set(on, forKey: "account.sync.\(profile.id)")
+        syncOn = on
+        if on { scheduleSync(after: 0) }
+    }
+
+    func signOut() async {
+        if let token = try? await validToken() { _ = try? await api?.raw("DELETE", "v1/session", token: token) }
+        endSession(keepProblem: false)
+    }
+
+    /// Apple requires deletion in the app. The service hides the account at once and deletes it
+    /// for good after 30 days; signing in again before then restores it.
+    func deleteAccount() async -> Bool {
+        do {
+            let token = try await validToken()
+            let profile: AccountProfile = try await api!.send("DELETE", "v1/me", token: token)
+            deletionNotice = profile.deletion.map { Date(timeIntervalSince1970: $0.permanentAt / 1000) }
+            endSession(keepProblem: false)
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
+
+    func rename(to name: String) async -> Bool {
+        struct Change: Encodable { let displayName: String? }
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            let token = try await validToken()
+            let profile: AccountProfile = try await api!.send("PATCH", "v1/me", body: Change(displayName: clean.isEmpty ? nil : clean), token: token)
+            setProfile(profile); problem = nil
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
+
+    // MARK: Sessions
+
+    private func store(access: String, refresh: String, expiresIn: Double) {
+        accessToken = access
+        accessExpiry = Date().addingTimeInterval(expiresIn)
+        AccountKeychain.write(refresh)
+    }
+
+    private func setProfile(_ next: AccountProfile) {
+        profile = next
+        defaults.set(try? JSONEncoder().encode(next), forKey: "account.profile")
+    }
+
+    private func endSession(keepProblem: Bool) {
+        pendingSync?.cancel()
+        if let ledgerURL { try? FileManager.default.removeItem(at: ledgerURL) }
+        AccountKeychain.write(nil)
+        defaults.removeObject(forKey: "account.profile")
+        accessToken = nil; accessExpiry = .distantPast
+        profile = nil; syncOn = false; lastSync = nil
+        if !keepProblem { problem = nil }
+    }
+
+    /// An access token good for at least another minute, refreshing the session when needed.
+    private func validToken() async throws -> String {
+        if let accessToken, accessExpiry.timeIntervalSinceNow > 60 { return accessToken }
+        guard let api else { throw AccountError.unavailable }
+        guard let refresh = AccountKeychain.read() else { throw AccountError.signedOut }
+        struct Request: Encodable { let refreshToken: String }
+        struct Response: Decodable { let accessToken: String; let refreshToken: String; let expiresIn: Double }
+        do {
+            let response: Response = try await api.send("POST", "v1/session/refresh", body: Request(refreshToken: refresh))
+            store(access: response.accessToken, refresh: response.refreshToken, expiresIn: response.expiresIn)
+            return response.accessToken
+        } catch AccountError.server(let status, _, _) where status == 401 {
+            // The session ended elsewhere: signed out, deleted, or a token was reused.
+            endSession(keepProblem: true)
+            problem = AccountError.signedOut.localizedDescription
+            throw AccountError.signedOut
+        }
+    }
+
+    // MARK: Journal sync
+
+    /// Syncs soon, folding quick successive edits into one sync.
+    func scheduleSync(after seconds: Double = 2) {
+        guard syncOn, profile != nil, storage != nil else { return }
+        pendingSync?.cancel()
+        pendingSync = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            await self?.syncNow()
+        }
+    }
+
+    /// Downloads changes from the service, merges them into the journal (which also carries them
+    /// to iCloud), then uploads what the service doesn't have. Safe to repeat at any time.
+    func syncNow() async {
+        guard syncOn, !syncing, let api, let storage, let ledgerURL, let account = profile?.id else { return }
+        syncing = true
+        defer { syncing = false }
+        var ledger = SyncLedger.load(from: ledgerURL, accountID: account)
+        struct Page: Decodable { let items: [SyncChange]; let cursor: Int64; let more: Bool }
+        struct Upload: Encodable { let changes: [SyncChange] }
+        struct Result: Decodable { let applied: [String]; let kept: [String]; let full: [String]? }
+        do {
+            var more = true, merged = false
+            while more {
+                let page: Page = try await api.send("GET", "v1/journal", query: [URLQueryItem(name: "since", value: String(ledger.cursor))],
+                                                    token: try await validToken())
+                let byKey = Dictionary(page.items.map { ($0.key, $0) }, uniquingKeysWith: { $0.isNewer(than: $1) ? $0 : $1 })
+                let matched = try storage.merge(remote: page.items)
+                for key in matched { ledger.confirmed[key] = byKey[key]?.revision }
+                merged = merged || !page.items.isEmpty
+                ledger.cursor = page.cursor; more = page.more
+                try ledger.save(to: ledgerURL)
+            }
+            if merged { onMerged() }
+            // An item over the service's 16 KB limit (only a very long note can reach it) stays on
+            // this device and in iCloud rather than blocking everything else.
+            let pending = ledger.pending(in: try storage.syncChanges()).filter { ($0.payload?.utf8.count ?? 0) <= 16_384 }
+            var full = false
+            for start in stride(from: 0, to: pending.count, by: 500) {
+                let batch = Array(pending[start..<min(start + 500, pending.count)])
+                let revisions = Dictionary(uniqueKeysWithValues: batch.map { ($0.key, $0.revision) })
+                do {
+                    let result: Result = try await api.send("POST", "v1/journal", body: Upload(changes: batch), token: try await validToken())
+                    // Kept means the service already has this change or a newer one, which the
+                    // next download brings here.
+                    for key in result.applied + result.kept { ledger.confirmed[key] = revisions[key] }
+                    full = full || !(result.full ?? []).isEmpty
+                } catch let error as AccountError where error.code == "journal_full" { full = true }
+                try ledger.save(to: ledgerURL)
+            }
+            ledger.lastSync = Date(); lastSync = ledger.lastSync
+            try ledger.save(to: ledgerURL)
+            problem = full ? "Your RivSpotter journal is full, so new visits are saved only on this device and in iCloud." : nil
+        } catch AccountError.signedOut {
+            // endSession has already explained it.
+        } catch { problem = error.localizedDescription }
+    }
+}

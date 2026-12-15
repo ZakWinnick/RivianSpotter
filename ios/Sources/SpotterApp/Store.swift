@@ -39,6 +39,8 @@ final class SpotterStore: ObservableObject {
     var catalogBanner: String? { catalogNoticeRequested ? catalogNotice : nil }
     let location = LocationService()
     let sync = CloudSyncStatus()
+    /// The optional RivSpotter account and its journal sync.
+    let account = AccountSession()
     #if os(iOS)
     /// Owned by the app delegate, which creates it at launch so a background relaunch can deliver a region entry.
     let arrival = ArrivalMonitor.shared
@@ -94,6 +96,7 @@ final class SpotterStore: ObservableObject {
             let repository = try JournalRepository(storage: storage)
             self.repository = repository
             sync.start(storage: storage, enabled: cloudEnabled) { [weak self] in self?.refresh() }
+            account.attach(storage: storage, directory: directory) { [weak self] in self?.refresh() }
             apply(repository)
             ready = true
             publishPlaces()
@@ -108,7 +111,7 @@ final class SpotterStore: ObservableObject {
         let before = journal
         do { try repository?.reload(); if let repository { apply(repository) } }
         catch { self.error = error.localizedDescription }
-        if journal != before { Self.reloadWidgets() }
+        if journal != before { Self.reloadWidgets(); account.scheduleSync() }
     }
     /// Writes the checkable places for the widget off the main thread, one write after another so
     /// an older directory never lands last.
@@ -214,6 +217,7 @@ final class SpotterStore: ObservableObject {
             try action(repository)
             apply(repository)
             Self.reloadWidgets()
+            account.scheduleSync()
             return true
         } catch { self.error = error.localizedDescription; return false }
     }

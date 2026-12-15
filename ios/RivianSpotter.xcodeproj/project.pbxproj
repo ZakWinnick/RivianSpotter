@@ -14,7 +14,10 @@
 		AC0000000000000000000002 /* ArrivalMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000001; };
 		A20000000000000000000002 /* CatalogUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001; };
 		3DEF8AF776AB3DFF89727398 /* Sources/SpotterCore/CloudJournalStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE11A1AD8BA5370B7007E28D /* Sources/SpotterCore/CloudJournalStorage.swift */; };
+		75CFF52CAD2C8CDFD936FE37 /* Sources/SpotterCore/AccountSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21A7B0F4A0F551FEA25046A /* Sources/SpotterCore/AccountSync.swift */; };
 		5910984348D613FFD1FC23BE /* Sources/SpotterApp/SpotterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF06B6BCBF25A63E9AA392A /* Sources/SpotterApp/SpotterApp.swift */; };
+		7ED37B0FB2C17108DF8DBB18 /* Sources/SpotterApp/AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685239CB7060FB433612972B /* Sources/SpotterApp/AccountViews.swift */; };
+		AA4F47AB2DD96041F95B44B4 /* Sources/SpotterApp/Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2383F50C069A410A80A5722 /* Sources/SpotterApp/Account.swift */; };
 		80BC3A082D542BEAF04FC4CC /* Sources/SpotterApp/Trips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */; };
 		60B380A9CFBFC3FA76C78F44 /* Sources/SpotterApp/MapScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */; };
 		FD3EF53B2CCDEB560C472580 /* Sources/SpotterApp/Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = B98FA9B1FB42377FAB2DF81E /* Sources/SpotterApp/Store.swift */; };
@@ -39,6 +42,7 @@
 		A80000000000000000000010 /* Sources/SpotterWidget/WidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8000000000000000000000F /* Sources/SpotterWidget/WidgetStore.swift */; };
 		A90000000000000000000001 /* CatalogUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* CatalogUpdates.swift */; };
 		A90000000000000000000002 /* Sources/SpotterCore/CloudJournalStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE11A1AD8BA5370B7007E28D /* Sources/SpotterCore/CloudJournalStorage.swift */; };
+		EAC490A0BAFBA38154CCAA7D /* Sources/SpotterCore/AccountSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21A7B0F4A0F551FEA25046A /* Sources/SpotterCore/AccountSync.swift */; };
 		A90000000000000000000003 /* Sources/SpotterCore/Place.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7EF8EAD65CBA03925C29E8D /* Sources/SpotterCore/Place.swift */; };
 		A90000000000000000000004 /* Sources/SpotterCore/CheckInSuggestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000001 /* Sources/SpotterCore/CheckInSuggestion.swift */; };
 		A90000000000000000000005 /* Sources/SpotterCore/SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000003 /* Sources/SpotterCore/SharedStore.swift */; };
@@ -85,6 +89,8 @@
 		592D1D4A03F392EA19EE204E /* Sources/SpotterApp/PlaceGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/PlaceGallery.swift; sourceTree = "<group>"; };
 		5BF40848688B6935FD74BCD7 /* Sources/SpotterCore/Resources/catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Sources/SpotterCore/Resources/catalog.json; sourceTree = "<group>"; };
 		7FF06B6BCBF25A63E9AA392A /* Sources/SpotterApp/SpotterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/SpotterApp.swift; sourceTree = "<group>"; };
+		685239CB7060FB433612972B /* Sources/SpotterApp/AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/AccountViews.swift; sourceTree = "<group>"; };
+		D2383F50C069A410A80A5722 /* Sources/SpotterApp/Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/Account.swift; sourceTree = "<group>"; };
 		6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/Trips.swift; sourceTree = "<group>"; };
 		1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/MapScreen.swift; sourceTree = "<group>"; };
 		B98FA9B1FB42377FAB2DF81E /* Sources/SpotterApp/Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/Store.swift; sourceTree = "<group>"; };
@@ -96,6 +102,7 @@
 		A10000000000000000000005 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A10000000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AE11A1AD8BA5370B7007E28D /* Sources/SpotterCore/CloudJournalStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/CloudJournalStorage.swift; sourceTree = "<group>"; };
+		A21A7B0F4A0F551FEA25046A /* Sources/SpotterCore/AccountSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/AccountSync.swift; sourceTree = "<group>"; };
 		C7EF8EAD65CBA03925C29E8D /* Sources/SpotterCore/Place.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/Place.swift; sourceTree = "<group>"; };
 		A80000000000000000000001 /* Sources/SpotterWidget/SpotterWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterWidget/SpotterWidgetBundle.swift; sourceTree = "<group>"; };
 		A80000000000000000000003 /* Sources/SpotterWidget/CheckInWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterWidget/CheckInWidget.swift; sourceTree = "<group>"; };
@@ -144,12 +151,15 @@
 				592D1D4A03F392EA19EE204E /* Sources/SpotterApp/PlaceGallery.swift */,
 				1E0F47AE5768397CC730A6E0 /* Sources/SpotterApp/DeviceServices.swift */,
 				AE11A1AD8BA5370B7007E28D /* Sources/SpotterCore/CloudJournalStorage.swift */,
+				A21A7B0F4A0F551FEA25046A /* Sources/SpotterCore/AccountSync.swift */,
 				C7EF8EAD65CBA03925C29E8D /* Sources/SpotterCore/Place.swift */,
 				A70000000000000000000001 /* Sources/SpotterCore/CheckInSuggestion.swift */,
 				A70000000000000000000003 /* Sources/SpotterCore/SharedStore.swift */,
 				A70000000000000000000005 /* Sources/SpotterCore/PlacesSnapshot.swift */,
 				92D7AFB6D19967CF2358C915 /* Sources/SpotterCore/Journal.swift */,
 				7FF06B6BCBF25A63E9AA392A /* Sources/SpotterApp/SpotterApp.swift */,
+				685239CB7060FB433612972B /* Sources/SpotterApp/AccountViews.swift */,
+				D2383F50C069A410A80A5722 /* Sources/SpotterApp/Account.swift */,
 				6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */,
 				1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */,
 				B98FA9B1FB42377FAB2DF81E /* Sources/SpotterApp/Store.swift */,
@@ -282,12 +292,15 @@
 				720ED399626A152C0B8010C6 /* Sources/SpotterApp/PlaceGallery.swift in Sources */,
 				B3D18AE88CE87736B00BF285 /* Sources/SpotterApp/DeviceServices.swift in Sources */,
 				3DEF8AF776AB3DFF89727398 /* Sources/SpotterCore/CloudJournalStorage.swift in Sources */,
+				75CFF52CAD2C8CDFD936FE37 /* Sources/SpotterCore/AccountSync.swift in Sources */,
 				D976E61445B8C8CFAD32638D /* Sources/SpotterCore/Place.swift in Sources */,
 				A70000000000000000000002 /* Sources/SpotterCore/CheckInSuggestion.swift in Sources */,
 				A70000000000000000000004 /* Sources/SpotterCore/SharedStore.swift in Sources */,
 				A70000000000000000000006 /* Sources/SpotterCore/PlacesSnapshot.swift in Sources */,
 				B3813A32900A1C13EFB47EA9 /* Sources/SpotterCore/Journal.swift in Sources */,
 				5910984348D613FFD1FC23BE /* Sources/SpotterApp/SpotterApp.swift in Sources */,
+				7ED37B0FB2C17108DF8DBB18 /* Sources/SpotterApp/AccountViews.swift in Sources */,
+				AA4F47AB2DD96041F95B44B4 /* Sources/SpotterApp/Account.swift in Sources */,
 				80BC3A082D542BEAF04FC4CC /* Sources/SpotterApp/Trips.swift in Sources */,
 				60B380A9CFBFC3FA76C78F44 /* Sources/SpotterApp/MapScreen.swift in Sources */,
 				FD3EF53B2CCDEB560C472580 /* Sources/SpotterApp/Store.swift in Sources */,
@@ -308,6 +321,7 @@
 				A80000000000000000000010 /* Sources/SpotterWidget/WidgetStore.swift in Sources */,
 				A90000000000000000000001 /* CatalogUpdates.swift in Sources */,
 				A90000000000000000000002 /* Sources/SpotterCore/CloudJournalStorage.swift in Sources */,
+				EAC490A0BAFBA38154CCAA7D /* Sources/SpotterCore/AccountSync.swift in Sources */,
 				A90000000000000000000003 /* Sources/SpotterCore/Place.swift in Sources */,
 				A90000000000000000000004 /* Sources/SpotterCore/CheckInSuggestion.swift in Sources */,
 				A90000000000000000000005 /* Sources/SpotterCore/SharedStore.swift in Sources */,
@@ -349,7 +363,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2026.51;
+				MARKETING_VERSION = 2027.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.rivianspotter.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -383,7 +397,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2026.51;
+				MARKETING_VERSION = 2027.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.rivianspotter.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -441,7 +455,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2026.51;
+				MARKETING_VERSION = 2027.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.rivianspotter.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -475,7 +489,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2026.51;
+				MARKETING_VERSION = 2027.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.rivianspotter.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

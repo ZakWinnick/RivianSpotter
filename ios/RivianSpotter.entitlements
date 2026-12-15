@@ -5,5 +5,6 @@
 <key>com.apple.developer.icloud-services</key><array><string>CloudKit</string></array>
 <key>com.apple.security.application-groups</key><array><string>group.com.rivianspotter.app</string></array>
 <key>com.apple.developer.associated-domains</key><array><string>applinks:rivspotter.com</string><string>applinks:app.rivspotter.com</string></array>
+<key>com.apple.developer.applesignin</key><array><string>Default</string></array>
 <key>aps-environment</key><string>development</string>
 </dict></plist>

@@ -110,6 +110,7 @@ struct RivianSpotterApp: App {
     var body: some Scene {
         WindowGroup {
             RootView().environmentObject(store).environmentObject(store.location).environmentObject(store.sync)
+                .environmentObject(store.account)
             #if os(macOS)
                 .preferredColorScheme((AppAppearance(rawValue: appearance) ?? .system).colorScheme)
                 .frame(width: 440, height: 820)
@@ -444,7 +445,7 @@ extension View {
     /// them, but the iPad app running on a Mac presents some sheets without them, and reading a
     /// missing environment object crashes.
     func spotterEnvironment(_ store: SpotterStore) -> some View {
-        environmentObject(store).environmentObject(store.location).environmentObject(store.sync)
+        environmentObject(store).environmentObject(store.location).environmentObject(store.sync).environmentObject(store.account)
     }
     func actionError(_ message: Binding<String?>) -> some View {
         alert("Couldn’t save your change", isPresented: Binding(
