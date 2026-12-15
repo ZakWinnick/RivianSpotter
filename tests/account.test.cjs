@@ -206,3 +206,12 @@ test('a saved place missing from the catalog stays saved and pending', async () 
   assert.equal((state.uploads || []).length, 0);
   assert.equal(b.calls.filter((c) => c.url === '/api/v1/catalog.json').length, 2, 'the catalog is reloaded after a miss');
 });
+
+test('a change made in another tab refreshes this page before it saves again', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
+  assert.match(app, /function toggleSave\(id\) \{[\s\S]{0,200}reloadSaved\(\);/);
+  const state = { items: [] };
+  const b = browser({ storage: signedIn(), server: journalServer(state) });
+  b.fire('storage', { key: 'rivian-spotter-saved' });
+  assert.ok(b.events.includes('rivspotter:saved-synced'));
+});

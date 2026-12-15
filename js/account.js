@@ -233,7 +233,7 @@
   }
 
   window.addEventListener("rivspotter:saved-edited", () => scheduleSync());
-  window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) scheduleSync(); if (ev.key === ACCOUNT_KEY) {
+  window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) { window.dispatchEvent(new Event("rivspotter:saved-synced")); scheduleSync(); } if (ev.key === ACCOUNT_KEY) {
     // Another tab signed in, out, or switched accounts: this tab's token is no longer valid.
     account = read(ACCOUNT_KEY, null); access = null; accessFor = null; accessExpiry = 0; notify();
   } });

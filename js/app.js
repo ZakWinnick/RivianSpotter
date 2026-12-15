@@ -66,7 +66,15 @@
   function normalizeSaved() {
     saveIds = [...new Set(saveIds.map((id) => find(id)?.id || id))];
   }
+  function reloadSaved() {
+    try {
+      const v = JSON.parse(localStorage.getItem("rivian-spotter-saved") || localStorage.getItem("rivian_favorites") || localStorage.getItem("rivianFavorites") || "[]");
+      if (Array.isArray(v)) saveIds = v.map((x) => (typeof x === "object" ? x.id : x)).map(Number).filter(Number.isFinite);
+    } catch {}
+  }
   function toggleSave(id) {
+    // Another tab, or an account sync there, may have changed the list since this page read it.
+    reloadSaved();
     id = Number(id);
     const had = saveIds.includes(id);
     saveIds = had ? saveIds.filter((x) => x !== id) : [...saveIds, id];
@@ -83,10 +91,7 @@
   }
   // A sync with the RivSpotter account can add or remove saved places.
   window.addEventListener("rivspotter:saved-synced", () => {
-    try {
-      const v = JSON.parse(localStorage.getItem("rivian-spotter-saved") || "[]");
-      if (Array.isArray(v)) saveIds = v.map(Number).filter(Number.isFinite);
-    } catch {}
+    reloadSaved();
     document.querySelectorAll("[data-save]").forEach((b) => {
       const on = saveIds.includes(Number(b.dataset.save));
       b.setAttribute("aria-pressed", String(on));
