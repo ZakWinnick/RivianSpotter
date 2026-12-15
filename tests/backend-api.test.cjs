@@ -456,3 +456,44 @@ test('download pages stay under the Lambda limit even when payloads need heavy e
   assert.equal(seen, 450);
 });
 
+test('a newer change that loses a write race to an older one retries and wins', async () => {
+  const { createJournal } = require('../backend/src/lib/journal.js');
+  const store = createMemoryStore();
+  const journal = createJournal({ store });
+  const id = '00000000-0000-4000-8000-0000000000bb', key = `visit:${id}`, at = Date.now() - 60_000;
+  const change = (revision, offset) => ({ key, revision, updatedAt: at + offset, payload: JSON.stringify({ id, note: revision }) });
+  await journal.apply('u', [change('rev-aaaaaaaa', 0)]);
+  const putIf = store.putIf.bind(store);
+  let raced = false;
+  store.putIf = async (...args) => {
+    if (!raced) { raced = true; await journal.apply('u', [change('rev-bbbbbbbb', 10)]); }
+    return putIf(...args);
+  };
+  const result = await journal.apply('u', [change('rev-cccccccc', 20)]);
+  assert.deepEqual(result.applied, [key]);
+  assert.equal((await store.get('USER#u', `J#${key}`)).revision, 'rev-cccccccc');
+});
+
+test('a deletion requested while a restore is finishing keeps its place in the queue', async () => {
+  const { createUsers } = require('../backend/src/lib/users.js');
+  let clock = Date.UTC(2026, 11, 15);
+  const store = createMemoryStore();
+  const users = createUsers({ store, now: () => clock });
+  const { user } = await users.forApple('001234.race');
+  await users.requestDeletion(user.id);
+  clock += 60_000;
+  const marked = await users.get(user.id);
+  const del = store.delete.bind(store);
+  let raced = false;
+  store.delete = async (pk, sk) => {
+    if (pk === 'DELETION' && !raced) { raced = true; await users.requestDeletion(user.id); }
+    return del(pk, sk);
+  };
+  await users.cancelDeletion(marked);
+  store.delete = del;
+  assert.ok((await users.get(user.id)).deletion);
+  clock += 31 * 86400000;
+  assert.equal(await users.purgeDue(), 1);
+  assert.equal(await users.get(user.id), null);
+});
+

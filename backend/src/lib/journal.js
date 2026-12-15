@@ -99,24 +99,29 @@ function createJournal({ store, now = () => Date.now() }) {
       if (!prior || newer(change, prior)) latest.set(change.key, change);
     }
     let last = 0;
+    const counter = { pk: pk(userId), sk: 'JCOUNT', field: 'count' };
     for (const change of latest.values()) {
-      const current = existing.get(change.key);
-      if (current && !newer(change, current)) { kept.push(change.key); continue; }
-      // Stamped just before each write, and strictly increasing within the batch.
-      last = Math.max(now(), last + 1);
-      const item = { pk: pk(userId), sk: `J#${change.key}`, ...change, changedAt: last, changeOwner: owner(userId) };
-      if (current) {
-        // Edits and deletions of existing keys need no room, so a full journal still syncs.
-        // Another request changed this key in between; the client re-reads and merges again.
-        if (await store.putIf(item, 'revision', current.revision)) applied.push(change.key); else kept.push(change.key);
-        continue;
+      let current = existing.get(change.key), outcome = 'kept';
+      // A write that loses a race to another request re-reads the key and tries again while this
+      // change is still the newer one, so a conflict never stands in for "the server is newer".
+      for (let attempt = 0; attempt < 5; attempt++) {
+        if (attempt) current = await store.get(pk(userId), `J#${change.key}`);
+        if (current && !newer(change, current)) { outcome = 'kept'; break; }
+        // Stamped just before each write, and strictly increasing within the batch.
+        last = Math.max(now(), last + 1);
+        const item = { pk: pk(userId), sk: `J#${change.key}`, ...change, changedAt: last, changeOwner: owner(userId) };
+        if (current) {
+          // Edits and deletions of existing keys need no room, so a full journal still syncs.
+          if (await store.putIf(item, 'revision', current.revision)) { outcome = 'applied'; break; }
+        } else {
+          // A new key and its place in the count are written together, so concurrent uploads
+          // can't pass the limit and a failed write can't use up room.
+          const result = await store.createCounted(item, counter, MAX_ITEMS);
+          if (result === 'created') { outcome = 'applied'; break; }
+          if (result === 'full') { outcome = 'full'; break; }
+        }
       }
-      // A new key and its place in the count are written together, so concurrent uploads can't
-      // pass the limit and a failed write can't use up room.
-      const result = await store.createCounted(item, { pk: pk(userId), sk: 'JCOUNT', field: 'count' }, MAX_ITEMS);
-      if (result === 'created') applied.push(change.key);
-      else if (result === 'exists') kept.push(change.key);
-      else full.push(change.key);
+      ({ applied, kept, full })[outcome].push(change.key);
     }
     if (full.length && !applied.length && !kept.length) {
       throw new HttpError(413, 'journal_full', 'Your journal is full. Delete some visits or saved places to add more.');

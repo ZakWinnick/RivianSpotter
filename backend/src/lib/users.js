@@ -141,9 +141,12 @@ function createUsers({ store, now = () => Date.now() }) {
   }
   async function cancelDeletion(user) {
     if (!user.deletion) return user;
-    // Two deletion requests can leave two markers; clear every one for this account.
-    const restored = await mutate(user.id, (u) => { u.deletion = null; });
-    for (const marker of await store.query('DELETION')) if (marker.userId === user.id) await store.delete('DELETION', marker.sk);
+    // Removes only the marker for the request this restore cancels. A deletion requested after
+    // the restore keeps its own marker; any other leftover marker is dropped by the purge, which
+    // checks the account's own deadline before deleting anything.
+    let canceled = null;
+    const restored = await mutate(user.id, (u) => { canceled = u.deletion; u.deletion = null; });
+    if (canceled) await store.delete('DELETION', `${canceled.permanentAt}#${user.id}`);
     return restored;
   }
   return { get, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
