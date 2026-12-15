@@ -66,12 +66,24 @@
   function normalizeSaved() {
     saveIds = [...new Set(saveIds.map((id) => find(id)?.id || id))];
   }
+  function reloadSaved() {
+    try {
+      const v = JSON.parse(localStorage.getItem("rivian-spotter-saved") || localStorage.getItem("rivian_favorites") || localStorage.getItem("rivianFavorites") || "[]");
+      if (Array.isArray(v)) saveIds = v.map((x) => (typeof x === "object" ? x.id : x)).map(Number).filter(Number.isFinite);
+    } catch {}
+    // Map places saved under older IDs to their current ID, as on first load.
+    if (all.length) normalizeSaved();
+  }
   function toggleSave(id) {
+    // Another tab, or an account sync there, may have changed the list since this page read it.
+    reloadSaved();
     id = Number(id);
     const had = saveIds.includes(id);
     saveIds = had ? saveIds.filter((x) => x !== id) : [...saveIds, id];
-    if (persist())
-      toast(had ? "Removed from saved places." : "Place saved on this device.");
+    if (persist()) {
+      toast(had ? "Removed from saved places." : window.RivAccount?.state().syncOn ? "Place saved." : "Place saved on this device.");
+      window.dispatchEvent(new Event("rivspotter:saved-edited"));
+    }
     document.querySelectorAll(`[data-save="${id}"]`).forEach((b) => {
       b.setAttribute("aria-pressed", String(!had));
       b.innerHTML = U.icon("save") + (had ? "Save" : "Saved");
@@ -79,6 +91,17 @@
     if (page === "saved") renderSaved();
     else if ($("saved-filter")?.checked) render();
   }
+  // A sync with the RivSpotter account can add or remove saved places.
+  window.addEventListener("rivspotter:saved-synced", () => {
+    reloadSaved();
+    document.querySelectorAll("[data-save]").forEach((b) => {
+      const on = saveIds.includes(Number(b.dataset.save));
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = U.icon("save") + (on ? "Saved" : "Save");
+    });
+    if (page === "saved") renderSaved();
+    else if ($("saved-filter")?.checked) render();
+  });
   function params() {
     return new URLSearchParams(location.search);
   }
@@ -380,7 +403,7 @@
   function renderSaved() {
     const saved = all.filter((p) => saveIds.includes(p.id));
     $("saved-count").textContent =
-      `${saved.length} ${saved.length === 1 ? "place" : "places"} saved on this device`;
+      `${saved.length} ${saved.length === 1 ? "place" : "places"} saved${window.RivAccount?.state().syncOn ? "" : " in this browser"}`;
     $("saved-results").innerHTML = saved.length
       ? saved.map((p) => row(p, true)).join("")
       : `<div class="empty">${U.icon("save")}<h2>Nothing saved yet.</h2><p>Tap Save on any location and it shows up here.</p><a class="button primary" href="/">Open the map</a></div>`;
