@@ -122,6 +122,20 @@
             "Charging prices: Rivian vehicles: $0.45/kWh (previously not published)."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "380742743c2a4a70c661fd53b57ef4a291ffd59ddf29b574780c26946d505daa",
+          "locationId": "141",
+          "name": "Ventura, CA - Service + Demo Center",
+          "type": "Demo Center",
+          "city": "Ventura",
+          "region": "CA",
+          "url": "/locations/ventura-service-demo-center/",
+          "kind": "changed",
+          "lines": [
+            "Service hours: Mon–Fri: 7:00am–6:00pm Sun: Closed (previously Mon–Fri: 9:00am–6:00pm Sun: Closed)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -14118,9 +14132,9 @@
   "latestCheck": {
     "date": "2026-12-14",
     "sourceDates": {
-      "places": "2026-12-14",
-      "charging": "2026-12-14",
-      "chargingDetails": "2026-12-14"
+      "places": "2026-12-15",
+      "charging": "2026-12-15",
+      "chargingDetails": "2026-12-15"
     },
     "partialDetails": true
   }
