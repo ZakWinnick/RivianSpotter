@@ -26,6 +26,14 @@ function createDynamoStore(tableName) {
       } catch (error) { if (error.name === 'ConditionalCheckFailedException') return false; throw error; }
     },
     async delete(pk, sk) { await doc.send(new DeleteCommand({ TableName: tableName, Key: { pk, sk } })); },
+    /** Deletes only while `field` still equals `expected`; returns whether it did. */
+    async deleteIf(pk, sk, field, expected) {
+      try {
+        await doc.send(new DeleteCommand({ TableName: tableName, Key: { pk, sk }, ConditionExpression: '#f = :v',
+          ExpressionAttributeNames: { '#f': field }, ExpressionAttributeValues: { ':v': expected } }));
+        return true;
+      } catch (error) { if (error.name === 'ConditionalCheckFailedException') return false; throw error; }
+    },
     async query(pk, prefix = '') {
       const items = []; let start;
       do {
@@ -113,6 +121,11 @@ function createMemoryStore() {
       rows.set(key(item.pk, item.sk), clone(item)); return true;
     },
     async delete(pk, sk) { rows.delete(key(pk, sk)); },
+    async deleteIf(pk, sk, field, expected) {
+      const row = rows.get(key(pk, sk));
+      if (!row || row[field] !== expected) return false;
+      rows.delete(key(pk, sk)); return true;
+    },
     async query(pk, prefix = '') {
       return [...rows.values()].filter((r) => r.pk === pk && r.sk.startsWith(prefix))
         .sort((a, b) => (a.sk < b.sk ? -1 : a.sk > b.sk ? 1 : 0)).map(clone);

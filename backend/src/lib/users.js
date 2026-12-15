@@ -52,7 +52,7 @@ function createUsers({ store, now = () => Date.now() }) {
       if (user && user.deletion && user.deletion.permanentAt <= now()) await purge(user.id);
       else if (user) return { user, created: false };
       // A link whose account is gone (an interrupted purge) is cleared so a new account can be made.
-      else await store.delete(`APPLE#${sub}`, 'USER');
+      else await store.deleteIf(`APPLE#${sub}`, 'USER', 'userId', link.userId);
     }
     const user = { id: crypto.randomUUID(), alias: alias(), displayName: null, isPublic: false, roles: [],
       createdAt: now(), email: email || null, appleSub: sub, deletion: null };
@@ -108,10 +108,9 @@ function createUsers({ store, now = () => Date.now() }) {
   async function purge(id) {
     const user = await get(id);
     if (!user || !user.deletion || user.deletion.permanentAt > now()) return false;
-    if (user.appleSub) {
-      const link = await store.get(`APPLE#${user.appleSub}`, 'USER');
-      if (link?.userId === id) await store.delete(`APPLE#${user.appleSub}`, 'USER');
-    }
+    // Only while the link still names this account: a sign-in racing this purge may already have
+    // made the replacement account and linked it.
+    if (user.appleSub) await store.deleteIf(`APPLE#${user.appleSub}`, 'USER', 'userId', id);
     // A page of keys at a time, deleted before the next page is read, so memory stays small.
     let startKey;
     do {

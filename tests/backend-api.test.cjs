@@ -497,3 +497,29 @@ test('a deletion requested while a restore is finishing keeps its place in the q
   assert.equal(await users.get(user.id), null);
 });
 
+test('two sign-ins after the 30 days end up on the same new account', async () => {
+  const { createUsers } = require('../backend/src/lib/users.js');
+  let clock = Date.UTC(2026, 11, 15);
+  const store = createMemoryStore();
+  const users = createUsers({ store, now: () => clock });
+  const { user } = await users.forApple('001234.twice');
+  await users.requestDeletion(user.id);
+  clock += 31 * 86400000;
+  // The first purge finishes and makes the new account before the second purge reaches the link.
+  const get = store.get.bind(store);
+  let first = true;
+  store.get = async (pk, sk) => {
+    const value = await get(pk, sk);
+    if (pk === 'APPLE#001234.twice' && first) { first = false; await users.forApple('001234.twice'); }
+    return value;
+  };
+  const second = await users.forApple('001234.twice');
+  store.get = get;
+  const link = await store.get('APPLE#001234.twice', 'USER');
+  assert.equal(link.userId, second.user.id);
+  assert.notEqual(second.user.id, user.id);
+  // No second, unlinked account was left behind.
+  const accounts = [...store.rows.values()].filter((r) => r.sk === 'PROFILE' && r.user.appleSub === '001234.twice');
+  assert.equal(accounts.length, 1);
+});
+
