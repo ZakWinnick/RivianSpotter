@@ -10,6 +10,8 @@
 
 **Faster.** Lists and place pages find locations more quickly, especially with a long visit history.
 
+**Made for iPhone Duo.** Opening or closing iPhone Duo keeps you on the page you were reading, and the inner display shows the sidebar. Location cards keep their type symbol clear of the text on the outer display.
+
 ## Version 2026.46.1
 
 Nearest sorting now restores when you return to the app. If your location isn’t available, the list tells you and lets you try again.
