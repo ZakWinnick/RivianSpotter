@@ -146,7 +146,7 @@
     Trips: '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M8 4h7a5 5 0 0 1 0 10H9a2 2 0 0 0 0 4h7v2H9a4 4 0 0 1 0-8h6a3 3 0 0 0 0-6H8Z"/>',
     Browse: '<path d="M7 3h10v2H7zM5 6h14v2H5z"/><rect x="3" y="9" width="18" height="12" rx="3"/>',
   };
-  const tabs = [["Locations", "/locations/"], ["Map", "/"], ["You", "/saved.html"], ["Browse", "/regions/"], ["Trips", "/trips.html"]];
+  const tabs = [["Locations", "/locations/"], ["Map", "/"], ["Browse", "/regions/"], ["Trips", "/trips.html"], ["You", "/saved.html"]];
   // Pages written before the redesign still pass their old section names.
   const activeAlias = { Explore: "Map" };
   // Keep the most useful secondary links inline until the narrow tablet layout.

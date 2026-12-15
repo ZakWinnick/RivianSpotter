@@ -55,7 +55,7 @@ test("recap follows the trip order, omits private notes by default, and retains 
 test("Trips uses the shared main navigation, keeps Map second, and adds no analytics to the trip shell", () => {
   const markup = ui.header("Trips");
   const tabs = [...markup.matchAll(/<a href="([^"]+)"[^>]*><svg class="tab-icon"/g)].map(match => match[1]);
-  assert.deepEqual(tabs, ["/locations/", "/", "/saved.html", "/regions/", "/trips.html"]);
+  assert.deepEqual(tabs, ["/locations/", "/", "/regions/", "/trips.html", "/saved.html"]);
   assert.match(markup, /href="\/trips\.html" aria-current="page"/);
   assert.match(ui.header("Map"), /href="\/" aria-current="page"/);
   const shell = fs.readFileSync(path.join(__dirname, "../trips.html"), "utf8");
