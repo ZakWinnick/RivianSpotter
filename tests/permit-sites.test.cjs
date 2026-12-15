@@ -45,7 +45,7 @@ test('a permit Rivian hasn’t announced is listed on its own and keeps its iden
   assert.equal(permitOnly.status, 'planned');
   assert.match(permitOnly.sourceId, /^PERMIT-MT-bozeman-/);
   const html = U.chargingDetails(permitOnly);
-  assert.match(html, /Coming Soon · Permit filed/);
+  assert.match(html, /<strong>Coming Soon · Permit Filed<\/strong>/);
   assert.match(html, /hasn’t announced Bozeman, MT/);
   assert.match(html, /100 Main St/);
   assert.match(html, /https:\/\/x\.com\/rantracker\/status\/1/);

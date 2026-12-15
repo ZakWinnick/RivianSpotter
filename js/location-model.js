@@ -29,6 +29,39 @@
   function isCharging(p) { return p?.sourceKind === "charging-map"; }
   function isMapped(p) { return coordinates(p) && (["exact", "map-pin"].includes(p.coordinatePrecision) || (p.status === "planned" && ["city", "permit-address"].includes(p.coordinatePrecision))); }
   // The status line for a planned site with a permit or tracker report.
+  // Title case for headings, buttons, tabs, menu items and labels (not sentences): every word
+  // capitalized except short joining words in the middle; kW, iCloud and the like left alone.
+  const SMALL = new Set(["a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet", "as", "at", "by",
+    "in", "of", "off", "on", "per", "to", "up", "via", "vs"]);
+  // Units stay as written.
+  const KEEP = new Set(["kw", "kwh", "mi", "km", "min", "mph", "hr", "hrs", "am", "pm"]);
+
+  function word(w, edge) {
+    if (!/^[a-z]/.test(w)) return w; // already capitalized, a number or a symbol
+    if (/[A-Z0-9]/.test(w.slice(1))) return w; // iCloud, kWh
+    const lower = w.toLowerCase();
+    if (KEEP.has(lower)) return w;
+    if (!edge && SMALL.has(lower)) return w;
+    return w[0].toUpperCase() + w.slice(1);
+  }
+
+  function titleCase(text) {
+    if (typeof text !== "string" || !text) return text;
+    // Each " · " or ": " part is its own title, so its first and last words are capitalized too.
+    return text.split(/(\s+·\s+|:\s+|\s+—\s+|\s+–\s+)/).map((part, index) => {
+      if (index % 2) return part;
+      const tokens = part.split(/(\s+|-|\/)/);
+      const words = tokens.map((t, i) => (/^(\s+|-|\/)$/.test(t) || !t ? null : i)).filter((i) => i !== null);
+      return tokens.map((t, i) => {
+        if (/^(\s+|-|\/)$/.test(t) || !t) return t;
+        const lead = t.match(/^[("“‘']*/)[0];
+        const core = t.slice(lead.length);
+        return lead + word(core, i === words[0] || i === words[words.length - 1]);
+      }).join("");
+    }).join("");
+  }
+
+
   function permitLabel(p) {
     const permit = p.permit;
     if (!permit) return "Coming Soon";
@@ -223,7 +256,7 @@
     const exception = (p.hoursExceptions || []).find(
       (e) => e.date === date && (!e.mode || e.mode === mode),
     );
-    if (exception?.closed) return { state: "closed", label: "Closed today" };
+    if (exception?.closed) return { state: "closed", label: "Closed Today" };
     const s = schedule(
       exception?.hours || (mode === "service" ? p.serviceHours : mode === "charging" ? p.chargingHours : p.hours),
     );
@@ -237,13 +270,13 @@
     if (!open && s[d] == null) return unknown;
     return {
       state: open ? "open" : "closed",
-      label: mode === "charging" ? (open ? "Within charging hours" : "Outside charging hours") : open
+      label: mode === "charging" ? (open ? "Within Charging Hours" : "Outside Charging Hours") : open
         ? mode === "service"
-          ? "Service open now"
-          : "Open now"
+          ? "Service Open Now"
+          : "Open Now"
         : mode === "service"
-          ? "Service closed now"
-          : "Closed now",
+          ? "Service Closed Now"
+          : "Closed Now",
     };
   }
   function distanceMiles(a, b) {
@@ -341,6 +374,7 @@
     );
   }
   return {
+    titleCase,
     isCharging,
     isMapped,
     permitLabel,
