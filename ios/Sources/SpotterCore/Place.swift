@@ -132,6 +132,8 @@ public struct Place: Codable, Identifiable, Equatable, Sendable {
     public var permit: PlacePermit? = nil
     /// "rivian-coming-soon" or "permit-filing" for planned sites.
     public var planningSource: String? = nil
+    /// The Rivian Adventure Network station ID ("US-RIV-L…") that keys `RanPerformance`.
+    public var stationID: String? = nil
 
     public var safeBookingURL: URL? {
         guard let bookingURL, let url = URL(string: bookingURL), url.scheme == "https",
@@ -180,13 +182,35 @@ public struct Place: Codable, Identifiable, Equatable, Sendable {
         return "\(prefix)\(value) mi"
     }
     /// Matches the website's four closest listed places within the same state or province.
-    public func nearbyPlaces(in places: [Place]) -> [Place] {
-        Array(places.filter { $0.id != id && $0.listed && $0.region == region && $0.country == country }
-            .sorted {
-                let a = straightLineDistanceMiles(to: $0) ?? .infinity
-                let b = straightLineDistanceMiles(to: $1) ?? .infinity
-                return a == b ? $0.id < $1.id : a < b
-            }.prefix(4))
+    public func nearbyPlaces(in places: [Place]) -> [Place] { nearbyGroups(in: places).places }
+
+    /// Nearby places as the website groups them: the closest Rivian places in the same state or
+    /// province, then charging sites reported from permits and construction within 150 miles,
+    /// with reports that have gone quiet kept apart.
+    public struct NearbyGroups: Equatable, Sendable {
+        public let places: [Place]
+        public let reports: [Place]
+        public let olderReports: [Place]
+    }
+    public func nearbyGroups(in places: [Place], limit: Int = 4, reportMiles: Double = 150) -> NearbyGroups {
+        struct Candidate { let place: Place; let miles: Double }
+        var candidates: [Candidate] = []
+        for other in places where other.id != id && other.listed && other.region == region && other.country == country {
+            candidates.append(Candidate(place: other, miles: straightLineDistanceMiles(to: other) ?? .infinity))
+        }
+        candidates.sort { (a: Candidate, b: Candidate) -> Bool in
+            a.miles == b.miles ? a.place.id < b.place.id : a.miles < b.miles
+        }
+        var nearest: [Place] = [], reports: [Place] = [], older: [Place] = []
+        for candidate in candidates {
+            if candidate.place.planningSource == "permit-filing" {
+                guard candidate.miles <= reportMiles else { continue }
+                if candidate.place.permit?.stalled == true { older.append(candidate.place) } else { reports.append(candidate.place) }
+            } else if nearest.count < limit {
+                nearest.append(candidate.place)
+            }
+        }
+        return NearbyGroups(places: nearest, reports: reports, olderReports: older)
     }
     public var statusLabel: String {
         if !listed { return "No longer listed" }

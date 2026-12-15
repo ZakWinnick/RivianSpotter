@@ -15,6 +15,8 @@
 		A20000000000000000000002 /* CatalogUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001; };
 		3DEF8AF776AB3DFF89727398 /* Sources/SpotterCore/CloudJournalStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE11A1AD8BA5370B7007E28D /* Sources/SpotterCore/CloudJournalStorage.swift */; };
 		75CFF52CAD2C8CDFD936FE37 /* Sources/SpotterCore/AccountSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21A7B0F4A0F551FEA25046A /* Sources/SpotterCore/AccountSync.swift */; };
+		2CA8C5C1DEE88B30EF2B1340 /* Sources/SpotterCore/RanPerformance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B1CD87F289AE451F1016FA /* Sources/SpotterCore/RanPerformance.swift */; };
+		4ABC2E76870F77DA758EA86F /* Sources/SpotterCore/RanPerformance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B1CD87F289AE451F1016FA /* Sources/SpotterCore/RanPerformance.swift */; };
 		5910984348D613FFD1FC23BE /* Sources/SpotterApp/SpotterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF06B6BCBF25A63E9AA392A /* Sources/SpotterApp/SpotterApp.swift */; };
 		7ED37B0FB2C17108DF8DBB18 /* Sources/SpotterApp/AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685239CB7060FB433612972B /* Sources/SpotterApp/AccountViews.swift */; };
 		AA4F47AB2DD96041F95B44B4 /* Sources/SpotterApp/Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2383F50C069A410A80A5722 /* Sources/SpotterApp/Account.swift */; };
@@ -102,6 +104,7 @@
 		A10000000000000000000005 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A10000000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AE11A1AD8BA5370B7007E28D /* Sources/SpotterCore/CloudJournalStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/CloudJournalStorage.swift; sourceTree = "<group>"; };
+		53B1CD87F289AE451F1016FA /* Sources/SpotterCore/RanPerformance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/RanPerformance.swift; sourceTree = "<group>"; };
 		A21A7B0F4A0F551FEA25046A /* Sources/SpotterCore/AccountSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/AccountSync.swift; sourceTree = "<group>"; };
 		C7EF8EAD65CBA03925C29E8D /* Sources/SpotterCore/Place.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/Place.swift; sourceTree = "<group>"; };
 		A80000000000000000000001 /* Sources/SpotterWidget/SpotterWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterWidget/SpotterWidgetBundle.swift; sourceTree = "<group>"; };
@@ -152,6 +155,7 @@
 				1E0F47AE5768397CC730A6E0 /* Sources/SpotterApp/DeviceServices.swift */,
 				AE11A1AD8BA5370B7007E28D /* Sources/SpotterCore/CloudJournalStorage.swift */,
 				A21A7B0F4A0F551FEA25046A /* Sources/SpotterCore/AccountSync.swift */,
+				53B1CD87F289AE451F1016FA /* Sources/SpotterCore/RanPerformance.swift */,
 				C7EF8EAD65CBA03925C29E8D /* Sources/SpotterCore/Place.swift */,
 				A70000000000000000000001 /* Sources/SpotterCore/CheckInSuggestion.swift */,
 				A70000000000000000000003 /* Sources/SpotterCore/SharedStore.swift */,
@@ -293,6 +297,7 @@
 				B3D18AE88CE87736B00BF285 /* Sources/SpotterApp/DeviceServices.swift in Sources */,
 				3DEF8AF776AB3DFF89727398 /* Sources/SpotterCore/CloudJournalStorage.swift in Sources */,
 				75CFF52CAD2C8CDFD936FE37 /* Sources/SpotterCore/AccountSync.swift in Sources */,
+				2CA8C5C1DEE88B30EF2B1340 /* Sources/SpotterCore/RanPerformance.swift in Sources */,
 				D976E61445B8C8CFAD32638D /* Sources/SpotterCore/Place.swift in Sources */,
 				A70000000000000000000002 /* Sources/SpotterCore/CheckInSuggestion.swift in Sources */,
 				A70000000000000000000004 /* Sources/SpotterCore/SharedStore.swift in Sources */,
@@ -322,6 +327,7 @@
 				A90000000000000000000001 /* CatalogUpdates.swift in Sources */,
 				A90000000000000000000002 /* Sources/SpotterCore/CloudJournalStorage.swift in Sources */,
 				EAC490A0BAFBA38154CCAA7D /* Sources/SpotterCore/AccountSync.swift in Sources */,
+				4ABC2E76870F77DA758EA86F /* Sources/SpotterCore/RanPerformance.swift in Sources */,
 				A90000000000000000000003 /* Sources/SpotterCore/Place.swift in Sources */,
 				A90000000000000000000004 /* Sources/SpotterCore/CheckInSuggestion.swift in Sources */,
 				A90000000000000000000005 /* Sources/SpotterCore/SharedStore.swift in Sources */,

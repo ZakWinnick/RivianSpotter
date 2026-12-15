@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import Charts
 #if SWIFT_PACKAGE
 import SpotterCore
 #endif
@@ -46,6 +47,7 @@ private struct PlaceDetailContent: View {
     private var palette: GuidePalette { .init(scheme: scheme) }
     private var visits: [Visit] { store.visits(to: place) }
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 PlaceDetailPhoto(place: place)
@@ -73,8 +75,10 @@ private struct PlaceDetailContent: View {
                     }
                 }
                 recordCard
-                ForEach(Array((place.information ?? []).enumerated()), id: \.offset) { _, section in
+                ForEach(Array((place.information ?? []).enumerated()), id: \.offset) { index, section in
                     informationCard(section)
+                    // Charger status and curves follow the RAN summary, before pricing, as on the website.
+                    if index == ranPerformanceIndex { RanPerformanceCards(place: place).id("ran-performance") }
                 }
                 nearbyCard
                 visitsCard
@@ -86,9 +90,18 @@ private struct PlaceDetailContent: View {
                         ShareLink(item: url, subject: Text(place.name)) { Label("Share", systemImage: "square.and.arrow.up").cardButton() }
                     }
                 }.buttonStyle(.plain)
-                morePlacesCard
+                morePlacesCard.id("more-places")
             }.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 28)
                 .frame(maxWidth: 680).frame(maxWidth: .infinity)
+        }
+        #if DEBUG
+        // Screenshots: `-ScreenshotScroll ran-performance|more-places` scrolls to that part of the page.
+        .task {
+            guard let target = UserDefaults.standard.string(forKey: "ScreenshotScroll") else { return }
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation { proxy.scrollTo(target, anchor: .top) }
+        }
+        #endif
         }
         .background(palette.paper)
         .navigationTitle("Location Details").inlineNavigationTitle()
@@ -122,6 +135,13 @@ private struct PlaceDetailContent: View {
             }.spotterEnvironment(store)
         }
         .actionError($actionError)
+    }
+    /// Where the RAN charger status and curves go: after the network's summary, or after a
+    /// coming-soon site's status. Nil for places without RAN charging.
+    private var ranPerformanceIndex: Int? {
+        guard place.types.contains(.ran), let sections = place.information, !sections.isEmpty else { return nil }
+        if let summary = sections.firstIndex(where: { $0.title == PlaceType.ran.displayName }) { return summary }
+        return place.status == "planned" ? 0 : nil
     }
     /// Side by side normally; stacked at accessibility text sizes so labels stay readable.
     private func setBaseCamp(_ value: Place?) {
@@ -292,28 +312,47 @@ private struct PlaceDetailContent: View {
     }
 
     @ViewBuilder private var morePlacesCard: some View {
-        let nearby = place.nearbyPlaces(in: store.places)
-        if !nearby.isEmpty {
+        let groups = place.nearbyGroups(in: store.places)
+        if !groups.places.isEmpty {
             InfoCard(title: "More Places in \(place.region)", symbol: "map.fill", color: .green) {
                 Text("Straight-line distances from this location. Approximate pins are marked “Approx.”")
                     .font(.caption).foregroundStyle(.secondary)
-                ForEach(nearby) { other in
-                    NavigationLink(value: Route.place(other.id)) {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(other.guideName).font(.subheadline.weight(.semibold))
-                                Text(other.cardCaption).font(.caption).foregroundStyle(.secondary)
-                                Text(place.distanceLabel(to: other) ?? "Distance unavailable")
-                                    .font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                            }.fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary).accessibilityHidden(true)
-                        }.padding(.vertical, 8).frame(minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain)
+                ForEach(groups.places) { nearbyRow($0) }
+            }
+        }
+        if !groups.reports.isEmpty || !groups.olderReports.isEmpty {
+            InfoCard(title: "Reported Nearby", symbol: "hammer.fill", color: Color(hex: "#b4621a")) {
+                Text("Charging sites reported from permits and construction, not yet on Rivian’s map.")
+                    .font(.caption).foregroundStyle(.secondary)
+                ForEach(groups.reports) { nearbyRow($0) }
+                if !groups.olderReports.isEmpty {
+                    let count = groups.olderReports.count
+                    DisclosureGroup("\(count) older \(count == 1 ? "report" : "reports") with no recent update") {
+                        ForEach(groups.olderReports) { nearbyRow($0) }
+                    }.font(.subheadline).padding(.top, 4)
                 }
             }
         }
+    }
+    /// Reports in the same city are told apart by site name or street, as on the website.
+    private func nearbyCaption(_ other: Place) -> String {
+        guard other.planningSource == "permit-filing", let permit = other.permit else { return other.cardCaption }
+        return [other.shortTypeLabel, permit.siteName ?? permit.address, permit.label ?? permit.stageLabel].joined(separator: " · ")
+    }
+    private func nearbyRow(_ other: Place) -> some View {
+        NavigationLink(value: Route.place(other.id)) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(other.guideName).font(.subheadline.weight(.semibold))
+                    Text(nearbyCaption(other)).font(.caption).foregroundStyle(.secondary)
+                    Text(place.distanceLabel(to: other) ?? "Distance unavailable")
+                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                }.fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary).accessibilityHidden(true)
+            }.padding(.vertical, 8).frame(minHeight: 44).contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
 
     private var visitsCard: some View {
@@ -581,5 +620,163 @@ struct AddressSheet: View {
         #else
         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
         #endif
+    }
+}
+
+// MARK: - RAN charger status and charging curves
+
+/// Loads the RAN charger status and charging curve feed for place pages. Kept for a minute in
+/// memory, like the website, and on disk so a page opened offline shows the last known numbers.
+@MainActor final class RanPerformanceService: ObservableObject {
+    static let shared = RanPerformanceService()
+    enum State { case idle, loading, loaded, unavailable }
+    @Published private(set) var feed: RanPerformance?
+    @Published private(set) var state = State.idle
+    private var fetchedAt: Date?
+    private let cacheURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("ran-performance.json")
+
+    func refresh() async {
+        if let fetchedAt, Date().timeIntervalSince(fetchedAt) < 60, feed != nil { return }
+        if state == .loading { return }
+        if feed == nil, let data = try? Data(contentsOf: cacheURL) { feed = RanPerformance.decode(data) }
+        state = .loading
+        var request = URLRequest(url: RanPerformance.feedURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let (data, response) = try? await URLSession.shared.data(for: request),
+           (response as? HTTPURLResponse)?.statusCode == 200, let fresh = RanPerformance.decode(data) {
+            feed = fresh; fetchedAt = Date(); state = .loaded
+            try? data.write(to: cacheURL, options: .atomic)
+        } else {
+            state = feed == nil ? .unavailable : .loaded
+        }
+    }
+}
+
+/// Charger Status and Charging Curves on a RAN page, as on the website.
+struct RanPerformanceCards: View {
+    let place: Place
+    @ObservedObject private var service = RanPerformanceService.shared
+    @Environment(\.colorScheme) private var scheme
+    private var palette: GuidePalette { .init(scheme: scheme) }
+    private static let when: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d, h:mm a zzz"
+        return formatter
+    }()
+
+    /// The messages the website shows when there's nothing to chart.
+    private var emptyMessages: (status: String, curves: String) {
+        if place.status == "planned" { return ("Coming soon.", "Charging curves will appear once sessions are reported.") }
+        if !place.listed { return ("This station is no longer listed.", "No current charging curves are available.") }
+        if place.stationID != nil && service.state == .unavailable { return ("Temporarily unavailable.", "Temporarily unavailable.") }
+        return ("No charger status has been reported.", "No charging curves have been reported.")
+    }
+    private var station: RanPerformance.Station? {
+        guard place.status != "planned", place.listed, let id = place.stationID else { return nil }
+        return service.feed?.stations[id]
+    }
+    private var loading: Bool { station == nil && place.stationID != nil && place.status != "planned" && place.listed
+        && (service.state == .idle || service.state == .loading) }
+
+    var body: some View {
+        Group {
+            InfoCard(title: "Charger Status", symbol: "ev.charger.fill", color: Color(hex: PlaceType.ran.mapColorHex)) {
+                if let availability = station?.availability {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(availability.working) of \(availability.total)").font(.title2.bold())
+                        Text("chargers available").font(.subheadline).foregroundStyle(palette.secondary)
+                    }.accessibilityElement(children: .combine)
+                    Text(statusLine(availability)).font(.caption).foregroundStyle(palette.secondary)
+                } else if loading {
+                    ProgressView().frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(emptyMessages.status).font(.subheadline).foregroundStyle(palette.secondary)
+                }
+            }
+            InfoCard(title: "Charging Curves", symbol: "chart.xyaxis.line", color: .teal) {
+                if let curves = station?.curves, !curves.isEmpty {
+                    Text("Observed charging over the last 12 months, by model and battery pack.")
+                        .font(.caption).foregroundStyle(palette.secondary)
+                    ChargingCurveChart(curves: curves)
+                    VStack(spacing: 0) {
+                        HStack {
+                            Text("Vehicle and Pack").frame(maxWidth: .infinity, alignment: .leading)
+                            Text("20–80%").frame(width: 64, alignment: .trailing)
+                            Text("Vehicles").frame(width: 64, alignment: .trailing)
+                        }.font(.caption.weight(.semibold)).foregroundStyle(palette.secondary).padding(.bottom, 6)
+                        ForEach(Array(curves.enumerated()), id: \.offset) { index, curve in
+                            Divider()
+                            HStack {
+                                HStack(spacing: 6) {
+                                    ChargingCurveKey(index: index)
+                                    Text(curve.label).font(.subheadline)
+                                }.frame(maxWidth: .infinity, alignment: .leading)
+                                Text(curve.minutes20To80.map { "\($0) min" } ?? "—").frame(width: 64, alignment: .trailing)
+                                Text(curve.vehicleCount.map(String.init) ?? "—").frame(width: 64, alignment: .trailing)
+                            }.font(.subheadline.monospacedDigit()).padding(.vertical, 8)
+                                .accessibilityElement(children: .combine)
+                        }
+                    }
+                } else if loading {
+                    ProgressView().frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(emptyMessages.curves).font(.subheadline).foregroundStyle(palette.secondary)
+                }
+            }
+        }
+        .task(id: place.stationID) { if place.stationID != nil { await service.refresh() } }
+    }
+    private func statusLine(_ availability: RanPerformance.Availability) -> String {
+        if let reported = availability.reportedAt { return "Equipment in service · Reported \(Self.when.string(from: reported))" }
+        if let checked = availability.checkedAt { return "Equipment in service · Checked \(Self.when.string(from: checked))" }
+        return "Equipment in service"
+    }
+}
+
+/// Lines are told apart by color and dash pattern, so the chart reads without color too.
+private let curveColors: [Color] = [.teal, .orange, .indigo, .pink, .green, .brown]
+private let curveDashes: [[CGFloat]] = [[], [9, 4], [3, 4], [12, 4, 3, 4]]
+
+private struct ChargingCurveKey: View {
+    let index: Int
+    var body: some View {
+        Canvas { context, size in
+            var path = Path(); path.move(to: CGPoint(x: 0, y: size.height / 2)); path.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+            context.stroke(path, with: .color(curveColors[index % curveColors.count]),
+                           style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: curveDashes[index % curveDashes.count]))
+        }.frame(width: 22, height: 10).accessibilityHidden(true)
+    }
+}
+
+private struct ChargingCurveChart: View {
+    let curves: [RanPerformance.Curve]
+    var body: some View {
+        Chart {
+            ForEach(Array(curves.enumerated()), id: \.offset) { index, curve in
+                ForEach(Array(curve.points.enumerated()), id: \.offset) { _, point in
+                    LineMark(x: .value("Battery charge", point.percent), y: .value("Power", point.kw),
+                             series: .value("Vehicle", "\(index)"))
+                        .foregroundStyle(curveColors[index % curveColors.count])
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: curveDashes[index % curveDashes.count]))
+                        .interpolationMethod(.monotone)
+                }
+            }
+        }
+        .chartXScale(domain: 0...100)
+        .chartXAxis { AxisMarks(values: [0, 20, 40, 60, 80, 100]) { value in
+            AxisGridLine(); AxisValueLabel { if let v = value.as(Double.self) { Text("\(Int(v))%") } }
+        } }
+        .chartYAxis { AxisMarks(position: .leading) { value in
+            AxisGridLine(); AxisValueLabel { if let v = value.as(Double.self) { Text("\(Int(v))") } }
+        } }
+        .chartXAxisLabel("Battery charge", alignment: .center)
+        .chartYAxisLabel("kW")
+        .frame(height: 200)
+        .accessibilityLabel("Charging power in kilowatts by battery percentage")
+        .accessibilityValue(curves.map { curve in
+            let peak = curve.points.map(\.kw).max() ?? 0
+            return "\(curve.label): peak \(Int(peak)) kilowatts" + (curve.minutes20To80.map { ", 20 to 80 percent in \($0) minutes" } ?? "")
+        }.joined(separator: "; "))
     }
 }
