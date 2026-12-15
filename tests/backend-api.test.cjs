@@ -341,3 +341,21 @@ test('an interrupted purge never locks the person out', async () => {
   assert.notEqual(again.body.user.id, s.user.id);
 });
 
+
+test('a profile edit racing a deletion request never cancels the deletion', async () => {
+  const { createUsers } = require('../backend/src/lib/users.js');
+  const store = createMemoryStore();
+  const users = createUsers({ store });
+  const { user } = await users.forApple('001234.race');
+  // Run the deletion request in between the edit's read and its write.
+  const putIf = store.putIf.bind(store);
+  let raced = false;
+  store.putIf = async (...args) => {
+    if (!raced) { raced = true; store.putIf = putIf; await users.requestDeletion(user.id); }
+    return putIf(...args);
+  };
+  await users.update(user.id, { displayName: 'Trail Zak' });
+  const after = await users.get(user.id);
+  assert.ok(after.deletion, 'the deletion request survives');
+  assert.equal(after.displayName, 'Trail Zak', 'and the edit is retried on top of it');
+});

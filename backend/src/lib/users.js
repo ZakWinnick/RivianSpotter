@@ -24,7 +24,24 @@ function createUsers({ store, now = () => Date.now() }) {
     const item = await store.get(`USER#${id}`, 'PROFILE');
     return item ? item.user : null;
   }
-  async function save(user) { await store.put({ pk: `USER#${user.id}`, sk: 'PROFILE', user }); }
+  /**
+   * Read-modify-write on a profile, conditioned on its version, so concurrent changes (an edit
+   * racing a deletion request) never overwrite each other. Retries a few times on a conflict.
+   */
+  async function mutate(id, change) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const item = await store.get(`USER#${id}`, 'PROFILE');
+      if (!item) throw new HttpError(404, 'not_found');
+      const user = item.user;
+      const result = await change(user);
+      const version = (item.version || 0) + 1;
+      const saved = item.version === undefined
+        ? await store.putIf({ pk: `USER#${id}`, sk: 'PROFILE', user, version }, 'pk', `USER#${id}`)
+        : await store.putIf({ pk: `USER#${id}`, sk: 'PROFILE', user, version }, 'version', item.version);
+      if (saved) return result === undefined ? user : result;
+    }
+    throw new HttpError(409, 'conflict', 'Your account changed at the same time. Try again.');
+  }
 
   /** Finds the account for an Apple subject, creating it on first sign-in. */
   async function forApple(sub, { email = null } = {}) {
@@ -42,7 +59,7 @@ function createUsers({ store, now = () => Date.now() }) {
     try {
       await store.transact([
         { item: { pk: `APPLE#${sub}`, sk: 'USER', userId: user.id }, ifAbsent: true },
-        { item: { pk: `USER#${user.id}`, sk: 'PROFILE', user }, ifAbsent: true },
+        { item: { pk: `USER#${user.id}`, sk: 'PROFILE', user, version: 0 }, ifAbsent: true },
       ]);
     } catch (error) {
       // Two first sign-ins raced; use the account the other one created.
@@ -54,8 +71,7 @@ function createUsers({ store, now = () => Date.now() }) {
   }
 
   async function update(id, changes) {
-    const user = await get(id);
-    if (!user) throw new HttpError(404, 'not_found');
+    return mutate(id, (user) => {
     if ('displayName' in changes) {
       const name = changes.displayName === null ? null : String(changes.displayName).trim().replace(/\s+/g, ' ');
       if (name !== null && (name.length < 2 || name.length > 30 || /[<>@]|https?:/i.test(name))) {
@@ -64,25 +80,20 @@ function createUsers({ store, now = () => Date.now() }) {
       user.displayName = name || null;
     }
     if ('isPublic' in changes) user.isPublic = changes.isPublic === true;
-    await save(user);
-    return user;
+    });
   }
 
   async function setRoles(id, roles) {
-    const user = await get(id);
-    if (!user) throw new HttpError(404, 'not_found');
-    user.roles = [...new Set(roles)].filter((r) => ROLES.has(r)).sort();
-    await save(user);
-    return user;
+    return mutate(id, (user) => { user.roles = [...new Set(roles)].filter((r) => ROLES.has(r)).sort(); });
   }
 
   /** Starts the 30-day deletion window. Signing in again during the window restores the account. */
   async function requestDeletion(id) {
-    const user = await get(id);
-    if (!user) throw new HttpError(404, 'not_found');
-    const requestedAt = now();
-    user.deletion = { requestedAt, permanentAt: requestedAt + DELETION_DAYS * 86_400_000 };
-    await save(user);
+    const user = await mutate(id, (u) => {
+      if (u.deletion) return; // already requested; keep the first deadline
+      const requestedAt = now();
+      u.deletion = { requestedAt, permanentAt: requestedAt + DELETION_DAYS * 86_400_000 };
+    });
     await store.put({ pk: 'DELETION', sk: `${user.deletion.permanentAt}#${id}`, userId: id });
     return user;
   }
@@ -121,12 +132,11 @@ function createUsers({ store, now = () => Date.now() }) {
   async function cancelDeletion(user) {
     if (!user.deletion) return user;
     // Two deletion requests can leave two markers; clear every one for this account.
+    const restored = await mutate(user.id, (u) => { u.deletion = null; });
     for (const marker of await store.query('DELETION')) if (marker.userId === user.id) await store.delete('DELETION', marker.sk);
-    user.deletion = null;
-    await save(user);
-    return user;
+    return restored;
   }
-  return { get, save, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
+  return { get, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
 }
 
 module.exports = { createUsers, publicProfile, alias, DELETION_DAYS };
