@@ -57,17 +57,19 @@ function createJournal({ store, now = () => Date.now() }) {
 
   /**
    * Items changed after `since` (server time, ms), at most about 4 MB at a time. `more` says to
-   * call again with `cursor` at once. The final cursor trails the clock by a margin longer than a
-   * request can run, so a change still being written elsewhere is never behind it; re-reading
-   * the overlap is harmless because merging is idempotent.
+   * call again with `cursor` at once. Only changes older than the settling margin are returned,
+   * on every page: a write still in flight is always stamped later than that boundary, so no
+   * cursor, final or continuing, can pass a change that hasn't landed yet. Re-reading an overlap
+   * is harmless because merging is idempotent.
    */
   async function changes(userId, since = 0) {
-    const queried = now();
+    const settled = now() - SETTLE_MS;
     const items = [];
     let bytes = 0, startKey, lastAt = since;
     for (;;) {
       const page = await store.changesAfter(owner(userId), since, PAGE_ITEMS, startKey);
       for (const raw of page.items) {
+        if (raw.changedAt > settled) return { items, cursor: Math.max(since, settled), more: false };
         // Never split one millisecond across pages, so the continuation cursor can be strict.
         if (bytes > MAX_RESPONSE_BYTES && raw.changedAt !== lastAt) return { items, cursor: lastAt, more: true };
         const item = shape(raw);
@@ -79,7 +81,7 @@ function createJournal({ store, now = () => Date.now() }) {
       startKey = page.next;
       if (!startKey) break;
     }
-    return { items, cursor: Math.max(0, Math.min(lastAt, queried - SETTLE_MS)), more: false };
+    return { items, cursor: Math.max(since, settled), more: false };
   }
 
   async function apply(userId, batch) {

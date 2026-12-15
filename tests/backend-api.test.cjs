@@ -149,6 +149,7 @@ test('journal sync keeps the newest change, is idempotent and keeps tombstones',
   clock += 10;
   res = await call('POST', '/v1/journal', { token, body: { changes: [{ ...change, revision: 'rev-cccccccc', updatedAt: clock, deleted: true }] } });
   assert.deepEqual(res.body.applied, [`visit:${ID1}`]);
+  clock += 16_000; // downloads return changes once they're past the settling margin
   const all = await call('GET', '/v1/journal', { token });
   assert.equal(all.body.items.length, 1);
   assert.equal(all.body.items[0].deleted, true);
@@ -156,6 +157,7 @@ test('journal sync keeps the newest change, is idempotent and keeps tombstones',
   // Only changes after the cursor come back.
   clock += 10;
   await call('POST', '/v1/journal', { token, body: { changes: [{ key: `visit:${ID2}`, revision: 'rev-dddddddd', updatedAt: clock, payload: visit(ID2) }] } });
+  clock += 16_000;
   const later = await call('GET', '/v1/journal', { token, query: { since: String(all.body.cursor) } });
   assert.ok(later.body.items.some((i) => i.key === `visit:${ID2}`));
   assert.ok(later.body.cursor >= all.body.cursor);
@@ -262,20 +264,22 @@ test('a change written while another device reads is never left behind its curso
     return { key: `visit:${id}`, revision: 'rev-aaaaaaaa', updatedAt: clock, payload: visit(id) };
   });
   await call('POST', '/v1/journal', { token, body: { changes: many } });
+  clock += 16_000;
   const read = (await call('GET', '/v1/journal', { token })).body;
   assert.equal(read.items.length, 100);
-  assert.ok(read.cursor <= clock - 15000 + 200, 'the cursor trails the clock');
+  assert.ok(read.cursor <= clock - 15000, 'the cursor trails the clock');
   // A change stamped a little after the read, as a slower concurrent request would be.
   clock += 5;
   await call('POST', '/v1/journal', { token, body: { changes: [{ key: `visit:${ID2}`, revision: 'rev-bbbbbbbb', updatedAt: clock, payload: visit(ID2) }] } });
+  clock += 16_000;
   const next = (await call('GET', '/v1/journal', { token, query: { since: String(read.cursor) } })).body;
   assert.ok(next.items.some((i) => i.key === `visit:${ID2}`));
 });
 
 test('large journals download in pages under the Lambda response limit', async () => {
   const clock = Date.UTC(2026, 11, 14);
-  let tick = 0;
-  const { call } = setup({ now: () => clock + tick++ });
+  let tick = 0, later = 0;
+  const { call } = setup({ now: () => clock + later + tick++ });
   const { accessToken: token } = (await call('POST', '/v1/session', { body: { identityToken: appleToken({ iat: clock / 1000, exp: clock / 1000 + 600 }) } })).body;
   const big = 'x'.repeat(15000);
   for (let batch = 0; batch < 18; batch++) {
@@ -285,6 +289,7 @@ test('large journals download in pages under the Lambda response limit', async (
     });
     assert.equal((await call('POST', '/v1/journal', { token, body: { changes } })).status, 200);
   }
+  later = 60_000;
   const seen = new Set();
   let since = 0, pages = 0, more = true;
   while (more) {
@@ -437,14 +442,16 @@ test('a failed write for a new key leaves no room used up', async () => {
 test('download pages stay under the Lambda limit even when payloads need heavy escaping', async () => {
   const { createJournal } = require('../backend/src/lib/journal.js');
   const store = createMemoryStore();
-  const journal = createJournal({ store });
-  const at = Date.now() - 60_000;
+  let clock = Date.UTC(2026, 11, 15);
+  const journal = createJournal({ store, now: () => clock });
+  const at = clock - 60_000;
   const batch = [];
   for (let i = 0; i < 450; i++) {
     const id = `place${i}`;
     batch.push({ key: `saved:${id}`, revision: 'rev-aaaaaaaa', updatedAt: at, payload: JSON.stringify({ id, note: '\\'.repeat(3950) }) });
   }
   await journal.apply('u', batch);
+  clock += 60_000;
   let cursor = 0, pages = 0, seen = 0, more = true;
   while (more) {
     const page = await journal.changes('u', cursor);
@@ -521,5 +528,32 @@ test('two sign-ins after the 30 days end up on the same new account', async () =
   // No second, unlinked account was left behind.
   const accounts = [...store.rows.values()].filter((r) => r.sk === 'PROFILE' && r.user.appleSub === '001234.twice');
   assert.equal(accounts.length, 1);
+});
+
+test('a write still in flight during a paged download is never skipped', async () => {
+  const { createJournal } = require('../backend/src/lib/journal.js');
+  const store = createMemoryStore();
+  let clock = Date.UTC(2026, 11, 15);
+  const journal = createJournal({ store, now: () => clock });
+  const big = 'x'.repeat(15000);
+  const batch = Array.from({ length: 450 }, (_, i) => ({ key: `saved:p${i}`, revision: 'rev-aaaaaaaa', updatedAt: clock,
+    payload: JSON.stringify({ id: `p${i}`, note: big }) }));
+  const start = clock;
+  for (let i = 0; i < batch.length; i += 100) await journal.apply('u', batch.slice(i, i + 100));
+  // The download starts moments after the uploads, while another upload is still in flight.
+  clock += 600;
+  const seen = new Set();
+  let cursor = 0, more = true;
+  const page = async () => { const p = await journal.changes('u', cursor); p.items.forEach((i) => seen.add(i.key)); ({ cursor, more } = p); return p; };
+  await page();
+  // That upload was stamped early, among the first page's items, but lands only now.
+  await store.put({ pk: 'USER#u', sk: 'J#saved:late', key: 'saved:late', revision: 'rev-late0000', updatedAt: start + 10,
+    deleted: false, payload: JSON.stringify({ id: 'late' }), changedAt: start + 10, changeOwner: 'JOURNAL#u' });
+  clock += 20_000; // the client is slow to ask for the next page
+  while (more) await page();
+  clock += 60_000; more = true;
+  while (more) await page();
+  assert.ok(seen.has('saved:late'));
+  assert.equal(seen.size, 451);
 });
 
