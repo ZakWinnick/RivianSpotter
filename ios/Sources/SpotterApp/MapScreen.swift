@@ -372,9 +372,12 @@ struct PlacesMap: View {
         if let region = fittedRegion(places), region.span.latitudeDelta < 30, region.span.longitudeDelta < 50 {
             return .region(region)
         }
-        // The lower 48 states, fitted to the open part of the map; on a phone the width decides the zoom.
-        let northwest = MKMapPoint(CLLocationCoordinate2D(latitude: 49.5, longitude: -125))
-        let southeast = MKMapPoint(CLLocationCoordinate2D(latitude: 24.5, longitude: -66.5))
-        return .rect(MKMapRect(x: northwest.x, y: northwest.y, width: southeast.x - northwest.x, height: southeast.y - northwest.y))
+        // The lower 48 states. A fixed camera rather than a fitted region: MapKit fits regions
+        // unpredictably under the floating controls' safe-area padding.
+        var distance = 15_000_000.0
+        #if DEBUG
+        if let tuned = UserDefaults.standard.object(forKey: "MapOverviewDistance") as? Double { distance = tuned }
+        #endif
+        return .camera(MapCamera(centerCoordinate: CLLocationCoordinate2D(latitude: 38.5, longitude: -96.5), distance: distance))
     }
 }
