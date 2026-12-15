@@ -1,5 +1,15 @@
 # What’s New in RivSpotter
 
+## Version 2026.51
+
+**A bigger map.** The Map now fills the screen. Search floats at the top, and the location types sit right under it as chips: tap one to show only that type. Clusters show the mix of types inside them, and Near Me is one tap away in the corner.
+
+**Easier trips.** Each trip shows its route on a map and how many stops you’ve visited. Tap Edit to drag stops into a new order, swipe a stop to log a visit or remove it, and rename a trip from the menu.
+
+**Accurate receipts.** A visit receipt no longer uses a stand-in photo of a different place. Locations without their own photo show their type instead.
+
+**Faster.** Lists and place pages find locations more quickly, especially with a long visit history.
+
 ## Version 2026.46.1
 
 Nearest sorting now restores when you return to the app. If your location isn’t available, the list tells you and lets you try again.

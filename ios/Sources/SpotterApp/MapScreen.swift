@@ -312,9 +312,15 @@ struct PlacesMap: View {
                 }.tag(group.id).annotationTitles(.hidden)
             }
         }.mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-            .onAppear {
-                guard !placed else { return }
-                placed = true; position = initialPosition
+            // Fit once the map has its final size and safe area; fitting during the first layout
+            // pass frames the wrong area on a full-screen map.
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                guard !placed, size.width > 0, size.height > 0 else { return }
+                placed = true
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(150))
+                    position = initialPosition
+                }
             }
             .onChange(of: selection) { _, id in
                 guard let id else { return }
