@@ -15,7 +15,7 @@
   const write = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch {} };
   const listeners = new Set();
   let account = read(ACCOUNT_KEY, null); // { refresh, profile, syncOn, askToSync }
-  let access = null, accessExpiry = 0, syncing = false, problem = "", timer = null, catalog = null;
+  let access = null, accessFor = null, accessExpiry = 0, syncing = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
   const saveAccount = () => { write(ACCOUNT_KEY, account); notify(); };
 
@@ -44,15 +44,18 @@
 
   function end(message = "") {
     clearTimeout(timer);
-    account = null; access = null; accessExpiry = 0; problem = message;
+    account = null; access = null; accessFor = null; accessExpiry = 0; problem = message;
     write(ACCOUNT_KEY, null); write(SYNC_KEY, null); notify();
   }
   async function token() {
-    if (access && accessExpiry - Date.now() > 60_000) return access;
+    // A token belongs to one account; another tab may have switched accounts since.
+    if (access && accessFor === account?.profile?.id && accessExpiry - Date.now() > 60_000) return access;
     if (!account?.refresh) throw new ApiError(401, "signed_out");
+    const owner = account.profile.id;
     try {
       const r = await api("POST", "/v1/session/refresh", { body: { refreshToken: account.refresh } });
-      access = r.accessToken; accessExpiry = Date.now() + r.expiresIn * 1000;
+      if (account?.profile?.id !== owner) throw new ApiError(409, "account_changed", "");
+      access = r.accessToken; accessFor = owner; accessExpiry = Date.now() + r.expiresIn * 1000;
       account.refresh = r.refreshToken; write(ACCOUNT_KEY, account);
       return access;
     } catch (error) {
@@ -84,7 +87,7 @@
       const result = await window.AppleID.auth.signIn();
       const r = await api("POST", "/v1/session", { body: { identityToken: result.authorization.id_token,
         authorizationCode: result.authorization.code, nonce, platform: "web", redirectUri } });
-      access = r.accessToken; accessExpiry = Date.now() + r.expiresIn * 1000;
+      access = r.accessToken; accessFor = r.user.id; accessExpiry = Date.now() + r.expiresIn * 1000;
       const previous = read("rivspotter-account-choice", {})[r.user.id];
       account = { refresh: r.refreshToken, profile: r.user, syncOn: previous === true, askToSync: previous === undefined };
       saveAccount();
@@ -170,14 +173,18 @@
         }
         ledger.cursor = page.cursor; more = page.more;
       }
-      // Saved places on the account, then this browser's own adds and removals on top.
+      // Saved places on the account, then this browser's own adds and removals on top, all by the
+      // catalog's current ID (a place saved here under an older ID counts as the same place).
+      const canonical = async (x) => { const place = await iosPlace(x); return place ? Number(place.id) : x; };
+      const canonicalAll = async (list) => [...new Set(await Promise.all(list.map(canonical)))];
       const remote = new Set(Object.entries(ledger.items).filter(([k, v]) => k.startsWith("saved:") && !v.deleted)
         .map(([k]) => Number(k.slice(6))).filter(Number.isFinite));
-      const here = localSaved(), baseline = new Set(ledger.baseline || []);
+      const snapshot = localSaved(), here = await canonicalAll(snapshot);
+      const baseline = new Set(ledger.baseline ? await canonicalAll(ledger.baseline) : []);
       // The first sync on a browser uploads everything saved here (the person agreed to it).
       const added = here.filter((x) => !baseline.has(x) && !remote.has(x));
       const removed = ledger.baseline ? [...baseline].filter((x) => !here.includes(x) && remote.has(x)) : [];
-      const changes = [], now = Date.now();
+      const changes = [], now = Date.now(), refused = new Set();
       for (const placeId of added) {
         const place = await iosPlace(placeId);
         if (!place) continue;
@@ -186,20 +193,30 @@
       for (const placeId of removed) changes.push({ key: "saved:" + placeId, revision: revision(), updatedAt: now, deleted: true });
       for (let i = 0; i < changes.length; i += 500) {
         const batch = changes.slice(i, i + 500);
-        const result = await api("POST", "/v1/journal", { body: { changes: batch }, token: await token() });
+        let result;
+        try { result = await api("POST", "/v1/journal", { body: { changes: batch }, token: await token() }); }
+        catch (error) { if (error.code !== "journal_full") throw error; result = { applied: [], kept: [], full: batch.map((c) => c.key) }; }
         for (const change of batch) if (result.applied.includes(change.key))
           ledger.items[change.key] = { revision: change.revision, updatedAt: change.updatedAt, deleted: !!change.deleted };
+        for (const key of result.full || []) refused.add(Number(key.slice(6)));
         if (result.full?.length) problem = "Your RivSpotter journal is full, so some places are saved only in this browser.";
       }
-      const finalSaved = [...new Set([...remote, ...added])].filter((x) => !removed.includes(x));
+      // Nothing from this sync is kept if another tab switched accounts while it ran.
+      if (account?.profile?.id !== id) return;
+      const synced = [...new Set([...remote, ...added])].filter((x) => !removed.includes(x));
+      // Places saved or removed here while this sync ran are kept as they are, and go up next time.
+      const latest = localSaved(), during = { added: latest.filter((x) => !snapshot.includes(x)), removed: snapshot.filter((x) => !latest.includes(x)) };
+      const finalSaved = [...new Set([...synced, ...during.added])].filter((x) => !during.removed.includes(x));
       write(SAVED_KEY, finalSaved);
-      ledger.baseline = finalSaved; ledger.lastSync = Date.now();
+      // Refused places stay out of the baseline, so they're offered again on the next sync.
+      ledger.baseline = synced.filter((x) => !refused.has(x)); ledger.lastSync = Date.now();
       write(SYNC_KEY, ledger);
-      if (!problem.startsWith("Your RivSpotter journal")) problem = "";
+      if (!refused.size) problem = "";
+      if (during.added.length || during.removed.length) scheduleSync(500);
       window.dispatchEvent(new Event("rivspotter:saved-synced"));
     } catch (error) {
-      if (error.code !== "signed_out") problem = error.message;
-      write(SYNC_KEY, ledger);
+      if (error.code !== "signed_out" && error.code !== "account_changed") problem = error.message;
+      if (account?.profile?.id === id) write(SYNC_KEY, ledger);
     } finally { syncing = false; notify(); }
   }
   function scheduleSync(delay = 1500) {
@@ -208,7 +225,10 @@
   }
 
   window.addEventListener("rivspotter:saved-edited", () => scheduleSync());
-  window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) scheduleSync(); if (ev.key === ACCOUNT_KEY) { account = read(ACCOUNT_KEY, null); notify(); } });
+  window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) scheduleSync(); if (ev.key === ACCOUNT_KEY) {
+    // Another tab signed in, out, or switched accounts: this tab's token is no longer valid.
+    account = read(ACCOUNT_KEY, null); access = null; accessFor = null; accessExpiry = 0; notify();
+  } });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleSync(300); });
   scheduleSync(300);
 

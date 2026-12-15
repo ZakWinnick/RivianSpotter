@@ -23,7 +23,7 @@ function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server 
     document: { readyState: 'complete', getElementById: () => null, addEventListener() {}, head: { append() {} } },
     crypto: require('node:crypto').webcrypto, setTimeout: () => 0, clearTimeout() {}, Event: class { constructor(t) { this.type = t; } }, confirm: () => true });
   vm.runInContext(source, context);
-  return { account: window.RivAccount, store, calls, events };
+  return { account: window.RivAccount, store, calls, events, fire: (type, ev) => (listeners[type] || []).forEach((fn) => fn(ev)) };
 }
 
 test('signed out, nothing contacts the account service', async () => {
@@ -100,4 +100,66 @@ test('the You page and the header use the account', () => {
   assert.match(html, /<span>You<\/span>/);
   for (const page of ['index.html', 'dynamic.html']) assert.match(fs.readFileSync(path.join(__dirname, '..', page), 'utf8'), /\/js\/account\.js/);
   assert.match(fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8'), /'\/js\/account\.js'/);
+});
+
+function journalServer(state, hooks = {}) {
+  return async (url, method, body) => {
+    if (url === '/v1/session/refresh') { state.refreshes = (state.refreshes || []).concat(body.refreshToken); return { body: { accessToken: 'a-' + body.refreshToken, refreshToken: body.refreshToken, expiresIn: 900 } }; }
+    if (method === 'GET') return { body: { items: state.items.splice(0), cursor: 1, more: false } };
+    if (hooks.onUpload) { const r = await hooks.onUpload(body); if (r) return r; }
+    state.uploads = (state.uploads || []).concat(body.changes);
+    return { body: { applied: body.changes.map((c) => c.key), kept: [] } };
+  };
+}
+const signedIn = (extra = {}) => ({ 'rivspotter-account': JSON.stringify({ refresh: 'rA', profile: { id: 'uA', alias: 'A' }, syncOn: true }), ...extra });
+
+test('a place saved while a sync is running is kept and uploaded next', async () => {
+  const state = { items: [] };
+  let b;
+  b = browser({ storage: signedIn({ 'rivian-spotter-saved': '[23]' }), server: journalServer(state, {
+    onUpload: () => { if (!state.raced) { state.raced = true; b.store.set('rivian-spotter-saved', '[23,41]'); } } }) });
+  await b.account.sync();
+  assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')).sort(), [23, 41]);
+  state.uploads = [];
+  await b.account.sync();
+  assert.deepEqual(state.uploads.map((c) => c.key), ['saved:41']);
+});
+
+test('a place saved under an older ID is removed by its current ID', async () => {
+  const state = { items: [{ key: 'saved:23', revision: 'R1', updatedAt: 1, deleted: false, payload: '{}' }] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivian-spotter-saved': '[]',
+    'rivspotter-account-sync': JSON.stringify({ account: 'uA', cursor: 0, items: {}, visits: {}, baseline: [230] }) }) });
+  await b.account.sync();
+  assert.deepEqual((state.uploads || []).map((c) => [c.key, !!c.deleted]), [['saved:23', true]]);
+  assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), []);
+});
+
+test('places refused at the journal limit stay saved here and are offered again', async () => {
+  const state = { items: [] };
+  let full = true;
+  const b = browser({ storage: signedIn({ 'rivian-spotter-saved': '[41]' }), server: journalServer(state, {
+    onUpload: (body) => full ? { body: { applied: [], kept: [], full: body.changes.map((c) => c.key) } } : null }) });
+  await b.account.sync();
+  assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), [41]);
+  assert.match(b.account.state().problem, /full/);
+  full = false;
+  await b.account.sync();
+  assert.deepEqual(state.uploads.map((c) => c.key), ['saved:41']);
+  assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), [41]);
+});
+
+test('switching accounts in another tab drops this tab\'s token', async () => {
+  const state = { items: [] };
+  const b = browser({ storage: signedIn(), server: journalServer(state) });
+  await b.account.sync();
+  b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'uB', alias: 'B' }, syncOn: true }));
+  b.fire('storage', { key: 'rivspotter-account' });
+  await b.account.sync();
+  assert.deepEqual(state.refreshes, ['rA', 'rB']);
+  assert.equal(b.account.state().profile.id, 'uB');
+});
+
+test('location page save buttons follow a sync', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../js/dynamic-views.js'), 'utf8');
+  assert.match(src, /addEventListener\('rivspotter:saved-synced'/);
 });
