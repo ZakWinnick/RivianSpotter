@@ -515,7 +515,8 @@ extension EnvironmentValues {
 private struct StackedCardLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 3) {
-            configuration.icon.font(.body.weight(.semibold))
+            // One icon height, so every title sits on the same line.
+            configuration.icon.font(.body.weight(.semibold)).frame(height: 22)
             configuration.title.font(.caption.weight(.semibold))
         }.padding(.vertical, 6).padding(.horizontal, 4)
     }

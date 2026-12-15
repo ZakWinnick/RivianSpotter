@@ -10,7 +10,7 @@
 
 **Faster.** Lists and place pages find locations more quickly, especially with a long visit history.
 
-**Made for iPhone Duo.** Opening or closing iPhone Duo keeps you on the page you were reading, and the inner display shows the sidebar. Location cards keep their type symbol clear of the text on the outer display.
+**Made for iPhone Duo.** Opening or closing iPhone Duo keeps you on the page you were reading, and the inner display shows the sidebar. Location cards keep their type symbol clear of the text, and the Directions, Call and Book Demo buttons fit the outer display.
 
 ## Version 2026.46.1
 
