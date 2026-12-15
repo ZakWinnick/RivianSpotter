@@ -239,11 +239,7 @@ struct RootView: View {
                 highlightedSidebarAction = nil
                 selection = destination
             })) {
-                DirectoryRows(wide: true, settings: {
-                    highlightedSidebarAction = .settings; showSettings = true
-                }, baseCamp: {
-                    highlightedSidebarAction = .baseCamp; openBaseCamp(wide: true)
-                })
+                DirectoryRows(wide: true)
             }.listStyle(.sidebar)
                 .navigationTitle("RivSpotter").inlineNavigationTitle()
                 .brandHeader(showsName: true)
@@ -276,12 +272,12 @@ struct RootView: View {
                 .tabItem { Label("Locations", systemImage: "square.grid.2x2") }.tag(Tab.locations)
             stack(.map) { DestinationView(destination: .map, mapRequest: mapRequest, nearMeRequest: $nearMeRequest) }
                 .tabItem { Label("Map", systemImage: "map") }.tag(Tab.map)
-            stack(.lists) { DestinationView(destination: .lists) }
-                .tabItem { Label("You", systemImage: "person.crop.circle") }.tag(Tab.lists)
             stack(.browse) {
-                List { DirectoryRows(wide: false, settings: { showSettings = true }, baseCamp: { openBaseCamp(wide: false) }) }
+                List { DirectoryRows(wide: false) }
                     .fixedListTitle("Browse", background: palette.paper)
             }.tabItem { Label("Browse", systemImage: "square.stack") }.tag(Tab.browse)
+            stack(.lists) { DestinationView(destination: .lists) }
+                .tabItem { Label("You", systemImage: "person.crop.circle") }.tag(Tab.lists)
         }
     }
 
@@ -289,12 +285,6 @@ struct RootView: View {
         let path = Binding(get: { paths[tab] ?? [] }, set: { paths[tab] = $0 })
         return NavigationStack(path: path) { content().brandHeader(showsName: false).routeDestinations() }
             .environment(\.navigate) { route in paths[tab, default: []].append(route) }
-    }
-
-    private func openBaseCamp(wide: Bool) {
-        guard let place = store.baseCamp else { showBaseCampPicker = true; return }
-        if wide { selection = .baseCamp; highlightedSidebarAction = nil }
-        else { paths[.browse, default: []].append(Route.place(place.id)) }
     }
 
     /// The sidebar layout on iPad, the iPhone Duo's inner display (a regular width even in
@@ -332,18 +322,19 @@ struct RootView: View {
             case .all: tab = .locations; paths[.locations] = widePath
             case .map: tab = .map; paths[.map] = widePath
             case .lists: tab = .lists; paths[.lists] = widePath
+            case .baseCamp, .settings:
+                tab = .lists
+                paths[.lists] = (store.baseCamp.map { [Route.place($0.id)] } ?? []) + widePath
             default: tab = .browse; paths[.browse] = [.destination(destination)] + widePath
             }
         }
     }
 }
 
-/// Facades' sidebar: collections, Browse, Location Type, Site Feature, Status, then Base Camp,
-/// Glossary, and Settings. The iPhone Browse tab shows the same rows.
+/// Facades' sidebar: Trips and All Locations, Browse, Location Type, Status, then You (with
+/// Visited, Saved, Base Camp and Settings). The iPhone Browse tab shows the middle sections.
 private struct DirectoryRows: View {
     let wide: Bool
-    let settings: () -> Void
-    let baseCamp: () -> Void
     @EnvironmentObject private var store: SpotterStore
     @Environment(\.colorScheme) private var scheme
     var body: some View {
@@ -352,9 +343,6 @@ private struct DirectoryRows: View {
             Section("\(places.count) Locations") {
                 row(.trips, "Trips", "point.topleft.down.to.point.bottomright.curvepath")
                 row(.all, "All Locations", "square.grid.2x2")
-                row(.lists, "You", "person.crop.circle")
-                row(.visited, "Visited", "checkmark.seal", count: store.visitedPlaces.count)
-                row(.saved, "Saved", "bookmark", count: store.journal.savedPlaces.count)
             }
         }
         Section("Browse") {
@@ -376,16 +364,17 @@ private struct DirectoryRows: View {
                 if count > 0 { row(.status(status), status.rawValue, status.symbol, count: count) }
             }
         }
-        Section {
-            if wide {
+        // On iPhone, Base Camp and Settings live on the You tab.
+        if wide {
+            Section {
+                row(.lists, "You", "person.crop.circle")
+                row(.visited, "Visited", "checkmark.seal", count: store.visitedPlaces.count)
+                row(.saved, "Saved", "bookmark", count: store.journal.savedPlaces.count)
                 NavigationLink(value: Destination.baseCamp) { baseCampLabel }
                 NavigationLink(value: Destination.settings) { Label("Settings", systemImage: "gearshape") }
-            } else {
-                Button(action: baseCamp) { baseCampLabel }.foregroundStyle(.primary)
-                Button(action: settings) { Label("Settings", systemImage: "gearshape") }.foregroundStyle(.primary)
             }
-        } footer: {
-            if !wide, let notice = store.catalogBanner { Text(notice) }
+        } else if let notice = store.catalogBanner {
+            Section { EmptyView() } footer: { Text(notice) }
         }
     }
     private var baseCampLabel: some View {
@@ -814,6 +803,7 @@ struct ListsView: View {
     @Environment(\.sidebarVisible) private var wide
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showBaseCampPicker = false
+    @State private var showSettings = false
     @State private var contentWidth: CGFloat = 0
     private var palette: GuidePalette { .init(scheme: scheme) }
     var body: some View {
@@ -839,6 +829,8 @@ struct ListsView: View {
                         Button { showBaseCampPicker = true } label: { collectionLabel("Base Camp", "tent.fill", .brown, detail: "Choose") }
                             .buttonStyle(.plain)
                     }
+                    Button { showSettings = true } label: { collectionLabel("Settings", "gearshape.fill", .gray) }
+                        .buttonStyle(.plain)
                 }
                 Text("Visited by Type").font(.headline).padding(.top, 10)
                 VStack(spacing: 0) {
@@ -878,6 +870,7 @@ struct ListsView: View {
         .background(palette.paper)
         .fixedListTitle("You", background: palette.paper)
         .sheet(isPresented: $showBaseCampPicker) { BaseCampPicker().spotterEnvironment(store) }
+        .sheet(isPresented: $showSettings) { SettingsView().spotterEnvironment(store) }
     }
     private func listRow(_ destination: Destination, _ title: String, _ symbol: String, _ color: Color, _ count: Int) -> some View {
         NavigationLink(value: Route.destination(destination)) { collectionLabel(title, symbol, color, count: count) }.buttonStyle(.plain)

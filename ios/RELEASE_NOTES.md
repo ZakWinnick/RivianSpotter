@@ -4,6 +4,8 @@
 
 **RivSpotter accounts.** Sign in with Apple from the new You tab (formerly Lists) to sync your visits, notes, saved places and Base Camp with your RivSpotter account. Accounts are optional, and the app asks before uploading anything. Your iCloud journal stays as it is.
 
+**Everything about you in one place.** You is now the last tab, after Browse, and holds your Base Camp and Settings alongside your account, visits and saved places. On iPad, these sit together at the bottom of the sidebar.
+
 **Account controls.** Choose a display name, turn journal sync on or off, sign out, or delete your account. A deleted account is permanently removed after 30 days; signing in again before then restores it.
 
 ## Version 2026.51
