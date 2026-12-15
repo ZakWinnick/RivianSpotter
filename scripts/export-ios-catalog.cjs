@@ -16,6 +16,10 @@ function photoFor(place) {
   if (types.some(type => ['Space', 'Outpost'].includes(type))) return null;
   return photos.categories[types.includes('RAN') ? 'RAN' : types.includes('Waypoint') ? 'Waypoint' : ''] || null;
 }
+function ranStationID(p) {
+  const ran = p.chargingNetworks?.find(c => c.type === 'RAN') || (p.type === 'RAN' ? p : null);
+  return /^US-RIV-L\d+$/.test(ran?.sourceId || '') ? ran.sourceId : null;
+}
 function catalogContent() {
   const places = combineLocations(read('locations.json'), read('charging.json'), read('roamer.json').stations);
   const output = { schemaVersion: 1, places: places.map(p => ({
@@ -36,6 +40,8 @@ function catalogContent() {
     information: informationFor(p),
     postalCode: p.postalCode || null,
     ...(p.permit ? { permit: { stage: p.permit.stage, stageLabel: p.permit.stageLabel, label: require('../js/location-model.js').permitLabel(p), address: p.permit.address, addressNote: p.permit.addressNote || null, siteName: p.permit.siteName || null, reportedOn: p.permit.reportedOn, stalled: !!p.permit.stalled, sourceURL: p.permit.sourceUrl, sourceName: p.permit.sourceName }, planningSource: p.planningSource } : {}),
+    // The Rivian Adventure Network station ID, which keys the charger status and charging curve feed.
+    ...ranStationID(p) ? { stationID: ranStationID(p) } : {},
     relatedPlaceIDs: [...new Set([...(p.chargingStations || []), ...(p.nearbyPlaces || [])].map(x => String(x.id)))]
   })).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)) };
   return output;
