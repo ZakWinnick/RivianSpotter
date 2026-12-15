@@ -193,13 +193,24 @@ public struct Place: Codable, Identifiable, Equatable, Sendable {
         public let olderReports: [Place]
     }
     public func nearbyGroups(in places: [Place], limit: Int = 4, reportMiles: Double = 150) -> NearbyGroups {
-        let sorted = places.filter { $0.id != id && $0.listed && $0.region == region && $0.country == country }
-            .map { ($0, straightLineDistanceMiles(to: $0) ?? .infinity) }
-            .sorted { $0.1 == $1.1 ? $0.0.id < $1.0.id : $0.1 < $1.1 }
-        let reports = sorted.filter { $0.0.planningSource == "permit-filing" && $0.1 <= reportMiles }.map { $0.0 }
-        return NearbyGroups(places: Array(sorted.filter { $0.0.planningSource != "permit-filing" }.prefix(limit).map { $0.0 }),
-                            reports: reports.filter { $0.permit?.stalled != true },
-                            olderReports: reports.filter { $0.permit?.stalled == true })
+        struct Candidate { let place: Place; let miles: Double }
+        var candidates: [Candidate] = []
+        for other in places where other.id != id && other.listed && other.region == region && other.country == country {
+            candidates.append(Candidate(place: other, miles: straightLineDistanceMiles(to: other) ?? .infinity))
+        }
+        candidates.sort { (a: Candidate, b: Candidate) -> Bool in
+            a.miles == b.miles ? a.place.id < b.place.id : a.miles < b.miles
+        }
+        var nearest: [Place] = [], reports: [Place] = [], older: [Place] = []
+        for candidate in candidates {
+            if candidate.place.planningSource == "permit-filing" {
+                guard candidate.miles <= reportMiles else { continue }
+                if candidate.place.permit?.stalled == true { older.append(candidate.place) } else { reports.append(candidate.place) }
+            } else if nearest.count < limit {
+                nearest.append(candidate.place)
+            }
+        }
+        return NearbyGroups(places: nearest, reports: reports, olderReports: older)
     }
     public var statusLabel: String {
         if !listed { return "No longer listed" }
