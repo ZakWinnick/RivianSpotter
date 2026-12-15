@@ -88,6 +88,9 @@ struct TripDetailView: View {
     @State private var confirmDelete = false
     @State private var renaming = false
     @State private var newName = ""
+    #if os(iOS)
+    @State private var editMode = EditMode.inactive
+    #endif
     private var trip: Trip? { store.trips.first { $0.id == tripID } }
     private func visit(_ stop: TripStop) -> Visit? { store.visits.first { $0.id == stop.visitID } }
     var body: some View {
@@ -128,11 +131,16 @@ struct TripDetailView: View {
                         ShareLink(item: recap(trip)) { Label("Share Trip Recap", systemImage: "square.and.arrow.up") }
                         Text("The recap shares places and visit dates, not your private notes.").font(.caption).foregroundStyle(.secondary)
                     }
-                }.fixedListTitle(trip.name, background: GuidePalette(scheme: scheme).paper)
+                }
+                #if os(iOS)
+                .onChange(of: trip.stops.isEmpty) { _, empty in if empty { editMode = .inactive } }
+                #endif
+                .fixedListTitle(trip.name, background: GuidePalette(scheme: scheme).paper)
                     .toolbar {
                         ToolbarItemGroup(placement: .primaryAction) {
                             #if os(iOS)
-                            if trip.stops.count > 1 { EditButton() }
+                            // Shown while editing even if the last stop goes, so there's always a way out.
+                            if !trip.stops.isEmpty || editMode.isEditing { EditButton() }
                             #endif
                             Menu {
                                 Button { newName = trip.name; renaming = true } label: { Label("Rename Trip", systemImage: "pencil") }
@@ -144,6 +152,10 @@ struct TripDetailView: View {
                     }
             } else { ContentUnavailableView("Trip Unavailable", systemImage: "map") }
         }
+        #if os(iOS)
+        // On the whole screen, so the toolbar's Edit button and the list share one edit mode.
+        .environment(\.editMode, $editMode)
+        #endif
         .sheet(isPresented: $adding) { TripStopPicker(tripID: tripID).spotterEnvironment(store) }
         .sheet(item: $checking) { stop in
             CheckInView(place: store.currentPlace(stop.place)) { visit in
