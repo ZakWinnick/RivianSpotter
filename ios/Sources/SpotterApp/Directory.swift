@@ -34,6 +34,15 @@ extension EnvironmentValues {
     }
 }
 
+private struct ShowAppSettingsKey: EnvironmentKey { static let defaultValue: () -> Void = {} }
+extension EnvironmentValues {
+    /// Opens Settings as the root view's sheet, which incoming links close before navigating.
+    var showAppSettings: () -> Void {
+        get { self[ShowAppSettingsKey.self] }
+        set { self[ShowAppSettingsKey.self] = newValue }
+    }
+}
+
 extension View {
     func routeDestinations() -> some View {
         navigationDestination(for: Route.self) { route in
@@ -83,6 +92,7 @@ struct RootView: View {
             Group {
                 if isWide { wide } else { compact }
             }.environment(\.sidebarVisible, isWide)
+                .environment(\.showAppSettings) { showSettings = true }
                 .onChange(of: fits, initial: true) { _, next in
                     if let shownWide, shownWide != next { handOff(toWide: next) }
                     shownWide = next
@@ -802,8 +812,8 @@ struct ListsView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.sidebarVisible) private var wide
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.showAppSettings) private var showSettings
     @State private var showBaseCampPicker = false
-    @State private var showSettings = false
     @State private var contentWidth: CGFloat = 0
     private var palette: GuidePalette { .init(scheme: scheme) }
     var body: some View {
@@ -829,7 +839,7 @@ struct ListsView: View {
                         Button { showBaseCampPicker = true } label: { collectionLabel("Base Camp", "tent.fill", .brown, detail: "Choose") }
                             .buttonStyle(.plain)
                     }
-                    Button { showSettings = true } label: { collectionLabel("Settings", "gearshape.fill", .gray) }
+                    Button { showSettings() } label: { collectionLabel("Settings", "gearshape.fill", .gray) }
                         .buttonStyle(.plain)
                 }
                 Text("Visited by Type").font(.headline).padding(.top, 10)
@@ -870,7 +880,6 @@ struct ListsView: View {
         .background(palette.paper)
         .fixedListTitle("You", background: palette.paper)
         .sheet(isPresented: $showBaseCampPicker) { BaseCampPicker().spotterEnvironment(store) }
-        .sheet(isPresented: $showSettings) { SettingsView().spotterEnvironment(store) }
     }
     private func listRow(_ destination: Destination, _ title: String, _ symbol: String, _ color: Color, _ count: Int) -> some View {
         NavigationLink(value: Route.destination(destination)) { collectionLabel(title, symbol, color, count: count) }.buttonStyle(.plain)
