@@ -376,7 +376,7 @@ struct PlacesMap: View {
         // unpredictably under the floating controls' safe-area padding.
         var distance = 15_000_000.0
         #if DEBUG
-        if let tuned = UserDefaults.standard.object(forKey: "MapOverviewDistance") as? Double { distance = tuned }
+        let tuned = UserDefaults.standard.double(forKey: "MapOverviewDistance"); if tuned > 0 { distance = tuned }
         #endif
         return .camera(MapCamera(centerCoordinate: CLLocationCoordinate2D(latitude: 38.5, longitude: -96.5), distance: distance))
     }
