@@ -15,12 +15,16 @@
   const available = ORIGINS.includes(location.origin);
 
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-  const write = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+  const write = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
   const listeners = new Set();
   let account = read(ACCOUNT_KEY, null); // { refresh, profile, syncOn, askToSync }
+  // When this browser can't store the account (storage full or blocked), it stays signed in for
+  // this page from memory instead.
+  let persisted = true, memoryAccess = null;
+  const keepAccount = () => { persisted = write(ACCOUNT_KEY, account); };
   let catalogMissed = false, syncing = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
-  const saveAccount = () => { write(ACCOUNT_KEY, account); notify(); };
+  const saveAccount = () => { keepAccount(); notify(); };
 
   function state() {
     const ledger = account ? read(SYNC_KEY, {}) : {};
@@ -47,12 +51,15 @@
 
   function end(message = "") {
     clearTimeout(timer);
-    account = null; problem = message;
+    account = null; memoryAccess = null; persisted = true; problem = message;
     write(ACCOUNT_KEY, null); write(SYNC_KEY, null); write(ACCESS_KEY, null); notify();
   }
-  const keepAccess = (r, owner) => write(ACCESS_KEY, { token: r.accessToken, owner, expiry: Date.now() + r.expiresIn * 1000 });
+  const keepAccess = (r, owner) => {
+    memoryAccess = { token: r.accessToken, owner, expiry: Date.now() + r.expiresIn * 1000 };
+    write(ACCESS_KEY, memoryAccess);
+  };
   function sharedAccess(owner) {
-    const a = read(ACCESS_KEY, null);
+    const a = read(ACCESS_KEY, null) ?? (persisted ? null : memoryAccess);
     return a && a.owner === owner && a.expiry - Date.now() > 60_000 ? a.token : null;
   }
   async function token() {
@@ -63,7 +70,7 @@
     // One tab refreshes at a time. Refresh tokens rotate on every use, and two tabs spending the
     // same one would look like a stolen token to the service, which ends the session.
     const refresh = async () => {
-      const stored = read(ACCOUNT_KEY, null);
+      const stored = read(ACCOUNT_KEY, null) ?? (persisted ? null : account);
       if (!stored?.refresh) { account = null; notify(); throw new ApiError(401, "signed_out"); }
       if (stored.profile?.id !== owner) throw new ApiError(409, "account_changed", "");
       // Another tab may have refreshed while this one waited.
@@ -71,10 +78,10 @@
       if (ready) { account = stored; return ready; }
       try {
         const r = await api("POST", "/v1/session/refresh", { body: { refreshToken: stored.refresh } });
-        const latest = read(ACCOUNT_KEY, null);
+        const latest = read(ACCOUNT_KEY, null) ?? (persisted ? null : account);
         if (latest?.profile?.id !== owner) throw new ApiError(409, "account_changed", "");
         account = { ...latest, refresh: r.refreshToken };
-        write(ACCOUNT_KEY, account); keepAccess(r, owner);
+        keepAccount(); keepAccess(r, owner);
         return r.accessToken;
       } catch (error) {
         if (error.status === 401) {
@@ -144,7 +151,10 @@
   async function rename(name) {
     try {
       const clean = String(name || "").trim();
-      account.profile = await api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: await token() });
+      // Fetch first: a refresh while this runs replaces the account object.
+      const profile = await api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: await token() });
+      if (!account) return false;
+      account.profile = profile;
       problem = ""; saveAccount(); return true;
     } catch (error) { problem = error.message; notify(); return false; }
   }
