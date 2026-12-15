@@ -6,6 +6,8 @@
 
 **Everything about you in one place.** You is now the last tab, after Browse, and holds your Base Camp and Settings alongside your account, visits and saved places. On iPad, these sit together at the bottom of the sidebar.
 
+**Charger status and charging curves.** Rivian Adventure Network pages show how many chargers are available and the charging curves drivers have recorded there, by model and battery pack, with typical 20–80% times. Pages also list charging sites reported nearby from permits and construction, separate from Rivian's own places.
+
 **Account controls.** Choose a display name, turn journal sync on or off, sign out, or delete your account. A deleted account is permanently removed after 30 days; signing in again before then restores it.
 
 ## Version 2026.51

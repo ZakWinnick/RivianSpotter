@@ -334,12 +334,17 @@ private struct PlaceDetailContent: View {
             }
         }
     }
+    /// Reports in the same city are told apart by site name or street, as on the website.
+    private func nearbyCaption(_ other: Place) -> String {
+        guard other.planningSource == "permit-filing", let permit = other.permit else { return other.cardCaption }
+        return [other.shortTypeLabel, permit.siteName ?? permit.address, permit.label ?? permit.stageLabel].joined(separator: " · ")
+    }
     private func nearbyRow(_ other: Place) -> some View {
         NavigationLink(value: Route.place(other.id)) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(other.guideName).font(.subheadline.weight(.semibold))
-                    Text(other.cardCaption).font(.caption).foregroundStyle(.secondary)
+                    Text(nearbyCaption(other)).font(.caption).foregroundStyle(.secondary)
                     Text(place.distanceLabel(to: other) ?? "Distance unavailable")
                         .font(.caption).monospacedDigit().foregroundStyle(.secondary)
                 }.fixedSize(horizontal: false, vertical: true)
