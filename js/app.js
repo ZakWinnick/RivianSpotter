@@ -71,6 +71,8 @@
       const v = JSON.parse(localStorage.getItem("rivian-spotter-saved") || localStorage.getItem("rivian_favorites") || localStorage.getItem("rivianFavorites") || "[]");
       if (Array.isArray(v)) saveIds = v.map((x) => (typeof x === "object" ? x.id : x)).map(Number).filter(Number.isFinite);
     } catch {}
+    // Map places saved under older IDs to their current ID, as on first load.
+    if (all.length) normalizeSaved();
   }
   function toggleSave(id) {
     // Another tab, or an account sync there, may have changed the list since this page read it.
