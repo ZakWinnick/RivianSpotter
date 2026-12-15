@@ -57,9 +57,18 @@ struct RootView: View {
     /// A screenshot screen to push once the sidebar has applied its new selection, which clears the path.
     @State private var pendingScreenshotRoute: Route?
     #endif
-    @State private var widePath = NavigationPath()
+    @State private var widePath: [Route] = []
     @State private var tab = Tab.map
-    @State private var paths: [Tab: NavigationPath] = [:]
+    @State private var paths: [Tab: [Route]] = [:]
+    /// The layout on screen. It changes only after the navigation state has been handed across,
+    /// so folding or unfolding (iPhone Duo, iPad resizing) keeps the screen you were on.
+    @State private var shownWide: Bool?
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #if DEBUG
+    /// `-ScreenshotUnfold YES` switches to the wide layout 4 seconds after launch, to check the
+    /// fold and unfold hand-off in a simulator that can't be unfolded from the command line.
+    @State private var debugWide: Bool?
+    #endif
     @State private var showSettings = false
     @State private var showBaseCampPicker = false
     @State private var highlightedSidebarAction: Destination?
@@ -69,9 +78,15 @@ struct RootView: View {
     private var palette: GuidePalette { .init(scheme: scheme) }
     var body: some View {
         GeometryReader { geometry in
+            let fits = wantsWide(geometry.size.width)
+            let isWide = shownWide ?? fits
             Group {
-                if geometry.size.width >= 700 { wide } else { compact }
-            }.environment(\.sidebarVisible, geometry.size.width >= 700)
+                if isWide { wide } else { compact }
+            }.environment(\.sidebarVisible, isWide)
+                .onChange(of: fits, initial: true) { _, next in
+                    if let shownWide, shownWide != next { handOff(toWide: next) }
+                    shownWide = next
+                }
         }
         .background(palette.paper).tint(palette.accent)
         .sheet(isPresented: $showSettings, onDismiss: {
@@ -103,6 +118,9 @@ struct RootView: View {
     /// Camp and a trip. See `ios/Tools/capture-screenshots.sh`. Debug builds only.
     private func openScreenshotRoute() {
         let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "ScreenshotUnfold") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { debugWide = true }
+        }
         if defaults.bool(forKey: "ScreenshotSample") { seedScreenshotJournal() }
         let initialSelection = selection
         switch defaults.string(forKey: "ScreenshotTab") {
@@ -130,7 +148,7 @@ struct RootView: View {
         }
         // A new sidebar selection resets the wide path after this runs, so push there afterwards.
         if selection != initialSelection { pendingScreenshotRoute = route } else { widePath.append(route) }
-        paths[tab, default: NavigationPath()].append(route)
+        paths[tab, default: []].append(route)
     }
 
     /// A believable California journal for screenshots. Runs only on an empty journal with no trips.
@@ -189,7 +207,7 @@ struct RootView: View {
         case "nearby", "location":
             showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
             tab = .map; selection = .map
-            widePath = NavigationPath(); paths[.map] = NavigationPath()
+            widePath = []; paths[.map] = []
             mapRequest += 1; nearMeRequest = true
         default: break
         }
@@ -198,7 +216,7 @@ struct RootView: View {
     private func openPlace(_ id: String) {
         showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
         widePath.append(Route.place(id))
-        paths[tab, default: NavigationPath()].append(Route.place(id))
+        paths[tab, default: []].append(Route.place(id))
     }
 
     private var wide: some View {
@@ -237,7 +255,7 @@ struct RootView: View {
             }.environment(\.navigate) { widePath.append($0) }
         }
         .onChange(of: selection) { _, value in
-            widePath = NavigationPath()
+            widePath = []
             if value == .map { mapRequest += 1 }
             #if DEBUG
             if let route = pendingScreenshotRoute { widePath.append(route); pendingScreenshotRoute = nil }
@@ -248,7 +266,7 @@ struct RootView: View {
     private var compact: some View {
         TabView(selection: Binding(get: { tab }, set: { next in
             // Choosing the current tab again returns to its first screen, as in system apps.
-            if next == tab { paths[next] = NavigationPath(); if next == .map { mapRequest += 1 } }
+            if next == tab { paths[next] = []; if next == .map { mapRequest += 1 } }
             tab = next
         })) {
             stack(.trips) { DestinationView(destination: .trips) }
@@ -267,15 +285,55 @@ struct RootView: View {
     }
 
     private func stack<Content: View>(_ tab: Tab, @ViewBuilder _ content: () -> Content) -> some View {
-        let path = Binding(get: { paths[tab] ?? NavigationPath() }, set: { paths[tab] = $0 })
+        let path = Binding(get: { paths[tab] ?? [] }, set: { paths[tab] = $0 })
         return NavigationStack(path: path) { content().brandHeader(showsName: false).routeDestinations() }
-            .environment(\.navigate) { route in paths[tab, default: NavigationPath()].append(route) }
+            .environment(\.navigate) { route in paths[tab, default: []].append(route) }
     }
 
     private func openBaseCamp(wide: Bool) {
         guard let place = store.baseCamp else { showBaseCampPicker = true; return }
         if wide { selection = .baseCamp; highlightedSidebarAction = nil }
-        else { paths[.browse, default: NavigationPath()].append(Route.place(place.id)) }
+        else { paths[.browse, default: []].append(Route.place(place.id)) }
+    }
+
+    /// The sidebar layout on iPad, the iPhone Duo's inner display (a regular width even in
+    /// portrait, at 669 pt) and wide windows; the tab bar everywhere else.
+    private func wantsWide(_ width: CGFloat) -> Bool {
+        #if DEBUG
+        if let debugWide { return debugWide }
+        #endif
+        return width >= 700 || (sizeClass == .regular && width >= 600)
+    }
+
+    /// Carries the screen you're on between the tab bar and the sidebar when the window crosses
+    /// the 700 pt line. Runs before the new layout appears, so the sidebar's selection change
+    /// doesn't clear the path being handed over.
+    private func handOff(toWide: Bool) {
+        if toWide {
+            let path = paths[tab] ?? []
+            switch tab {
+            case .trips: selection = .trips; widePath = path
+            case .locations: selection = .all; widePath = path
+            case .map: selection = .map; widePath = path
+            case .lists: selection = .lists; widePath = path
+            case .browse:
+                // Browse's first screen is the sidebar itself, so its first pushed screen becomes the selection.
+                if case .destination(let destination)? = path.first {
+                    selection = destination; widePath = Array(path.dropFirst())
+                } else {
+                    selection = .all; widePath = path
+                }
+            }
+        } else {
+            let destination = selection ?? .all
+            switch destination {
+            case .trips: tab = .trips; paths[.trips] = widePath
+            case .all: tab = .locations; paths[.locations] = widePath
+            case .map: tab = .map; paths[.map] = widePath
+            case .lists: tab = .lists; paths[.lists] = widePath
+            default: tab = .browse; paths[.browse] = [.destination(destination)] + widePath
+            }
+        }
     }
 }
 
@@ -513,6 +571,17 @@ struct GalleryView: View {
         default: "Locations"
         }
     }
+    /// The title for the segmented control when the full one doesn't fit.
+    private var shortTitle: String {
+        if case .type(let type) = destination { return type.chipTitle }
+        return title
+    }
+    private func showPicker(_ name: String, inside: Int?, outside: Int?) -> some View {
+        Picker("Show", selection: $showOther) {
+            Text(inside.map { "\(name) (\($0))" } ?? name).tag(false)
+            Text(outside.map { "Other (\($0))" } ?? "Other").tag(true)
+        }.pickerStyle(.segmented)
+    }
     private var membership: ((Place) -> Bool)? {
         switch destination {
         case .type(let type): { $0.browseTypes.contains(type) }
@@ -559,10 +628,14 @@ struct GalleryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 if let membership {
-                    Picker("Show", selection: $showOther) {
-                        Text("\(title) (\(base.filter(membership).count))").tag(false)
-                        Text("Other (\(base.filter { !membership($0) }.count))").tag(true)
-                    }.pickerStyle(.segmented)
+                    let inside = base.filter(membership).count, outside = base.count - inside
+                    // Long type names ("Service Centers (120)") don't fit narrow screens such as the
+                    // iPhone Duo's outer display, so fall back to short names, then to names alone.
+                    ViewThatFits(in: .horizontal) {
+                        showPicker(title, inside: inside, outside: outside)
+                        showPicker(shortTitle, inside: inside, outside: outside)
+                        showPicker(shortTitle, inside: nil, outside: nil)
+                    }
                 }
                 if filter.count > 0 || sort == .nearest {
                     HStack {
