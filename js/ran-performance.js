@@ -25,7 +25,7 @@
     const when = Number.isFinite(+date)
       ? " · " + (reportedAt ? "Reported " : "Checked ") + '<time datetime="' + escape(date.toISOString()) + '">' + escape(timestamp.format(date)) + "</time>"
       : "";
-    return '<section class="ran-status"><h3>Charger status</h3><p><strong>' +
+    return '<section class="ran-status"><h3>Charger Status</h3><p><strong>' +
       working + " of " + total + " chargers available</strong></p>" +
       '<p class="charging-note">Equipment in service' + when + "</p></section>";
   }
@@ -62,11 +62,11 @@
         (index % 6) + '" d="M0 5H20" stroke-dasharray="' + dashes[index % dashes.length] + '"/></svg>';
       return '<tr><th scope="row">' + swatch + escape(curve.label) + "</th><td>" + duration + "</td><td>" + count + "</td></tr>";
     }).join("");
-    return '<section class="ran-curves"><h3>Charging curves</h3><p class="charging-note">Observed charging over the last 12 months, by model and battery pack.</p>' +
+    return '<section class="ran-curves"><h3>Charging Curves</h3><p class="charging-note">Observed charging over the last 12 months, by model and battery pack.</p>' +
       '<svg class="ran-curve-plot" viewBox="0 0 490 252" role="img" aria-label="Charging power in kilowatts by battery percentage">' +
       '<g class="ran-curve-grid"><text x="' + left + '" y="12">kW</text>' + lines + percentLabels +
       '<text x="255" y="247" text-anchor="middle">Battery charge</text></g>' + plot +
-      '</svg><div class="table-scroll"><table><thead><tr><th scope="col">Vehicle and pack</th><th scope="col">20–80%</th>' +
+      '</svg><div class="table-scroll"><table><thead><tr><th scope="col">Vehicle and Pack</th><th scope="col">20–80%</th>' +
       '<th scope="col">Vehicles</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>";
   }
 

@@ -53,3 +53,23 @@ test('gallery and browse pages list every listed place and type', () => {
     assert.doesNotMatch(browse + gallery, /class="eyebrow"/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('labels use title case, with short joining words in lowercase and units left alone', () => {
+  const { titleCase } = require('../js/location-model.js');
+  assert.equal(titleCase('Plan your visit'), 'Plan Your Visit');
+  assert.equal(titleCase('Time-of-use rates'), 'Time-of-Use Rates');
+  assert.equal(titleCase('Open to Other EVs'), 'Open to Other EVs');
+  assert.equal(titleCase('Permit filed · No update since Apr 2025'), 'Permit Filed · No Update Since Apr 2025');
+  assert.equal(titleCase('Average peak power (kW)'), 'Average Peak Power (kW)');
+  assert.equal(titleCase('Syncing with iCloud'), 'Syncing With iCloud');
+  assert.equal(titleCase('Back to the map'), 'Back to the Map');
+  // Every tab, heading and button on the static pages follows it.
+  for (const file of ['index.html', 'saved.html', 'trips.html', 'about.html', 'contact.html', 'stats.html', 'privacy.html', '404.html', 'offline.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    for (const [, tag, text] of html.matchAll(/<(h[1-4]|button|label|summary|option|th)\b[^>]*>([^<]{3,60})<\/\1>/g)) {
+      const label = text.trim();
+      if (!label || /[.!?]$/.test(label) || label.includes('${')) continue;
+      assert.equal(label, titleCase(label), `${file}: <${tag}> “${label}”`);
+    }
+  }
+});
