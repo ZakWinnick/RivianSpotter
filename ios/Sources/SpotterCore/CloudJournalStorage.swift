@@ -63,7 +63,7 @@ public final class CloudJournalStorage: JournalStorage {
 
     public private(set) var unreadableRecordCount = 0
 
-    private func winners(in context: NSManagedObjectContext) throws -> [String: NSManagedObject] {
+    func winners(in context: NSManagedObjectContext) throws -> [String: NSManagedObject] {
         let request = NSFetchRequest<NSManagedObject>(entityName: "JournalEvent")
         request.sortDescriptors = [NSSortDescriptor(key: "modifiedAt", ascending: false), NSSortDescriptor(key: "revision", ascending: false)]
         var result: [String: NSManagedObject] = [:]
@@ -120,9 +120,10 @@ public final class CloudJournalStorage: JournalStorage {
         try context.performAndWait {
             let existing = try winners(in: context)
             for key in changed {
-                // Advance beyond known revisions, including a device with a skewed clock.
-                let last = existing[key]?.value(forKey: "modifiedAt") as? Date ?? .distantPast
-                let date = max(Date(), last.addingTimeInterval(0.001))
+                // Advance beyond known revisions, including a device with a skewed clock. Whole
+                // milliseconds, as the account service compares them.
+                let last = (existing[key]?.value(forKey: "modifiedAt") as? Date).map(SyncChange.milliseconds) ?? Int64.min / 2
+                let date = Date(timeIntervalSince1970: Double(max(SyncChange.milliseconds(Date()), last + 1)) / 1000)
                 insert(key: key, payload: after[key], date: date, in: context)
             }
             try compact(keys: changed, in: context)
@@ -133,7 +134,7 @@ public final class CloudJournalStorage: JournalStorage {
     /// Only the newest event per key can ever win, so older events for the keys just written are
     /// removed (the new event, including a tombstone, is kept). An event another device writes
     /// later is a new record and still competes normally.
-    private func compact(keys: Set<String>, in context: NSManagedObjectContext) throws {
+    func compact(keys: Set<String>, in context: NSManagedObjectContext) throws {
         guard !keys.isEmpty else { return }
         let request = NSFetchRequest<NSManagedObject>(entityName: "JournalEvent")
         request.predicate = NSPredicate(format: "key IN %@", Array(keys))
@@ -163,10 +164,10 @@ public final class CloudJournalStorage: JournalStorage {
         return .migrated
     }
 
-    private func insert(key: String, payload: Data?, date: Date, in context: NSManagedObjectContext) {
+    func insert(key: String, payload: Data?, date: Date, revision: String = UUID().uuidString, in context: NSManagedObjectContext) {
         let event = NSEntityDescription.insertNewObject(forEntityName: "JournalEvent", into: context)
         event.setValue(key, forKey: "key")
-        event.setValue(UUID().uuidString, forKey: "revision")
+        event.setValue(revision, forKey: "revision")
         event.setValue(date, forKey: "modifiedAt")
         event.setValue(payload, forKey: "payload")
         event.setValue(payload == nil, forKey: "isTombstone")

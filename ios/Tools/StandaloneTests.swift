@@ -109,7 +109,20 @@ struct StandaloneTests {
             do { try snapshotTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
-        print("\(cases.count + moves.count + snapshots.count + 17) cases, \(failures) failures")
+        let syncTests = AccountSyncTests()
+        let syncs: [(String, () throws -> Void)] = [
+            ("Two devices converge through the account service", syncTests.testTwoDevicesConvergeOnVisitsEditsSavesAndDeletions),
+            ("An older server change never replaces a newer local one", syncTests.testOlderServerChangeNeverReplacesANewerLocalOne),
+            ("Migrated items are dated no earlier than the service accepts", syncTests.testMigratedItemsAreDatedNoEarlierThanTheServiceAccepts),
+            ("The sync ledger belongs to one account", syncTests.testLedgerIsPerAccount)
+        ]
+        for (name, run) in syncs {
+            let before = failures
+            do { try syncTests.setUpWithError(); try run() } catch { failure("\(name): \(error)") }
+            do { try syncTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
+            if failures == before { print("PASS: \(name)") }
+        }
+        print("\(cases.count + moves.count + snapshots.count + syncs.count + 17) cases, \(failures) failures")
         if failures > 0 { exit(1) }
     }
 }
