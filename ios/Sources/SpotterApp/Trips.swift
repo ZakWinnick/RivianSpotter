@@ -268,7 +268,7 @@ private struct TripStopRow: View {
                     }
                     Spacer(minLength: 0)
                 }.contentShape(Rectangle())
-            }.buttonStyle(.borderless)
+            }.buttonStyle(.plain)
                 .accessibilityLabel("Stop \(number), \(place.guideName)\(visit == nil ? "" : ", visited")")
                 .accessibilityHint("Opens the location")
             if !isEditing {

@@ -47,6 +47,8 @@ struct MapScreen: View {
             if showMap {
                 ZStack(alignment: .top) {
                     PlacesMap(places: results, open: open, userLocation: nearby ? location.location : nil)
+                        // Room for the floating search and chips, so fitting and centering use the open map.
+                        .safeAreaPadding(.top, 104)
                         .ignoresSafeArea(edges: .top)
                     if results.isEmpty {
                         ContentUnavailableView("No Matching Locations", systemImage: "mappin.slash",
@@ -364,7 +366,8 @@ struct PlacesMap: View {
         if let region = fittedRegion(places), region.span.latitudeDelta < 30, region.span.longitudeDelta < 50 {
             return .region(region)
         }
-        return .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 40, longitude: -100),
-            span: MKCoordinateSpan(latitudeDelta: 38, longitudeDelta: 58)))
+        // The lower 48 states, plus southern Canada. On a tall phone the width decides the zoom.
+        return .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 39.5, longitude: -97),
+            span: MKCoordinateSpan(latitudeDelta: 26, longitudeDelta: 52)))
     }
 }
