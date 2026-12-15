@@ -107,7 +107,6 @@ struct RootView: View {
                 Task { await store.refreshCatalog() }
             }
         }
-        .journalSyncConsent(store.account)
         .alert("Couldn’t complete that", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
             Button("OK") { store.error = nil }
         } message: { Text(store.error ?? "") }

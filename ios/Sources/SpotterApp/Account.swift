@@ -177,6 +177,7 @@ final class AccountSession: ObservableObject {
         guard let profile else { return }
         defaults.set(on, forKey: "account.sync.\(profile.id)")
         syncOn = on
+        askToSync = false
         if on { scheduleSync(after: 0) }
     }
 

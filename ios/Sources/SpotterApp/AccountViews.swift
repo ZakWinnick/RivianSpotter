@@ -25,7 +25,15 @@ struct AccountCard: View {
                         Spacer(minLength: 0)
                         Button("Account") { showSettings = true }.font(.subheadline.weight(.semibold))
                     }
-                    if !account.syncOn {
+                    if account.askToSync {
+                        // Asked once after the first sign-in on a device, before anything is uploaded.
+                        Text("Sync your visits, notes, saved places and Base Camp to your account, so they appear on the website and your other devices? Your iCloud copy stays as it is.")
+                            .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 10) {
+                            Button("Sync My Journal") { account.setSync(true) }.buttonStyle(.borderedProminent)
+                            Button("Not Now") { account.setSync(false) }.buttonStyle(.bordered)
+                        }.font(.subheadline.weight(.semibold)).tint(palette.accent)
+                    } else if !account.syncOn {
                         Button("Turn On Journal Sync") { account.setSync(true) }
                             .font(.subheadline.weight(.semibold))
                     }
@@ -122,17 +130,5 @@ struct AccountSettingsView: View {
     }
     private func saveName() {
         Task { working = true; _ = await account.rename(to: name); working = false }
-    }
-}
-
-extension View {
-    /// Asks once, after the first sign-in on a device, before anything is uploaded.
-    func journalSyncConsent(_ account: AccountSession) -> some View {
-        alert("Sync Your Journal?", isPresented: Binding(get: { account.askToSync }, set: { account.askToSync = $0 })) {
-            Button("Sync My Journal") { account.askToSync = false; account.setSync(true) }
-            Button("Not Now", role: .cancel) { account.askToSync = false; account.setSync(false) }
-        } message: {
-            Text("Upload your visits, notes, saved places and Base Camp to your RivSpotter account, so they appear on the website and your other devices. Your iCloud copy stays as it is, and your journal stays private.")
-        }
     }
 }
