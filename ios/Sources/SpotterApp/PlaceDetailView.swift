@@ -47,6 +47,7 @@ private struct PlaceDetailContent: View {
     private var palette: GuidePalette { .init(scheme: scheme) }
     private var visits: [Visit] { store.visits(to: place) }
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 PlaceDetailPhoto(place: place)
@@ -77,7 +78,7 @@ private struct PlaceDetailContent: View {
                 ForEach(Array((place.information ?? []).enumerated()), id: \.offset) { index, section in
                     informationCard(section)
                     // Charger status and curves follow the RAN summary, before pricing, as on the website.
-                    if index == ranPerformanceIndex { RanPerformanceCards(place: place) }
+                    if index == ranPerformanceIndex { RanPerformanceCards(place: place).id("ran-performance") }
                 }
                 nearbyCard
                 visitsCard
@@ -89,9 +90,18 @@ private struct PlaceDetailContent: View {
                         ShareLink(item: url, subject: Text(place.name)) { Label("Share", systemImage: "square.and.arrow.up").cardButton() }
                     }
                 }.buttonStyle(.plain)
-                morePlacesCard
+                morePlacesCard.id("more-places")
             }.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 28)
                 .frame(maxWidth: 680).frame(maxWidth: .infinity)
+        }
+        #if DEBUG
+        // Screenshots: `-ScreenshotScroll ran-performance|more-places` scrolls to that part of the page.
+        .task {
+            guard let target = UserDefaults.standard.string(forKey: "ScreenshotScroll") else { return }
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation { proxy.scrollTo(target, anchor: .top) }
+        }
+        #endif
         }
         .background(palette.paper)
         .navigationTitle("Location Details").inlineNavigationTitle()
