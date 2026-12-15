@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 import AuthenticationServices
 import CryptoKit
 import Security
@@ -25,7 +28,7 @@ enum AccountError: LocalizedError {
         switch self {
         case .unavailable: "RivSpotter accounts aren’t available in this version."
         case .signedOut: "You were signed out. Sign in again to keep syncing."
-        case .offline: "Couldn’t reach RivSpotter. Your journal is saved on this device and will sync later."
+        case .offline: "Couldn’t reach RivSpotter for a while. Your journal is saved on this device and will sync when you’re back online."
         case .server(_, "clock_ahead", _): "This device’s clock is ahead. Check Date & Time in Settings, then sync again."
         case .server(_, _, let message?): message
         case .server(let status, let code, nil): "RivSpotter couldn’t complete that (\(status) \(code)). Try again later."
@@ -37,6 +40,15 @@ enum AccountError: LocalizedError {
 /// The RivSpotter service, at the address in the app's Info.plist (`RSCommunityAPI`).
 struct CommunityAPI {
     let base: URL
+    /// Waits for a connection (coming back to the app, a tunnel, Wi-Fi handoff) instead of failing
+    /// at once, but gives up after a minute and a half so a sync never hangs.
+    private static let session: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.waitsForConnectivity = true
+        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForResource = 90
+        return URLSession(configuration: config)
+    }()
     static var configured: CommunityAPI? {
         guard let value = Bundle.main.object(forInfoDictionaryKey: "RSCommunityAPI") as? String,
               let url = URL(string: value), url.scheme == "https" else { return nil }
@@ -63,7 +75,7 @@ struct CommunityAPI {
             request.httpBody = try JSONEncoder().encode(body)
         }
         let data: Data, response: URLResponse
-        do { (data, response) = try await URLSession.shared.data(for: request) }
+        do { (data, response) = try await Self.session.data(for: request) }
         catch { throw AccountError.offline }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
@@ -104,6 +116,9 @@ final class AccountSession: ObservableObject {
     @Published private(set) var syncing = false
     @Published private(set) var lastSync: Date?
     @Published private(set) var problem: String?
+    /// The last sync couldn't reach the service; it's retrying on its own.
+    @Published private(set) var waitingForNetwork = false
+    private var offlineRetries = 0
     /// Set after a sign-in on this device until the person decides whether to sync their journal.
     @Published var askToSync = false
     /// After a deletion request: when the account will be gone for good.
@@ -269,6 +284,11 @@ final class AccountSession: ObservableObject {
     func syncNow() async {
         guard syncOn, !syncing, let api, let storage, let ledgerURL, let account = profile?.id else { return }
         syncing = true
+        #if os(iOS)
+        // Lets a sync started just before the app is closed finish instead of being cut off.
+        let background = UIApplication.shared.beginBackgroundTask(withName: "Journal sync")
+        defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
+        #endif
         defer { syncing = false }
         var ledger = SyncLedger.load(from: ledgerURL, accountID: account)
         struct Page: Decodable { let items: [SyncChange]; let cursor: Int64; let more: Bool }
@@ -306,8 +326,17 @@ final class AccountSession: ObservableObject {
             ledger.lastSync = Date(); lastSync = ledger.lastSync
             try ledger.save(to: ledgerURL)
             problem = full ? "Your RivSpotter journal is full, so new visits are saved only on this device and in iCloud." : nil
+            waitingForNetwork = false; offlineRetries = 0
         } catch AccountError.signedOut {
             // endSession has already explained it.
+        } catch AccountError.offline {
+            // Usually brief (the app was just opened or closed, or the signal dropped): retry on
+            // its own, and only say something if it keeps failing.
+            waitingForNetwork = true
+            offlineRetries += 1
+            if offlineRetries >= 3 { problem = AccountError.offline.localizedDescription }
+            let delays: [Double] = [15, 60, 300]
+            scheduleSync(after: delays[min(offlineRetries - 1, delays.count - 1)])
         } catch { problem = error.localizedDescription }
     }
 }
