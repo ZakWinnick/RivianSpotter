@@ -6,10 +6,12 @@ const source = fs.readFileSync(path.join(__dirname, '../js/account.js'), 'utf8')
 const API = 'https://nap82e5n7f.execute-api.us-east-1.amazonaws.com';
 
 // Runs js/account.js in a stand-in browser with a stand-in account service.
-function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server } = {}) {
-  const store = new Map(Object.entries(storage));
+function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server, shared, full = false } = {}) {
+  const quota = { full };
+  // Pages in the same browser share one storage: pass the first page's store as `shared`.
+  const store = shared || new Map(Object.entries(storage));
   const calls = [], events = [];
-  const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { if (quota.full) throw new Error('QuotaExceededError'); store.set(k, String(v)); }, removeItem: (k) => store.delete(k) };
   const catalog = { places: [{ id: '23', aliases: ['230'], name: 'Walnut Creek, CA', types: ['Space'] }, { id: '41', aliases: [], name: 'Bend, OR', types: ['RAN'] }] };
   async function fetch(url, options = {}) {
     calls.push({ url, method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null });
@@ -23,7 +25,7 @@ function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server 
     document: { readyState: 'complete', getElementById: () => null, addEventListener() {}, head: { append() {} } },
     crypto: require('node:crypto').webcrypto, setTimeout: () => 0, clearTimeout() {}, Event: class { constructor(t) { this.type = t; } }, confirm: () => true });
   vm.runInContext(source, context);
-  return { account: window.RivAccount, store, calls, events, fire: (type, ev) => (listeners[type] || []).forEach((fn) => fn(ev)) };
+  return { account: window.RivAccount, window, quota, store, calls, events, fire: (type, ev) => (listeners[type] || []).forEach((fn) => fn(ev)) };
 }
 
 test('signed out, nothing contacts the account service', async () => {
@@ -214,4 +216,122 @@ test('a change made in another tab refreshes this page before it saves again', (
   const b = browser({ storage: signedIn(), server: journalServer(state) });
   b.fire('storage', { key: 'rivian-spotter-saved' });
   assert.ok(b.events.includes('rivspotter:saved-synced'));
+});
+
+test('a reload or another tab reuses the access token instead of spending the refresh token again', async () => {
+  const refreshes = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') { refreshes.push(body.refreshToken); return { body: { accessToken: 'a' + refreshes.length, refreshToken: 'r' + (refreshes.length + 1), expiresIn: 900 } }; }
+    if (url.startsWith('/v1/journal?since=')) return { body: { items: [], cursor: 0, more: false } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const first = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: true }) } });
+  await first.account.sync();
+  const reloaded = browser({ server, shared: first.store });
+  await reloaded.account.sync();
+  assert.deepEqual(refreshes, ['r1'], 'the second page used the shared access token');
+  const auth = reloaded.calls.filter((c) => c.url.includes('/v1/journal')).length;
+  assert.equal(auth, 1);
+});
+
+test('a tab that waited refreshes with the newest refresh token, not the one it loaded with', async () => {
+  const refreshes = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') {
+      refreshes.push(body.refreshToken);
+      // The service rejects anything but the current token.
+      if (body.refreshToken !== 'r' + refreshes.length) return { status: 401, body: { error: 'invalid_refresh_token' } };
+      return { body: { accessToken: 'a' + refreshes.length, refreshToken: 'r' + (refreshes.length + 1), expiresIn: 0 } };
+    }
+    if (url.startsWith('/v1/journal?since=')) return { body: { items: [], cursor: 0, more: false } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const a = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: true }) } });
+  const b = browser({ server, shared: a.store }); // both tabs loaded holding r1
+  await a.account.sync(); // a spends r1; access expires at once (expiresIn 0)
+  await b.account.sync(); // b must use r2 from storage, without a storage event
+  assert.deepEqual(refreshes, ['r1', 'r2']);
+  assert.ok(b.account.state().profile, 'still signed in');
+  assert.equal(JSON.parse(a.store.get('rivspotter-account')).refresh, 'r3');
+});
+
+test('signing out clears the shared access token', async () => {
+  const server = async (url) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url.startsWith('/v1/journal?since=')) return { body: { items: [], cursor: 0, more: false } };
+    if (url === '/v1/session') return { status: 204, body: {} };
+    throw new Error('unexpected ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: true }) } });
+  await b.account.sync();
+  assert.ok(b.store.has('rivspotter-account-access'));
+  await b.account.signOut();
+  assert.equal(b.store.has('rivspotter-account-access'), false);
+  assert.equal(b.store.has('rivspotter-account'), false);
+});
+
+test('a new display name is kept when saving it also refreshes the session', async () => {
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me' && method === 'PATCH') return { body: { id: 'u1', alias: 'Explorer 1', displayName: body.displayName } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: false }) } });
+  assert.equal(await b.account.rename('Zak'), true);
+  assert.equal(b.account.state().profile.displayName, 'Zak');
+  assert.equal(JSON.parse(b.store.get('rivspotter-account')).profile.displayName, 'Zak');
+});
+
+test('a browser that can’t store the account stays signed in for the page', async () => {
+  const refreshes = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session' && method === 'POST') return { body: { accessToken: 'a0', refreshToken: 'r1', expiresIn: 0, user: { id: 'u1', alias: 'Explorer 1' } } };
+    if (url === '/v1/session/refresh') { refreshes.push(body.refreshToken); return { body: { accessToken: 'a1', refreshToken: 'r2', expiresIn: 900 } }; }
+    if (url.startsWith('/v1/journal?since=')) return { body: { items: [], cursor: 0, more: false } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, full: true });
+  b.window.AppleID = { auth: { init() {}, signIn: async () => ({ authorization: { id_token: 't', code: 'c' } }) } };
+  await b.account.signIn();
+  assert.equal(b.account.state().profile.id, 'u1');
+  b.account.setSync(true);
+  await b.account.sync();
+  assert.deepEqual(refreshes, ['r1'], 'refreshed from memory');
+  assert.equal(b.account.state().profile?.id, 'u1', 'still signed in');
+  assert.equal(b.account.state().problem, '');
+});
+
+test('when storage fills up after sign-in, refreshes use the newest token from memory', async () => {
+  const refreshes = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') { refreshes.push(body.refreshToken); return { body: { accessToken: 'a', refreshToken: 'r' + (refreshes.length + 1), expiresIn: 0 } }; }
+    if (url.startsWith('/v1/journal?since=')) return { body: { items: [], cursor: 0, more: false } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: true }) } });
+  b.quota.full = true;
+  await b.account.sync();
+  await b.account.sync();
+  assert.deepEqual(refreshes, ['r1', 'r2']);
+  assert.equal(b.account.state().profile?.id, 'u1');
+});
+
+test('a rename finishing after another tab switched accounts doesn’t touch the new account', async () => {
+  let b;
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me' && method === 'PATCH') {
+      // Meanwhile another tab signs in as someone else.
+      b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'u2', alias: 'Explorer 2' }, syncOn: false }));
+      b.fire('storage', { key: 'rivspotter-account' });
+      return { body: { id: 'u1', alias: 'Explorer 1', displayName: body.displayName } };
+    }
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'Explorer 1' }, syncOn: false }) } });
+  assert.equal(await b.account.rename('Zak'), false);
+  const stored = JSON.parse(b.store.get('rivspotter-account'));
+  assert.equal(stored.profile.id, 'u2');
+  assert.equal(stored.profile.displayName, undefined);
+  assert.equal(stored.refresh, 'rB');
 });
