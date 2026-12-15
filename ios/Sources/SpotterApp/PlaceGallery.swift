@@ -114,6 +114,8 @@ extension Place {
 /// stand in, so a missing photo never borrows another site's image.
 struct PlaceImageView: View {
     let place: Place
+    /// Cards put the type symbol in the corner, clear of the text along their bottom edge.
+    var cornerSymbol = false
     @State private var artwork: PlaceArtwork?
     private var type: PlaceType { place.browseTypes.first ?? place.types.first ?? .space }
     var body: some View {
@@ -130,8 +132,12 @@ struct PlaceImageView: View {
                     artwork.swiftUIImage.resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
                 } else {
-                    Image(systemName: type.symbol).font(.system(size: min(geometry.size.height * 0.28, 44), weight: .light))
-                        .foregroundStyle(.white.opacity(0.45))
+                    Image(systemName: type.symbol)
+                        .font(.system(size: cornerSymbol ? min(geometry.size.height * 0.2, 28) : min(geometry.size.height * 0.28, 44), weight: .light))
+                        .foregroundStyle(.white.opacity(cornerSymbol ? 0.6 : 0.45))
+                        .padding(cornerSymbol ? 10 : 0)
+                        .frame(width: geometry.size.width, height: geometry.size.height,
+                               alignment: cornerSymbol ? .topTrailing : .center)
                 }
             }.frame(width: geometry.size.width, height: geometry.size.height)
         }.accessibilityHidden(true)
@@ -182,7 +188,7 @@ struct PlaceCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }.background(GuidePalette(scheme: scheme).surface)
             } else {
-                PlaceImageView(place: place).aspectRatio(aspect, contentMode: .fit)
+                PlaceImageView(place: place, cornerSymbol: true).aspectRatio(aspect, contentMode: .fit)
                     .overlay {
                         LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: .black.opacity(0.82), location: 1)],
                                        startPoint: .top, endPoint: .bottom)

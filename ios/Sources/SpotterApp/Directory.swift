@@ -63,6 +63,12 @@ struct RootView: View {
     /// The layout on screen. It changes only after the navigation state has been handed across,
     /// so folding or unfolding (iPhone Duo, iPad resizing) keeps the screen you were on.
     @State private var shownWide: Bool?
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #if DEBUG
+    /// `-ScreenshotUnfold YES` switches to the wide layout 4 seconds after launch, to check the
+    /// fold and unfold hand-off in a simulator that can't be unfolded from the command line.
+    @State private var debugWide: Bool?
+    #endif
     @State private var showSettings = false
     @State private var showBaseCampPicker = false
     @State private var highlightedSidebarAction: Destination?
@@ -72,7 +78,12 @@ struct RootView: View {
     private var palette: GuidePalette { .init(scheme: scheme) }
     var body: some View {
         GeometryReader { geometry in
-            let fits = geometry.size.width >= 700
+            // The sidebar layout on iPad, the iPhone Duo's inner display (a regular width even in
+            // portrait, at 669 pt) and wide windows; the tab bar everywhere else.
+            var fits = geometry.size.width >= 700 || (sizeClass == .regular && geometry.size.width >= 600)
+            #if DEBUG
+            if let debugWide { fits = debugWide }
+            #endif
             let isWide = shownWide ?? fits
             Group {
                 if isWide { wide } else { compact }
@@ -112,6 +123,9 @@ struct RootView: View {
     /// Camp and a trip. See `ios/Tools/capture-screenshots.sh`. Debug builds only.
     private func openScreenshotRoute() {
         let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "ScreenshotUnfold") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { debugWide = true }
+        }
         if defaults.bool(forKey: "ScreenshotSample") { seedScreenshotJournal() }
         let initialSelection = selection
         switch defaults.string(forKey: "ScreenshotTab") {
