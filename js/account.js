@@ -20,7 +20,7 @@
   let account = read(ACCOUNT_KEY, null); // { refresh, profile, syncOn, askToSync }
   // When this browser can't store the account (storage full or blocked), it stays signed in for
   // this page from memory instead.
-  let persisted = true, memoryAccess = null;
+  let persisted = true, accessPersisted = true, memoryAccess = null;
   const keepAccount = () => { persisted = write(ACCOUNT_KEY, account); };
   let catalogMissed = false, syncing = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
@@ -51,15 +51,17 @@
 
   function end(message = "") {
     clearTimeout(timer);
-    account = null; memoryAccess = null; persisted = true; problem = message;
+    account = null; memoryAccess = null; persisted = true; accessPersisted = true; problem = message;
     write(ACCOUNT_KEY, null); write(SYNC_KEY, null); write(ACCESS_KEY, null); notify();
   }
   const keepAccess = (r, owner) => {
     memoryAccess = { token: r.accessToken, owner, expiry: Date.now() + r.expiresIn * 1000 };
-    write(ACCESS_KEY, memoryAccess);
+    accessPersisted = write(ACCESS_KEY, memoryAccess);
   };
+  // Storage is shared with other tabs; when this page's last write failed, memory is newer.
+  const currentAccount = () => (persisted ? read(ACCOUNT_KEY, null) : account);
   function sharedAccess(owner) {
-    const a = read(ACCESS_KEY, null) ?? (persisted ? null : memoryAccess);
+    const a = accessPersisted ? read(ACCESS_KEY, null) : memoryAccess;
     return a && a.owner === owner && a.expiry - Date.now() > 60_000 ? a.token : null;
   }
   async function token() {
@@ -70,7 +72,7 @@
     // One tab refreshes at a time. Refresh tokens rotate on every use, and two tabs spending the
     // same one would look like a stolen token to the service, which ends the session.
     const refresh = async () => {
-      const stored = read(ACCOUNT_KEY, null) ?? (persisted ? null : account);
+      const stored = currentAccount();
       if (!stored?.refresh) { account = null; notify(); throw new ApiError(401, "signed_out"); }
       if (stored.profile?.id !== owner) throw new ApiError(409, "account_changed", "");
       // Another tab may have refreshed while this one waited.
@@ -78,7 +80,7 @@
       if (ready) { account = stored; return ready; }
       try {
         const r = await api("POST", "/v1/session/refresh", { body: { refreshToken: stored.refresh } });
-        const latest = read(ACCOUNT_KEY, null) ?? (persisted ? null : account);
+        const latest = currentAccount();
         if (latest?.profile?.id !== owner) throw new ApiError(409, "account_changed", "");
         account = { ...latest, refresh: r.refreshToken };
         keepAccount(); keepAccess(r, owner);
@@ -153,7 +155,8 @@
       const clean = String(name || "").trim();
       // Fetch first: a refresh while this runs replaces the account object.
       const profile = await api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: await token() });
-      if (!account) return false;
+      // Another tab may have signed out or switched accounts meanwhile.
+      if (account?.profile?.id !== profile.id) return false;
       account.profile = profile;
       problem = ""; saveAccount(); return true;
     } catch (error) { problem = error.message; notify(); return false; }
