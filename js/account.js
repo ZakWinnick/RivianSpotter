@@ -15,7 +15,7 @@
   const write = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch {} };
   const listeners = new Set();
   let account = read(ACCOUNT_KEY, null); // { refresh, profile, syncOn, askToSync }
-  let access = null, accessFor = null, accessExpiry = 0, syncing = false, problem = "", timer = null, catalog = null;
+  let catalogMissed = false, access = null, accessFor = null, accessExpiry = 0, syncing = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
   const saveAccount = () => { write(ACCOUNT_KEY, account); notify(); };
 
@@ -155,6 +155,7 @@
   async function sync() {
     if (!account?.syncOn || syncing) return;
     syncing = true; notify();
+    if (catalogMissed) { catalog = null; catalogMissed = false; }
     const id = account.profile.id;
     let ledger = read(SYNC_KEY, {});
     if (ledger.account !== id) ledger = { account: id, cursor: 0, items: {}, visits: {}, baseline: null };
@@ -188,9 +189,11 @@
       const added = here.filter((x) => !baseline.has(x) && !remote.has(x));
       const removed = ledger.baseline ? [...baseline].filter((x) => !here.includes(x) && remote.has(x)) : [];
       const changes = [], now = Date.now(), refused = new Set();
+      let full = false;
       for (const placeId of added) {
         const place = await iosPlace(placeId);
-        if (!place) continue;
+        // Not in this catalog (yet): keep it here and pending, and reload the catalog next time.
+        if (!place) { refused.add(placeId); catalogMissed = true; continue; }
         changes.push({ key: "saved:" + place.id, revision: revision(), updatedAt: now, payload: JSON.stringify(place) });
       }
       for (const placeId of removed) changes.push({ key: "saved:" + placeId, revision: revision(), updatedAt: now, deleted: true });
@@ -205,7 +208,7 @@
         for (const change of batch) if (result.applied.includes(change.key))
           ledger.items[change.key] = { revision: change.revision, updatedAt: change.updatedAt, deleted: !!change.deleted };
         for (const key of result.full || []) refused.add(Number(key.slice(6)));
-        if (result.full?.length) problem = "Your RivSpotter journal is full, so some places are saved only in this browser.";
+        if (result.full?.length) full = true;
       }
       if (!stillOn()) return;
       const synced = [...new Set([...remote, ...added])].filter((x) => !removed.includes(x));
@@ -213,10 +216,10 @@
       const latest = localSaved(), during = { added: latest.filter((x) => !snapshot.includes(x)), removed: snapshot.filter((x) => !latest.includes(x)) };
       const finalSaved = [...new Set([...synced, ...during.added])].filter((x) => !during.removed.includes(x));
       write(SAVED_KEY, finalSaved);
-      // Refused places stay out of the baseline, so they're offered again on the next sync.
+      // Refused or unknown places stay out of the baseline, so they're offered again next sync.
       ledger.baseline = synced.filter((x) => !refused.has(x)); ledger.lastSync = Date.now();
       write(SYNC_KEY, ledger);
-      if (!refused.size) problem = "";
+      problem = full ? "Your RivSpotter journal is full, so some places are saved only in this browser." : "";
       if (during.added.length || during.removed.length) scheduleSync(500);
       window.dispatchEvent(new Event("rivspotter:saved-synced"));
     } catch (error) {

@@ -196,3 +196,13 @@ test('a saved list kept under an older storage name is synced, not lost', async 
   assert.deepEqual(state.uploads.map((c) => c.key), ['saved:23']);
   assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), [23]);
 });
+
+test('a saved place missing from the catalog stays saved and pending', async () => {
+  const state = { items: [] };
+  const b = browser({ storage: signedIn({ 'rivian-spotter-saved': '[999]' }), server: journalServer(state) });
+  await b.account.sync();
+  await b.account.sync();
+  assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), [999]);
+  assert.equal((state.uploads || []).length, 0);
+  assert.equal(b.calls.filter((c) => c.url === '/api/v1/catalog.json').length, 2, 'the catalog is reloaded after a miss');
+});
