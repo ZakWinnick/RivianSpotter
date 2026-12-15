@@ -77,11 +77,40 @@ test('refresh tokens rotate, and reusing an old one ends the session', async () 
   const next = await call('POST', '/v1/session/refresh', { body: { refreshToken: signIn.refreshToken } });
   assert.equal(next.status, 200);
   assert.notEqual(next.body.refreshToken, signIn.refreshToken);
+  // Someone else uses the previous token: it's accepted once, as if the response had been lost...
   const replay = await call('POST', '/v1/session/refresh', { body: { refreshToken: signIn.refreshToken } });
-  assert.equal(replay.status, 401);
-  // The replay revoked the session, so the newest token and access token stop working too.
+  assert.equal(replay.status, 200);
+  // ...so when the rightful holder then refreshes with the token it did receive, two clients hold
+  // the session, and it ends for both.
   assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: next.body.refreshToken } })).status, 401);
+  assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: replay.body.refreshToken } })).status, 401);
   assert.equal((await call('GET', '/v1/me', { token: next.body.accessToken })).status, 401);
+});
+
+test('a refresh whose response was lost can be retried with the previous token once', async () => {
+  const { call } = setup();
+  let token = (await call('POST', '/v1/session', { body: { identityToken: appleToken() } })).body.refreshToken;
+  // The page reloads mid-refresh: the server rotated, the browser never stored the new token.
+  assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: token } })).status, 200);
+  const retry = await call('POST', '/v1/session/refresh', { body: { refreshToken: token } });
+  assert.equal(retry.status, 200);
+  assert.match(retry.body.refreshToken, /\.3\./);
+  token = retry.body.refreshToken;
+  // Normal use afterwards, and a later lost response recovers again.
+  token = (await call('POST', '/v1/session/refresh', { body: { refreshToken: token } })).body.refreshToken;
+  assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: token } })).status, 200);
+  const again = await call('POST', '/v1/session/refresh', { body: { refreshToken: token } });
+  assert.equal(again.status, 200);
+  assert.equal((await call('GET', '/v1/me', { token: again.body.accessToken })).status, 200);
+});
+
+test('the previous token is accepted only once in a row', async () => {
+  const { call } = setup();
+  const first = (await call('POST', '/v1/session', { body: { identityToken: appleToken() } })).body.refreshToken;
+  assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: first } })).status, 200);
+  const retry = (await call('POST', '/v1/session/refresh', { body: { refreshToken: first } })).body;
+  assert.equal((await call('POST', '/v1/session/refresh', { body: { refreshToken: first } })).status, 401);
+  assert.equal((await call('GET', '/v1/me', { token: retry.accessToken })).status, 401);
 });
 
 test('replaying a refresh token from any earlier rotation ends the session', async () => {
