@@ -15,6 +15,9 @@
 		A20000000000000000000002 /* CatalogUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001; };
 		3DEF8AF776AB3DFF89727398 /* Sources/SpotterCore/CloudJournalStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE11A1AD8BA5370B7007E28D /* Sources/SpotterCore/CloudJournalStorage.swift */; };
 		5910984348D613FFD1FC23BE /* Sources/SpotterApp/SpotterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF06B6BCBF25A63E9AA392A /* Sources/SpotterApp/SpotterApp.swift */; };
+		80BC3A082D542BEAF04FC4CC /* Sources/SpotterApp/Trips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */; };
+		60B380A9CFBFC3FA76C78F44 /* Sources/SpotterApp/MapScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */; };
+		FD3EF53B2CCDEB560C472580 /* Sources/SpotterApp/Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = B98FA9B1FB42377FAB2DF81E /* Sources/SpotterApp/Store.swift */; };
 		720ED399626A152C0B8010C6 /* Sources/SpotterApp/PlaceGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592D1D4A03F392EA19EE204E /* Sources/SpotterApp/PlaceGallery.swift */; };
 		A10000000000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* Assets.xcassets */; };
 		A10000000000000000000006 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* LaunchScreen.storyboard */; };
@@ -82,6 +85,9 @@
 		592D1D4A03F392EA19EE204E /* Sources/SpotterApp/PlaceGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/PlaceGallery.swift; sourceTree = "<group>"; };
 		5BF40848688B6935FD74BCD7 /* Sources/SpotterCore/Resources/catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Sources/SpotterCore/Resources/catalog.json; sourceTree = "<group>"; };
 		7FF06B6BCBF25A63E9AA392A /* Sources/SpotterApp/SpotterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/SpotterApp.swift; sourceTree = "<group>"; };
+		6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/Trips.swift; sourceTree = "<group>"; };
+		1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/MapScreen.swift; sourceTree = "<group>"; };
+		B98FA9B1FB42377FAB2DF81E /* Sources/SpotterApp/Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/Store.swift; sourceTree = "<group>"; };
 		A70000000000000000000001 /* Sources/SpotterCore/CheckInSuggestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/CheckInSuggestion.swift; sourceTree = "<group>"; };
 		A70000000000000000000005 /* Sources/SpotterCore/PlacesSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/PlacesSnapshot.swift; sourceTree = "<group>"; };
 		A70000000000000000000003 /* Sources/SpotterCore/SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterCore/SharedStore.swift; sourceTree = "<group>"; };
@@ -144,6 +150,9 @@
 				A70000000000000000000005 /* Sources/SpotterCore/PlacesSnapshot.swift */,
 				92D7AFB6D19967CF2358C915 /* Sources/SpotterCore/Journal.swift */,
 				7FF06B6BCBF25A63E9AA392A /* Sources/SpotterApp/SpotterApp.swift */,
+				6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */,
+				1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */,
+				B98FA9B1FB42377FAB2DF81E /* Sources/SpotterApp/Store.swift */,
 				5BF40848688B6935FD74BCD7 /* Sources/SpotterCore/Resources/catalog.json */,
 				A80000000000000000000001 /* Sources/SpotterWidget/SpotterWidgetBundle.swift */,
 				A80000000000000000000003 /* Sources/SpotterWidget/CheckInWidget.swift */,
@@ -279,6 +288,9 @@
 				A70000000000000000000006 /* Sources/SpotterCore/PlacesSnapshot.swift in Sources */,
 				B3813A32900A1C13EFB47EA9 /* Sources/SpotterCore/Journal.swift in Sources */,
 				5910984348D613FFD1FC23BE /* Sources/SpotterApp/SpotterApp.swift in Sources */,
+				80BC3A082D542BEAF04FC4CC /* Sources/SpotterApp/Trips.swift in Sources */,
+				60B380A9CFBFC3FA76C78F44 /* Sources/SpotterApp/MapScreen.swift in Sources */,
+				FD3EF53B2CCDEB560C472580 /* Sources/SpotterApp/Store.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
