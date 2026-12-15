@@ -11,6 +11,10 @@ test('header carries the app tabs with the map as home', () => {
   for (const [name, href] of [['Locations', '/locations/'], ['Map', '/'], ['You', '/saved.html'], ['Browse', '/regions/']])
     assert.match(html, new RegExp(`href="${href.replace(/[.]/g, '\\.')}"[^>]*>.*?<span>${name}</span>`));
   assert.match(html, /href="\/"\s+aria-current="page"/);
+  const order = (page) => [...page.match(/<nav class="tab-bar".*?<details/)[0].matchAll(/<span>([A-Za-z]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(order(html), ['Locations', 'Map', 'Browse', 'Trips', 'You'], 'You is the last tab');
+  for (const file of ['saved.html', 'about.html', 'contact.html', 'stats.html', 'changelog.html', 'privacy.html', '404.html'])
+    assert.deepEqual(order(fs.readFileSync(path.join(__dirname, '..', file), 'utf8')), order(html), `${file} has the same tabs in the same order`);
   assert.doesNotMatch(html, /iPhone app/);
   for (const href of ['/updates.html', '/stats.html', '/changelog.html', '/about.html', '/contact.html'])
     assert.match(html.slice(html.indexOf('class="page-links"')), new RegExp(`href="${href.replace(/[.]/g, '\\.')}"`), `${href} is listed in the header`);
