@@ -61,7 +61,7 @@ struct MapScreen: View {
                     }.padding(.horizontal, 12).padding(.top, 6)
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    floatingButton(nearby ? "location.fill" : "location", label: location.requesting ? "Locating, tap to stop" : "Near Me",
+                    floatingButton(nearby ? "location.fill" : "location", label: location.requesting ? "Locating, Tap to Stop" : "Near Me",
                                    selected: nearby, action: toggleNearby)
                         .padding(.trailing, 12).padding(.bottom, 12)
                 }
@@ -172,7 +172,7 @@ struct MapScreen: View {
     }
 
     @ViewBuilder private func notices(_ results: [Place]) -> some View {
-        let lines = [store.catalogBanner, nearby && location.location != nil && location.message == nil ? "Nearest first" : nil].compactMap { $0 }
+        let lines = [store.catalogBanner, nearby && location.location != nil && location.message == nil ? "Nearest First" : nil].compactMap { $0 }
         if !lines.isEmpty || (nearby && location.message != nil) {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(lines, id: \.self) { Text($0) }
@@ -298,7 +298,7 @@ struct PlacesMap: View {
     var body: some View {
         Map(position: $position, selection: $selection) {
             if let userLocation {
-                Annotation("Your approximate location", coordinate: userLocation.coordinate) {
+                Annotation("Your Approximate Location", coordinate: userLocation.coordinate) {
                     Circle().fill(.blue).frame(width: 12, height: 12)
                         .overlay(Circle().stroke(.white, lineWidth: 2)).accessibilityLabel("Your location")
                 }.annotationTitles(.hidden)
@@ -339,7 +339,7 @@ struct PlacesMap: View {
             }
             .sheet(item: $selectedGroup) { group in
                 VStack(alignment: .leading, spacing: 16) {
-                    SheetHeader(title: "Places here", close: { selectedGroup = nil })
+                    SheetHeader(title: "Places Here", close: { selectedGroup = nil })
                     ScrollView {
                         ForEach(group.places) { place in
                             Button { selectedGroup = nil; open(place) } label: { PlaceRow(place: place) }.buttonStyle(.plain)

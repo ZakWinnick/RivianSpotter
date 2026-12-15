@@ -46,7 +46,7 @@ struct TripsView: View {
                 .disabled(!store.tripsAvailable)
         } }
         .alert("New Trip", isPresented: $newTrip) {
-            TextField("Trip name", text: $name)
+            TextField("Trip Name", text: $name)
             Button("Cancel", role: .cancel) { name = "" }
             Button("Create") {
                 if store.performTrip({ _ = try $0.create(name: name) }) { name = "" }
@@ -64,7 +64,7 @@ private struct TripSummaryRow: View {
         let visited = trip.visitedCount(in: store.visits)
         VStack(alignment: .leading, spacing: 6) {
             Text(trip.name).font(.headline)
-            Text(trip.stops.isEmpty ? "No stops yet"
+            Text(trip.stops.isEmpty ? "No Stops Yet"
                  : "\(trip.stops.count) \(trip.stops.count == 1 ? "stop" : "stops") · \(visited) visited")
                 .font(.subheadline).foregroundStyle(.secondary)
             if !trip.stops.isEmpty {
@@ -176,7 +176,7 @@ struct TripDetailView: View {
             Text("This deletes the trip and its stop links. Your visits and private notes stay in your journal.")
         }
         .alert("Rename Trip", isPresented: $renaming) {
-            TextField("Trip name", text: $newName)
+            TextField("Trip Name", text: $newName)
             Button("Cancel", role: .cancel) {}
             Button("Save") { run { try $0.rename(id: tripID, to: newName) } }
         }
@@ -226,7 +226,7 @@ struct TripDetailView: View {
                     }
                 }
                 Divider()
-                Button(role: .destructive) { run { try $0.removeStop(in: tripID, place: stop.id) } } label: { Label("Remove from Trip", systemImage: "trash") }
+                Button(role: .destructive) { run { try $0.removeStop(in: tripID, place: stop.id) } } label: { Label("Remove From Trip", systemImage: "trash") }
             }
     }
     private func run(_ action: (TripStore) throws -> Void) {
@@ -358,7 +358,7 @@ private struct TripStopPicker: View {
                     }
                 }
             }
-            .searchable(text: $search, prompt: "Find a location")
+            .searchable(text: $search, prompt: "Find a Location")
             .fixedListTitle("Add a Stop", background: GuidePalette(scheme: scheme).paper)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .actionError($error)

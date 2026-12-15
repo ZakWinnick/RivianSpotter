@@ -127,7 +127,8 @@ struct StandaloneTests {
             ("RAN feed reads charger status and curves", ranTests.testReadsStatusAndCurves),
             ("RAN feed leaves out values the website wouldn't show", ranTests.testLeavesOutValuesTheWebsiteWouldNotShow),
             ("RAN feed rejects other schemas", { ranTests.testRejectsOtherSchemas() }),
-            ("Catalog RAN places carry station IDs", ranTests.testCatalogRANPlacesCarryStationIDs)
+            ("Catalog RAN places carry station IDs", ranTests.testCatalogRANPlacesCarryStationIDs),
+            ("Title case matches the website", { TitleCaseTests().testMatchesTheWebsite() })
         ]
         for (name, run) in rans {
             let before = failures
