@@ -359,3 +359,19 @@ test('a profile edit racing a deletion request never cancels the deletion', asyn
   assert.ok(after.deletion, 'the deletion request survives');
   assert.equal(after.displayName, 'Trail Zak', 'and the edit is retried on top of it');
 });
+
+test('the web code exchange uses only a registered return URL', async () => {
+  const { call } = setup();
+  const seen = [];
+  const store = createMemoryStore();
+  const apple = createApple({ audiences: [SERVICES], fetch: async () => ({ ok: true, json: async () => ({ keys: [jwk] }) }) });
+  apple.exchangeCode = async (code, clientId, redirect) => { seen.push(redirect); return null; };
+  const app = createApp({ store, apple, secret: 'x'.repeat(48), log: { error() {}, warn() {} } });
+  const send = (redirectUri) => app({ rawPath: '/v1/session', requestContext: { http: { method: 'POST' } }, headers: {},
+    body: JSON.stringify({ identityToken: appleToken({ aud: SERVICES }), authorizationCode: 'c', platform: 'web', redirectUri }) });
+  await send('https://app.rivspotter.com/auth/apple');
+  await send('https://evil.example/auth/apple');
+  assert.deepEqual(seen, ['https://app.rivspotter.com/auth/apple', 'https://beta.rivspotter.com/auth/apple']);
+  assert.ok(call);
+});
+

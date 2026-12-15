@@ -13,7 +13,7 @@ The account and journal-sync service behind v2. Design: [docs/V2_ARCHITECTURE.md
 | Method and Path | What It Does |
 | --- | --- |
 | `GET /v1/health` | Liveness check |
-| `POST /v1/session` | Sign in with Apple: `{ identityToken, authorizationCode?, nonce?, platform }` |
+| `POST /v1/session` | Sign in with Apple: `{ identityToken, authorizationCode?, nonce?, platform, redirectUri? }`. Web return URLs: beta.rivspotter.com and app.rivspotter.com |
 | `POST /v1/session/refresh` | Trade a refresh token for new tokens (the refresh token rotates) |
 | `DELETE /v1/session` | Sign out this device |
 | `GET /v1/me`, `PATCH /v1/me` | Profile: alias, display name, public or private |

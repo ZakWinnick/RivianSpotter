@@ -6,6 +6,9 @@ const { createSessions } = require('./lib/sessions');
 const { createUsers, publicProfile } = require('./lib/users');
 const { createJournal } = require('./lib/journal');
 
+/** Return URLs registered on the Services ID. v2 runs on beta first. */
+const WEB_RETURN_URLS = ['https://beta.rivspotter.com/auth/apple', 'https://app.rivspotter.com/auth/apple'];
+
 /** Builds the request handler from its dependencies, so tests can pass memory and fakes. */
 function createApp({ store, apple, secret, now = () => Date.now(), log = console }) {
   const users = createUsers({ store, now });
@@ -31,8 +34,10 @@ function createApp({ store, apple, secret, now = () => Date.now(), log = console
       let { user, created } = await users.forApple(identity.sub, { email: identity.emailVerified ? identity.email : null });
       if (user.deletion) user = await users.cancelDeletion(user);
       if (body.authorizationCode) {
-        const appleRefresh = await apple.exchangeCode(body.authorizationCode, identity.audience,
-          platform === 'web' ? 'https://app.rivspotter.com/auth/apple' : undefined).catch(() => null);
+        // The web code exchange must name the return URL the sign-in used: the beta or the live site.
+        const redirectUri = platform === 'web'
+          ? (WEB_RETURN_URLS.includes(body.redirectUri) ? body.redirectUri : WEB_RETURN_URLS[0]) : undefined;
+        const appleRefresh = await apple.exchangeCode(body.authorizationCode, identity.audience, redirectUri).catch(() => null);
         if (appleRefresh) await store.put({ pk: `USER#${user.id}`, sk: 'APPLETOKEN', token: appleRefresh, clientId: identity.audience });
       }
       const tokens = await sessions.issue(user, platform);
