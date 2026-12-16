@@ -101,6 +101,13 @@ struct AccountSettingsView: View {
                     } footer: {
                         Text("Visits, notes, saved places and Base Camp sync with your account. Your iCloud copy stays as it is.")
                     }
+                    Section {
+                        Toggle("Public Profile", isOn: Binding(get: { profile.isPublic },
+                                                                set: { on in Task { working = true; _ = await account.setPublic(on); working = false } }))
+                            .disabled(working)
+                    } footer: {
+                        Text("Shows your name and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.")
+                    }
                     if let problem = account.problem { Section { Text(problem).foregroundStyle(.orange) } }
                     Section {
                         Button("Sign Out") { Task { working = true; await account.signOut(); working = false; dismiss() } }

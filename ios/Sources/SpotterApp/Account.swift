@@ -18,7 +18,15 @@ struct AccountProfile: Codable, Equatable {
     var displayName: String?
     var isPublic: Bool
     var deletion: Deletion?
+    /// The awards shown on the public profile, as this person's devices last sent them.
+    var awards: [PublishedAward]?
     var shownName: String { displayName ?? alias }
+}
+
+/// An award as the service keeps it: its ID and when it was earned, in milliseconds.
+struct PublishedAward: Codable, Equatable {
+    let id: String
+    let earnedAt: Double
 }
 
 enum AccountError: LocalizedError {
@@ -213,6 +221,47 @@ final class AccountSession: ObservableObject {
         } catch { problem = error.localizedDescription; return false }
     }
 
+    /// The awards this device has earned, supplied by the app's store.
+    var earnedAwards: () -> [EarnedAward] = { [] }
+
+    /// Turns the public profile on or off. Turning it on shares the name and awards, never the journal.
+    func setPublic(_ on: Bool) async -> Bool {
+        struct Change: Encodable { let isPublic: Bool }
+        do {
+            let token = try await validToken()
+            let profile: AccountProfile = try await api!.send("PATCH", "v1/me", body: Change(isPublic: on), token: token)
+            setProfile(profile); problem = nil
+            if on { await publishAwards() }
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
+
+    private var pendingPublish: Task<Void, Never>?
+    private func schedulePublish(after seconds: Double) {
+        guard profile?.isPublic == true else { return }
+        pendingPublish?.cancel()
+        pendingPublish = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            await self?.publishAwards()
+        }
+    }
+
+    /// Sends the earned awards to the account when the profile is public and they've changed.
+    func publishAwards() async {
+        guard let profile, profile.isPublic else { return }
+        struct Change: Encodable { let awards: [PublishedAward] }
+        let earned = earnedAwards().map { PublishedAward(id: $0.id, earnedAt: ($0.earnedAt.timeIntervalSince1970 * 1000).rounded(.down)) }
+        guard earned != (profile.awards ?? []) else { return }
+        do {
+            let token = try await validToken()
+            let next: AccountProfile = try await api!.send("PATCH", "v1/me", body: Change(awards: earned), token: token)
+            if self.profile?.id == next.id { setProfile(next) }
+        } catch {
+            // Tried again after the next sync; the public profile keeps its last list meanwhile.
+        }
+    }
+
     func rename(to name: String) async -> Bool {
         struct Change: Encodable { let displayName: String? }
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -270,7 +319,9 @@ final class AccountSession: ObservableObject {
 
     /// Syncs soon, folding quick successive edits into one sync.
     func scheduleSync(after seconds: Double = 2) {
-        guard syncOn, profile != nil, storage != nil else { return }
+        guard profile != nil, storage != nil else { return }
+        // With journal sync off, a public profile's awards still follow the journal.
+        guard syncOn else { schedulePublish(after: seconds); return }
         pendingSync?.cancel()
         pendingSync = Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
@@ -326,6 +377,7 @@ final class AccountSession: ObservableObject {
             try ledger.save(to: ledgerURL)
             problem = full ? "Your RivSpotter journal is full, so new visits are saved only on this device and in iCloud." : nil
             waitingForNetwork = false; offlineRetries = 0
+            await publishAwards()
         } catch AccountError.signedOut {
             // endSession has already explained it.
         } catch AccountError.offline {

@@ -105,6 +105,7 @@ final class SpotterStore: ObservableObject {
             let repository = try JournalRepository(storage: storage)
             self.repository = repository
             sync.start(storage: storage, enabled: cloudEnabled) { [weak self] in self?.refresh() }
+            account.earnedAwards = { [weak self] in self?.earnedAwards ?? [] }
             account.attach(storage: storage, directory: directory) { [weak self] in self?.refresh() }
             apply(repository)
             ready = true

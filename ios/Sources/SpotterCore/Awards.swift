@@ -122,7 +122,8 @@ public enum Awards {
                 let complete = trips.filter { $0.count >= (rule.minStops ?? 1) }.compactMap { stops -> Date? in
                     let dates = stops.map { stop -> Date? in
                         if let visitID = stop.visitID, let date = visitDates[visitID.uppercased()] { return date }
-                        if let day = stop.visitDate { return dayFormat.date(from: day) }
+                        // A day without a time counts at noon UTC, so it shows as that day everywhere in the Americas and Europe.
+                        if let day = stop.visitDate { return dayFormat.date(from: day)?.addingTimeInterval(12 * 3600) }
                         return nil
                     }
                     return dates.allSatisfy { $0 != nil } ? dates.compactMap { $0 }.max() : nil

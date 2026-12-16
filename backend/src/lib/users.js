@@ -15,8 +15,28 @@ function alias() {
 
 function publicProfile(user) {
   return { id: user.id, alias: user.alias, displayName: user.displayName || null, isPublic: Boolean(user.isPublic),
-    roles: user.roles || [], createdAt: user.createdAt,
+    roles: user.roles || [], createdAt: user.createdAt, awards: user.awards || [],
     deletion: user.deletion ? { requestedAt: user.deletion.requestedAt, permanentAt: user.deletion.permanentAt } : null };
+}
+
+/** What anyone may see of an account, only while its owner keeps the profile public. */
+function sharedProfile(user) {
+  return { id: user.id, alias: user.alias, displayName: user.displayName || null, awards: user.awards || [], memberSince: user.createdAt };
+}
+
+const AWARD_ID = /^[a-z0-9-]{2,40}$/;
+const MAX_AWARDS = 60;
+
+/** Awards are worked out on the person's devices; the service keeps the list they publish. */
+function validAwards(value, now) {
+  if (!Array.isArray(value) || value.length > MAX_AWARDS) throw new HttpError(400, 'invalid_awards');
+  const seen = new Set();
+  return value.map((a) => {
+    if (!a || typeof a.id !== 'string' || !AWARD_ID.test(a.id) || seen.has(a.id)) throw new HttpError(400, 'invalid_awards');
+    if (!Number.isFinite(a.earnedAt) || a.earnedAt < Date.UTC(2020, 0, 1) || a.earnedAt > now + 86_400_000) throw new HttpError(400, 'invalid_awards');
+    seen.add(a.id);
+    return { id: a.id, earnedAt: Math.floor(a.earnedAt) };
+  });
 }
 
 function createUsers({ store, now = () => Date.now() }) {
@@ -80,6 +100,7 @@ function createUsers({ store, now = () => Date.now() }) {
       user.displayName = name || null;
     }
     if ('isPublic' in changes) user.isPublic = changes.isPublic === true;
+    if ('awards' in changes) user.awards = validAwards(changes.awards, now());
     });
   }
 
@@ -151,4 +172,4 @@ function createUsers({ store, now = () => Date.now() }) {
   return { get, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
 }
 
-module.exports = { createUsers, publicProfile, alias, DELETION_DAYS };
+module.exports = { createUsers, publicProfile, sharedProfile, alias, DELETION_DAYS };
