@@ -429,13 +429,16 @@
     }
     const local = new Map(data.trips.map((trip) => [tripKey(trip), trip]));
     const edits = read(TRIP_EDITS_KEY, {}) || {};
+    // Trips where this browser's version beat the account's: sent up even if unchanged since the
+    // last sync, so both ends agree again.
+    const keep = new Set();
     let editsChanged = false;
     for (const [key, payload] of Object.entries(incoming)) {
       const mine = local.get(key);
       // Changed in the Trips editor here after the account's version was made: this browser's goes
       // up and wins. Otherwise the account's change (an edit or a deletion) applies here.
       // A trip deleted here counts as edited here, so an older change can't bring it back.
-      if (edits[key] && edits[key] > (ledger.items[key]?.updatedAt || 0)) continue;
+      if (edits[key] && edits[key] > (ledger.items[key]?.updatedAt || 0)) { keep.add(key); continue; }
       if (edits[key]) { delete edits[key]; editsChanged = true; }
       let remote = null;
       if (payload) { try { remote = JSON.parse(payload); } catch { continue; } }
@@ -458,7 +461,7 @@
     for (const [key, trip] of local) {
       const json = JSON.stringify(trip);
       seen[key] = json;
-      if (json === ledger.tripBase[key]) continue;
+      if (json === ledger.tripBase[key] && !keep.has(key)) continue;
       const payload = toAccount(trip, byId);
       if (!payload) { catalogMissed = true; continue; }
       const text = JSON.stringify(payload);
@@ -466,7 +469,7 @@
       changes.push({ key, revision: revision(), updatedAt: now, payload: text });
       sent[key] = json;
     }
-    for (const key of Object.keys(ledger.tripBase)) {
+    for (const key of new Set([...Object.keys(ledger.tripBase), ...keep])) {
       if (!local.has(key)) changes.push({ key, revision: revision(), updatedAt: now, deleted: true });
     }
     return { changes, sent, seen, wrote, at: now };

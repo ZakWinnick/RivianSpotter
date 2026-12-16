@@ -528,6 +528,26 @@ test('a trip deleted here stays deleted when an older phone edit arrives, and th
   assert.ok(state.uploads.some((c) => c.key === 'trip:' + id && c.deleted), 'the deletion is sent');
 });
 
+test('an edit undone here before syncing still beats an older phone change, so both ends agree', async () => {
+  const id = 'EEEEEEEE-0000-4000-8000-000000000006';
+  const trip = { id, name: 'Coast', createdAt: 1, stops: [{ id: 's1', locationId: '23', slug: 'wc', name: 'Walnut Creek, CA', note: '' }] };
+  const state = { items: [] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: id, trips: [trip] }) }) });
+  await b.account.sync();
+  const deletedOnPhone = Date.now();
+  await new Promise((r) => setTimeout(r, 15));
+  // Moved a stop down and back up: edited, but the same as last synced.
+  b.fire('rivspotter:trips-edited', { type: 'rivspotter:trips-edited', detail: { ids: [id] } });
+  state.items.push({ key: 'trip:' + id, revision: 'GONE', updatedAt: deletedOnPhone, deleted: true });
+  state.uploads = [];
+  await b.account.sync();
+  assert.equal(JSON.parse(b.store.get('rivspotter-trips-v1')).trips.length, 1);
+  const sent = state.uploads.filter((c) => c.key === 'trip:' + id);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].deleted, undefined, 'the kept trip goes back up');
+  assert.equal(JSON.parse(sent[0].payload).name, 'Coast');
+});
+
 test('a trip can stop at the same place twice, and each stop keeps its own ID both ways', async () => {
   const state = { items: [] };
   const id = 'EEEEEEEE-0000-4000-8000-000000000001';
