@@ -89,10 +89,11 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
 
   /**
    * The daily check: places that are newly open (not seen open before) are sent to devices whose
-   * Base Camp is within 50 miles, at most three per device. The first run records what's open.
-   * New openings are written to a to-do list before they're marked seen, and the list records each
-   * device and place as it's handled, so a run that fails or times out is finished by the next one
-   * without sending anything twice.
+   * Base Camp is within 50 miles, at most three per device from each day's openings. The first run
+   * records what's open. New openings are written to a to-do list before they're marked seen, and
+   * the list records each device and place as it's handled, so a run that fails, times out or meets
+   * an APNs failure is finished by a later one without sending anything twice. Each opening stays
+   * on the list for three days at most, so a long outage doesn't send old news.
    */
   async function nearby(catalog) {
     const open = (catalog?.places || []).filter((p) => p.listed !== false && p.status === 'open'
@@ -102,17 +103,25 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
     const seen = new Set(seenItem?.ids || []);
     const fresh = seenItem ? open.filter((p) => !seen.has(p.id) && !(p.aliases || []).some((a) => seen.has(a))) : [];
     let pending = await store.get('META', 'NEARBY-PENDING');
-    if (fresh.length && fresh.length <= NEARBY_MAX_NEW) {
-      const places = [...(pending?.places || [])];
-      for (const p of fresh) if (!places.some((x) => x.id === p.id)) {
-        places.push({ id: p.id, name: p.name, types: p.types, latitude: p.latitude, longitude: p.longitude });
-      }
-      pending = { pk: 'META', sk: 'NEARBY-PENDING', places, done: pending?.done || [], since: pending?.since || clock() };
-      await store.put(pending);
+    const live = (pending?.places || []).filter((p) => clock() - (p.queuedAt || 0) <= NEARBY_RETRY_MS);
+    if (pending && live.length !== pending.places.length) {
+      const ids = new Set(live.map((p) => p.id));
+      pending = live.length ? { ...pending, places: live, done: (pending.done || []).filter((k) => ids.has(k.split('|')[1])) } : null;
     }
+    if (fresh.length && fresh.length <= NEARBY_MAX_NEW) {
+      const places = [...(pending?.places || [])], queuedAt = clock();
+      for (const p of fresh) if (!places.some((x) => x.id === p.id)) {
+        places.push({ id: p.id, name: p.name, types: p.types, latitude: p.latitude, longitude: p.longitude, queuedAt });
+      }
+      pending = { pk: 'META', sk: 'NEARBY-PENDING', places, done: pending?.done || [] };
+    }
+    if (pending) await store.put(pending);
+    else await store.delete('META', 'NEARBY-PENDING');
     for (const p of open) seen.add(p.id);
     await store.put({ pk: 'META', sk: 'NEARBY-SEEN', ids: [...seen] });
     if (!pending) return { checked: open.length, opened: fresh.length, notified: 0, ...(seenItem ? {} : { baseline: true }) };
+    // Without an APNs key nothing can be sent; the list keeps for when one is added.
+    if (!apns) return { checked: open.length, opened: fresh.length, notified: 0 };
 
     let notified = 0, retry = false;
     const accounts = new Map(), done = new Set(pending.done || []);
@@ -124,10 +133,15 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
         if (!accounts.has(entry.userId)) accounts.set(entry.userId, await users.get(entry.userId));
         const user = accounts.get(entry.userId);
         if (user && !user.deletion) {
-          const handled = pending.places.filter((p) => done.has(`${entry.sk}|${p.id}`)).length;
-          const near = pending.places.filter((p) => !done.has(`${entry.sk}|${p.id}`))
-            .map((p) => ({ p, d: miles(entry.basecamp, p) })).filter((x) => x.d <= NEARBY_MILES)
-            .sort((a, b) => a.d - b.d).slice(0, Math.max(0, NEARBY_PER_DEVICE - handled));
+          // The cap applies to each day's openings on its own.
+          const batches = new Map();
+          for (const p of pending.places) batches.set(p.queuedAt, [...(batches.get(p.queuedAt) || []), p]);
+          const near = [...batches.values()].flatMap((batch) => {
+            const handled = batch.filter((p) => done.has(`${entry.sk}|${p.id}`)).length;
+            return batch.filter((p) => !done.has(`${entry.sk}|${p.id}`))
+              .map((p) => ({ p, d: miles(entry.basecamp, p) })).filter((x) => x.d <= NEARBY_MILES)
+              .sort((a, b) => a.d - b.d).slice(0, Math.max(0, NEARBY_PER_DEVICE - handled));
+          });
           for (const { p, d } of near) {
             const type = NEARBY_TYPES[p.types.find((t) => NEARBY_TYPES[t])];
             const result = await apns?.send({ token: entry.token, environment: entry.environment }, {
@@ -143,8 +157,7 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
           }
         }
       }
-      // Openings older than three days aren't news any more, so a long APNs outage doesn't send them late.
-      if (!retry || clock() - (pending.since || 0) > NEARBY_RETRY_MS) await store.delete('META', 'NEARBY-PENDING');
+      if (!retry) await store.delete('META', 'NEARBY-PENDING');
     } finally { apns?.close?.(); }
     return { checked: open.length, opened: fresh.length, notified };
   }

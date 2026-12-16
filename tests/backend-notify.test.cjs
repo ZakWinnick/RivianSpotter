@@ -313,3 +313,28 @@ test('only the device’s current account sends to it, even after overlapping re
   assert.equal(apns.sent.filter((s) => s.device.token === token(16)).length, 0);
   assert.equal((await store.query(`USER#${a.user.id}`, 'DEVICE#')).length, 0, 'the stale copy is cleaned up');
 });
+
+test('each day’s openings get their own cap and their own three days', async () => {
+  const place = (id, lat = 33.5) => ({ id, aliases: [], name: `Place ${id}`, types: ['Space'], status: 'open', listed: true, latitude: lat, longitude: -112 });
+  const { app, call, person, apns, state, store, tick } = setup({ catalog: { places: [place('0')] } });
+  const good = await person('good'), stuck = await person('stuck');
+  await call('POST', '/v1/me/devices', { token: good.accessToken, body: { token: token(17), topics: { nearby: true }, basecamp: SCOTTSDALE } });
+  await call('POST', '/v1/me/devices', { token: stuck.accessToken, body: { token: token(18), topics: { nearby: true }, basecamp: SCOTTSDALE } });
+  await app.nearby();
+  const send = apns.send;
+  apns.send = async (device, payload) => device.token === token(18) ? { ok: false, gone: false, status: 503 } : send(device, payload);
+  state.catalog = { places: [place('0'), place('1'), place('2'), place('3')] };
+  assert.equal((await app.nearby()).notified, 3);
+  tick(2 * 86_400_000);
+  state.catalog = { places: [...state.catalog.places, place('4')] };
+  assert.equal((await app.nearby()).notified, 1, 'the next day’s opening reaches the device that already had three');
+  tick(2 * 86_400_000);
+  // Day one's openings have expired; day two's still has a day to go.
+  const pending = await store.get('META', 'NEARBY-PENDING');
+  await app.nearby();
+  assert.deepEqual((await store.get('META', 'NEARBY-PENDING')).places.map((p) => p.id), ['4']);
+  assert.ok(pending);
+  tick(2 * 86_400_000);
+  await app.nearby();
+  assert.equal(await store.get('META', 'NEARBY-PENDING'), null);
+});
