@@ -606,7 +606,16 @@
   .place-header .chip-row { margin-top: 12px; }
   .place-main > .content-section { margin: 8px 0 0; max-width: none; }
   .place-main > .content-section > .link-row:first-of-type { border-radius: var(--radius) var(--radius) 0 0; }
+  /* Desktop: Address and Directions in the right column. Tablet and phone: under the name, as in the
+     map popup (the right column wraps below the page there). */
   .place-side address { font-size: 1.05rem; color: var(--ink); }
+  .place-where { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  @media (max-width: 1100px) {
+    .place-where { display: flex; }
+    .place-side > .place-address, .place-side > .place-directions { display: none; }
+  }
+  .place-where address { font-size: 1.05rem; color: var(--ink); }
+  .place-where .button-large { flex: 0 0 auto; }
   .place-side .utility-actions { margin-top: 0; }
   .place-side .card-section .source-date { margin: 0 0 8px; }
   .location-page .reliability-badge { width: 64px; height: 64px; font-size: 2.2rem; border-radius: 15px; }
@@ -761,7 +770,8 @@
     .place-main, .place-side { display: contents; }
     .place-main > * { order: 3; }
     .place-main > .place-photo, .place-main > .place-photo-empty { order: 0; }
-    .place-main > .place-header { order: 1; }
+    .place-main > .place-header, .place-main > .place-where { order: 1; }
+    .place-where .button-large { flex: 1 1 100%; }
     .place-side > * { order: 2; }
     .place-side > .card-section:last-child { order: 4; }
     .place-main > .content-section { margin: 14px 0 0; }
