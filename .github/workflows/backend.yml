@@ -68,11 +68,14 @@ jobs:
           APPLE_SERVICES_ID: ${{ secrets.APPLE_SERVICES_ID }}
           APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
         run: |
+          overrides=("AppleKeyId=$APPLE_KEY_ID" "AppleServicesId=$APPLE_SERVICES_ID")
+          # SAM refuses an empty value; until the APNs key is added the template's empty default stands.
+          if [ -n "$APNS_KEY_ID" ]; then overrides+=("ApnsKeyId=$APNS_KEY_ID"); fi
           sam deploy --template-file backend/template.yaml --stack-name rivspotter-api \
             --s3-bucket rivspotter-sam-artifacts-450727591809 --s3-prefix api \
             --role-arn arn:aws:iam::450727591809:role/RivSpotter-CFN-Backend \
             --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset \
-            --parameter-overrides "AppleKeyId=$APPLE_KEY_ID" "AppleServicesId=$APPLE_SERVICES_ID" "ApnsKeyId=$APNS_KEY_ID"
+            --parameter-overrides "${overrides[@]}"
       - name: Check the deployed API
         run: |
           url="$(aws cloudformation describe-stacks --stack-name rivspotter-api --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)"
