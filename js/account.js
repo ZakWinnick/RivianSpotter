@@ -677,7 +677,7 @@
         <h4 class="account-minorhead">Show on Your Page</h4>
         ${PAGE_ROWS.map(([key, label, hint]) => `<label class="account-toggle"><input type="checkbox" data-account="page" data-key="${key}"${page[key] ? " checked" : ""}> ${label}</label><p class="muted account-hint">${hint}</p>`).join("")}
         ${page.checkIns ? `<h4 class="account-minorhead">Check-In Privacy</h4>
-        <label class="account-toggle"><input type="checkbox" data-account="page" data-key="waitADay"${page.waitADay !== false ? " checked" : ""}> Wait a Day</label><p class="muted account-hint">New check-ins appear the next day, not while you are there.</p>
+        <label class="account-toggle"><input type="checkbox" data-account="page" data-key="waitADay"${page.waitADay === true ? " checked" : ""}> Wait a Day</label><p class="muted account-hint">New check-ins appear the next day, not while you are there.</p>
         <p class="muted">To hide one visit, open it in the RivSpotter app and turn off Show on Public Page. Notes are never shared.</p>` : ""}`;
   }
   function emailSettings(p, s) {
