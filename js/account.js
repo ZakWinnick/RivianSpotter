@@ -23,6 +23,9 @@
   // this page from memory instead.
   let persisted = true, accessPersisted = true, memoryAccess = null;
   const keepAccount = () => { persisted = write(ACCOUNT_KEY, account); };
+  let pendingEmail = ""; // an address waiting for its confirmation link
+  let pendingEmailFor = ""; // the account that asked for it
+  let profileChanges = 0; // counts profile changes, so a slower read can't undo a newer change
   let catalogMissed = false, syncing = false, syncAgain = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
   const saveAccount = () => { keepAccount(); notify(); };
@@ -30,7 +33,7 @@
   function state() {
     const ledger = account ? read(SYNC_KEY, {}) : {};
     return { available, profile: account?.profile || null, syncOn: !!account?.syncOn, askToSync: !!account?.askToSync,
-      syncing, problem, lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
+      syncing, problem, pendingEmail: account && account.profile?.id === pendingEmailFor ? pendingEmail : "", lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
       visits: ledger.account === account?.profile?.id ? Object.values(ledger.visits || {}) : [] };
   }
 
@@ -52,7 +55,7 @@
 
   function end(message = "") {
     clearTimeout(timer);
-    account = null; memoryAccess = null; persisted = true; accessPersisted = true; problem = message;
+    account = null; memoryAccess = null; persisted = true; accessPersisted = true; problem = message; pendingEmail = "";
     write(ACCOUNT_KEY, null); write(SYNC_KEY, null); write(ACCESS_KEY, null); notify();
   }
   const keepAccess = (r, owner) => {
@@ -151,16 +154,9 @@
       return true;
     } catch (error) { problem = error.message; notify(); return false; }
   }
-  async function rename(name) {
-    try {
-      const clean = String(name || "").trim();
-      // Fetch first: a refresh while this runs replaces the account object.
-      const profile = await api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: await token() });
-      // Another tab may have signed out or switched accounts meanwhile.
-      if (account?.profile?.id !== profile.id) return false;
-      account.profile = profile;
-      problem = ""; saveAccount(); return true;
-    } catch (error) { problem = error.message; notify(); return false; }
+  function rename(name) {
+    const clean = String(name || "").trim();
+    return updateProfile((t) => api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: t }));
   }
 
   // --- Awards ---------------------------------------------------------------------------------
@@ -199,19 +195,67 @@
     const id = account.profile.id;
     const earned = await earnedAwards().catch(() => null);
     if (!earned || sameAwards(earned, account.profile.awards) || account?.profile?.id !== id) return;
-    try {
-      const profile = await api("PATCH", "/v1/me", { body: { awards: earned }, token: await token() });
-      if (account?.profile?.id === profile.id) { account.profile = profile; saveAccount(); }
-    } catch {}
+    // Quiet on failure: tried again after the next sync.
+    await updateProfile((t) => (sameAwards(earned, account?.profile?.awards) ? null
+      : api("PATCH", "/v1/me", { body: { awards: earned }, token: t })), { quiet: true });
   }
   async function setPublic(on) {
+    const ok = await updateProfile((t) => api("PATCH", "/v1/me", { body: { isPublic: !!on }, token: t }));
+    if (ok && on) await publishAwards();
+    return ok;
+  }
+
+  // --- Email ------------------------------------------------------------------------------------
+  // Optional. An address is the account's only after the link emailed to it is opened.
+  // Every change to the profile (name, public profile, awards, email) goes one at a time, so
+  // answers can't arrive out of order and let an older one win.
+  let profileQueue = Promise.resolve();
+  function updateProfile(call, { quiet = false } = {}) {
+    const owner = account?.profile?.id;
+    const run = profileQueue.then(() => applyProfileChange(call, owner, quiet));
+    profileQueue = run.catch(() => {});
+    return run;
+  }
+  async function applyProfileChange(call, owner, quiet) {
+    // Another tab may have switched accounts while this change waited its turn.
+    if (!owner || account?.profile?.id !== owner) return false;
     try {
-      const profile = await api("PATCH", "/v1/me", { body: { isPublic: !!on }, token: await token() });
+      const t = await token();
+      if (account?.profile?.id !== owner) return false;
+      const profile = await call(t);
+      if (!profile) return false; // nothing left to change
       if (account?.profile?.id !== profile.id) return false;
-      account.profile = profile; problem = ""; saveAccount();
-      if (on) await publishAwards();
-      return true;
+      profileChanges++;
+      account.profile = profile;
+      if (profile.email && profile.email === pendingEmail) pendingEmail = "";
+      problem = ""; saveAccount(); return true;
+    } catch (error) { if (!quiet) { problem = error.message; notify(); } return false; }
+  }
+  async function requestEmail(address) {
+    const owner = account?.profile?.id;
+    try {
+      const t = await token();
+      if (!owner || account?.profile?.id !== owner) return false;
+      const r = await api("POST", "/v1/me/email", { body: { email: String(address || "").trim() }, token: t });
+      // Another tab may have switched accounts while the link was being sent.
+      if (!owner || account?.profile?.id !== owner) return false;
+      pendingEmail = r.pending; pendingEmailFor = owner; problem = ""; notify(); return true;
     } catch (error) { problem = error.message; notify(); return false; }
+  }
+  const removeEmail = () => updateProfile((t) => api("DELETE", "/v1/me/email", { token: t }));
+  const setEmailPref = (kind, on) => updateProfile((t) => api("PATCH", "/v1/me", { body: { emailPrefs: { [kind]: !!on } }, token: t }));
+  /** Picks up changes made elsewhere, such as an email confirmed from the link. Quiet on failure. */
+  async function refreshProfile() {
+    if (!account?.profile) return;
+    const changes = profileChanges;
+    try {
+      const profile = await api("GET", "/v1/me", { token: await token() });
+      // A change made while this read was out is newer than what it brought back.
+      if (account?.profile?.id !== profile.id || changes !== profileChanges) return;
+      account.profile = profile;
+      if (profile.email && profile.email === pendingEmail) pendingEmail = "";
+      saveAccount();
+    } catch {}
   }
 
   // --- Saved place sync ---------------------------------------------------------------------
@@ -519,12 +563,24 @@
         <p class="muted">Optional, 2 to 30 characters. Without one, you appear as ${esc(p.alias)}. Your journal is never public.</p></form>
         <label class="account-toggle"><input type="checkbox" data-account="public"${p.isPublic ? " checked" : ""}> Public Profile</label>
         <p class="muted">Shows your name and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.</p>
+        ${emailSettings(p, s)}
         ${s.syncOn ? '<button class="button" type="button" data-account="sync-off">Turn Off Journal Sync</button>' : ""}
         <button class="button" type="button" data-account="sign-out">Sign Out</button>
         <p class="muted">Signing out keeps your saved places in this browser.</p>
         <button class="button danger" type="button" data-account="delete">Delete Account</button>
         <p class="muted">Your account and its synced journal are hidden at once and permanently deleted after 30 days. Sign in again within 30 days to restore it.</p>
       </details>`;
+  }
+  function emailSettings(p, s) {
+    const note = '<p class="muted">Used only for the emails you choose. Never shown to anyone, shared or used for marketing.</p>';
+    if (p.email) {
+      return `<h3 class="account-subhead">Email</h3><p>${esc(p.email)}</p>
+        <label class="account-toggle"><input type="checkbox" data-account="email-posts"${p.emailPrefs?.posts !== false ? " checked" : ""}> Updates About My Posts</label>
+        <label class="account-toggle"><input type="checkbox" data-account="email-account"${p.emailPrefs?.account !== false ? " checked" : ""}> Account Notices</label>
+        ${note}<button class="button" type="button" data-account="email-remove">Remove Email</button>`;
+    }
+    return `<form data-account="email"><label for="account-email">Email (Optional)</label><div class="account-row"><input id="account-email" name="email" type="email" autocomplete="email" maxlength="254" value="${esc(s.pendingEmail || "")}"><button class="button" type="submit">Send Confirmation Link</button></div></form>
+      ${s.pendingEmail ? `<p class="muted" role="status">Check ${esc(s.pendingEmail)} for a confirmation link. It works for 24 hours.</p>` : ""}${note}`;
   }
   function renderVisits(el, s) {
     const visits = s.profile && s.syncOn ? [...s.visits].sort((a, b) => (visitTime(b.visitedAt) || 0) - (visitTime(a.visitedAt) || 0)) : [];
@@ -563,15 +619,31 @@
       else if (action === "sign-out") signOut();
       else if (action === "delete" && confirm("Delete your RivSpotter account? It’s permanently deleted after 30 days. Sign in again before then to restore it.")) deleteAccount();
     });
-    card.addEventListener("change", (ev) => { if (ev.target.dataset?.account === "public") setPublic(ev.target.checked); });
-    card.addEventListener("submit", (ev) => { if (ev.target.dataset.account === "rename") { ev.preventDefault(); rename(ev.target.elements.name.value); } });
+    card.addEventListener("change", (ev) => {
+      const action = ev.target.dataset?.account;
+      if (action === "public") setPublic(ev.target.checked);
+      else if (action === "email-posts") setEmailPref("posts", ev.target.checked);
+      else if (action === "email-account") setEmailPref("account", ev.target.checked);
+    });
+    card.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-account]")?.dataset.account === "email-remove" && confirm("Remove your email address? RivSpotter won’t email you anymore.")) removeEmail();
+    });
+    card.addEventListener("submit", (ev) => {
+      const action = ev.target.dataset.account;
+      if (action === "rename") { ev.preventDefault(); rename(ev.target.elements.name.value); }
+      else if (action === "email") { ev.preventDefault(); requestEmail(ev.target.elements.email.value); }
+    });
+    // An email confirmed in another tab or on another device shows up when this page is back.
+    refreshProfile();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshProfile(); });
     window.RivAccount.subscribe((s) => {
       // Keep the settings open, and any name being typed, across re-renders from background syncs.
       const open = card.querySelector("details.account-settings")?.open;
-      const input = card.querySelector("#account-name"), typing = input && document.activeElement === input ? input.value : null;
+      const input = document.activeElement?.matches?.("#account-name, #account-email") ? document.activeElement : null;
+      const typing = input ? { id: input.id, value: input.value } : null;
       renderCard(card, s);
       if (open) card.querySelector("details.account-settings")?.setAttribute("open", "");
-      if (typing != null) { const next = card.querySelector("#account-name"); if (next) { next.value = typing; next.focus(); } }
+      if (typing) { const next = card.querySelector("#" + typing.id); if (next) { next.value = typing.value; next.focus(); } }
       if (visits) renderVisits(visits, s);
       if (awards) renderAwards(awards, s);
     });
@@ -580,6 +652,7 @@
   /** A signed-in call to the RivSpotter service, for features built on the account (posts, moderation). */
   async function request(method, path, body) { return api(method, path, { body, token: await token() }); }
   window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync, setPublic, earnedAwards, request,
+    requestEmail, removeEmail, setEmailPref, refreshProfile,
     subscribe(fn) { listeners.add(fn); fn(state()); return () => listeners.delete(fn); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();

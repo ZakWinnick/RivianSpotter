@@ -889,3 +889,7 @@
 .queue-photo { max-height: 260px; max-width: 420px; }
 #moderation-queue .post-list { margin-top: 12px; }
 .post-composer-form { display: grid; gap: 10px; }
+.account-subhead { margin: 18px 0 4px; font-size: 0.95rem; }
+.account-settings .account-toggle { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.account-toggle input[type="checkbox"] { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; }
+.account-settings [data-account="email-remove"] { display: block; margin-bottom: 18px; }

@@ -600,3 +600,134 @@ test('awards load on demand on pages without them, and older ledgers still match
   assert.ok(trip, 'visit IDs recovered from the ledger keys');
   assert.equal(new Date(trip.earnedAt).toISOString(), '2025-12-20T12:00:00.000Z', 'a visit day counts at noon UTC');
 });
+
+test('an email address waits for its link, then its choices and removal follow the account', async () => {
+  let profile = { id: 'u1', alias: 'Spotter K7QX', email: null, emailPrefs: { posts: true, account: true } };
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me/email' && method === 'POST') return body.email.includes('@') ? { body: { pending: body.email } } : { status: 400, body: { error: 'invalid_email', message: 'Enter a valid email address.' } };
+    if (url === '/v1/me' && method === 'GET') return { body: profile };
+    if (url === '/v1/me' && method === 'PATCH') { profile = { ...profile, emailPrefs: { ...profile.emailPrefs, ...body.emailPrefs } }; return { body: profile }; }
+    if (url === '/v1/me/email' && method === 'DELETE') { profile = { ...profile, email: null }; return { body: profile }; }
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile, syncOn: false }) } });
+  assert.equal(await b.account.requestEmail('nope'), false);
+  assert.equal(b.account.state().problem, 'Enter a valid email address.');
+  assert.equal(await b.account.requestEmail(' zak@example.test '), true);
+  assert.equal(b.account.state().pendingEmail, 'zak@example.test');
+  assert.equal(b.account.state().profile.email, null, 'not the account’s until confirmed');
+  // The link was opened elsewhere; coming back to the page picks it up.
+  profile = { ...profile, email: 'zak@example.test' };
+  await b.account.refreshProfile();
+  assert.equal(b.account.state().profile.email, 'zak@example.test');
+  assert.equal(b.account.state().pendingEmail, '');
+  assert.equal(await b.account.setEmailPref('posts', false), true);
+  assert.deepEqual(b.account.state().profile.emailPrefs, { posts: false, account: true });
+  assert.equal(await b.account.removeEmail(), true);
+  assert.equal(b.account.state().profile.email, null);
+  assert.deepEqual(b.calls.filter((c) => c.url.includes('/v1/me')).map((c) => `${c.method} ${c.url.replace(API, '')}`),
+    ['POST /v1/me/email', 'POST /v1/me/email', 'GET /v1/me', 'PATCH /v1/me', 'DELETE /v1/me/email']);
+});
+
+test('the email link page confirms the code once and drops it from the address bar', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../auth/email/index.html'), 'utf8');
+  assert.match(html, /\/v1\/email\/confirm/);
+  assert.match(html, /history\.replaceState\(null, "", location\.pathname\)/);
+  assert.match(html, /<meta name="referrer" content="no-referrer">/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /<h1 id="email-title">Confirming Your Email<\/h1>/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../build.js'), 'utf8'), /'auth\/email\/index\.html'/);
+});
+
+test('a slow profile read can’t undo a newer change, and a pending address stays with its account', async () => {
+  let profile = { id: 'u1', alias: 'A', email: 'zak@example.test', emailPrefs: { posts: true, account: true } };
+  let releaseRead;
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me' && method === 'GET') { const seen = profile; await new Promise((r) => { releaseRead = r; }); return { body: seen }; }
+    if (url === '/v1/me/email' && method === 'DELETE') { profile = { ...profile, email: null }; return { body: profile }; }
+    if (url === '/v1/me/email' && method === 'POST') return { body: { pending: body.email } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile, syncOn: false }) } });
+  const read = b.account.refreshProfile();
+  while (!releaseRead) await new Promise((r) => setTimeout(r, 1));
+  assert.equal(await b.account.removeEmail(), true);
+  releaseRead(); await read;
+  assert.equal(b.account.state().profile.email, null, 'the removal stands');
+  // Another tab switches accounts while this one waits for a confirmation link.
+  assert.equal(await b.account.requestEmail('zak@example.test'), true);
+  b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'u2', alias: 'B', email: null }, syncOn: false }));
+  b.fire('storage', { key: 'rivspotter-account' });
+  assert.equal(b.account.state().pendingEmail, '');
+});
+
+test('quick email choices are sent one at a time, so the last one stands', async () => {
+  let profile = { id: 'u1', alias: 'A', email: 'zak@example.test', emailPrefs: { posts: true, account: true } };
+  let first = true, inFlight = 0, most = 0;
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me' && method === 'PATCH') {
+      inFlight++; most = Math.max(most, inFlight);
+      const next = { ...profile, emailPrefs: { ...profile.emailPrefs, ...body.emailPrefs } };
+      profile = next;
+      if (first) { first = false; await new Promise((r) => setTimeout(r, 20)); }
+      inFlight--;
+      return { body: next };
+    }
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile, syncOn: false }) } });
+  await Promise.all([b.account.setEmailPref('posts', false), b.account.setEmailPref('account', false)]);
+  assert.equal(most, 1);
+  assert.deepEqual(b.account.state().profile.emailPrefs, { posts: false, account: false });
+});
+
+test('a queued profile change is dropped if another tab switches accounts first', async () => {
+  let release;
+  const calls = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    calls.push(`${method} ${url}`);
+    if (url === '/v1/me' && method === 'PATCH') { await new Promise((r) => { release = r; }); return { body: { id: 'u1', alias: 'A', email: 'a@example.test', emailPrefs: { posts: false, account: true } } }; }
+    if (url === '/v1/me/email' && method === 'DELETE') return { body: { id: 'u2', alias: 'B', email: null } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'A', email: 'a@example.test' }, syncOn: false }) } });
+  const first = b.account.setEmailPref('posts', false);
+  const second = b.account.removeEmail();
+  while (!release) await new Promise((r) => setTimeout(r, 1));
+  b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'u2', alias: 'B', email: 'b@example.test' }, syncOn: false }));
+  b.fire('storage', { key: 'rivspotter-account' });
+  release();
+  assert.equal(await first, false);
+  assert.equal(await second, false);
+  assert.ok(!calls.includes('DELETE /v1/me/email'), 'the new account’s address is untouched');
+});
+
+test('a slower rename can’t undo an email removal, and a link sent during an account switch isn’t shown', async () => {
+  let releaseRename, releaseLink, profile = { id: 'u1', alias: 'A', email: 'a@example.test' };
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me' && method === 'PATCH') { const next = { ...profile, displayName: body.displayName }; await new Promise((r) => { releaseRename = r; }); profile = { ...next, email: profile.email }; return { body: profile }; }
+    if (url === '/v1/me/email' && method === 'DELETE') { profile = { ...profile, email: null }; return { body: profile }; }
+    if (url === '/v1/me/email' && method === 'POST') { await new Promise((r) => { releaseLink = r; }); return { body: { pending: body.email } }; }
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile, syncOn: false }) } });
+  const renamed = b.account.rename('Zak');
+  const removed = b.account.removeEmail();
+  while (!releaseRename) await new Promise((r) => setTimeout(r, 1));
+  releaseRename();
+  assert.equal(await renamed, true); assert.equal(await removed, true);
+  assert.equal(b.account.state().profile.email, null);
+  assert.equal(b.account.state().profile.displayName, 'Zak');
+  const link = b.account.requestEmail('new@example.test');
+  while (!releaseLink) await new Promise((r) => setTimeout(r, 1));
+  b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'u2', alias: 'B' }, syncOn: false }));
+  b.fire('storage', { key: 'rivspotter-account' });
+  releaseLink();
+  assert.equal(await link, false);
+  assert.equal(b.account.state().pendingEmail, '');
+});
