@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: RivSpotter community API (accounts, journal sync). The public catalog does not depend on it.
+Description: RivSpotter community API (accounts, journal sync, photos and reviews). The public catalog does not depend on it.
 
 Parameters:
   AppleKeyId:
@@ -44,6 +44,44 @@ Resources:
       PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
       SSESpecification: { SSEEnabled: true }
 
+  # Photos for posts. Private: uploads and views use short-lived presigned URLs from the API.
+  PhotosBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub rivspotter-photos-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          # Uploads that never became a post.
+          - Id: ExpireUnfinishedUploads
+            Status: Enabled
+            Prefix: pending/
+            ExpirationInDays: 1
+          - Id: AbortMultipart
+            Status: Enabled
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 }
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [PUT, GET]
+            AllowedOrigins:
+              - https://app.rivspotter.com
+              - https://rivspotter.com
+              - https://www.rivspotter.com
+              - https://beta.rivspotter.com
+            AllowedHeaders: [content-type]
+            MaxAge: 600
+
   ApiFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -53,6 +91,7 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: !Ref Table
+          PHOTOS_BUCKET: !Ref PhotosBucket
           PARAMETER_PREFIX: /rivspotter/api
           APPLE_TEAM_ID: 9KV4L2R733
           APPLE_BUNDLE_ID: com.rivianspotter.app
@@ -60,6 +99,10 @@ Resources:
           APPLE_KEY_ID: !Ref AppleKeyId
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+              Resource: !Sub ${PhotosBucket.Arn}/*
         - Statement:
             - Effect: Allow
               Action: ssm:GetParameter
@@ -81,6 +124,7 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: !Ref Table
+          PHOTOS_BUCKET: !Ref PhotosBucket
           PARAMETER_PREFIX: /rivspotter/api
           APPLE_TEAM_ID: 9KV4L2R733
           APPLE_BUNDLE_ID: com.rivianspotter.app
@@ -88,6 +132,10 @@ Resources:
           APPLE_KEY_ID: !Ref AppleKeyId
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+              Resource: !Sub ${PhotosBucket.Arn}/*
         - Statement:
             - Effect: Allow
               Action: ssm:GetParameter
@@ -132,3 +180,5 @@ Outputs:
     Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
   TableName:
     Value: !Ref Table
+  PhotosBucket:
+    Value: !Ref PhotosBucket

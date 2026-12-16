@@ -67,7 +67,7 @@ function createDynamoStore(tableName) {
     async keysPage(pk, limit, startKey) {
       const res = await doc.send(new QueryCommand({ TableName: tableName, ConsistentRead: true, Limit: limit, ExclusiveStartKey: startKey,
         KeyConditionExpression: 'pk = :pk', ExpressionAttributeValues: { ':pk': pk },
-        ProjectionExpression: 'pk, sk, sessionId' }));
+        ProjectionExpression: 'pk, sk, sessionId, postId' }));
       return { items: res.Items || [], next: res.LastEvaluatedKey };
     },
     /**
@@ -143,7 +143,7 @@ function createMemoryStore() {
       const all = [...rows.values()].filter((r) => r.pk === pk).sort((a, b) => (a.sk < b.sk ? -1 : 1));
       const from = startKey ? all.findIndex((r) => r.sk === startKey.sk) + 1 : 0;
       const page = all.slice(from, from + limit);
-      return { items: page.map(({ pk: p, sk, sessionId }) => ({ pk: p, sk, sessionId })),
+      return { items: page.map(({ pk: p, sk, sessionId, postId }) => ({ pk: p, sk, sessionId, postId })),
         next: from + limit < all.length ? { pk, sk: page[page.length - 1].sk } : undefined };
     },
     async createCounted(item, counter, max) {

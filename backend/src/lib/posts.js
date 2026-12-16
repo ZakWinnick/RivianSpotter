@@ -1,0 +1,221 @@
+'use strict';
+// Photos and reviews on places. Posts go live at once; three reports from different people hide
+// one until a moderator keeps or removes it. Each post is one item ("POST#<id>"), listed under its
+// place and its author; photos live in S3 under photos/<post id>.jpg.
+const crypto = require('node:crypto');
+const { HttpError } = require('./http');
+
+const PLACE_ID = /^[A-Za-z0-9_.:-]{1,80}$/;
+const POST_ID = /^[0-9a-f-]{36}$/;
+const MAX_REVIEW = 1000;
+const MAX_CAPTION = 200;
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const PER_DAY = 20;
+const HIDE_AT_REPORTS = 3;
+const PAGE = 50;
+const REASONS = new Set(['spam', 'offensive', 'wrong-place', 'personal-info', 'other']);
+
+function cleanText(value, max, required) {
+  const text = typeof value === 'string' ? value.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : '';
+  if (required && !text) throw new HttpError(400, 'invalid_text', 'Write something first.');
+  if (text.length > max) throw new HttpError(400, 'invalid_text', `Keep it under ${max} characters.`);
+  return text;
+}
+
+function createPosts({ store, photos, now = () => Date.now(), notify = async () => {} }) {
+  const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const placeSort = (post) => `POST#${String(post.createdAt).padStart(15, '0')}#${post.id}`;
+
+  async function get(id) {
+    if (!POST_ID.test(String(id))) return null;
+    const item = await store.get(`POST#${id}`, 'POST');
+    return item ? item.post : null;
+  }
+  /** Read-modify-write on a post, conditioned on its version, retried on a conflict. */
+  async function mutate(id, change) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const item = await store.get(`POST#${id}`, 'POST');
+      if (!item) throw new HttpError(404, 'not_found');
+      const result = await change(item.post);
+      if (await store.putIf({ pk: `POST#${id}`, sk: 'POST', post: item.post, version: item.version + 1 }, 'version', item.version)) {
+        return result === undefined ? item.post : result;
+      }
+    }
+    throw new HttpError(409, 'conflict', 'This post changed at the same time. Try again.');
+  }
+
+  /** A short-lived URL the app or site uploads one JPEG to, before posting it. */
+  async function uploadUrl(user, { contentType, bytes } = {}) {
+    if (contentType !== 'image/jpeg') throw new HttpError(400, 'invalid_photo', 'Photos are uploaded as JPEG.');
+    if (!Number.isInteger(bytes) || bytes < 1 || bytes > MAX_PHOTO_BYTES) throw new HttpError(413, 'photo_too_large', 'Photos can be up to 8 MB.');
+    const key = `pending/${user.id}/${crypto.randomUUID()}.jpg`;
+    return { photoKey: key, ...(await photos.uploadUrl(key, contentType, bytes)) };
+  }
+
+  async function create(user, placeId, body = {}) {
+    if (!PLACE_ID.test(String(placeId))) throw new HttpError(400, 'invalid_place');
+    const kind = body.kind;
+    if (kind !== 'review' && kind !== 'photo') throw new HttpError(400, 'invalid_kind');
+    const text = kind === 'review' ? cleanText(body.text, MAX_REVIEW, true) : cleanText(body.text, MAX_CAPTION, false);
+    if (kind === 'photo' && (typeof body.photoKey !== 'string' || !body.photoKey.startsWith(`pending/${user.id}/`) || body.photoKey.includes('..'))) {
+      throw new HttpError(400, 'invalid_photo');
+    }
+    const at = now();
+    const post = { id: crypto.randomUUID(), placeId: String(placeId), userId: user.id, kind, text, photoKey: null,
+      status: 'live', reports: 0, createdAt: at };
+    // The daily limit and the author's list entry are written together, so a burst can't pass it.
+    const counted = await store.createCounted({ pk: `USER#${user.id}`, sk: `POSTREF#${post.id}`, postId: post.id, createdAt: at },
+      { pk: `USER#${user.id}`, sk: `POSTDAY#${day(at)}`, field: 'count' }, PER_DAY);
+    if (counted === 'full') throw new HttpError(429, 'too_many_posts', `You can post up to ${PER_DAY} times a day.`);
+    try {
+      if (kind === 'photo') {
+        const size = await photos.size(body.photoKey);
+        if (!size) throw new HttpError(400, 'invalid_photo', 'The photo didn’t finish uploading. Try again.');
+        if (size > MAX_PHOTO_BYTES) throw new HttpError(413, 'photo_too_large', 'Photos can be up to 8 MB.');
+        post.photoKey = `photos/${post.id}.jpg`;
+        await photos.move(body.photoKey, post.photoKey);
+      }
+      await store.put({ pk: `POST#${post.id}`, sk: 'POST', post, version: 0 });
+      await store.put({ pk: `PLACE#${post.placeId}`, sk: placeSort(post), postId: post.id });
+    } catch (error) {
+      await store.delete(`USER#${user.id}`, `POSTREF#${post.id}`);
+      if (post.photoKey) await photos.remove(post.photoKey).catch(() => {});
+      throw error;
+    }
+    return post;
+  }
+
+  /** How a post is shown: its author by display name or alias, and a photo URL valid for an hour. */
+  async function present(list, { forModerator = false } = {}) {
+    const ids = [...new Set(list.map((p) => p.userId))];
+    const authors = new Map();
+    for (let i = 0; i < ids.length; i += 100) {
+      for (const item of await store.batchGet(ids.slice(i, i + 100).map((id) => ({ pk: `USER#${id}`, sk: 'PROFILE' })))) {
+        authors.set(item.user.id, item.user);
+      }
+    }
+    const out = [];
+    for (const post of list) {
+      const author = authors.get(post.userId);
+      // An account being deleted takes its posts down at once.
+      if (!author || (author.deletion && !forModerator)) continue;
+      out.push({ id: post.id, placeId: post.placeId, kind: post.kind, text: post.text, createdAt: post.createdAt,
+        photoUrl: post.photoKey ? await photos.viewUrl(post.photoKey) : null,
+        author: { id: author.id, name: author.displayName || author.alias, isPublic: Boolean(author.isPublic) },
+        ...(forModerator ? { status: post.status, reports: post.reports } : {}) });
+    }
+    return out;
+  }
+
+  /** The newest live posts for a place. */
+  async function forPlace(placeId) {
+    if (!PLACE_ID.test(String(placeId))) throw new HttpError(400, 'invalid_place');
+    const refs = (await store.query(`PLACE#${placeId}`, 'POST#')).sort((a, b) => (a.sk < b.sk ? 1 : -1)).slice(0, PAGE * 2);
+    const posts = [];
+    for (let i = 0; i < refs.length; i += 100) {
+      for (const item of await store.batchGet(refs.slice(i, i + 100).map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))) posts.push(item.post);
+    }
+    const live = posts.filter((p) => p.status === 'live').sort((a, b) => b.createdAt - a.createdAt).slice(0, PAGE);
+    return { posts: await present(live) };
+  }
+
+  async function mine(user) {
+    const refs = await store.query(`USER#${user.id}`, 'POSTREF#');
+    const posts = [];
+    for (let i = 0; i < refs.length; i += 100) {
+      for (const item of await store.batchGet(refs.slice(i, i + 100).map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))) posts.push(item.post);
+    }
+    posts.sort((a, b) => b.createdAt - a.createdAt);
+    const shown = await present(posts, { forModerator: true });
+    return { posts: shown.map(({ reports, ...post }) => post) };
+  }
+
+  /** Takes a post down for good: its place listing, its photo, and its queue entry. */
+  async function takeDown(post) {
+    await store.delete(`PLACE#${post.placeId}`, placeSort(post));
+    if (post.photoKey) await photos.remove(post.photoKey).catch(() => {});
+    if (post.queuedAt) await store.delete('MODQUEUE', `${String(post.queuedAt).padStart(15, '0')}#${post.id}`);
+  }
+
+  async function remove(user, id) {
+    const before = await get(id);
+    if (!before) throw new HttpError(404, 'not_found');
+    const moderator = (user.roles || []).some((r) => r === 'moderator' || r === 'admin');
+    if (before.userId !== user.id && !moderator) throw new HttpError(403, 'forbidden');
+    const post = await mutate(id, (p) => { p.status = 'removed'; p.removedBy = before.userId === user.id ? 'author' : 'moderator'; });
+    await takeDown(post);
+    return { status: 204 };
+  }
+
+  async function report(user, id, { reason } = {}) {
+    if (!REASONS.has(reason)) throw new HttpError(400, 'invalid_reason');
+    const post = await get(id);
+    if (!post || post.status === 'removed') throw new HttpError(404, 'not_found');
+    if (post.userId === user.id) throw new HttpError(400, 'own_post');
+    // One report per person per post; a repeat changes nothing.
+    if (!(await store.put({ pk: `POST#${id}`, sk: `REPORT#${user.id}`, reason, at: now() }, { ifAbsent: true }))) return { reported: true };
+    let newlyQueued = false;
+    const updated = await mutate(id, (p) => {
+      newlyQueued = !p.queuedAt;
+      p.reports = (p.reports || 0) + 1;
+      if (!p.queuedAt) p.queuedAt = now();
+      if (p.reports >= HIDE_AT_REPORTS && p.status === 'live') p.status = 'hidden';
+    });
+    await store.put({ pk: 'MODQUEUE', sk: `${String(updated.queuedAt).padStart(15, '0')}#${id}`, postId: id });
+    if (newlyQueued) await notify({ type: 'moderation', postId: id }).catch(() => {});
+    return { reported: true };
+  }
+
+  function requireModerator(user) {
+    if (!(user.roles || []).some((r) => r === 'moderator' || r === 'admin')) throw new HttpError(403, 'forbidden');
+  }
+
+  async function queue(user) {
+    requireModerator(user);
+    const refs = (await store.query('MODQUEUE')).slice(0, 100);
+    const posts = [];
+    for (const item of await store.batchGet(refs.map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))) posts.push(item.post);
+    posts.sort((a, b) => a.queuedAt - b.queuedAt);
+    const shown = await present(posts, { forModerator: true });
+    for (const post of shown) {
+      post.reasons = (await store.query(`POST#${post.id}`, 'REPORT#')).map((r) => r.reason);
+    }
+    return { posts: shown };
+  }
+
+  /** A moderator keeps a reported post (live again, reports cleared) or removes it. */
+  async function decide(user, id, { action } = {}) {
+    requireModerator(user);
+    if (action !== 'keep' && action !== 'remove') throw new HttpError(400, 'invalid_action');
+    const before = await get(id);
+    if (!before || before.status === 'removed') throw new HttpError(404, 'not_found');
+    const post = await mutate(id, (p) => {
+      if (action === 'keep') { p.status = 'live'; p.reports = 0; } else { p.status = 'removed'; p.removedBy = 'moderator'; }
+      p.reviewedAt = now();
+      delete p.queuedAt;
+    });
+    if (before.queuedAt) await store.delete('MODQUEUE', `${String(before.queuedAt).padStart(15, '0')}#${id}`);
+    if (action === 'remove') await takeDown(post);
+    await notify({ type: 'post-reviewed', userId: post.userId, postId: id, placeId: post.placeId, action }).catch(() => {});
+    return { status: post.status };
+  }
+
+  /** Called while an account is purged: its posts go for good. */
+  async function purge(postId) {
+    const post = await get(postId);
+    if (!post) return;
+    await takeDown(post);
+    for (const report of await store.query(`POST#${postId}`, 'REPORT#')) await store.delete(report.pk, report.sk);
+    await store.delete(`POST#${postId}`, 'POST');
+  }
+
+  /** Creates a post and returns it as the place's list shows it. */
+  async function forPlaceAfterCreate(user, placeId, body) {
+    const post = await create(user, placeId, body);
+    return (await present([post]))[0];
+  }
+
+  return { uploadUrl, create, forPlaceAfterCreate, forPlace, mine, remove, report, queue, decide, purge, get };
+}
+
+module.exports = { createPosts, MAX_PHOTO_BYTES, HIDE_AT_REPORTS, PER_DAY };

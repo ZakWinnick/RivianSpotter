@@ -1,0 +1,159 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { createApp } = require('../backend/src/index.js');
+const { createApple } = require('../backend/src/lib/apple.js');
+const { createMemoryStore } = require('../backend/src/lib/store.js');
+const { createMemoryPhotos, presign } = require('../backend/src/lib/photos.js');
+
+const BUNDLE = 'com.rivianspotter.app';
+const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k', alg: 'RS256', use: 'sig' };
+const b64 = (v) => Buffer.from(JSON.stringify(v)).toString('base64url');
+function appleToken(sub, clock) {
+  const now = Math.floor(clock / 1000);
+  const input = `${b64({ alg: 'RS256', kid: 'k' })}.${b64({ iss: 'https://appleid.apple.com', aud: BUNDLE, sub, iat: now, exp: now + 600 })}`;
+  return `${input}.${crypto.sign('RSA-SHA256', Buffer.from(input), privateKey).toString('base64url')}`;
+}
+
+function setup() {
+  let clock = Date.UTC(2026, 11, 15, 12);
+  const store = createMemoryStore(), photos = createMemoryPhotos(), notices = [];
+  const apple = createApple({ audiences: [BUNDLE], fetch: async () => ({ ok: true, json: async () => ({ keys: [jwk] }) }), now: () => clock });
+  apple.revoke = async () => true; apple.exchangeCode = async () => null;
+  const app = createApp({ store, apple, secret: 'test-secret-'.repeat(4), photos, now: () => clock, notify: async (e) => { notices.push(e); }, log: { error() {}, warn() {} } });
+  const call = async (method, path, { body, token } = {}) => {
+    const res = await app({ rawPath: path, requestContext: { http: { method } }, headers: token ? { authorization: `Bearer ${token}` } : {},
+      body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : undefined };
+  };
+  const person = async (sub) => (await call('POST', '/v1/session', { body: { identityToken: appleToken(sub, clock) } })).body;
+  return { store, photos, notices, call, person, tick: (ms) => { clock += ms; }, at: () => clock };
+}
+
+test('a review goes live at once and lists newest first with its author', async () => {
+  const { call, person } = setup();
+  const a = await person('a'), b = await person('b');
+  await call('PATCH', '/v1/me', { token: a.accessToken, body: { displayName: 'Trail Zak' } });
+  const made = await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: '  Fast   chargers,\r\n\r\n\r\ngood coffee. ' } });
+  assert.equal(made.status, 201);
+  assert.equal(made.body.text, 'Fast chargers,\n\ngood coffee.');
+  assert.equal(made.body.author.name, 'Trail Zak');
+  await call('POST', '/v1/places/41/posts', { token: b.accessToken, body: { kind: 'review', text: 'Second' } });
+  const list = await call('GET', '/v1/places/41/posts');
+  assert.deepEqual(list.body.posts.map((p) => p.text), ['Second', 'Fast chargers,\n\ngood coffee.']);
+  assert.match(list.body.posts[1].author.name, /^Trail Zak$/);
+  assert.equal((await call('GET', '/v1/places/99/posts')).body.posts.length, 0);
+  // Signed out, empty, too long, or an unknown kind is refused.
+  assert.equal((await call('POST', '/v1/places/41/posts', { body: { kind: 'review', text: 'x' } })).status, 401);
+  for (const body of [{ kind: 'review', text: '   ' }, { kind: 'review', text: 'x'.repeat(1001) }, { kind: 'poll', text: 'x' }]) {
+    assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body })).status, 400);
+  }
+});
+
+test('a photo is uploaded to a signed URL, then moved under its post', async () => {
+  const { call, person, photos } = setup();
+  const a = await person('a');
+  const up = await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 2048 } });
+  assert.equal(up.status, 200);
+  assert.match(up.body.photoKey, new RegExp(`^pending/${a.user.id}/[0-9a-f-]{36}\\.jpg$`));
+  assert.ok(up.body.uploadUrl);
+  // Not uploaded yet: refused.
+  assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: up.body.photoKey } })).status, 400);
+  photos.put(up.body.photoKey, 2048);
+  const made = await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: up.body.photoKey, text: 'Sunset' } });
+  assert.equal(made.status, 201);
+  assert.ok(!photos.objects.has(up.body.photoKey));
+  assert.ok(photos.objects.has(`photos/${made.body.id}.jpg`));
+  assert.match(made.body.photoUrl, /photos\/.*\.jpg\?signed/);
+  // Only JPEGs up to 8 MB, and only your own uploads.
+  assert.equal((await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/png', bytes: 10 } })).status, 400);
+  assert.equal((await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 9 * 1024 * 1024 } })).status, 413);
+  const b = await person('b');
+  photos.put(`pending/${a.user.id}/x.jpg`, 10);
+  assert.equal((await call('POST', '/v1/places/41/posts', { token: b.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/x.jpg` } })).status, 400);
+});
+
+test('three reports hide a post until a moderator keeps or removes it', async () => {
+  const { call, person, store, notices, photos } = setup();
+  const author = await person('author');
+  photos.put(`pending/${author.user.id}/p.jpg`, 100);
+  const post = (await call('POST', '/v1/places/41/posts', { token: author.accessToken, body: { kind: 'photo', photoKey: `pending/${author.user.id}/p.jpg` } })).body;
+  const reporters = [await person('r1'), await person('r2'), await person('r3')];
+  assert.equal((await call('POST', `/v1/posts/${post.id}/report`, { token: author.accessToken, body: { reason: 'spam' } })).status, 400, 'not your own');
+  assert.equal((await call('POST', `/v1/posts/${post.id}/report`, { token: reporters[0].accessToken, body: { reason: 'nope' } })).status, 400);
+  await call('POST', `/v1/posts/${post.id}/report`, { token: reporters[0].accessToken, body: { reason: 'spam' } });
+  await call('POST', `/v1/posts/${post.id}/report`, { token: reporters[0].accessToken, body: { reason: 'spam' } }); // repeat: no effect
+  await call('POST', `/v1/posts/${post.id}/report`, { token: reporters[1].accessToken, body: { reason: 'offensive' } });
+  assert.equal((await call('GET', '/v1/places/41/posts')).body.posts.length, 1, 'two reports: still live');
+  await call('POST', `/v1/posts/${post.id}/report`, { token: reporters[2].accessToken, body: { reason: 'other' } });
+  assert.equal((await call('GET', '/v1/places/41/posts')).body.posts.length, 0, 'three: hidden');
+  assert.deepEqual(notices.filter((n) => n.type === 'moderation').map((n) => n.postId), [post.id], 'moderators told once');
+
+  // Only moderators see the queue and decide.
+  assert.equal((await call('GET', '/v1/moderation/queue', { token: reporters[0].accessToken })).status, 403);
+  const mod = await person('mod');
+  const profile = await store.get(`USER#${mod.user.id}`, 'PROFILE');
+  profile.user.roles = ['moderator']; await store.put(profile);
+  const queue = (await call('GET', '/v1/moderation/queue', { token: mod.accessToken })).body.posts;
+  assert.equal(queue.length, 1);
+  assert.deepEqual(queue[0].reasons.sort(), ['offensive', 'other', 'spam']);
+  assert.equal(queue[0].status, 'hidden');
+  await call('POST', `/v1/moderation/posts/${post.id}`, { token: mod.accessToken, body: { action: 'keep' } });
+  assert.equal((await call('GET', '/v1/places/41/posts')).body.posts.length, 1, 'kept: live again');
+  assert.equal((await call('GET', '/v1/moderation/queue', { token: mod.accessToken })).body.posts.length, 0);
+  assert.deepEqual(notices.filter((n) => n.type === 'post-reviewed').map((n) => [n.userId, n.action]), [[author.user.id, 'keep']]);
+
+  // A new report queues it again; removing it takes the photo too.
+  const r4 = await person('r4');
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r4.accessToken, body: { reason: 'spam' } });
+  assert.equal((await call('GET', '/v1/moderation/queue', { token: mod.accessToken })).body.posts.length, 1);
+  await call('POST', `/v1/moderation/posts/${post.id}`, { token: mod.accessToken, body: { action: 'remove' } });
+  assert.equal((await call('GET', '/v1/places/41/posts')).body.posts.length, 0);
+  assert.ok(!photos.objects.has(`photos/${post.id}.jpg`));
+  assert.equal((await call('GET', '/v1/moderation/queue', { token: mod.accessToken })).body.posts.length, 0);
+});
+
+test('authors delete their own posts; others can’t', async () => {
+  const { call, person } = setup();
+  const a = await person('a'), b = await person('b');
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Mine' } })).body;
+  assert.equal((await call('DELETE', `/v1/posts/${post.id}`, { token: b.accessToken })).status, 403);
+  assert.equal((await call('DELETE', `/v1/posts/${post.id}`, { token: a.accessToken })).status, 204);
+  assert.equal((await call('GET', '/v1/places/41/posts')).body.posts.length, 0);
+  assert.equal((await call('GET', '/v1/me/posts', { token: a.accessToken })).body.posts[0].status, 'removed');
+});
+
+test('posting is limited to 20 a day', async () => {
+  const { call, person, tick } = setup();
+  const a = await person('a');
+  for (let i = 0; i < 20; i++) assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: `R${i}` } })).status, 201);
+  assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'One more' } })).status, 429);
+  tick(24 * 3600 * 1000);
+  const again = await person('a');
+  assert.equal((await call('POST', '/v1/places/41/posts', { token: again.accessToken, body: { kind: 'review', text: 'Next day' } })).status, 201);
+});
+
+test('a deleted account’s posts disappear at once and are gone after the purge', async () => {
+  const { call, person, photos, store } = setup();
+  const a = await person('a');
+  photos.put(`pending/${a.user.id}/p.jpg`, 100);
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/p.jpg` } })).body;
+  await call('DELETE', '/v1/me', { token: a.accessToken });
+  assert.equal((await call('GET', '/v1/places/41/posts')).body.posts.length, 0);
+  // The daily purge, 31 days later, runs through the app so posts go with the account.
+  const purged = await createApp({ store, apple: {}, secret: 'test-secret-'.repeat(4), photos, now: () => Date.UTC(2027, 0, 20) }).purgeDue();
+  assert.equal(purged.purged, 1);
+  assert.equal(await store.get(`POST#${post.id}`, 'POST'), null);
+  assert.equal((await store.query('PLACE#41')).length, 0);
+  assert.ok(!photos.objects.has(`photos/${post.id}.jpg`));
+});
+
+test('upload URLs sign the photo’s type and size', () => {
+  const url = presign({ method: 'PUT', bucket: 'b', region: 'us-east-1', key: 'pending/u/x.jpg', expires: 600,
+    credentials: { accessKeyId: 'AK', secretAccessKey: 'SK', sessionToken: 'TOKEN' }, headers: { 'content-type': 'image/jpeg', 'content-length': '2048' } });
+  assert.match(url, /^https:\/\/b\.s3\.us-east-1\.amazonaws\.com\/pending\/u\/x\.jpg\?/);
+  assert.match(url, /X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost/);
+  assert.match(url, /X-Amz-Security-Token=TOKEN/);
+  assert.match(url, /X-Amz-Expires=600/);
+});

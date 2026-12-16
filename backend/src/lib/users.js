@@ -39,7 +39,7 @@ function validAwards(value, now) {
   });
 }
 
-function createUsers({ store, now = () => Date.now() }) {
+function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => {} }) {
   async function get(id) {
     const item = await store.get(`USER#${id}`, 'PROFILE');
     return item ? item.user : null;
@@ -139,6 +139,7 @@ function createUsers({ store, now = () => Date.now() }) {
       for (const item of page.items) {
         if (item.sk === 'PROFILE') continue;
         if (item.sk.startsWith('SESSIONREF#')) await store.delete(`SESSION#${item.sessionId}`, 'SESSION');
+        await onPurgeItem(item);
         await store.delete(item.pk, item.sk);
       }
       startKey = page.next;
