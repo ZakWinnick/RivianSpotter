@@ -10,6 +10,10 @@
   const APPLE_JS = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
   const ACCOUNT_KEY = "rivspotter-account", SYNC_KEY = "rivspotter-account-sync", SAVED_KEY = "rivian-spotter-saved";
   const TRIPS_KEY = "rivspotter-trips-v1";
+  // When each trip was last changed in the Trips editor here (ms, by "trip:<ID>"), so a change from
+  // another device wins only if it's newer, and anything else this browser did to its copy never
+  // holds back a deletion or edit made elsewhere.
+  const TRIP_EDITS_KEY = "rivspotter-trip-edits";
   // The short-lived access token is shared by every tab, so a reload or another tab reuses it
   // instead of spending the refresh token again.
   const ACCESS_KEY = "rivspotter-account-access";
@@ -354,14 +358,20 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
   function fromAccount(remote, existing, visits = {}) {
-    const before = new Map((existing?.stops || []).map((stop) => [stop.locationId, stop]));
-    const stops = [];
+    // Stops here, in order, by place: a stop without its own ID on the account (from before stop
+    // IDs) keeps the ID of the matching stop here, one per visit to that place.
+    const before = new Map();
+    for (const stop of existing?.stops || []) before.set(stop.locationId, [...(before.get(stop.locationId) || []), stop]);
+    const used = new Set(), stops = [];
     for (const s of Array.isArray(remote.stops) ? remote.stops : []) {
       const place = s?.place;
       if (!place || place.id == null) continue;
       const locationId = String(place.id);
       // Stop IDs are unique across trips (the editor keeps drafts by stop ID); a stop already here keeps its own.
-      const stop = { id: before.get(locationId)?.id || crypto.randomUUID(), locationId, slug: String(place.slug || ""), name: String(place.name || ""), note: String(s.note || "") };
+      const own = typeof s.id === "string" && /^[A-Za-z0-9-]{1,64}$/.test(s.id) && !used.has(s.id) ? s.id : null;
+      const id = own || (before.get(locationId) || []).find((x) => !used.has(x.id))?.id || crypto.randomUUID();
+      used.add(id);
+      const stop = { id, locationId, slug: String(place.slug || ""), name: String(place.name || ""), note: String(s.note || "") };
       if (typeof s.visitDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.visitDate)) stop.visitDate = s.visitDate;
       if (typeof s.visitID === "string") {
         stop.visitID = s.visitID;
@@ -377,16 +387,13 @@
     return { id: String(remote.id).toUpperCase(), name: String(remote.name || "Trip").trim().slice(0, 100) || "Trip",
       createdAt: Number.isFinite(remote.createdAt) ? remote.createdAt : Date.now() / 1000 - APPLE_EPOCH, stops };
   }
-  /** The iPhone app keeps each place once per trip; a trip that repeats one stays in this browser. */
-  const REPEATED = Symbol("repeated");
+  /** A trip as the account keeps it. Each stop carries its own ID, so a place can be a stop twice. */
   function toAccount(trip, byId) {
-    const stops = [], seen = new Set();
+    const stops = [];
     for (const stop of trip.stops) {
       const place = byId.get(String(stop.locationId));
       if (!place) return null; // not in this catalog yet: stays pending
-      if (seen.has(place.id)) return REPEATED;
-      seen.add(place.id);
-      stops.push({ place, ...(stop.visitID ? { visitID: stop.visitID } : {}), ...(stop.note ? { note: stop.note } : {}), ...(stop.visitDate ? { visitDate: stop.visitDate } : {}) });
+      stops.push({ id: String(stop.id), place, ...(stop.visitID ? { visitID: stop.visitID } : {}), ...(stop.note ? { note: stop.note } : {}), ...(stop.visitDate ? { visitDate: stop.visitDate } : {}) });
     }
     return { id: String(trip.id).toUpperCase(), name: trip.name, createdAt: trip.createdAt, stops };
   }
@@ -421,10 +428,23 @@
       if (!Number.isFinite(trip.createdAt)) { trip.createdAt = Math.floor(Date.now() / 1000 - APPLE_EPOCH); wrote = true; }
     }
     const local = new Map(data.trips.map((trip) => [tripKey(trip), trip]));
+    const edits = read(TRIP_EDITS_KEY, {}) || {};
+    // Trips where this browser's version beat the account's: sent up even if unchanged since the
+    // last sync, so both ends agree again.
+    const keep = new Set();
+    let editsChanged = false;
     for (const [key, payload] of Object.entries(incoming)) {
       const mine = local.get(key);
-      // Edited here since the last sync: this browser's version goes up and wins.
-      if ((mine ? JSON.stringify(mine) : undefined) !== base[key]) continue;
+      // Changed in the Trips editor here after the account's version was made: this browser's goes
+      // up and wins. Otherwise the account's change (an edit or a deletion) applies here.
+      // A trip deleted here counts as edited here, so an older change can't bring it back.
+      if (edits[key] && edits[key] > (ledger.items[key]?.updatedAt || 0)) {
+        // Marked unsynced in the saved baseline, so it goes up (or its deletion does) on every
+        // pass until the account accepts it, even after a failed upload.
+        if (mine) delete base[key]; else base[key] ||= "deleted here";
+        keep.add(key); continue;
+      }
+      if (edits[key]) { delete edits[key]; editsChanged = true; }
       let remote = null;
       if (payload) { try { remote = JSON.parse(payload); } catch { continue; } }
       if (remote && tripKey(remote) !== key) continue;
@@ -440,24 +460,24 @@
     }
     // Storage full: keep the account's changes for the next try, and change nothing else.
     if (wrote && !write(TRIPS_KEY, data)) return none;
+    if (editsChanged) write(TRIP_EDITS_KEY, edits);
     ledger.tripBase = base; ledger.tripIncoming = {};
     const changes = [], sent = {}, seen = {}, now = Date.now();
     for (const [key, trip] of local) {
       const json = JSON.stringify(trip);
       seen[key] = json;
-      if (json === ledger.tripBase[key]) continue;
+      if (json === ledger.tripBase[key] && !keep.has(key)) continue;
       const payload = toAccount(trip, byId);
-      if (payload === REPEATED) continue; // pending until the repeat is removed; the trips page says why
       if (!payload) { catalogMissed = true; continue; }
       const text = JSON.stringify(payload);
       if (text.length > MAX_TRIP_BYTES) continue; // too large to sync; stays in this browser
       changes.push({ key, revision: revision(), updatedAt: now, payload: text });
       sent[key] = json;
     }
-    for (const key of Object.keys(ledger.tripBase)) {
+    for (const key of new Set([...Object.keys(ledger.tripBase), ...keep])) {
       if (!local.has(key)) changes.push({ key, revision: revision(), updatedAt: now, deleted: true });
     }
-    return { changes, sent, seen, wrote };
+    return { changes, sent, seen, wrote, at: now };
   }
 
   async function sync() {
@@ -540,7 +560,12 @@
         for (const change of batch) if (result.applied.includes(change.key)) {
           ledger.items[change.key] = { revision: change.revision, updatedAt: change.updatedAt, deleted: !!change.deleted };
           // Kept as it was sent, so a trip edited during the upload goes up again next time.
-          if (change.key.startsWith("trip:")) { if (change.deleted) delete ledger.tripBase[change.key]; else ledger.tripBase[change.key] = tripChanges.sent[change.key]; }
+          if (change.key.startsWith("trip:")) {
+            if (change.deleted) delete ledger.tripBase[change.key]; else ledger.tripBase[change.key] = tripChanges.sent[change.key];
+            // The account has this browser's edits up to the upload; a later edit is still pending.
+            const edits = read(TRIP_EDITS_KEY, {}) || {};
+            if (edits[change.key] && edits[change.key] <= tripChanges.at) { delete edits[change.key]; write(TRIP_EDITS_KEY, edits); }
+          }
         }
         for (const key of result.full || []) if (key.startsWith("saved:")) refused.add(Number(key.slice(6)));
         if (result.full?.length) full = true;
@@ -580,7 +605,15 @@
   }
 
   window.addEventListener("rivspotter:saved-edited", () => scheduleSync());
-  window.addEventListener("rivspotter:trips-edited", () => scheduleSync());
+  window.addEventListener("rivspotter:trips-edited", (ev) => {
+    const ids = Array.isArray(ev.detail?.ids) ? ev.detail.ids : [];
+    if (ids.length) {
+      const edits = read(TRIP_EDITS_KEY, {}) || {}, at = Date.now();
+      for (const id of ids) edits["trip:" + String(id).toUpperCase()] = at;
+      write(TRIP_EDITS_KEY, edits);
+    }
+    scheduleSync();
+  });
   window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) { window.dispatchEvent(new Event("rivspotter:saved-synced")); scheduleSync(); } if (ev.key === TRIPS_KEY) scheduleSync(); if (ev.key === ACCOUNT_KEY) {
     // Another tab signed in, out, refreshed, or switched accounts. The shared access token is
     // checked against the account on every use, so only the account needs reloading here.

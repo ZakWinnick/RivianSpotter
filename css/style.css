@@ -986,3 +986,4 @@ a.pp-event-title:hover { text-decoration: underline; }
 .account-link a { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--forest); }
 @media (prefers-color-scheme: dark) { .account-link a { color: #8fc7a8; } }
 .profile-page-link { align-self: flex-start; margin-top: 4px; }
+.trip-delete { display: flex; justify-content: flex-end; margin-top: 16px; }
