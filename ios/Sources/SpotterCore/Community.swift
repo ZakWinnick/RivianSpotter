@@ -22,7 +22,6 @@ public struct CommunityPost: Codable, Identifiable, Equatable, Sendable {
             name = try c.decode(String.self, forKey: .name)
             isPublic = try c.decodeIfPresent(Bool.self, forKey: .isPublic) ?? false
             avatarUrl = try c.decodeIfPresent(String.self, forKey: .avatarUrl)
-        handle = try c.decodeIfPresent(String.self, forKey: .handle)
         }
     }
     public let id: String
@@ -74,6 +73,7 @@ public struct PublicProfile: Decodable, Equatable, Sendable {
         awards = try c.decodeIfPresent([Award].self, forKey: .awards) ?? []
         memberSince = try c.decodeIfPresent(Double.self, forKey: .memberSince)
         avatarUrl = try c.decodeIfPresent(String.self, forKey: .avatarUrl)
+        handle = try c.decodeIfPresent(String.self, forKey: .handle)
     }
     private enum CodingKeys: String, CodingKey { case id, alias, displayName, awards, memberSince, avatarUrl, handle }
 
