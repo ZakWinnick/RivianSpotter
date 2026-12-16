@@ -109,3 +109,13 @@ test('a trip that repeats a place is flagged, since the iPhone app keeps each pl
   assert.equal(repeatsPlace({ stops: [stop('a', '1'), stop('b', '2')] }), false);
   assert.equal(repeatsPlace({ stops: [stop('a', '1'), stop('b', '2'), stop('c', '1')] }), true);
 });
+
+test("marking an iPhone-linked stop unvisited drops the link to its visit", () => {
+  const trip = trips.createTrip("Linked", "one");
+  const stop = trips.makeStop(station, "linked");
+  stop.visitDate = "2026-11-03"; stop.visitID = "A1B2C3D4-0000-4000-8000-000000000001";
+  trip.stops.push(stop);
+  assert.equal(trips.updateStops(trip, "linked", "unvisit"), true);
+  assert.equal(trip.stops[0].visitDate, undefined);
+  assert.equal(trip.stops[0].visitID, undefined);
+});

@@ -68,7 +68,11 @@
       const day = visitDay(value);
       if (!day || day > localDay()) return false;
       trip.stops[index].visitDate = day;
-    } else if (action === "unvisit") delete trip.stops[index].visitDate;
+    } else if (action === "unvisit") {
+      // A stop the iPhone app linked to a visit drops the link too, so the next sync can't bring the date back.
+      delete trip.stops[index].visitDate;
+      delete trip.stops[index].visitID;
+    }
     else if (["up", "down"].includes(action) && destination >= 0 && destination < trip.stops.length) {
       [trip.stops[index], trip.stops[destination]] = [trip.stops[destination], trip.stops[index]];
     } else return false;
