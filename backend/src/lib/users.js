@@ -13,8 +13,19 @@ function alias() {
   return `Spotter ${[...bytes].map((b) => ALIAS_CHARS[b % ALIAS_CHARS.length]).join('')}`;
 }
 
+/**
+ * What the public page shows, besides the name and picture. Privacy first: every section is off
+ * until its owner turns it on, and new check-ins wait a day unless that's turned off.
+ */
+const PAGE_SECTIONS = ['checkIns', 'awards', 'posts', 'baseCamp'];
+function pageSettings(user) {
+  const page = user.page || {};
+  return { ...Object.fromEntries(PAGE_SECTIONS.map((k) => [k, page[k] === true])), waitADay: page.waitADay !== false };
+}
+
 function publicProfile(user) {
   return { id: user.id, alias: user.alias, displayName: user.displayName || null, isPublic: Boolean(user.isPublic),
+    handle: user.handle || null, page: pageSettings(user),
     roles: user.roles || [], createdAt: user.createdAt, awards: user.awards || [],
     // Only a confirmed address is the account's; it's shown to its owner and no one else.
     email: user.emailVerifiedAt ? user.email : null, emailPrefs: emailPrefs(user),
@@ -29,7 +40,8 @@ function emailPrefs(user) {
 
 /** What anyone may see of an account, only while its owner keeps the profile public. */
 function sharedProfile(user) {
-  return { id: user.id, alias: user.alias, displayName: user.displayName || null, awards: user.awards || [], memberSince: user.createdAt };
+  return { id: user.id, alias: user.alias, displayName: user.displayName || null, handle: user.handle || null,
+    awards: pageSettings(user).awards ? user.awards || [] : [], memberSince: user.createdAt };
 }
 
 const AWARD_ID = /^[a-z0-9-]{2,40}$/;
@@ -109,6 +121,15 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
     }
     if ('isPublic' in changes) user.isPublic = changes.isPublic === true;
     if ('awards' in changes) user.awards = validAwards(changes.awards, now());
+    if ('page' in changes) {
+      const page = changes.page;
+      const allowed = [...PAGE_SECTIONS, 'waitADay'];
+      if (!page || typeof page !== 'object' || Array.isArray(page) ||
+          Object.entries(page).some(([k, v]) => !allowed.includes(k) || typeof v !== 'boolean')) {
+        throw new HttpError(400, 'invalid_page');
+      }
+      user.page = { ...pageSettings(user), ...page };
+    }
     if ('emailPrefs' in changes) {
       const prefs = changes.emailPrefs;
       if (!prefs || typeof prefs !== 'object' || Object.entries(prefs).some(([k, v]) => !EMAIL_KINDS.includes(k) || typeof v !== 'boolean')) {
@@ -130,6 +151,11 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
       u.avatar = key ? { key, updatedAt: now() } : null;
     });
     return { user, previous };
+  }
+
+  /** The public page address, worked out by the handles module. */
+  async function setHandle(id, handle) {
+    return mutate(id, (u) => { u.handle = handle; });
   }
 
   /** A confirmed address, or null to remove it. */
@@ -213,7 +239,7 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
     if (canceled) await store.delete('DELETION', `${canceled.permanentAt}#${user.id}`);
     return restored;
   }
-  return { get, forApple, update, setAvatar, setEmail, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
+  return { get, forApple, update, setHandle, setAvatar, setEmail, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
 }
 
-module.exports = { createUsers, publicProfile, sharedProfile, alias, DELETION_DAYS };
+module.exports = { createUsers, publicProfile, sharedProfile, pageSettings, alias, DELETION_DAYS };

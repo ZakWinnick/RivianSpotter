@@ -624,10 +624,11 @@ test('awards are published on the account and shown only on a public profile', a
   // Private by default: the profile can't be seen, and looks the same as no account at all.
   assert.equal((await call('GET', `/v1/profiles/${user.id}`)).status, 404);
   assert.equal((await call('GET', '/v1/profiles/00000000-0000-4000-8000-000000000000')).status, 404);
-  await call('PATCH', '/v1/me', { token, body: { isPublic: true, displayName: 'Trail Zak' } });
+  // Awards are one of the page's opt-in sections.
+  await call('PATCH', '/v1/me', { token, body: { isPublic: true, displayName: 'Trail Zak', page: { awards: true } } });
   const shared = await call('GET', `/v1/profiles/${user.id}`);
   assert.equal(shared.status, 200);
-  assert.deepEqual(Object.keys(shared.body).sort(), ['alias', 'avatarUrl', 'awards', 'displayName', 'id', 'memberSince']);
+  assert.deepEqual(Object.keys(shared.body).sort(), ['alias', 'avatarUrl', 'awards', 'displayName', 'handle', 'id', 'memberSince']);
   assert.equal(shared.body.displayName, 'Trail Zak');
   assert.deepEqual(shared.body.awards, awards);
   // Bad lists are refused whole.

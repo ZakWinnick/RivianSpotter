@@ -152,6 +152,17 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     return { posts: shown.map(({ reports, ...post }) => post) };
   }
 
+  /** An author's posts anyone can see (live, newest first), for their public page. */
+  async function byAuthor(user, limit = 100) {
+    const refs = (await store.query(`USER#${user.id}`, 'POSTREF#')).sort((a, b) => b.createdAt - a.createdAt).slice(0, limit * 2);
+    const posts = [];
+    for (let i = 0; i < refs.length; i += 100) {
+      for (const item of await store.batchGet(refs.slice(i, i + 100).map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))) posts.push(item.post);
+    }
+    const live = posts.filter((p) => p.status === 'live').sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
+    return (await present(live)).map(({ author, ...post }) => post);
+  }
+
   /** Takes a post down for good: its place listing, its photo, and its queue entry. */
   async function takeDown(post, { strict = false } = {}) {
     await store.delete(`PLACE#${post.placeId}`, placeSort(post));
@@ -296,7 +307,7 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     return (await present([post]))[0];
   }
 
-  return { uploadUrl, create, forPlaceAfterCreate, forPlace, mine, remove, report, queue, decide, purge, forgetReport, get };
+  return { uploadUrl, create, forPlaceAfterCreate, forPlace, mine, byAuthor, remove, report, queue, decide, purge, forgetReport, get };
 }
 
 module.exports = { createPosts, MAX_PHOTO_BYTES, HIDE_AT_REPORTS, PER_DAY };

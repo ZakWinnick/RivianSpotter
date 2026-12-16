@@ -3,7 +3,8 @@
 const { HttpError, json, readBody, bearer } = require('./lib/http');
 const { createApple } = require('./lib/apple');
 const { createSessions } = require('./lib/sessions');
-const { createUsers, publicProfile, sharedProfile } = require('./lib/users');
+const { createUsers, publicProfile, sharedProfile, pageSettings } = require('./lib/users');
+const { createHandles } = require('./lib/handles');
 const { createJournal } = require('./lib/journal');
 const crypto = require('node:crypto');
 const { createPosts, MAX_PHOTO_BYTES } = require('./lib/posts');
@@ -18,6 +19,7 @@ const WEB_RETURN_URLS = ['https://beta.rivspotter.com/auth/apple', 'https://app.
 function createApp({ store, apple, secret, photos = null, notify = null, apns = null, mailer = null, moderatorEmail = null,
   siteUrl = 'https://beta.rivspotter.com', fetchCatalog = null, now = () => Date.now(), log = console }) {
   let posts;
+  const handles = createHandles({ store });
   const devices = createDevices({ store, now });
   // An account purged for good takes its posts, photos, the reports it filed and its devices with it.
   const users = createUsers({ store, now, onPurgeItem: async (item) => {
@@ -25,6 +27,8 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
     if (item.sk.startsWith('POSTREF#')) await posts.purge(item.postId);
     if (item.sk.startsWith('REPORTREF#')) await posts.forgetReport(item.postId, userId);
     if (item.sk.startsWith('DEVICE#')) await devices.forgetForPurge(userId, item.sk);
+    // Page addresses go with the account, so they can be claimed again.
+    if (item.sk.startsWith('HANDLEREF#')) await handles.release(item.sk.slice('HANDLEREF#'.length), userId);
     // The current picture, and any old one whose deletion failed earlier.
     // The purge reads keys only, so a leftover's picture key comes from its record name.
     if (item.sk === 'AVATAR' && photos) await photos.remove(item.avatarKey);
@@ -59,6 +63,57 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
   }
   const sessions = createSessions({ store, secret, now });
   const journal = createJournal({ store, now });
+
+  /** A public account gets a page address that follows its name; old ones keep redirecting. */
+  async function withHandle(user) {
+    if (!user.isPublic) return user;
+    const handle = await handles.assign(user);
+    return handle === user.handle ? user : users.setHandle(user.id, handle);
+  }
+
+  /** Journal dates come from the app as seconds since 2001 (Apple's reference date), or ISO text. */
+  const APPLE_EPOCH_MS = Date.UTC(2001, 0, 1);
+  const journalTime = (value) => {
+    if (typeof value === 'number' && Number.isFinite(value)) return value < 1e11 ? APPLE_EPOCH_MS + value * 1000 : value;
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+  const placeOf = (p) => (p && p.id != null ? { placeId: String(p.id), name: String(p.name || ''), city: p.city || null, region: p.region || null } : null);
+  const MAX_PAGE_CHECKINS = 500;
+  const DAY_MS = 86_400_000;
+
+  /**
+   * The public page: name, picture and only the sections its owner turned on. Check-ins never
+   * include notes; one hidden in the journal is left out, and with Wait a Day a check-in shows
+   * up only a day after it happened.
+   */
+  async function page(user) {
+    const settings = pageSettings(user);
+    const out = { handle: user.handle, id: user.id, name: user.displayName || user.alias, alias: user.alias,
+      avatarUrl: await avatarUrl(user), memberSince: user.createdAt,
+      sections: { checkIns: settings.checkIns, awards: settings.awards, posts: settings.posts, baseCamp: settings.baseCamp } };
+    const items = settings.checkIns || settings.baseCamp ? await journal.all(user.id) : [];
+    if (settings.awards) out.awards = user.awards || [];
+    if (settings.baseCamp) {
+      const camp = items.find((i) => i.key === 'basecamp');
+      try { out.baseCamp = camp ? placeOf(JSON.parse(camp.payload)) : null; } catch { out.baseCamp = null; }
+    }
+    if (settings.checkIns) {
+      const cutoff = settings.waitADay ? now() - DAY_MS : Infinity;
+      const list = [];
+      for (const item of items) {
+        if (!item.key.startsWith('visit:')) continue;
+        let visit;
+        try { visit = JSON.parse(item.payload); } catch { continue; }
+        const at = journalTime(visit.visitedAt), place = placeOf(visit.place);
+        if (!place || at === null || at > cutoff || visit.hideFromPage === true) continue;
+        list.push({ ...place, type: typeof visit.type === 'string' ? visit.type : null, at });
+      }
+      out.checkIns = list.sort((a, b) => b.at - a.at).slice(0, MAX_PAGE_CHECKINS);
+    }
+    if (settings.posts && photos) out.posts = await posts.byAuthor(user);
+    return out;
+  }
 
   async function signedIn(event) {
     const auth = await sessions.authenticate(bearer(event));
@@ -100,10 +155,11 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
       return { status: 204 };
     },
 
-    'GET /v1/me': async (event) => mine((await signedIn(event)).user),
+    // An account made public before page addresses existed gets its address on the next read.
+    'GET /v1/me': async (event) => mine(await withHandle((await signedIn(event)).user)),
     'PATCH /v1/me': async (event) => {
       const auth = await signedIn(event);
-      return mine(await users.update(auth.userId, readBody(event)));
+      return mine(await withHandle(await users.update(auth.userId, readBody(event))));
     },
     // Apple requires in-app account deletion. Content is hidden and every session ends now;
     // everything is permanently deleted after 30 days unless the person signs in again.
@@ -213,6 +269,15 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
       const user = await users.get(id);
       if (!user || user.deletion || !user.isPublic) throw new HttpError(404, 'not_found');
       return { ...sharedProfile(user), avatarUrl: await avatarUrl(user) };
+    }],
+    // A public page by its address. An old address answers with the current one, so shared links
+    // follow a rename. Anything else (unknown, private, being deleted) is the same 404.
+    ['GET', /^\/v1\/u\/([a-z0-9-]{1,48})$/, async (event, [handle]) => {
+      const id = await handles.owner(handle);
+      const user = id && await users.get(id);
+      if (!user || user.deletion || !user.isPublic || !user.handle) throw new HttpError(404, 'not_found');
+      if (user.handle !== handle) return { moved: user.handle };
+      return page(user);
     }],
   ];
 
