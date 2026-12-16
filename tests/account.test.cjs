@@ -548,6 +548,28 @@ test('an edit undone here before syncing still beats an older phone change, so b
   assert.equal(JSON.parse(sent[0].payload).name, 'Coast');
 });
 
+test('a kept trip whose upload fails is sent again on the next sync', async () => {
+  const id = 'EEEEEEEE-0000-4000-8000-000000000007';
+  const trip = { id, name: 'Coast', createdAt: 1, stops: [{ id: 's1', locationId: '23', slug: 'wc', name: 'Walnut Creek, CA', note: '' }] };
+  const state = { items: [] };
+  let failNext = false;
+  const b = browser({ server: journalServer(state, { onUpload: () => (failNext ? (failNext = false, { status: 503, body: { error: 'down' } }) : null) }),
+    storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: id, trips: [trip] }) }) });
+  await b.account.sync();
+  const deletedOnPhone = Date.now();
+  await new Promise((r) => setTimeout(r, 15));
+  b.fire('rivspotter:trips-edited', { type: 'rivspotter:trips-edited', detail: { ids: [id] } });
+  state.items.push({ key: 'trip:' + id, revision: 'GONE', updatedAt: deletedOnPhone, deleted: true });
+  state.uploads = []; failNext = true;
+  await b.account.sync();
+  assert.equal(state.uploads.length, 0, 'the first upload failed');
+  await b.account.sync();
+  assert.equal(state.uploads.filter((c) => c.key === 'trip:' + id && !c.deleted).length, 1, 'retried and accepted');
+  state.uploads = [];
+  await b.account.sync();
+  assert.equal(state.uploads.filter((c) => c.key === 'trip:' + id).length, 0, 'then settled');
+});
+
 test('a trip can stop at the same place twice, and each stop keeps its own ID both ways', async () => {
   const state = { items: [] };
   const id = 'EEEEEEEE-0000-4000-8000-000000000001';
