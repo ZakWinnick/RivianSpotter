@@ -103,6 +103,20 @@
           "chargerReport": false
         },
         {
+          "id": "50dd10f79eb2356bc8899406438c3c68af8a8e59c3ddca5b79215e6c30e056b6",
+          "locationId": "207532463807553",
+          "name": "Phoenix, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Phoenix",
+          "region": "AZ",
+          "url": "/locations/ran-phoenix-az-bcbfeab99a/",
+          "kind": "changed",
+          "lines": [
+            "Connector types: 3 NACS, 6 CCS (previously 6 CCS)."
+          ],
+          "chargerReport": false
+        },
+        {
           "id": "80ac4eb758daf3ae59628c5e7dca528c494565e6e3cc23e07522f69212ec429e",
           "locationId": "166229043927307",
           "name": "Quartzsite, AZ",
@@ -14279,9 +14293,9 @@
   "latestCheck": {
     "date": "2026-12-15",
     "sourceDates": {
-      "places": "2026-12-15",
-      "charging": "2026-12-15",
-      "chargingDetails": "2026-12-15"
+      "places": "2026-12-16",
+      "charging": "2026-12-16",
+      "chargingDetails": "2026-12-16"
     },
     "partialDetails": true
   }
