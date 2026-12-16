@@ -120,8 +120,17 @@ final class TripSyncTests: XCTestCase {
         XCTAssertEqual(SyncChange.batches(small).map(\.count), [500, 500, 200])
         let large = (0..<6).map { change($0, bytes: 250_000) }
         let batches = SyncChange.batches(large)
-        XCTAssertEqual(batches.map(\.count), [2, 2, 2])
+        XCTAssertEqual(batches.map(\.count), [3, 3])
         XCTAssertEqual(batches.flatMap { $0 }.map(\.key), large.map(\.key))
+        // Quotes and slashes are escaped in the request, nearly doubling their size: measured, not guessed.
+        let escaped = (0..<6).map { i in
+            SyncChange(key: "trip:\(i)", revision: "R", updatedAt: SyncChange.earliest, deleted: false,
+                       payload: String(repeating: #"/""#, count: 100_000))
+        }
+        for batch in SyncChange.batches(escaped) {
+            let body = try? JSONEncoder().encode(["changes": batch])
+            XCTAssertTrue((body?.count ?? .max) < 1_048_576)
+        }
         XCTAssertEqual(SyncChange.batches([]).count, 0)
         XCTAssertFalse(change(0, bytes: 17_000).fitsService)
         XCTAssertTrue(SyncChange(key: "trip:x", revision: "R", updatedAt: 0, deleted: false, payload: String(repeating: "x", count: 200_000)).fitsService)

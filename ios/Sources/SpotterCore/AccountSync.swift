@@ -27,14 +27,17 @@ public struct SyncChange: Codable, Equatable, Sendable {
         (payload?.utf8.count ?? 0) <= (key.hasPrefix("trip:") ? 256 * 1024 : 16 * 1024)
     }
 
-    /// Splits uploads into requests the service accepts: at most 500 changes and well under its
-    /// 1 MB request limit, counting the escaping each payload gets inside the request.
-    public static func batches(_ changes: [SyncChange], maxCount: Int = 500, maxBytes: Int = 700_000) -> [[SyncChange]] {
-        var result: [[SyncChange]] = [], current: [SyncChange] = [], bytes = 0
+    /// Splits uploads into requests the service accepts: at most 500 changes, and under its 1 MB
+    /// request limit measured as each change is actually encoded (escaping can nearly double a
+    /// payload), plus the request's own framing.
+    public static func batches(_ changes: [SyncChange], maxCount: Int = 500, maxBytes: Int = 900_000) -> [[SyncChange]] {
+        let encoder = JSONEncoder()
+        let framing = 16 // {"changes":[ ... ]}
+        var result: [[SyncChange]] = [], current: [SyncChange] = [], bytes = framing
         for change in changes {
-            let size = (change.payload?.utf8.count ?? 0) * 5 / 4 + change.key.utf8.count + 160
+            let size = ((try? encoder.encode(change).count) ?? Int.max / 4) + 1
             if !current.isEmpty, current.count == maxCount || bytes + size > maxBytes {
-                result.append(current); current = []; bytes = 0
+                result.append(current); current = []; bytes = framing
             }
             current.append(change); bytes += size
         }
