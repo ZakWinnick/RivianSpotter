@@ -94,6 +94,8 @@ Resources:
       FunctionName: rivspotter-api
       CodeUri: src/
       Handler: index.handler
+      # Room for a request's notifications (their own budget is 8 s) within the HTTP API's 30 s limit.
+      Timeout: 20
       Environment:
         Variables:
           TABLE_NAME: !Ref Table

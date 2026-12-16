@@ -19,14 +19,20 @@ function miles(a, b) {
   return 3958.8 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+// Alerts raised by an API request share this much time, so a slow APNs connection can't hold the
+// request past its own timeout. What doesn't fit is skipped and logged.
+const EVENT_BUDGET_MS = 8000;
+
 function createNotifier({ store, users, devices, apns = null, mailer = null, moderatorEmail = null,
-  siteUrl = 'https://beta.rivspotter.com', log = console }) {
+  siteUrl = 'https://beta.rivspotter.com', log = console, clock = () => Date.now() }) {
+  let deadline = Infinity;
   /** Pushes to the person's devices that turned `topic` on; forgets tokens Apple says are gone. */
   async function push(userId, topic, alert, data = {}) {
     if (!apns) return 0;
     let delivered = 0;
     for (const device of await devices.forUser(userId)) {
       if (!device.topics?.[topic]) continue;
+      if (clock() > deadline) { log.warn?.('push skipped: out of time', topic); break; }
       const result = await apns.send(device, { aps: { alert, sound: 'default', 'thread-id': topic }, ...data });
       if (result.gone) await devices.remove(userId, device.id);
       else if (result.ok) delivered++;
@@ -41,6 +47,7 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
   }
 
   async function handle(event) {
+    deadline = clock() + EVENT_BUDGET_MS;
     try {
       if (event.type === 'moderation') {
         for (const ref of await store.query('ROLE#moderator')) {
@@ -75,12 +82,15 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
       }
     } catch (error) {
       log.warn?.('notify failed', event.type, error.message);
-    } finally { apns?.close?.(); }
+    } finally { deadline = Infinity; apns?.close?.(); }
   }
 
   /**
    * The daily check: places that are newly open (not seen open before) are sent to devices whose
    * Base Camp is within 50 miles, at most three per device. The first run records what's open.
+   * New openings are written to a to-do list before they're marked seen, and the list records each
+   * device and place as it's handled, so a run that fails or times out is finished by the next one
+   * without sending anything twice.
    */
   async function nearby(catalog) {
     const open = (catalog?.places || []).filter((p) => p.listed !== false && p.status === 'open'
@@ -89,31 +99,45 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
     const seenItem = await store.get('META', 'NEARBY-SEEN');
     const seen = new Set(seenItem?.ids || []);
     const fresh = seenItem ? open.filter((p) => !seen.has(p.id) && !(p.aliases || []).some((a) => seen.has(a))) : [];
+    let pending = await store.get('META', 'NEARBY-PENDING');
+    if (fresh.length && fresh.length <= NEARBY_MAX_NEW) {
+      const places = [...(pending?.places || [])];
+      for (const p of fresh) if (!places.some((x) => x.id === p.id)) {
+        places.push({ id: p.id, name: p.name, types: p.types, latitude: p.latitude, longitude: p.longitude });
+      }
+      pending = { pk: 'META', sk: 'NEARBY-PENDING', places, done: pending?.done || [] };
+      await store.put(pending);
+    }
     for (const p of open) seen.add(p.id);
     await store.put({ pk: 'META', sk: 'NEARBY-SEEN', ids: [...seen] });
-    if (!seenItem || !fresh.length || fresh.length > NEARBY_MAX_NEW) {
-      return { checked: open.length, opened: fresh.length, notified: 0, baseline: !seenItem };
-    }
+    if (!pending) return { checked: open.length, opened: fresh.length, notified: 0, ...(seenItem ? {} : { baseline: true }) };
+
     let notified = 0;
-    const accounts = new Map();
+    const accounts = new Map(), done = new Set(pending.done || []);
     try {
       for (const entry of await devices.nearby()) {
         if (!entry.basecamp) continue;
         if (!accounts.has(entry.userId)) accounts.set(entry.userId, await users.get(entry.userId));
         const user = accounts.get(entry.userId);
-        if (!user || user.deletion) continue;
-        const near = fresh.map((p) => ({ p, d: miles(entry.basecamp, p) })).filter((x) => x.d <= NEARBY_MILES)
-          .sort((a, b) => a.d - b.d).slice(0, NEARBY_PER_DEVICE);
-        for (const { p, d } of near) {
-          const type = NEARBY_TYPES[p.types.find((t) => NEARBY_TYPES[t])];
-          const result = await apns?.send({ token: entry.token, environment: entry.environment }, {
-            aps: { alert: { title: 'New Near Base Camp', body: `${type} ${p.name} is now open, ${Math.max(1, Math.round(d))} mi from Base Camp.` }, sound: 'default', 'thread-id': 'nearby' },
-            placeId: p.id,
-          });
-          if (result?.gone) { await devices.remove(entry.userId, entry.sk.slice('DEVICE#'.length)); break; }
-          if (result?.ok) notified++;
+        if (user && !user.deletion) {
+          const handled = pending.places.filter((p) => done.has(`${entry.sk}|${p.id}`)).length;
+          const near = pending.places.filter((p) => !done.has(`${entry.sk}|${p.id}`))
+            .map((p) => ({ p, d: miles(entry.basecamp, p) })).filter((x) => x.d <= NEARBY_MILES)
+            .sort((a, b) => a.d - b.d).slice(0, Math.max(0, NEARBY_PER_DEVICE - handled));
+          for (const { p, d } of near) {
+            const type = NEARBY_TYPES[p.types.find((t) => NEARBY_TYPES[t])];
+            const result = await apns?.send({ token: entry.token, environment: entry.environment }, {
+              aps: { alert: { title: 'New Near Base Camp', body: `${type} ${p.name} is now open, ${Math.max(1, Math.round(d))} mi from Base Camp.` }, sound: 'default', 'thread-id': 'nearby' },
+              placeId: p.id,
+            });
+            if (result?.gone) { await devices.remove(entry.userId, entry.sk.slice('DEVICE#'.length)); break; }
+            if (result?.ok) notified++;
+            done.add(`${entry.sk}|${p.id}`);
+            await store.put({ ...pending, done: [...done] });
+          }
         }
       }
+      await store.delete('META', 'NEARBY-PENDING');
     } finally { apns?.close?.(); }
     return { checked: open.length, opened: fresh.length, notified };
   }

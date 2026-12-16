@@ -7,7 +7,7 @@ const HOSTS = { production: 'https://api.push.apple.com', sandbox: 'https://api.
 // Apple's answers that mean the token will never work again for this app: forget the device.
 const GONE = new Set(['BadDeviceToken', 'Unregistered', 'DeviceTokenNotForTopic']);
 
-function createApns({ keyId, teamId, key, topic, now = () => Date.now() }) {
+function createApns({ keyId, teamId, key, topic, now = () => Date.now(), timeoutMs = 4000 }) {
   let jwt = null, jwtAt = 0;
   /** The provider token, reused for 50 minutes (Apple refuses ones older than an hour). */
   function token() {
@@ -40,7 +40,7 @@ function createApns({ keyId, teamId, key, topic, now = () => Date.now() }) {
           'apns-topic': topic, 'apns-push-type': 'alert', 'apns-priority': '10', 'content-type': 'application/json',
         });
       } catch (error) { resolve({ ok: false, gone: false, status: 0, reason: error.message }); return; }
-      req.setTimeout(10_000, () => { req.close(); resolve({ ok: false, gone: false, status: 0, reason: 'timeout' }); });
+      req.setTimeout(timeoutMs, () => { req.close(); resolve({ ok: false, gone: false, status: 0, reason: 'timeout' }); });
       req.on('response', (headers) => { status = headers[':status']; });
       req.setEncoding('utf8');
       req.on('data', (chunk) => { body += chunk; });

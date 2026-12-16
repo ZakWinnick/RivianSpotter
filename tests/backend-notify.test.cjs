@@ -210,3 +210,66 @@ test('the daily check tells nearby Base Camps about newly open places, once', as
   assert.equal((await app.nearby()).notified, 1 - 1);
   assert.ok(Math.abs(miles(SCOTTSDALE, { latitude: 33.45, longitude: -111.95 }) - 12.2) < 0.5);
 });
+
+test('a late removal from a device’s previous account leaves the new account’s alerts alone', async () => {
+  const { call, person, store } = setup();
+  const a = await person('a'), b = await person('b');
+  const body = { token: token(8), topics: { nearby: true }, basecamp: SCOTTSDALE };
+  await call('POST', '/v1/me/devices', { token: a.accessToken, body });
+  const id = (await store.query(`USER#${a.user.id}`, 'DEVICE#'))[0].device.id;
+  await call('POST', '/v1/me/devices', { token: b.accessToken, body });
+  await call('DELETE', `/v1/me/devices/${id}`, { token: a.accessToken });
+  assert.equal((await store.query('NEARBY'))[0]?.userId, b.user.id);
+  assert.equal((await store.get('DEVICE', id)).userId, b.user.id);
+  assert.equal((await store.query(`USER#${b.user.id}`, 'DEVICE#')).length, 1);
+});
+
+test('a moderator whose role predates the list joins it when registering a device', async () => {
+  const { call, person, store, apns } = setup();
+  const m = await person('m'), a = await person('author'), r = await person('reporter');
+  const profile = await store.get(`USER#${m.user.id}`, 'PROFILE');
+  profile.user.roles = ['moderator']; await store.put(profile);
+  await call('POST', '/v1/me/devices', { token: m.accessToken, body: { token: token(9), topics: { moderation: true } } });
+  assert.ok(await store.get('ROLE#moderator', `USER#${m.user.id}`));
+  const post = await call('POST', '/v1/places/2/posts', { token: a.accessToken, body: { kind: 'review', text: 'Great stop with clean restrooms.' } });
+  await call('POST', `/v1/posts/${post.body.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  assert.ok(apns.sent.some((s) => s.device.token === token(9)));
+});
+
+test('a daily check that fails partway is finished by the next run, without repeats', async () => {
+  const place = (id, lat, lng) => ({ id, aliases: [], name: `Place ${id}`, types: ['Space'], status: 'open', listed: true, latitude: lat, longitude: lng });
+  const { app, call, person, apns, state, store } = setup({ catalog: { places: [place('1', 33.5, -112)] } });
+  for (const [n, sub] of [[10, 'x'], [11, 'y'], [12, 'z']]) {
+    const p = await person(sub);
+    await call('POST', '/v1/me/devices', { token: p.accessToken, body: { token: token(n), topics: { nearby: true }, basecamp: SCOTTSDALE } });
+  }
+  await app.nearby();
+  state.catalog = { places: [place('1', 33.5, -112), place('2', 33.45, -111.95)] };
+  const send = apns.send; let calls = 0;
+  apns.send = async (...args) => { if (++calls === 2) throw new Error('APNs went away'); return send(...args); };
+  await assert.rejects(app.nearby());
+  assert.equal(apns.sent.length, 1);
+  apns.send = send;
+  const second = await app.nearby();
+  assert.equal(second.notified, 2);
+  assert.equal(new Set(apns.sent.map((s) => s.device.token)).size, 3, 'each device once');
+  assert.equal(apns.sent.length, 3);
+  assert.equal(await store.get('META', 'NEARBY-PENDING'), null);
+  assert.equal((await app.nearby()).notified, 0);
+});
+
+test('a slow APNs connection can’t hold a request past its time budget', async () => {
+  const { call, person, moderator, apns, mailer, tick } = setup();
+  for (const [n, sub] of [[13, 'm1'], [14, 'm2']]) {
+    const m = await moderator(sub);
+    await call('POST', '/v1/me/devices', { token: m.accessToken, body: { token: token(n), topics: { moderation: true } } });
+  }
+  const send = apns.send;
+  apns.send = async (...args) => { tick(9000); return send(...args); };
+  const a = await person('author'), r = await person('reporter');
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Spam spam' } })).body;
+  const report = await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  assert.ok(report.status < 300);
+  assert.equal(apns.sent.length, 1, 'the second push is skipped once the budget is spent');
+  assert.equal(mailer.sent.length, 1, 'the moderator inbox still hears');
+});

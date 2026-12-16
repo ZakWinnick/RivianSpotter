@@ -25,7 +25,7 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
     if (item.sk.startsWith('REPORTREF#')) await posts.forgetReport(item.postId, userId);
     if (item.sk.startsWith('DEVICE#')) await devices.forgetForPurge(userId, item.sk);
   } });
-  const notifier = createNotifier({ store, users, devices, apns, mailer, moderatorEmail, siteUrl, log });
+  const notifier = createNotifier({ store, users, devices, apns, mailer, moderatorEmail, siteUrl, log, clock: now });
   // Tests may pass their own `notify` to watch events; otherwise they go to the notifier.
   const raise = notify || ((event) => notifier.handle(event));
   posts = createPosts({ store, photos, now, notify: (event) => raise(event) });

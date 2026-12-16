@@ -32,6 +32,8 @@ function createDevices({ store, now = () => Date.now() }) {
     const owner = await store.get('DEVICE', id);
     if (owner && owner.userId !== user.id) await remove(owner.userId, id);
     await store.put({ pk: 'DEVICE', sk: id, userId: user.id });
+    // Moderators are listed for report alerts; this also lists anyone who had the role before the list existed.
+    if ((user.roles || []).some((r) => r === 'moderator' || r === 'admin')) await store.put({ pk: 'ROLE#moderator', sk: `USER#${user.id}`, userId: user.id });
     const device = { id, token, environment, topics, basecamp, sessionId: sessionId || null, updatedAt: now() };
     await store.put({ pk: `USER#${user.id}`, sk: `DEVICE#${id}`, device });
     if (topics.nearby) await store.put({ pk: 'NEARBY', sk: `DEVICE#${id}`, userId: user.id, token, environment, basecamp });
@@ -39,9 +41,11 @@ function createDevices({ store, now = () => Date.now() }) {
     return { id, topics };
   }
 
+  /** Removes a device from one account. Shared entries go only while that account still owns them,
+   *  so a late request from a previous owner can't touch the device's new account. */
   async function remove(userId, id) {
     if (!DEVICE_ID.test(String(id))) throw new HttpError(404, 'not_found');
-    await store.delete('NEARBY', `DEVICE#${id}`);
+    await store.deleteIf('NEARBY', `DEVICE#${id}`, 'userId', userId);
     await store.deleteIf('DEVICE', id, 'userId', userId);
     await store.delete(`USER#${userId}`, `DEVICE#${id}`);
   }
@@ -62,7 +66,7 @@ function createDevices({ store, now = () => Date.now() }) {
   /** The account purge deletes "DEVICE#" items itself; this clears their other entries first. */
   async function forgetForPurge(userId, sk) {
     const id = sk.slice('DEVICE#'.length);
-    await store.delete('NEARBY', `DEVICE#${id}`);
+    await store.deleteIf('NEARBY', `DEVICE#${id}`, 'userId', userId);
     await store.deleteIf('DEVICE', id, 'userId', userId);
   }
 
