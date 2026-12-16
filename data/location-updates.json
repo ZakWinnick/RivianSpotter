@@ -5,6 +5,20 @@
       "date": "2026-12-16",
       "entries": [
         {
+          "id": "0f6e84e02082cc4d8af33276584d10d537b128d997fb7d5e15b6481dbc97f0a5",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
           "id": "6fb5aa7403c3332fec7165c66cad085e04a1edbd37061eede4318d8bc8956b9c",
           "locationId": "277193814054893",
           "name": "Barstow, CA",
@@ -33,6 +47,34 @@
           "chargerReport": false
         },
         {
+          "id": "def415e0ab585f62d572185d80cb636c46443d4da5bf9552ad157a8148ce020e",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 10 (previously 8)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "666955467d59e5b36a29afa374b66a1864d123dfd4ebfdf0bc47973a5807454e",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 3 (previously 4)."
+          ],
+          "chargerReport": false
+        },
+        {
           "id": "adbe6b74091a5ec6849f9100188c2137b149ce46503a70a5763f33721c3708ad",
           "locationId": "76093292580340",
           "name": "Corte Madera, CA - Town Center",
@@ -57,6 +99,20 @@
           "kind": "changed",
           "lines": [
             "Charger update: Offline (previously operational)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "d2329fe79c76e2742899c034e6b53a88f3c185334a868b37f838ca5c05ae5f17",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Reported as working again (previously offline)."
           ],
           "chargerReport": true
         },
@@ -117,6 +173,21 @@
           "lines": [
             "Charging prices: Rivian vehicles: not published (previously $0.45/kWh).",
             "Charging prices: Charging: $0.43/kWh (previously not published)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d5b3c6038494a4fe481d5bfa1b6c34daacce8d61e37b710d6ecb7b8fbc35b66d",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Charging: not published (previously $0.43/kWh).",
+            "Charging prices: Rivian vehicles: $0.45/kWh (previously not published)."
           ],
           "chargerReport": false
         }
@@ -14418,6 +14489,6 @@
       "charging": "2026-12-16",
       "chargingDetails": "2026-12-16"
     },
-    "partialDetails": false
+    "partialDetails": true
   }
 }
