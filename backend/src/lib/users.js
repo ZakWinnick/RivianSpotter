@@ -15,12 +15,12 @@ function alias() {
 
 /**
  * What the public page shows, besides the name and picture. Privacy first: every section is off
- * until its owner turns it on, and new check-ins wait a day unless that's turned off.
+ * until its owner turns it on. Wait a Day (new check-ins appear the next day) is opt-in too.
  */
 const PAGE_SECTIONS = ['checkIns', 'awards', 'posts', 'baseCamp'];
 function pageSettings(user) {
   const page = user.page || {};
-  return { ...Object.fromEntries(PAGE_SECTIONS.map((k) => [k, page[k] === true])), waitADay: page.waitADay !== false };
+  return { ...Object.fromEntries(PAGE_SECTIONS.map((k) => [k, page[k] === true])), waitADay: page.waitADay === true };
 }
 
 function publicProfile(user) {
