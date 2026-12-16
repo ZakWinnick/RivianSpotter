@@ -49,7 +49,7 @@ final class CommunityTests: XCTestCase {
         let bare = try JSONDecoder().decode(PublicProfile.self, from: Data(#"{"id":"u3","alias":"Spotter K7QX","displayName":null}"#.utf8))
         XCTAssertEqual(bare.name, "Spotter K7QX")
         XCTAssertTrue(bare.earned(in: definitions).isEmpty)
-        XCTAssertNil(bare.memberSinceDate)
+        XCTAssertEqual(bare.memberSinceDate, nil)
     }
 
     func testReasonsMatchTheService() {
