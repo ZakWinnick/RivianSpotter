@@ -223,11 +223,14 @@
   // quickly would otherwise let the older answer win).
   let profileQueue = Promise.resolve();
   function updateProfile(call) {
-    const run = profileQueue.then(() => applyProfileChange(call));
+    const owner = account?.profile?.id;
+    const run = profileQueue.then(() => applyProfileChange(call, owner));
     profileQueue = run.catch(() => {});
     return run;
   }
-  async function applyProfileChange(call) {
+  async function applyProfileChange(call, owner) {
+    // Another tab may have switched accounts while this change waited its turn.
+    if (!owner || account?.profile?.id !== owner) return false;
     try {
       const profile = await call();
       if (account?.profile?.id !== profile.id) return false;

@@ -683,3 +683,25 @@ test('quick email choices are sent one at a time, so the last one stands', async
   assert.equal(most, 1);
   assert.deepEqual(b.account.state().profile.emailPrefs, { posts: false, account: false });
 });
+
+test('a queued profile change is dropped if another tab switches accounts first', async () => {
+  let release;
+  const calls = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    calls.push(`${method} ${url}`);
+    if (url === '/v1/me' && method === 'PATCH') { await new Promise((r) => { release = r; }); return { body: { id: 'u1', alias: 'A', email: 'a@example.test', emailPrefs: { posts: false, account: true } } }; }
+    if (url === '/v1/me/email' && method === 'DELETE') return { body: { id: 'u2', alias: 'B', email: null } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile: { id: 'u1', alias: 'A', email: 'a@example.test' }, syncOn: false }) } });
+  const first = b.account.setEmailPref('posts', false);
+  const second = b.account.removeEmail();
+  while (!release) await new Promise((r) => setTimeout(r, 1));
+  b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'u2', alias: 'B', email: 'b@example.test' }, syncOn: false }));
+  b.fire('storage', { key: 'rivspotter-account' });
+  release();
+  assert.equal(await first, false);
+  assert.equal(await second, false);
+  assert.ok(!calls.includes('DELETE /v1/me/email'), 'the new account’s address is untouched');
+});
