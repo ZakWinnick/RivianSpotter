@@ -2,6 +2,127 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-16",
+      "entries": [
+        {
+          "id": "6fb5aa7403c3332fec7165c66cad085e04a1edbd37061eede4318d8bc8956b9c",
+          "locationId": "277193814054893",
+          "name": "Barstow, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Barstow",
+          "region": "CA",
+          "url": "/locations/ran-barstow-ca-fc1b36c2d5/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "493bc4728a6b6a0d1b1b408a986c4529ceece3fe27ee30d3c498b84f44b060b8",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 8 (previously 10)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "adbe6b74091a5ec6849f9100188c2137b149ce46503a70a5763f33721c3708ad",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 4 (previously 3)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "6fc50689c6179e4ecf3c3aed52f929a61071981a320fa389f367ae0d1285e044",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Offline (previously operational)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "8baf6b51d64cf9df3fa230f29f44deb4cb0d6f85fed1eb15087d2b6d3471b855",
+          "locationId": "87134916432034",
+          "name": "Kittery, ME",
+          "type": "Rivian Adventure Network",
+          "city": "Kittery",
+          "region": "ME",
+          "url": "/locations/ran-kittery-me-4f3fadae8e/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "dd4bde1eb115d576c4ba968fdf797e98058a7986d9142a80d4350ebd41f2f0d2",
+          "locationId": "207532463807553",
+          "name": "Phoenix, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Phoenix",
+          "region": "AZ",
+          "url": "/locations/ran-phoenix-az-bcbfeab99a/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 9 (previously 6).",
+            "Charger 3A: NACS, 300 kW — details added.",
+            "Charger 3B: NACS, 300 kW — details added.",
+            "Charger 3C: NACS, 300 kW — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "56e7fe0ad32dc196d36886069f7a62a0d495c621bb6c041fc98eda1eac3593c3",
+          "locationId": "166229043927307",
+          "name": "Quartzsite, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Quartzsite",
+          "region": "AZ",
+          "url": "/locations/ran-quartzsite-az-972f370e16/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "74cc09bd534040337075205996c26a397d9adbfd5fe35ceafe11f36bef534bb6",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Rivian vehicles: not published (previously $0.45/kWh).",
+            "Charging prices: Charging: $0.43/kWh (previously not published)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-15",
       "entries": [
         {
@@ -14291,12 +14412,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "sourceDates": {
       "places": "2026-12-16",
       "charging": "2026-12-16",
       "chargingDetails": "2026-12-16"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
