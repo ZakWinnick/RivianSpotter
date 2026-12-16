@@ -224,21 +224,3 @@ test('native presentation shares website grade selection, colors, booking links 
   assert.equal(gradePresentation({reliabilityGrade:'unknown'}), null);
   assert.equal(locationReliability({status:'planned',reliabilityGrade:'A'}), null);
 });
-
-test('RAN places carry their station ID for charger status and charging curves', () => {
-  const output = catalog();
-  const withID = output.places.filter(p => p.stationID);
-  assert.ok(withID.length > 100);
-  for (const p of withID) {
-    assert.match(p.stationID, /^US-RIV-L\d+$/);
-    assert.ok(p.types.includes('RAN'), `${p.name} has a station ID but isn't a RAN place`);
-  }
-  // A place with both networks uses its RAN station, never the Waypoint one.
-  const both = output.places.find(p => p.types.includes('RAN') && p.types.includes('Waypoint') && p.stationID);
-  if (both) {
-    const source = combineLocations(places, charging, require('../data/roamer.json').stations).find(p => String(p.id) === both.id);
-    assert.equal(both.stationID, source.chargingNetworks.find(c => c.type === 'RAN').sourceId);
-  }
-  // Reported sites that Rivian hasn't announced have no station yet.
-  assert.ok(output.places.filter(p => p.planningSource === 'permit-filing').every(p => !p.stationID));
-});

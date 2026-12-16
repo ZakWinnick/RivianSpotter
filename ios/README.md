@@ -83,8 +83,6 @@ open 'ios/.build/RivianSpotter Preview.app'
 
 The standalone test runner executes the same persistence/catalog tests as XCTest, using small assertion adapters because Command Line Tools do not include XCTest. The desktop preview compiles the shared SwiftUI screens for macOS in a 440 × 820 content window with the same bottom navigation; that is not a substitute for iPhone simulator testing. Its journal is stored separately under `~/Library/Application Support/RivianSpotter-Preview/`. The preview script prefers an installed macOS 26.5 SDK because the macOS 27 Command Line Tools on this machine omit SwiftUI's new macro plugin. If Xcode is selected but its first-launch setup is unfinished, prefix the preview build command with `DEVELOPER_DIR=/Library/Developer/CommandLineTools` to use the existing Command Line Tools installation.
 
-App Store screenshots: run `sh ios/Tools/capture-screenshots.sh` (needs full Xcode with an iOS Simulator runtime). It builds the Debug app, seeds a sample journal, sets a 9:41 status bar and saves Light and Dark PNGs for iPhone, iPad and the iPhone Duo outer display (`iphone`, `ipad` or `duo`) under `ios/AppStore/Screenshots/<date>/`. The Home Screen widget isn't covered; capture it by hand.
-
 Before each App Store or TestFlight release, update [What’s New](RELEASE_NOTES.md) for the people using the app; keep build-by-build test evidence in [VERIFICATION.md](VERIFICATION.md).
 
 Manual acceptance before each release: browse each category; search a place without a map pin; switch gallery/map; save and remove a future stop; record two visits to one place; relaunch and confirm persistence; edit and delete one visit; confirm the other remains; inspect an exported backup and shared receipt; test large text, VoiceOver, dark mode, airplane mode, and a narrow iPhone display.
@@ -102,9 +100,3 @@ The product references are [ifoAppleStore](https://ifoapplestore.com/) for indep
 The user confirmed permission for these photographs when authorizing the TestFlight upload on October 20, 2026. This records the user’s confirmation, not a separate legal review of each source. See [photo sources](../data/location-photos.json).
 
 The October 20 catalog-wide photo search is recorded in [Photo Coverage](../docs/PHOTO_COVERAGE.md), with per-location queries and leads in `data/photo-coverage.json`. A lead is not a verified photo. Source matching and visual review are required before adding any candidate to `data/location-photos.json`.
-
-## TestFlight uploads
-
-`.github/workflows/testflight.yml` archives the app on a GitHub-hosted Mac (Xcode 27) and uploads it to App Store Connect. Start it from the Actions tab (optionally with a build number), or push a tag named `testflight/<anything>`. Without a build number it uses 35 plus the workflow's run number. Signing is automatic: Apple manages the distribution certificate in the cloud through the API key.
-
-It needs three repository secrets from an App Store Connect API key with the Admin role: `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (the full text of the `.p8` file). Update [What's New](RELEASE_NOTES.md) before each upload.

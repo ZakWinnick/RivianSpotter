@@ -28,7 +28,7 @@ function publicEntry(event) {
   const kinds = ['added','now-active','changed','relisted','no-longer-listed'];
   if (!kinds.includes(event.kind) || !/^[a-f0-9]{64}$/.test(event.eventId || '')) throw Error('Invalid change event');
   const url = new URL(event.url);
-  if (!['https://app.rivspotter.com', 'https://rivspotter.com', 'https://rivianspotter.com'].includes(url.origin) || !/^\/locations\/[a-z0-9-]+\/$/.test(url.pathname)) throw Error('Invalid location update URL');
+  if (!['https://rivspotter.com', 'https://rivianspotter.com'].includes(url.origin) || !/^\/locations\/[a-z0-9-]+\/$/.test(url.pathname)) throw Error('Invalid location update URL');
   const changes = (event.changes || []).filter(meaningfulChange);
   const details = event.details || {};
   const lines = [];

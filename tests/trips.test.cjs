@@ -55,7 +55,7 @@ test("recap follows the trip order, omits private notes by default, and retains 
 test("Trips uses the shared main navigation, keeps Map second, and adds no analytics to the trip shell", () => {
   const markup = ui.header("Trips");
   const tabs = [...markup.matchAll(/<a href="([^"]+)"[^>]*><svg class="tab-icon"/g)].map(match => match[1]);
-  assert.deepEqual(tabs, ["/locations/", "/", "/saved.html", "/regions/", "/trips.html"]);
+  assert.deepEqual(tabs, ["/locations/", "/", "/regions/", "/trips.html", "/saved.html"]);
   assert.match(markup, /href="\/trips\.html" aria-current="page"/);
   assert.match(ui.header("Map"), /href="\/" aria-current="page"/);
   const shell = fs.readFileSync(path.join(__dirname, "../trips.html"), "utf8");
@@ -101,4 +101,29 @@ test("legacy notes remain unvisited and visits can be logged, edited, and cleare
   const cleared = trips.recapText(reopened, catalog, origin);
   assert.match(cleared, /1 visit logged/);
   assert.doesNotMatch(cleared, /Visited Jan 3/);
+});
+
+test('the editor reports which trips changed, so sync knows what was edited here', () => {
+  const { changedTrips } = require('../js/trips.js');
+  const trip = (id, name) => ({ id, name, stops: [] });
+  const before = { trips: [trip('a', 'A'), trip('b', 'B'), trip('c', 'C')] };
+  const after = { trips: [trip('a', 'A'), trip('b', 'B2'), trip('d', 'D')] };
+  assert.deepEqual(changedTrips(before, after).sort(), ['b', 'c', 'd']);
+  assert.deepEqual(changedTrips(before, before), []);
+});
+
+test('the Trips page offers Delete Trip and no longer warns about repeat stops', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../js/trips.js'), 'utf8');
+  assert.match(source, /data-delete-trip>Delete Trip</);
+  assert.doesNotMatch(source, /visits a place more than once/);
+});
+
+test("marking an iPhone-linked stop unvisited drops the link to its visit", () => {
+  const trip = trips.createTrip("Linked", "one");
+  const stop = trips.makeStop(station, "linked");
+  stop.visitDate = "2026-11-03"; stop.visitID = "A1B2C3D4-0000-4000-8000-000000000001";
+  trip.stops.push(stop);
+  assert.equal(trips.updateStops(trip, "linked", "unvisit"), true);
+  assert.equal(trip.stops[0].visitDate, undefined);
+  assert.equal(trip.stops[0].visitID, undefined);
 });

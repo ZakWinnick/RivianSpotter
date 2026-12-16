@@ -150,3 +150,16 @@ test('dynamic missing routes require a valid route index and a deployed shell', 
     assert.equal(result.headers.get('cache-control'), 'no-store');
   }
 });
+
+test('member pages at /u/<handle> share the profile shell and stay out of search', async () => {
+  const seen = [];
+  const fetcher = async (request) => { seen.push(request.url); return new Response('<html>', { status: 200, headers: { ETag: '"p"' } }); };
+  for (const path of ['/u/zak-winnick', '/u/zak-winnick-2/']) {
+    const response = await handleRequest(new Request('https://beta.rivspotter.com' + path), { mode: 'dynamic', fetcher });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  }
+  assert.deepEqual([...new Set(seen)], ['https://beta.d3qy7654vf25z2.amplifyapp.com/profile.html']);
+  // Anything else under /u/ is left alone (the shell's own 404).
+  for (const path of ['/u/', '/u/Zak', '/u/a/b']) assert.equal(await handleRequest(new Request('https://beta.rivspotter.com' + path), { mode: 'dynamic', fetcher }), null);
+});

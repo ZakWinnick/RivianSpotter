@@ -454,11 +454,10 @@
       "city": "Oak Brook",
       "state": "IL",
       "address": "100 Oakbrook Center",
-      "addressNote": "the report does not give the street address",
+      "addressNote": "published by Rivian Roamer; the post does not give the street address",
       "stage": "reported-open",
-      "firstReported": "2026-12-10",
-      "reportedOn": "2026-12-12",
-      "sourceUrl": "https://x.com/RANtracker/status/2131803561478832578",
+      "reportedOn": "2026-12-10",
+      "sourceUrl": "https://x.com/RivianRoamer/status/2131177896559689972",
       "lat": 41.850097,
       "lng": -87.95292,
       "coordinateSource": "OpenStreetMap Nominatim geocode of the permit address (© OpenStreetMap contributors)"
@@ -695,20 +694,6 @@
       "addressNote": "from RAN Tracker’s map"
     },
     {
-      "city": "San Marcos",
-      "state": "TX",
-      "address": "H-E-B (E McCarty Ln)",
-      "addressNote": "directly off the Interstate 35 Frontage Rd, on the southern side of the city; no street address given",
-      "siteName": "H-E-B (E McCarty Ln)",
-      "stage": "permit-filed",
-      "firstReported": "2026-12-11",
-      "reportedOn": "2026-12-11",
-      "sourceUrl": "https://x.com/RANtracker/status/2131502517150425283",
-      "lat": 29.83714,
-      "lng": -97.97059,
-      "coordinateSource": "H-E-B store page map pin for the McCarty Lane H-E-B; the post doesn’t give a street address"
-    },
-    {
       "city": "Escalante",
       "state": "UT",
       "address": "480 West Main St",
@@ -775,6 +760,20 @@
       "lng": -122.197291,
       "coordinateSource": "RAN Tracker’s map pin",
       "addressNote": "from RAN Tracker’s map"
+    },
+    {
+      "city": "Port Angeles",
+      "state": "WA",
+      "address": "Safeway",
+      "addressNote": "the Safeway on U.S. Highway 101; the post gives no street address",
+      "siteName": "Safeway",
+      "stage": "under-construction",
+      "firstReported": "2026-11-09",
+      "reportedOn": "2026-11-09",
+      "sourceUrl": "https://x.com/RANtracker/status/2119917974094332344",
+      "lat": 48.1061,
+      "lng": -123.380361,
+      "coordinateSource": "OpenStreetMap Nominatim geocode of the Safeway supermarket on U.S. Highway 101 (© OpenStreetMap contributors)"
     },
     {
       "city": "Rockport",

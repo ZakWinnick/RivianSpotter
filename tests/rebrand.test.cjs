@@ -21,7 +21,7 @@ test('the renamed app preserves its install identity and private journal stores'
   assert.match(read('Sources/SpotterCore/SharedStore.swift'),/group\.com\.rivianspotter\.app/);
   assert.match(read('Sources/SpotterCore/SharedStore.swift'),/appendingPathComponent\("RivianSpotter"/);
   assert.match(read('Sources/SpotterCore/CloudJournalStorage.swift'),/iCloud\.com\.rivianspotter\.app/);
-  assert.match(read('Sources/SpotterApp/Store.swift'),/let storageName = "RivianSpotter"/);
+  assert.match(read('Sources/SpotterApp/SpotterApp.swift'),/let storageName = "RivianSpotter"/);
   assert.match(read('AppInfo.plist'),/<string>rivspotter<\/string>/);
   assert.match(read('AppInfo.plist'),/<string>rivianspotter<\/string>/);
 });

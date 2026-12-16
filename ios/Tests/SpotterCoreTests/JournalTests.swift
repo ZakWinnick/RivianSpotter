@@ -331,9 +331,6 @@ final class JournalTests: XCTestCase {
         try insertRawEvent(storage, key: "visit:\(changed.id.uuidString)", payload: newerRevision)
         try insertRawEvent(storage, key: "saved:damaged", payload: Data("not json".utf8))
         try insertRawEvent(storage, key: nil, payload: nil)
-        // A trip synced by a later version is expected, not unreadable.
-        let tripID = UUID()
-        try insertRawEvent(storage, key: "trip:\(tripID.uuidString)", payload: Data(#"{"id":"\#(tripID.uuidString)","name":"Later","stops":[],"createdAt":0}"#.utf8))
 
         try repo.reload()
         XCTAssertEqual(repo.journal.visits.map(\.id), [kept.id])

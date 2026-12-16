@@ -93,8 +93,6 @@ public final class CloudJournalStorage: JournalStorage {
                     journal.savedPlaces.append(place)
                 } else if key == Self.baseCampKey, let place = try? decoder.decode(Place.self, from: payload) {
                     journal.baseCamp = place
-                } else if key.hasPrefix("trip:") {
-                    continue // trips synced by RivSpotter 2027.1 and later; this version keeps trips on the device
                 } else { skipped += 1 }
             }
             journal.visits.sort { $0.id.uuidString < $1.id.uuidString }

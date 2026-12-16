@@ -78,7 +78,7 @@ private struct PlaceDetailContent: View {
                 }
                 nearbyCard
                 visitsCard
-                CardButtonRow {
+                buttonRow {
                     if let url = place.websiteURL {
                         Link(destination: url) { Label("Website", systemImage: "link").cardButton() }
                     }
@@ -124,6 +124,9 @@ private struct PlaceDetailContent: View {
         .actionError($actionError)
     }
     /// Side by side normally; stacked at accessibility text sizes so labels stay readable.
+    private var buttonRow: AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+    }
     private func setBaseCamp(_ value: Place?) {
         if !store.perform({ try $0.setBaseCamp(value) }) { actionError = store.takeError() }
     }
@@ -175,7 +178,7 @@ private struct PlaceDetailContent: View {
     @ViewBuilder private var actions: some View {
         let directions = place.directionsURL
         if directions != nil || place.phoneURL != nil || place.safeBookingURL != nil {
-            CardButtonRow {
+            buttonRow {
                 if let directions {
                     Link(destination: directions) { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill").cardButton(prominent: true) }
                 }
@@ -462,75 +465,12 @@ extension View {
         #endif
     }
 }
-/// A row of card buttons that always fits: side by side at equal widths with icon and title,
-/// then with the icon above a smaller title (narrow screens such as the iPhone Duo's outer
-/// display), then one per line. Accessibility text sizes go straight to one per line.
-struct CardButtonRow<Content: View>: View {
-    @ViewBuilder let content: Content
-    @Environment(\.dynamicTypeSize) private var typeSize
-    var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(spacing: 10) { content }
-        } else {
-            ViewThatFits(in: .horizontal) {
-                EqualWidthRow(spacing: 10) { content }
-                EqualWidthRow(spacing: 8) { content }.environment(\.stackedCardButtons, true)
-                VStack(spacing: 10) { content }
-            }
-        }
-    }
-}
-
-/// Lays its views out side by side at one shared width. Its ideal width is what the widest view
-/// needs times the count, so `ViewThatFits` only picks it when no title would be cut off.
-private struct EqualWidthRow: Layout {
-    var spacing: CGFloat
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
-        let gaps = spacing * CGFloat(max(0, subviews.count - 1))
-        let width = proposal.width ?? ((ideal.map(\.width).max() ?? 0) * CGFloat(subviews.count) + gaps)
-        let column = subviews.isEmpty ? 0 : (width - gaps) / CGFloat(subviews.count)
-        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
-        return CGSize(width: width, height: height)
-    }
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard !subviews.isEmpty else { return }
-        let column = (bounds.width - spacing * CGFloat(subviews.count - 1)) / CGFloat(subviews.count)
-        for (index, subview) in subviews.enumerated() {
-            subview.place(at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),
-                          proposal: ProposedViewSize(width: column, height: bounds.height))
-        }
-    }
-}
-
-private struct StackedCardButtonsKey: EnvironmentKey { static let defaultValue = false }
-extension EnvironmentValues {
-    /// Card buttons show their icon above the title, for rows that are short on width.
-    var stackedCardButtons: Bool {
-        get { self[StackedCardButtonsKey.self] }
-        set { self[StackedCardButtonsKey.self] = newValue }
-    }
-}
-
-private struct StackedCardLabel: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        VStack(spacing: 3) {
-            // One icon height, so every title sits on the same line.
-            configuration.icon.font(.body.weight(.semibold)).frame(height: 22)
-            configuration.title.font(.caption.weight(.semibold))
-        }.padding(.vertical, 6).padding(.horizontal, 4)
-    }
-}
-
 private struct CardButton: ViewModifier {
     let prominent: Bool
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.stackedCardButtons) private var stacked
     func body(content: Content) -> some View {
         let palette = GuidePalette(scheme: scheme)
-        Group {
-            if stacked { content.labelStyle(StackedCardLabel()) } else { content.padding(.horizontal, 10) }
-        }.font(.subheadline.weight(.semibold)).lineLimit(1)
+        content.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
             .foregroundStyle(prominent ? palette.onAccent : palette.accent)
             .frame(maxWidth: .infinity, minHeight: 46)
             .background(prominent ? palette.accent : palette.surface, in: RoundedRectangle(cornerRadius: 12))

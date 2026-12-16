@@ -112,25 +112,20 @@
     const M = typeof LocationModel !== "undefined" ? LocationModel : require("./location-model.js");
     const gone = p.listed === false, permit = p.permit;
     const fromTracker = p.planningSource === "permit-filing";
-    const heading = gone ? "No Longer Listed as Coming Soon" : M.permitLabel(p);
+    const heading = gone ? "No Longer Listed as Coming Soon" : M.titleCase(M.permitLabel(p));
     const place = `${escape(p.city)}, ${escape(p.state)}`;
     const intro = fromTracker
       ? (permit.stage === "reported-open"
         ? `${escape(permit.sourceName)} reported a Rivian Adventure Network site open in ${place}, but Rivian’s charging map doesn’t list it.`
         : `Rivian hasn’t announced ${place}. ${escape(permit.sourceName)} reported a Rivian Adventure Network site here${permit.stage === "reported" ? "" : " from permit filings and site visits"}.`)
-      : `Rivian ${gone ? "previously listed" : "lists"} ${place} as a future Rivian Adventure Network location.${p.roamer?.matchedBy === "location" && !gone ? "" : " An opening date and station details have not been published."}`;
+      : `Rivian ${gone ? "previously listed" : "lists"} ${place} as a future Rivian Adventure Network location. An opening date and station details have not been published.`;
     const funding = permit?.stage === "funding-awarded" ? `<p class="charging-note">This site was awarded federal NEVI (National Electric Vehicle Infrastructure) charging funds, an early step before permits and construction.</p>` : "";
     const stalled = permit?.stalled ? `<p class="notice warning">No update since ${escape(permitDate(permit.reportedOn))}. Plans for this site may have changed or stopped.</p>` : "";
     const facts = permit ? [["Status", permit.stageLabel], permit.siteName ? ["Site", permit.siteName] : null, ["Address", permit.address + (permit.addressNote ? ` (${permit.addressNote})` : "")],
-      permit.firstReported && permit.firstReported !== permit.reportedOn ? ["First reported", permitDate(permit.firstReported)] : null, ["Last update", permitDate(permit.reportedOn)]].filter(Boolean) : [];
+      permit.firstReported && permit.firstReported !== permit.reportedOn ? ["First Reported", permitDate(permit.firstReported)] : null, ["Last Update", permitDate(permit.reportedOn)]].filter(Boolean) : [];
     const permitHtml = permit ? `<h3 class="permit-heading">Site Status</h3><dl class="permit-facts">${facts.map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join("")}</dl><p class="charging-note">Reported by <a href="${escape(permit.sourceUrl)}" target="_blank" rel="noopener">${escape(permit.sourceName)}${permit.fromMap ? "’s map" : ""}</a>. The map pin is at the address above. Plans can change before a station opens.</p>` : "";
     const pinNote = permit ? "" : `<p class="charging-note">Approximate location from Rivian’s map. The exact charging-site address is not yet listed.</p>`;
-    // Rivian's map still shows the site as coming soon, but a station here is already reported.
-    // Public copy never names the network-data source.
-    const roamer = p.roamer?.matchedBy === "location" && !gone
-      ? `<p class="notice">A station here is reported as ${escape((p.roamer.reportedStatus || "listed").toLowerCase())}${p.roamer.chargerCount ? `, with ${escape(p.roamer.chargerCount)} chargers` : ""}. Rivian’s map doesn’t show it open yet.</p>${roamerDetails(p.roamer)}`
-      : "";
-    return `<p class="notice coming-soon"><strong>${escape(heading)}</strong></p>${stalled}<p>${intro}</p>${roamer}${funding}${permitHtml}${pinNote}`;
+    return `<p class="notice coming-soon"><strong>${escape(heading)}</strong></p>${stalled}<p>${intro}</p>${funding}${permitHtml}${pinNote}`;
   }
   function chargingDetails(p, {showPerformance = false} = {}) {
     if(p.chargingNetworks)return `<p class="charging-note">Fast charging and Level 2 charging at this location.</p>${p.chargingNetworks.map(c=>`<section class="charging-network"><h3>${escape(typeLabel(c.type))}</h3>${chargingDetails(c, {showPerformance})}</section>`).join('')}${relatedPlaces(p.nearbyPlaces,'Nearby Rivian Places')}`;
@@ -147,20 +142,20 @@
   const tabIcons = {
     Locations: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
     Map: '<path d="M2 5.5 8 3v16l-6 2.5V5.5ZM9.5 3l5 2v16l-5-2V3ZM16 5l6-2.5v16L16 21V5Z"/>',
-    Saved: '<path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1Z"/>',
+    You: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0Z"/>',
     Trips: '<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M8 4h7a5 5 0 0 1 0 10H9a2 2 0 0 0 0 4h7v2H9a4 4 0 0 1 0-8h6a3 3 0 0 0 0-6H8Z"/>',
     Browse: '<path d="M7 3h10v2H7zM5 6h14v2H5z"/><rect x="3" y="9" width="18" height="12" rx="3"/>',
   };
-  const tabs = [["Locations", "/locations/"], ["Map", "/"], ["Saved", "/saved.html"], ["Browse", "/regions/"], ["Trips", "/trips.html"]];
+  const tabs = [["Locations", "/locations/"], ["Map", "/"], ["Browse", "/regions/"], ["Trips", "/trips.html"], ["You", "/saved.html"]];
   // Pages written before the redesign still pass their old section names.
   const activeAlias = { Explore: "Map" };
   // Keep the most useful secondary links inline until the narrow tablet layout.
   const pages = [
     ["Updates", "/updates.html", "tablet"],
-    ["Location data", "/stats.html", "desktop"],
+    ["Location Data", "/stats.html", "desktop"],
     ["Changelog", "/changelog.html", "desktop"],
     ["About", "/about.html", "tablet"],
-    ["Report an update", "/contact.html", "wide"],
+    ["Report an Update", "/contact.html", "wide"],
   ];
   function header(active = "") {
     const current = activeAlias[active] || active;
@@ -168,7 +163,7 @@
     const secondaryLinks = pages.map(([name, href, tier]) =>
       `<a href="${href}" data-nav-tier="${tier}"${here(name)}>${name}</a>`).join("");
     const moreIcon = '<svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="7.5" cy="12" r=".7" fill="currentColor"/><circle cx="12" cy="12" r=".7" fill="currentColor"/><circle cx="16.5" cy="12" r=".7" fill="currentColor"/></svg>';
-    return `<a class="skip-link" href="#main">Skip to Content</a><header class="site-header"><a class="brand" href="/" aria-label="RivSpotter home"><img src="/assets/spotter-app-mark.png" width="40" height="40" alt=""><span>RivSpotter</span></a><nav class="tab-bar" aria-label="Main navigation">${tabs
+    return `<a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="/" aria-label="RivSpotter home"><img src="/assets/spotter-app-mark.png" width="40" height="40" alt=""><span>RivSpotter</span></a><nav class="tab-bar" aria-label="Main navigation">${tabs
       .map(([n, h]) => `<a href="${h}"${current === n ? ' aria-current="page"' : ""}><svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${tabIcons[n]}</svg><span>${n}</span></a>`)
       .join("")}<details class="more-menu"><summary>${moreIcon}<span>More</span></summary><div class="more-list">${secondaryLinks}</div></details></nav><nav class="page-links" aria-label="More pages">${secondaryLinks}</nav></header>`;
   }
