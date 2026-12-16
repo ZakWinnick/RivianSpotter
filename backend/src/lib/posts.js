@@ -205,7 +205,9 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
   async function queue(user) {
     requireModerator(user);
     const refs = (await store.query('MODQUEUE')).slice(0, 100);
-    const byId = new Map((await store.batchGet(refs.map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))).map((i) => [i.post.id, i.post]));
+    // One post can have an old entry and a new one; DynamoDB takes each key once.
+    const ids = [...new Set(refs.map((r) => r.postId))];
+    const byId = new Map((await store.batchGet(ids.map((postId) => ({ pk: `POST#${postId}`, sk: 'POST' })))).map((i) => [i.post.id, i.post]));
     const posts = [];
     for (const ref of refs) {
       const post = byId.get(ref.postId);

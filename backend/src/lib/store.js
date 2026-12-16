@@ -130,7 +130,11 @@ function createMemoryStore() {
       return [...rows.values()].filter((r) => r.pk === pk && r.sk.startsWith(prefix))
         .sort((a, b) => (a.sk < b.sk ? -1 : a.sk > b.sk ? 1 : 0)).map(clone);
     },
-    async batchGet(keys) { return keys.map(({ pk, sk }) => clone(rows.get(key(pk, sk)))).filter(Boolean); },
+    async batchGet(keys) {
+      // DynamoDB refuses a batch that names the same key twice; so does this stand-in.
+      if (new Set(keys.map(({ pk, sk }) => key(pk, sk))).size !== keys.length) throw new Error('ValidationException: duplicate keys');
+      return keys.map(({ pk, sk }) => clone(rows.get(key(pk, sk)))).filter(Boolean);
+    },
     async changesAfter(owner, since, limit, startKey) {
       const all = [...rows.values()].filter((r) => r.changeOwner === owner && r.changedAt > since)
         .sort((a, b) => a.changedAt - b.changedAt || (a.sk < b.sk ? -1 : 1));

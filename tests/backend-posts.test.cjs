@@ -416,3 +416,26 @@ test('a purged account’s reports are deleted with it', async () => {
   assert.ok(!stored.reportedBy.includes(r.user.id));
   assert.equal(stored.reports, 1);
 });
+
+test('the queue reads a post once when an old entry for it is still there', async () => {
+  const { call, person, store, tick } = setup();
+  const a = await person('a'), m = await person('m');
+  const profile = await store.get(`USER#${m.user.id}`, 'PROFILE');
+  profile.user.roles = ['moderator']; await store.put(profile);
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Hi' } })).body;
+  const r1 = await person('r1');
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r1.accessToken, body: { reason: 'spam' } });
+  // The keep's cleanup fails, then a new report queues the post again.
+  const del = store.delete.bind(store);
+  store.delete = async (pk, sk) => { if (pk === 'MODQUEUE') throw new Error('storage blip'); return del(pk, sk); };
+  assert.equal((await call('POST', `/v1/moderation/posts/${post.id}`, { token: m.accessToken, body: { action: 'keep' } })).status, 200);
+  store.delete = del;
+  tick(1000);
+  const r2 = await person('r2');
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r2.accessToken, body: { reason: 'spam' } });
+  assert.equal((await store.query('MODQUEUE')).length, 2);
+  const res = await call('GET', '/v1/moderation/queue', { token: m.accessToken });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.posts.map((p) => p.id), [post.id]);
+  assert.equal((await store.query('MODQUEUE')).length, 1, 'old entry cleared');
+});
