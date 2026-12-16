@@ -60,7 +60,7 @@ final class TripSyncTests: XCTestCase {
         try sync(phone); try sync(pad)
         let padTrips = try TripStore(persistence: pad)
         XCTAssertEqual(padTrips.trips.first?.name, "Tahoe Weekend")
-        XCTAssertEqual(padTrips.trips.first?.stops.map(\.id), stops.map(\.id))
+        XCTAssertEqual(padTrips.trips.first?.stops.map(\.place.id), stops.map(\.id))
 
         // A rename on the iPad and a deletion on the phone: the later change wins everywhere.
         Thread.sleep(forTimeInterval: 0.005)
