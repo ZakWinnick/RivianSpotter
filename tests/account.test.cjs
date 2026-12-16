@@ -705,3 +705,29 @@ test('a queued profile change is dropped if another tab switches accounts first'
   assert.equal(await second, false);
   assert.ok(!calls.includes('DELETE /v1/me/email'), 'the new account’s address is untouched');
 });
+
+test('a slower rename can’t undo an email removal, and a link sent during an account switch isn’t shown', async () => {
+  let releaseRename, releaseLink, profile = { id: 'u1', alias: 'A', email: 'a@example.test' };
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me' && method === 'PATCH') { const next = { ...profile, displayName: body.displayName }; await new Promise((r) => { releaseRename = r; }); profile = { ...next, email: profile.email }; return { body: profile }; }
+    if (url === '/v1/me/email' && method === 'DELETE') { profile = { ...profile, email: null }; return { body: profile }; }
+    if (url === '/v1/me/email' && method === 'POST') { await new Promise((r) => { releaseLink = r; }); return { body: { pending: body.email } }; }
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile, syncOn: false }) } });
+  const renamed = b.account.rename('Zak');
+  const removed = b.account.removeEmail();
+  while (!releaseRename) await new Promise((r) => setTimeout(r, 1));
+  releaseRename();
+  assert.equal(await renamed, true); assert.equal(await removed, true);
+  assert.equal(b.account.state().profile.email, null);
+  assert.equal(b.account.state().profile.displayName, 'Zak');
+  const link = b.account.requestEmail('new@example.test');
+  while (!releaseLink) await new Promise((r) => setTimeout(r, 1));
+  b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'u2', alias: 'B' }, syncOn: false }));
+  b.fire('storage', { key: 'rivspotter-account' });
+  releaseLink();
+  assert.equal(await link, false);
+  assert.equal(b.account.state().pendingEmail, '');
+});

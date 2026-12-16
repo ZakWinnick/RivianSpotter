@@ -154,16 +154,9 @@
       return true;
     } catch (error) { problem = error.message; notify(); return false; }
   }
-  async function rename(name) {
-    try {
-      const clean = String(name || "").trim();
-      // Fetch first: a refresh while this runs replaces the account object.
-      const profile = await api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: await token() });
-      // Another tab may have signed out or switched accounts meanwhile.
-      if (account?.profile?.id !== profile.id) return false;
-      profileChanges++; account.profile = profile;
-      problem = ""; saveAccount(); return true;
-    } catch (error) { problem = error.message; notify(); return false; }
+  function rename(name) {
+    const clean = String(name || "").trim();
+    return updateProfile((t) => api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: t }));
   }
 
   // --- Awards ---------------------------------------------------------------------------------
@@ -202,52 +195,55 @@
     const id = account.profile.id;
     const earned = await earnedAwards().catch(() => null);
     if (!earned || sameAwards(earned, account.profile.awards) || account?.profile?.id !== id) return;
-    try {
-      const profile = await api("PATCH", "/v1/me", { body: { awards: earned }, token: await token() });
-      if (account?.profile?.id === profile.id) { profileChanges++; account.profile = profile; saveAccount(); }
-    } catch {}
+    // Quiet on failure: tried again after the next sync.
+    await updateProfile((t) => (sameAwards(earned, account?.profile?.awards) ? null
+      : api("PATCH", "/v1/me", { body: { awards: earned }, token: t })), { quiet: true });
   }
   async function setPublic(on) {
-    try {
-      const profile = await api("PATCH", "/v1/me", { body: { isPublic: !!on }, token: await token() });
-      if (account?.profile?.id !== profile.id) return false;
-      profileChanges++; account.profile = profile; problem = ""; saveAccount();
-      if (on) await publishAwards();
-      return true;
-    } catch (error) { problem = error.message; notify(); return false; }
+    const ok = await updateProfile((t) => api("PATCH", "/v1/me", { body: { isPublic: !!on }, token: t }));
+    if (ok && on) await publishAwards();
+    return ok;
   }
 
   // --- Email ------------------------------------------------------------------------------------
   // Optional. An address is the account's only after the link emailed to it is opened.
-  // Profile changes go one at a time, so answers can't arrive out of order (two toggles flipped
-  // quickly would otherwise let the older answer win).
+  // Every change to the profile (name, public profile, awards, email) goes one at a time, so
+  // answers can't arrive out of order and let an older one win.
   let profileQueue = Promise.resolve();
-  function updateProfile(call) {
+  function updateProfile(call, { quiet = false } = {}) {
     const owner = account?.profile?.id;
-    const run = profileQueue.then(() => applyProfileChange(call, owner));
+    const run = profileQueue.then(() => applyProfileChange(call, owner, quiet));
     profileQueue = run.catch(() => {});
     return run;
   }
-  async function applyProfileChange(call, owner) {
+  async function applyProfileChange(call, owner, quiet) {
     // Another tab may have switched accounts while this change waited its turn.
     if (!owner || account?.profile?.id !== owner) return false;
     try {
-      const profile = await call();
+      const t = await token();
+      if (account?.profile?.id !== owner) return false;
+      const profile = await call(t);
+      if (!profile) return false; // nothing left to change
       if (account?.profile?.id !== profile.id) return false;
       profileChanges++;
       account.profile = profile;
       if (profile.email && profile.email === pendingEmail) pendingEmail = "";
       problem = ""; saveAccount(); return true;
-    } catch (error) { problem = error.message; notify(); return false; }
+    } catch (error) { if (!quiet) { problem = error.message; notify(); } return false; }
   }
   async function requestEmail(address) {
+    const owner = account?.profile?.id;
     try {
-      const r = await api("POST", "/v1/me/email", { body: { email: String(address || "").trim() }, token: await token() });
-      pendingEmail = r.pending; pendingEmailFor = account?.profile?.id || ""; problem = ""; notify(); return true;
+      const t = await token();
+      if (!owner || account?.profile?.id !== owner) return false;
+      const r = await api("POST", "/v1/me/email", { body: { email: String(address || "").trim() }, token: t });
+      // Another tab may have switched accounts while the link was being sent.
+      if (!owner || account?.profile?.id !== owner) return false;
+      pendingEmail = r.pending; pendingEmailFor = owner; problem = ""; notify(); return true;
     } catch (error) { problem = error.message; notify(); return false; }
   }
-  const removeEmail = () => updateProfile(async () => api("DELETE", "/v1/me/email", { token: await token() }));
-  const setEmailPref = (kind, on) => updateProfile(async () => api("PATCH", "/v1/me", { body: { emailPrefs: { [kind]: !!on } }, token: await token() }));
+  const removeEmail = () => updateProfile((t) => api("DELETE", "/v1/me/email", { token: t }));
+  const setEmailPref = (kind, on) => updateProfile((t) => api("PATCH", "/v1/me", { body: { emailPrefs: { [kind]: !!on } }, token: t }));
   /** Picks up changes made elsewhere, such as an email confirmed from the link. Quiet on failure. */
   async function refreshProfile() {
     if (!account?.profile) return;
