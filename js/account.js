@@ -617,7 +617,7 @@
     el.hidden = !visits.length;
     el.innerHTML = visits.length ? `<h2>Visited</h2><p class="muted">${visits.length} ${visits.length === 1 ? "visit" : "visits"} logged in the RivSpotter app.</p><ul class="visit-list">${visits.map((v) => {
       const time = visitTime(v.visitedAt), day = time ? new Date(time) : null;
-      return `<li><span class="visit-name">${esc(v.name)}</span><span class="muted">${esc([v.city, v.region].filter(Boolean).join(", "))}${day && !isNaN(day) ? " · " + esc(day.toLocaleDateString(undefined, { dateStyle: "medium" })) : ""}</span></li>`;
+      return `<li><span class="visit-name">${esc(v.name)}</span><span class="muted">${esc([v.city, v.region].filter(Boolean).join(", "))}${day && !isNaN(day) ? " · " + esc(day.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })) : ""}</span></li>`;
     }).join("")}</ul>` : "";
   }
   const medal = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M7 2h4l1.5 4L14 2h3l-3 7.2A6 6 0 1 1 9.9 9.2L7 2Zm5 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 1.6.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3.9-1.9Z"/></svg>';
