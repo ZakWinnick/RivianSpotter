@@ -56,10 +56,11 @@
     if (!available) return "";
     if (!signedIn) return `<p class="muted posts-signin"><a href="/saved.html">Sign in with Apple on the You page</a> to add a review or photo.</p>`;
     const id = esc(placeId);
+    // Its own form, so Enter in the caption posts the photo and never the review.
     const photoBlock = photo
-      ? `<div class="post-preview"><img src="${esc(photo.url)}" alt="Selected photo"><div class="post-preview-fields"><label for="caption-${id}">Caption (Optional)</label><input id="caption-${id}" name="caption" maxlength="${MAX_CAPTION}" value="${esc(photo.caption || "")}"><div class="account-row"><button class="button primary" type="button" data-posts-send-photo${busy ? " disabled" : ""}>${busy ? "Posting…" : "Post Photo"}</button><button class="button" type="button" data-posts-clear-photo${busy ? " disabled" : ""}>Cancel</button></div></div></div>`
+      ? `<form class="post-preview" data-posts-photo-form><img src="${esc(photo.url)}" alt="Selected photo"><div class="post-preview-fields"><label for="caption-${id}">Caption (Optional)</label><input id="caption-${id}" name="caption" maxlength="${MAX_CAPTION}" value="${esc(photo.caption || "")}"><div class="account-row"><button class="button primary" type="submit" data-posts-send-photo${busy ? " disabled" : ""}>${busy ? "Posting…" : "Post Photo"}</button><button class="button" type="button" data-posts-clear-photo${busy ? " disabled" : ""}>Cancel</button></div></div></form>`
       : "";
-    return `<form class="post-composer" data-posts-form><label for="review-${id}" class="sr-only">Write a Review</label><textarea id="review-${id}" name="review" rows="3" maxlength="${MAX_REVIEW}" placeholder="What should other drivers know about this place?"${busy ? " disabled" : ""}>${esc(draft)}</textarea><div class="account-row"><button class="button primary" type="submit"${busy ? " disabled" : ""}>Post Review</button><label class="button post-photo-button">${CAMERA}Add Photo<input type="file" accept="image/*" data-posts-photo hidden${busy ? " disabled" : ""}></label></div>${photoBlock}${error ? `<p class="notice warning" role="alert">${esc(error)}</p>` : ""}<p class="fine-print">Posts appear right away and can be reported. Photos are uploaded without location data.</p></form>`;
+    return `<div class="post-composer"><form class="post-composer-form" data-posts-form><label for="review-${id}" class="sr-only">Write a Review</label><textarea id="review-${id}" name="review" rows="3" maxlength="${MAX_REVIEW}" placeholder="What should other drivers know about this place?"${busy ? " disabled" : ""}>${esc(draft)}</textarea><div class="account-row"><button class="button primary" type="submit"${busy ? " disabled" : ""}>Post Review</button><label class="button post-photo-button">${CAMERA}Add Photo<input class="sr-only" type="file" accept="image/*" data-posts-photo${busy ? " disabled" : ""}></label></div></form>${photoBlock}${error ? `<p class="notice warning" role="alert">${esc(error)}</p>` : ""}<p class="fine-print">Posts appear right away and can be reported. Photos are uploaded without location data.</p></div>`;
   }
 
   function sectionHtml(placeId, view) {
@@ -136,6 +137,7 @@
   const photos = new Map();  // placeId -> { blob, url, caption }
   const views = new Map();   // placeId -> transient view state
   const mounted = new Set(); // sections on the page
+  const edits = new Map();   // placeId -> count of changes made here, so an older read can't undo them
 
   function viewFor(placeId) {
     const s = account();
@@ -155,8 +157,12 @@
   async function load(placeId, force = false) {
     const hit = cache.get(placeId);
     if (!force && hit && Date.now() - hit.at < FRESH_MS) return;
+    const before = edits.get(placeId) || 0;
     try {
       const data = await publicGet(`/v1/places/${encodeURIComponent(placeId)}/posts`);
+      // A post or deletion made while this read was out is newer than its answer: keep it, and
+      // read again on the next visit.
+      if ((edits.get(placeId) || 0) !== before) { const hit = cache.get(placeId); if (hit) hit.at = 0; return; }
       cache.set(placeId, { at: Date.now(), posts: data.posts || [] });
       setView(placeId, { failed: false });
     } catch {
@@ -192,6 +198,9 @@
         const text = (drafts.get(placeId) || "").trim();
         if (!text) { setView(placeId, { error: "Write something first." }); return; }
         await send(placeId, { kind: "review", text }, () => drafts.delete(placeId));
+      } else if (form.matches("[data-posts-photo-form]")) {
+        const photo = photos.get(placeId);
+        if (photo) await send(placeId, null, () => { URL.revokeObjectURL(photo.url); photos.delete(placeId); }, photo);
       } else if (form.matches("[data-posts-report]")) {
         const id = form.dataset.postsReport, reason = form.reason.value;
         try {
@@ -207,15 +216,12 @@
       if (b.hasAttribute("data-posts-flag")) setView(placeId, { reporting: b.dataset.postsFlag });
       else if (b.hasAttribute("data-posts-cancel")) setView(placeId, { reporting: "" });
       else if (b.hasAttribute("data-posts-clear-photo")) { const p = photos.get(placeId); if (p) URL.revokeObjectURL(p.url); photos.delete(placeId); paintPlace(placeId); }
-      else if (b.hasAttribute("data-posts-send-photo")) {
-        const photo = photos.get(placeId);
-        if (!photo) return;
-        await send(placeId, null, () => { URL.revokeObjectURL(photo.url); photos.delete(placeId); }, photo);
-      } else if (b.hasAttribute("data-posts-delete")) {
+      else if (b.hasAttribute("data-posts-delete")) {
         const id = b.dataset.postsDelete;
         if (!root.confirm?.("Delete this post? This can’t be undone.")) return;
         try {
           await signed("DELETE", `/v1/posts/${id}`);
+          edits.set(placeId, (edits.get(placeId) || 0) + 1);
           const hit = cache.get(placeId);
           if (hit) hit.posts = hit.posts.filter((p) => p.id !== id);
           setView(placeId, { error: "" });
@@ -236,11 +242,12 @@
         body = { kind: "photo", photoKey: up.photoKey, text: (photo.caption || "").trim() };
       }
       const post = await signed("POST", `/v1/places/${encodeURIComponent(placeId)}/posts`, body);
-      const hit = cache.get(placeId) || { at: Date.now(), posts: [] };
+      edits.set(placeId, (edits.get(placeId) || 0) + 1);
+      const hit = cache.get(placeId) || { at: 0, posts: [] };
       hit.posts = [post, ...hit.posts.filter((p) => p.id !== post.id)];
       cache.set(placeId, hit);
       done();
-      setView(placeId, { busy: false });
+      setView(placeId, { busy: false, failed: false });
     } catch (error) {
       setView(placeId, { busy: false, error: error.message || "That couldn’t be posted. Try again." });
     }

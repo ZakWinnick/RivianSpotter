@@ -45,7 +45,12 @@ test('the composer follows the account: hidden where accounts aren’t offered, 
   assert.match(form, /Kept &lt;draft&gt;<\/textarea>/);
   assert.match(form, />Post Review</);
   assert.match(form, /accept="image\/\*"/);
-  assert.match(P.composerHtml('41', { available: true, signedIn: true, photo: { url: 'blob:x' } }), />Post Photo</);
+  const withPhoto = P.composerHtml('41', { available: true, signedIn: true, photo: { url: 'blob:x' } });
+  // The caption has its own form, so Enter there posts the photo, never the review.
+  assert.match(withPhoto, /<\/form><form class="post-preview" data-posts-photo-form>.*name="caption".*type="submit" data-posts-send-photo>Post Photo<.*<\/form>/);
+  // The file input stays in the keyboard order (visually hidden, not the hidden attribute).
+  assert.match(form, /<input class="sr-only" type="file" accept="image\/\*" data-posts-photo>/);
+  assert.doesNotMatch(form, /data-posts-photo hidden/);
   assert.match(P.composerHtml('41', { available: true, signedIn: true, busy: true }), /Posting…|disabled/);
 });
 
