@@ -273,3 +273,43 @@ test('a slow APNs connection can’t hold a request past its time budget', async
   assert.equal(apns.sent.length, 1, 'the second push is skipped once the budget is spent');
   assert.equal(mailer.sent.length, 1, 'the moderator inbox still hears');
 });
+
+test('a nearby alert Apple refuses for now is retried the next day, for up to three days', async () => {
+  const place = (id) => ({ id, aliases: [], name: `Place ${id}`, types: ['Space'], status: 'open', listed: true, latitude: 33.5, longitude: -112 });
+  const { app, call, person, apns, state, store, tick } = setup({ catalog: { places: [place('1')] } });
+  const p = await person('x');
+  await call('POST', '/v1/me/devices', { token: p.accessToken, body: { token: token(15), topics: { nearby: true }, basecamp: SCOTTSDALE } });
+  await app.nearby();
+  state.catalog = { places: [place('1'), place('2')] };
+  const send = apns.send;
+  apns.send = async () => ({ ok: false, gone: false, status: 503, reason: 'ServiceUnavailable' });
+  assert.equal((await app.nearby()).notified, 0);
+  assert.ok(await store.get('META', 'NEARBY-PENDING'), 'kept for the next run');
+  apns.send = send;
+  assert.equal((await app.nearby()).notified, 1);
+  assert.equal(await store.get('META', 'NEARBY-PENDING'), null);
+  // An outage longer than three days drops the old openings.
+  state.catalog = { places: [place('1'), place('2'), place('3')] };
+  apns.send = async () => ({ ok: false, gone: false, status: 503, reason: 'ServiceUnavailable' });
+  await app.nearby();
+  tick(4 * 86_400_000);
+  await app.nearby();
+  assert.equal(await store.get('META', 'NEARBY-PENDING'), null);
+});
+
+test('only the device’s current account sends to it, even after overlapping registrations', async () => {
+  const { call, person, store, moderator, apns } = setup();
+  const a = await person('a'), b = await person('b');
+  const body = { token: token(16), topics: { posts: true } };
+  await call('POST', '/v1/me/devices', { token: a.accessToken, body });
+  await call('POST', '/v1/me/devices', { token: b.accessToken, body });
+  // An overlapping registration left a's copy behind.
+  const copy = (await store.query(`USER#${b.user.id}`, 'DEVICE#'))[0];
+  await store.put({ ...copy, pk: `USER#${a.user.id}` });
+  const m = await moderator('m');
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Spam spam' } })).body;
+  await call('POST', `/v1/posts/${post.id}/report`, { token: b.accessToken, body: { reason: 'spam' } });
+  await call('POST', `/v1/moderation/posts/${post.id}`, { token: m.accessToken, body: { action: 'remove' } });
+  assert.equal(apns.sent.filter((s) => s.device.token === token(16)).length, 0);
+  assert.equal((await store.query(`USER#${a.user.id}`, 'DEVICE#')).length, 0, 'the stale copy is cleaned up');
+});

@@ -8,6 +8,7 @@ const NEARBY_MILES = 50;
 const NEARBY_PER_DEVICE = 3;
 // A larger batch at once is a catalog change, not openings; it's recorded without notifying anyone.
 const NEARBY_MAX_NEW = 25;
+const NEARBY_RETRY_MS = 3 * 86_400_000;
 const NEARBY_TYPES = { RAN: 'Rivian Adventure Network site', Space: 'Rivian Space', 'Demo Center': 'Demo Center',
   'Service Center': 'Service Center', Outpost: 'Outpost' };
 const isModerator = (u) => (u.roles || []).some((r) => r === 'moderator' || r === 'admin');
@@ -33,6 +34,7 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
     for (const device of await devices.forUser(userId)) {
       if (!device.topics?.[topic]) continue;
       if (clock() > deadline) { log.warn?.('push skipped: out of time', topic); break; }
+      if (!(await devices.owns(userId, device.id))) { await devices.remove(userId, device.id); continue; }
       const result = await apns.send(device, { aps: { alert, sound: 'default', 'thread-id': topic }, ...data });
       if (result.gone) await devices.remove(userId, device.id);
       else if (result.ok) delivered++;
@@ -105,18 +107,20 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
       for (const p of fresh) if (!places.some((x) => x.id === p.id)) {
         places.push({ id: p.id, name: p.name, types: p.types, latitude: p.latitude, longitude: p.longitude });
       }
-      pending = { pk: 'META', sk: 'NEARBY-PENDING', places, done: pending?.done || [] };
+      pending = { pk: 'META', sk: 'NEARBY-PENDING', places, done: pending?.done || [], since: pending?.since || clock() };
       await store.put(pending);
     }
     for (const p of open) seen.add(p.id);
     await store.put({ pk: 'META', sk: 'NEARBY-SEEN', ids: [...seen] });
     if (!pending) return { checked: open.length, opened: fresh.length, notified: 0, ...(seenItem ? {} : { baseline: true }) };
 
-    let notified = 0;
+    let notified = 0, retry = false;
     const accounts = new Map(), done = new Set(pending.done || []);
     try {
       for (const entry of await devices.nearby()) {
         if (!entry.basecamp) continue;
+        const deviceId = entry.sk.slice('DEVICE#'.length);
+        if (!(await devices.owns(entry.userId, deviceId))) continue;
         if (!accounts.has(entry.userId)) accounts.set(entry.userId, await users.get(entry.userId));
         const user = accounts.get(entry.userId);
         if (user && !user.deletion) {
@@ -130,14 +134,17 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
               aps: { alert: { title: 'New Near Base Camp', body: `${type} ${p.name} is now open, ${Math.max(1, Math.round(d))} mi from Base Camp.` }, sound: 'default', 'thread-id': 'nearby' },
               placeId: p.id,
             });
-            if (result?.gone) { await devices.remove(entry.userId, entry.sk.slice('DEVICE#'.length)); break; }
-            if (result?.ok) notified++;
+            if (result?.gone) { await devices.remove(entry.userId, deviceId); break; }
+            // A failure Apple may recover from stays on the list for the next run.
+            if (!result?.ok) { retry = true; log.warn?.('nearby push failed', result?.status, result?.reason); continue; }
+            notified++;
             done.add(`${entry.sk}|${p.id}`);
             await store.put({ ...pending, done: [...done] });
           }
         }
       }
-      await store.delete('META', 'NEARBY-PENDING');
+      // Openings older than three days aren't news any more, so a long APNs outage doesn't send them late.
+      if (!retry || clock() - (pending.since || 0) > NEARBY_RETRY_MS) await store.delete('META', 'NEARBY-PENDING');
     } finally { apns?.close?.(); }
     return { checked: open.length, opened: fresh.length, notified };
   }

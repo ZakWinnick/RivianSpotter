@@ -70,7 +70,13 @@ function createDevices({ store, now = () => Date.now() }) {
     await store.deleteIf('DEVICE', id, 'userId', userId);
   }
 
-  return { register, remove, forUser, removeForSession, removeAll, nearby, forgetForPurge, idFor };
+  /** The device's current account, as its reverse entry names it. Two sign-ins registering the
+   *  same token at once can each leave a registration behind; only the owner's is used. */
+  async function owns(userId, id) {
+    return (await store.get('DEVICE', id))?.userId === userId;
+  }
+
+  return { register, remove, forUser, owns, removeForSession, removeAll, nearby, forgetForPurge, idFor };
 }
 
 module.exports = { createDevices, TOPICS };
