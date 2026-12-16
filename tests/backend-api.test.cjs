@@ -610,3 +610,28 @@ test('trips have room for their place snapshots, within a batch size limit', asy
   assert.equal(refused.status, 413);
   assert.equal(refused.body.error, 'body_too_large');
 });
+
+test('awards are published on the account and shown only on a public profile', async () => {
+  const clock = Date.UTC(2026, 11, 15);
+  const { call } = setup({ now: () => clock });
+  const { accessToken: token, user } = (await call('POST', '/v1/session', { body: { identityToken: appleToken({ iat: clock / 1000, exp: clock / 1000 + 600 }) } })).body;
+  const awards = [{ id: 'first-stop', earnedAt: Date.UTC(2026, 10, 1) }, { id: 'ran-first', earnedAt: Date.UTC(2026, 10, 2) }];
+  const saved = await call('PATCH', '/v1/me', { token, body: { awards } });
+  assert.deepEqual(saved.body.awards, awards);
+  // Private by default: the profile can't be seen, and looks the same as no account at all.
+  assert.equal((await call('GET', `/v1/profiles/${user.id}`)).status, 404);
+  assert.equal((await call('GET', '/v1/profiles/00000000-0000-4000-8000-000000000000')).status, 404);
+  await call('PATCH', '/v1/me', { token, body: { isPublic: true, displayName: 'Trail Zak' } });
+  const shared = await call('GET', `/v1/profiles/${user.id}`);
+  assert.equal(shared.status, 200);
+  assert.deepEqual(Object.keys(shared.body).sort(), ['alias', 'awards', 'displayName', 'id', 'memberSince']);
+  assert.equal(shared.body.displayName, 'Trail Zak');
+  assert.deepEqual(shared.body.awards, awards);
+  // Bad lists are refused whole.
+  for (const bad of ['nope', Array(61).fill(awards[0]), [awards[0], awards[0]], [{ id: 'Bad Id', earnedAt: clock }], [{ id: 'x1', earnedAt: clock + 2 * 86400000 }]]) {
+    assert.equal((await call('PATCH', '/v1/me', { token, body: { awards: bad } })).status, 400);
+  }
+  // A deletion request hides the profile at once.
+  await call('DELETE', '/v1/me', { token });
+  assert.equal((await call('GET', `/v1/profiles/${user.id}`)).status, 404);
+});
