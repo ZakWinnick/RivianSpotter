@@ -82,6 +82,7 @@ private struct PlaceDetailContent: View {
                 }
                 nearbyCard
                 visitsCard
+                PlacePostsCard(place: place).id("posts")
                 CardButtonRow {
                     if let url = place.websiteURL {
                         Link(destination: url) { Label("Website", systemImage: "link").cardButton() }
@@ -95,7 +96,7 @@ private struct PlaceDetailContent: View {
                 .frame(maxWidth: 680).frame(maxWidth: .infinity)
         }
         #if DEBUG
-        // Screenshots: `-ScreenshotScroll ran-performance|more-places` scrolls to that part of the page.
+        // Screenshots: `-ScreenshotScroll ran-performance|posts|more-places` scrolls to that part of the page.
         .task {
             guard let target = UserDefaults.standard.string(forKey: "ScreenshotScroll") else { return }
             try? await Task.sleep(for: .seconds(3))

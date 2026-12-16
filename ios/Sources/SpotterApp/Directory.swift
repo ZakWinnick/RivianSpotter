@@ -5,7 +5,7 @@ import SpotterCore
 
 /// Each collection the iPad sidebar and the iPhone Browse tab can open, following Facades.
 enum Destination: Hashable {
-    case trips, all, lists, visited, saved, receipts, regions, data, map, glossary, awards
+    case trips, all, lists, visited, saved, receipts, regions, data, map, glossary, awards, moderation
     /// Base Camp is a sidebar destination; Settings is a sheet action.
     case baseCamp, settings
     case region(String), type(PlaceType), feature(String), status(PlaceStatusGroup)
@@ -124,7 +124,7 @@ struct RootView: View {
 
     #if DEBUG
     /// App Store screenshots: `-ScreenshotTab trips|locations|lists|map|browse` selects a tab or
-    /// sidebar item, `-ScreenshotOpen place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary` pushes a
+    /// sidebar item, `-ScreenshotOpen place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary|awards|moderation` pushes a
     /// screen, and `-ScreenshotSample YES` fills an empty journal with sample visits, saves, a Base
     /// Camp and a trip. See `ios/Tools/capture-screenshots.sh`. Debug builds only.
     private func openScreenshotRoute() {
@@ -150,6 +150,7 @@ struct RootView: View {
         case "regions": route = .destination(.regions)
         case "glossary": route = .destination(.glossary)
         case "awards": route = .destination(.awards)
+        case "moderation": route = .destination(.moderation)
         case "trip":
             guard let trip = store.trips.first else { return }
             route = .trip(trip.id)
@@ -440,6 +441,7 @@ struct DestinationView: View {
         case .data: LocationDataView()
         case .glossary: GlossaryView()
         case .awards: AwardsView()
+        case .moderation: ModerationQueueView()
         case .baseCamp:
             if let place = store.baseCamp {
                 PlaceDetail(placeID: place.id)
