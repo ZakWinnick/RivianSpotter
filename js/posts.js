@@ -49,7 +49,33 @@
     } else if (me) {
       actions = `<button class="text-button" type="button" data-posts-flag="${esc(post.id)}">Report</button>`;
     }
-    return `<li class="post" data-post="${esc(post.id)}"><div class="post-meta"><strong>${esc(post.author?.name || "RivSpotter Member")}</strong><time datetime="${esc(new Date(post.createdAt || 0).toISOString())}">${esc(when(post.createdAt))}</time></div>${photo}${text}${actions ? `<div class="post-actions">${actions}</div>` : ""}</li>`;
+    return `<li class="post" data-post="${esc(post.id)}"><div class="post-meta">${authorHtml(post.author)}<time datetime="${esc(new Date(post.createdAt || 0).toISOString())}">${esc(when(post.createdAt))}</time></div>${photo}${text}${actions ? `<div class="post-actions">${actions}</div>` : ""}</li>`;
+  }
+
+  /** The author's name, a button that opens their profile when they've made it public. */
+  function authorHtml(author) {
+    const name = esc(author?.name || "RivSpotter Member");
+    if (!author?.id || !author.isPublic) return `<strong>${name}</strong>`;
+    return `<button class="post-author" type="button" data-posts-author="${esc(author.id)}" aria-haspopup="dialog">${name}</button>`;
+  }
+
+  const monthYear = (ms) => { try { return new Date(ms).toLocaleDateString("en-US", { month: "long", year: "numeric" }); } catch { return ""; } };
+
+  /** A public profile: name, member since and earned awards in the order the app lists them. */
+  function profileHtml(view, definitions = root.RivAwards?.DEFINITIONS || []) {
+    const close = `<button class="button profile-close" type="button" data-profile-close>Close</button>`;
+    if (!view || view.loading) return `<p class="muted" role="status">Loading profile…</p>${close}`;
+    if (view.missing) return `<h2 id="profile-title">Profile Not Available</h2><p class="muted">This member’s profile isn’t public.</p>${close}`;
+    if (view.failed) return `<h2 id="profile-title">Profile Not Available</h2><p class="muted">The profile couldn’t load. Try again later.</p>${close}`;
+    const p = view.profile || {};
+    const earnedAt = new Map((p.awards || []).filter((a) => a && a.id).map((a) => [a.id, a.earnedAt]));
+    const awards = definitions.filter((d) => earnedAt.has(d.id));
+    const since = p.memberSince ? `<p class="muted">Member Since ${esc(monthYear(p.memberSince))}</p>` : "";
+    const list = awards.length
+      ? `<ul class="profile-awards">${awards.map((d) => `<li><strong>${esc(d.name)}</strong><span>${esc(d.detail || "")}</span>${earnedAt.get(d.id) ? `<time datetime="${esc(new Date(earnedAt.get(d.id)).toISOString())}">${esc(when(earnedAt.get(d.id)))}</time>` : ""}</li>`).join("")}</ul>`
+      : `<p class="muted">No awards yet.</p>`;
+    const count = definitions.length ? `<span class="muted">${awards.length} of ${definitions.length}</span>` : "";
+    return `<h2 id="profile-title">${esc(p.displayName || p.alias || "RivSpotter Member")}</h2>${p.displayName && p.alias ? `<p class="muted">${esc(p.alias)}</p>` : ""}${since}<div class="profile-awards-head"><h3>Awards</h3>${count}</div>${list}${close}`;
   }
 
   function composerHtml(placeId, { signedIn, available, draft = "", photo = null, busy = false, error = "" }) {
@@ -89,14 +115,43 @@
     }).join("")}</ul>`;
   }
 
-  if (typeof document === "undefined") return { fitSize, postHtml, composerHtml, sectionHtml, queueHtml, REASONS };
+  if (typeof document === "undefined") return { fitSize, postHtml, authorHtml, profileHtml, composerHtml, sectionHtml, queueHtml, REASONS };
 
   // ---- Network ----
 
   async function publicGet(path) {
     const res = await fetch(API + path, { headers: { Accept: "application/json" } });
-    if (!res.ok) throw new Error("load_failed");
+    if (!res.ok) { const error = new Error("load_failed"); error.status = res.status; throw error; }
     return res.json();
+  }
+
+  // ---- Public profiles ----
+
+  let profileDialog = null, profileFor = "", profileOpener = null;
+  function paintProfile(view) {
+    if (!profileDialog) return;
+    profileDialog.innerHTML = profileHtml(view);
+  }
+  /** Opens the profile of a post's author in a dialog. Private or missing profiles say so. */
+  async function openProfile(id, opener) {
+    if (!profileDialog) {
+      profileDialog = document.createElement("dialog");
+      profileDialog.className = "profile-dialog";
+      profileDialog.setAttribute("aria-labelledby", "profile-title");
+      profileDialog.addEventListener("click", (ev) => {
+        // A click on the backdrop lands on the dialog itself; inside, only Close closes it.
+        if (ev.target === profileDialog || ev.target.closest("[data-profile-close]")) profileDialog.close();
+      });
+      profileDialog.addEventListener("close", () => { profileFor = ""; profileOpener?.focus?.(); profileOpener = null; });
+      document.body.append(profileDialog);
+    }
+    profileFor = id; profileOpener = opener || null;
+    paintProfile({ loading: true });
+    if (!profileDialog.open) profileDialog.showModal();
+    let view;
+    try { view = { profile: await publicGet(`/v1/profiles/${encodeURIComponent(id)}`) }; }
+    catch (error) { view = error.status === 404 ? { missing: true } : { failed: true }; }
+    if (profileFor === id) { paintProfile(view); profileDialog.querySelector("[data-profile-close]")?.focus(); }
   }
   async function signed(method, path, body) {
     if (!root.RivAccount?.request) throw new Error("Sign in first.");
@@ -213,7 +268,8 @@
     section.addEventListener("click", async (ev) => {
       const b = ev.target.closest("button");
       if (!b) return;
-      if (b.hasAttribute("data-posts-flag")) setView(placeId, { reporting: b.dataset.postsFlag });
+      if (b.hasAttribute("data-posts-author")) openProfile(b.dataset.postsAuthor, b);
+      else if (b.hasAttribute("data-posts-flag")) setView(placeId, { reporting: b.dataset.postsFlag });
       else if (b.hasAttribute("data-posts-cancel")) setView(placeId, { reporting: "" });
       else if (b.hasAttribute("data-posts-clear-photo")) { const p = photos.get(placeId); if (p) URL.revokeObjectURL(p.url); photos.delete(placeId); paintPlace(placeId); }
       else if (b.hasAttribute("data-posts-delete")) {
@@ -297,5 +353,5 @@
   const start = () => mountQueue(document.getElementById("moderation-queue"));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
-  return { mount, mountQueue, fitSize, postHtml, composerHtml, sectionHtml, queueHtml, REASONS };
+  return { mount, mountQueue, openProfile, fitSize, postHtml, authorHtml, profileHtml, composerHtml, sectionHtml, queueHtml, REASONS };
 });
