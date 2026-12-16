@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const { createApp } = require('../backend/src/index.js');
 const { createApple } = require('../backend/src/lib/apple.js');
 const { createMemoryStore } = require('../backend/src/lib/store.js');
-const { createMemoryPhotos, presign } = require('../backend/src/lib/photos.js');
+const { createMemoryPhotos, presign, stripJpegMetadata } = require('../backend/src/lib/photos.js');
 
 const BUNDLE = 'com.rivianspotter.app';
 const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -359,4 +359,60 @@ test('the queue clears entries an interrupted review left behind', async () => {
   await store.put({ pk: 'MODQUEUE', sk: '000000000000001#gone', postId: 'gone' });
   assert.deepEqual((await call('GET', '/v1/moderation/queue', { token: m.accessToken })).body.posts, []);
   assert.equal((await store.query('MODQUEUE')).length, 0);
+});
+
+test('a published photo keeps its orientation, alone, so it isn’t shown sideways', () => {
+  // EXIF in Intel byte order: Orientation 6 (rotate 90°), then a GPS IFD pointer.
+  const tiff = Buffer.from([0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 2, 0,
+    0x12, 0x01, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0,
+    0x25, 0x88, 4, 0, 1, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0]);
+  const body = Buffer.concat([Buffer.from('Exif\0\0', 'latin1'), tiff, Buffer.from('GPS 37.7749,-122.4194', 'latin1')]);
+  const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, (body.length + 2) >> 8, (body.length + 2) & 255]), body]);
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), app1, Buffer.from([0xff, 0xda, 0, 2, 0x11, 0xff, 0xd9])]);
+  const out = stripJpegMetadata(jpeg).toString('latin1');
+  assert.ok(!out.includes('GPS') && !out.includes('\x25\x88'), 'location gone');
+  assert.ok(out.includes('Exif\0\0MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06'), 'orientation 6 kept');
+  // An upright photo gets no EXIF at all.
+  const upright = Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.from([0xff, 0xda, 0, 2, 0x11, 0xff, 0xd9])]);
+  assert.ok(!stripJpegMetadata(upright).toString('latin1').includes('Exif'));
+});
+
+test('reports that arrive while a moderator keeps a post stay in the queue', async () => {
+  const { call, person, store } = setup();
+  const a = await person('a'), m = await person('m');
+  const profile = await store.get(`USER#${m.user.id}`, 'PROFILE');
+  profile.user.roles = ['moderator']; await store.put(profile);
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Hi' } })).body;
+  const first = [];
+  for (const n of ['r1', 'r2', 'r3']) first.push(await person(n));
+  for (const r of first) await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  // Three new reports land between the keep and its cleanup.
+  const del = store.delete.bind(store);
+  let raced = false;
+  store.delete = async (pk, sk) => {
+    if (pk === 'MODQUEUE' && !raced) {
+      raced = true;
+      for (const n of ['s1', 's2', 's3']) { const r = await person(n); await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } }); }
+    }
+    return del(pk, sk);
+  };
+  assert.equal((await call('POST', `/v1/moderation/posts/${post.id}`, { token: m.accessToken, body: { action: 'keep' } })).status, 200);
+  store.delete = del;
+  const stored = (await store.get(`POST#${post.id}`, 'POST')).post;
+  assert.equal(stored.status, 'hidden');
+  assert.deepEqual((await call('GET', '/v1/moderation/queue', { token: m.accessToken })).body.posts.map((p) => p.id), [post.id]);
+});
+
+test('a purged account’s reports are deleted with it', async () => {
+  const { call, person, store, photos } = setup();
+  const a = await person('a'), r = await person('r');
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Hi' } })).body;
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  await call('DELETE', '/v1/me', { token: r.accessToken });
+  const purged = await createApp({ store, apple: {}, secret: 'test-secret-'.repeat(4), photos, now: () => Date.UTC(2027, 0, 20) }).purgeDue();
+  assert.equal(purged.purged, 1);
+  assert.equal(await store.get(`POST#${post.id}`, `REPORT#${r.user.id}`), null);
+  const stored = (await store.get(`POST#${post.id}`, 'POST')).post;
+  assert.ok(!stored.reportedBy.includes(r.user.id));
+  assert.equal(stored.reports, 1);
 });

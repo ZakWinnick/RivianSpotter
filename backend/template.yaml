@@ -103,6 +103,10 @@ Resources:
             - Effect: Allow
               Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
               Resource: !Sub ${PhotosBucket.Arn}/*
+            # Lets a missing upload read as 404 (not 403), so "not uploaded yet" is answered as such.
+            - Effect: Allow
+              Action: s3:ListBucket
+              Resource: !GetAtt PhotosBucket.Arn
         - Statement:
             - Effect: Allow
               Action: ssm:GetParameter
@@ -136,6 +140,10 @@ Resources:
             - Effect: Allow
               Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
               Resource: !Sub ${PhotosBucket.Arn}/*
+            # Lets a missing upload read as 404 (not 403), so "not uploaded yet" is answered as such.
+            - Effect: Allow
+              Action: s3:ListBucket
+              Resource: !GetAtt PhotosBucket.Arn
         - Statement:
             - Effect: Allow
               Action: ssm:GetParameter

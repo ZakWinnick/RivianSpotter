@@ -174,6 +174,8 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     // A marker left uncounted by an attempt that failed more than 15 s ago is finished here; one
     // still in flight (or a second request racing this one) is left to that attempt.
     if (marker && now() - marker.at < 15_000) return { reported: true };
+    // The reporter's own reference comes first, so purging their account always finds the report.
+    if (!marker) await store.put({ pk: `USER#${user.id}`, sk: `REPORTREF#${id}`, postId: id });
     if (!marker && !(await store.put({ ...markerKey, reason, at: now(), counted: false }, { ifAbsent: true }))) return { reported: true };
     let newlyQueued = false;
     const updated = await mutate(id, (p) => {
@@ -183,7 +185,8 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
       // Counted once per person: a retry after a later step failed doesn't count them again.
       p.reportedBy = p.reportedBy || [];
       if (!p.reportedBy.includes(user.id)) { p.reportedBy.push(user.id); p.reports = (p.reports || 0) + 1; }
-      if (!p.queuedAt) p.queuedAt = now();
+      // Each time a post is queued it gets a new key, so cleanup of an earlier review never removes it.
+      if (!p.queuedAt) { p.queuedAt = Math.max(now(), (p.lastQueuedAt || 0) + 1); p.lastQueuedAt = p.queuedAt; }
       if (p.reports >= HIDE_AT_REPORTS && p.status === 'live') p.status = 'hidden';
     });
     const queueKey = `${String(updated.queuedAt).padStart(15, '0')}#${id}`;
@@ -207,7 +210,9 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     for (const ref of refs) {
       const post = byId.get(ref.postId);
       // An entry left behind by an interrupted removal or review is cleared, not shown.
-      if (post && post.status !== 'removed' && post.queuedAt && `${String(post.queuedAt).padStart(15, '0')}#${post.id}` === ref.sk) posts.push(post);
+      const current = post && post.queuedAt && queueKey(post) === ref.sk;
+      if (current && post.status !== 'removed') posts.push(post);
+      else if (current) await finishRemoval(post).catch(() => {}); // a removal that stopped part way
       else await store.delete('MODQUEUE', ref.sk).catch(() => {});
     }
     posts.sort((a, b) => a.queuedAt - b.queuedAt);
@@ -218,6 +223,14 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     return { posts: shown };
   }
 
+  const queueKey = (post, at = post.queuedAt) => `${String(at).padStart(15, '0')}#${post.id}`;
+
+  /** Finishes a removal: takes the post down, then lets go of its queue entry. Safe to repeat. */
+  async function finishRemoval(post) {
+    await takeDown(post);
+    await mutate(post.id, (p) => { if (p.queuedAt === post.queuedAt) delete p.queuedAt; });
+  }
+
   /** A moderator keeps a reported post (live again, reports cleared) or removes it. */
   async function decide(user, id, { action } = {}) {
     requireModerator(user);
@@ -225,24 +238,36 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     const before = await get(id);
     if (!before) throw new HttpError(404, 'not_found');
     // A removal whose cleanup failed part way still has its queue entry: finish it.
-    const resuming = before.status === 'removed' && before.removedBy === 'moderator' && before.queuedAt && action === 'remove';
-    if (before.status === 'removed' && !resuming) throw new HttpError(404, 'not_found');
-    const post = resuming ? before : await mutate(id, (p) => {
+    if (before.status === 'removed' && before.removedBy === 'moderator' && before.queuedAt && action === 'remove') {
+      await finishRemoval(before);
+      return { status: 'removed' };
+    }
+    if (before.status === 'removed') throw new HttpError(404, 'not_found');
+    let reviewed = null;
+    const post = await mutate(id, (p) => {
       // Removed meanwhile (by its author or another moderator): nothing to decide.
       if (p.status === 'removed') throw new HttpError(404, 'not_found');
-      if (action === 'keep') { p.status = 'live'; p.reports = 0; p.reportedBy = []; } else { p.status = 'removed'; p.removedBy = 'moderator'; }
       p.reviewedAt = now();
+      if (action === 'remove') { p.status = 'removed'; p.removedBy = 'moderator'; return; }
+      // Kept: the reviewed queue entry is done with, and any later report queues the post afresh.
+      reviewed = p.queuedAt || null;
+      p.status = 'live'; p.reports = 0; p.reportedBy = [];
+      delete p.queuedAt;
     });
-    // The post keeps queuedAt until its queue entry (and, for a removal, everything else) is gone,
-    // so a failure here can be retried.
-    if (post.queuedAt) await store.delete('MODQUEUE', `${String(post.queuedAt).padStart(15, '0')}#${id}`);
-    if (action === 'remove') await takeDown(post);
-    await mutate(id, (p) => {
-      // A report that arrived after a keep stays queued.
-      if (p.queuedAt === post.queuedAt && !(p.status === 'live' && p.reports > 0)) delete p.queuedAt;
-    });
-    if (!resuming) await notify({ type: 'post-reviewed', userId: post.userId, postId: id, placeId: post.placeId, action }).catch(() => {});
+    if (action === 'remove') await finishRemoval(post);
+    // If this fails the queue clears the entry itself, as it no longer matches the post.
+    else if (reviewed) await store.delete('MODQUEUE', queueKey(post, reviewed)).catch(() => {});
+    await notify({ type: 'post-reviewed', userId: post.userId, postId: id, placeId: post.placeId, action }).catch(() => {});
     return { status: post.status };
+  }
+
+  /** A purged account's report: its marker goes, and its name comes off the post. The count stays. */
+  async function forgetReport(postId, userId) {
+    await store.delete(`POST#${postId}`, `REPORT#${userId}`);
+    if (!(await get(postId))) return;
+    await mutate(postId, (p) => { p.reportedBy = (p.reportedBy || []).filter((u) => u !== userId); }).catch((error) => {
+      if (error.status !== 404) throw error;
+    });
   }
 
   /** Called while an account is purged: its posts go for good. */
@@ -260,7 +285,7 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     return (await present([post]))[0];
   }
 
-  return { uploadUrl, create, forPlaceAfterCreate, forPlace, mine, remove, report, queue, decide, purge, get };
+  return { uploadUrl, create, forPlaceAfterCreate, forPlace, mine, remove, report, queue, decide, purge, forgetReport, get };
 }
 
 module.exports = { createPosts, MAX_PHOTO_BYTES, HIDE_AT_REPORTS, PER_DAY };

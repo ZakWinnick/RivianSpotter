@@ -13,8 +13,11 @@ const WEB_RETURN_URLS = ['https://beta.rivspotter.com/auth/apple', 'https://app.
 /** Builds the request handler from its dependencies, so tests can pass memory and fakes. */
 function createApp({ store, apple, secret, photos = null, notify = async () => {}, now = () => Date.now(), log = console }) {
   let posts;
-  // An account purged for good takes its posts and photos with it.
-  const users = createUsers({ store, now, onPurgeItem: async (item) => { if (item.sk.startsWith('POSTREF#')) await posts.purge(item.postId); } });
+  // An account purged for good takes its posts, photos and the reports it filed with it.
+  const users = createUsers({ store, now, onPurgeItem: async (item) => {
+    if (item.sk.startsWith('POSTREF#')) await posts.purge(item.postId);
+    if (item.sk.startsWith('REPORTREF#')) await posts.forgetReport(item.postId, item.pk.slice('USER#'.length));
+  } });
   posts = createPosts({ store, photos, now, notify: (event) => notify(event) });
   const needPhotos = () => { if (!photos) throw new HttpError(503, 'photos_unavailable', 'Photos aren’t available right now.'); };
   const sessions = createSessions({ store, secret, now });

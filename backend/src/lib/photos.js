@@ -47,6 +47,7 @@ function stripJpegMetadata(input) {
   const bad = () => Object.assign(new Error('Not a JPEG'), { code: 'not_jpeg' });
   if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) throw bad();
   const out = [buf.subarray(0, 2)];
+  let orientation = 1;
   let i = 2;
   for (;;) {
     if (i + 4 > buf.length || buf[i] !== 0xff) throw bad();
@@ -62,13 +63,43 @@ function stripJpegMetadata(input) {
       while (end + 1 < buf.length && !(buf[end] === 0xff && buf[end + 1] === 0xd9)) end += 1;
       if (end + 1 >= buf.length) throw bad();
       out.push(buf.subarray(i, end + 2));
+      // The pixels aren't rotated here, so the orientation goes back in, on its own, right after SOI.
+      if (orientation !== 1) out.splice(1, 0, orientationSegment(orientation));
       return Buffer.concat(out);
     }
+    if (marker === 0xe1 && orientation === 1) orientation = readOrientation(segment.subarray(4));
     const isIcc = marker === 0xe2 && segment.subarray(4, 16).toString('latin1') === 'ICC_PROFILE\0';
     const keep = !(marker >= 0xe0 && marker <= 0xef) && marker !== 0xfe || marker === 0xe0 || marker === 0xee || isIcc;
     if (keep) out.push(segment);
     i += 2 + length;
   }
+}
+
+/** The EXIF orientation (1–8) in an APP1 body, or 1 if there isn't a readable one. */
+function readOrientation(body) {
+  try {
+    if (body.subarray(0, 6).toString('latin1') !== 'Exif\0\0') return 1;
+    const tiff = body.subarray(6);
+    const le = tiff.subarray(0, 2).toString('latin1') === 'II';
+    const u16 = (o) => (le ? tiff.readUInt16LE(o) : tiff.readUInt16BE(o));
+    const u32 = (o) => (le ? tiff.readUInt32LE(o) : tiff.readUInt32BE(o));
+    const ifd = u32(4);
+    const count = u16(ifd);
+    for (let n = 0; n < count; n += 1) {
+      const entry = ifd + 2 + n * 12;
+      if (u16(entry) === 0x0112) { const v = u16(entry + 8); return v >= 1 && v <= 8 ? v : 1; }
+    }
+  } catch { /* a damaged EXIF block just means no orientation */ }
+  return 1;
+}
+
+/** A fresh APP1 EXIF segment holding nothing but an orientation. */
+function orientationSegment(orientation) {
+  const tiff = Buffer.from([0x4d, 0x4d, 0, 0x2a, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, orientation, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const body = Buffer.concat([Buffer.from('Exif\0\0', 'latin1'), tiff]);
+  const head = Buffer.from([0xff, 0xe1, 0, 0]);
+  head.writeUInt16BE(body.length + 2, 2);
+  return Buffer.concat([head, body]);
 }
 
 /** The production photo store. */
