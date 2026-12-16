@@ -25,6 +25,8 @@ struct AccountProfile: Codable, Equatable {
     /// The confirmed email address, if the person added one, and which emails they get.
     var email: String?
     var emailPrefs: EmailPrefs?
+    /// The profile picture, a signed link valid for an hour; nil shows the initial.
+    var avatarUrl: String?
     struct EmailPrefs: Codable, Equatable {
         var posts: Bool
         var account: Bool
@@ -270,6 +272,38 @@ final class AccountSession: ObservableObject {
 
     /// The awards this device has earned, supplied by the app's store.
     var earnedAwards: () -> [EarnedAward] = { [] }
+
+    @Published private(set) var avatarBusy = false
+
+    /// Sets the profile picture: redrawn on this device first (`PhotoPreparation.avatarJPEG`),
+    /// uploaded like a photo, then set on the account, which syncs it with the website.
+    func setAvatar(_ jpeg: Data) async -> Bool {
+        struct Ask: Encodable { let contentType = "image/jpeg"; let bytes: Int }
+        struct Slot: Decodable { let photoKey: String; let uploadUrl: String; let uploadHeaders: [String: String]? }
+        struct Body: Encodable { let photoKey: String }
+        guard !avatarBusy else { return false }
+        avatarBusy = true
+        defer { avatarBusy = false }
+        do {
+            let slot: Slot = try await signed("POST", "v1/photos/upload", body: Ask(bytes: jpeg.count))
+            guard let url = URL(string: slot.uploadUrl) else { throw AccountError.unavailable }
+            try await CommunityAPI.upload(jpeg, to: url, headers: slot.uploadHeaders ?? ["Content-Type": "image/jpeg"])
+            let profile: AccountProfile = try await signed("PUT", "v1/me/avatar", body: Body(photoKey: slot.photoKey))
+            setProfile(profile); problem = nil
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
+
+    func removeAvatar() async -> Bool {
+        guard !avatarBusy else { return false }
+        avatarBusy = true
+        defer { avatarBusy = false }
+        do {
+            let profile: AccountProfile = try await signed("DELETE", "v1/me/avatar")
+            setProfile(profile); problem = nil
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
 
     /// Turns the public profile on or off. Turning it on shares the name and awards, never the journal.
     func setPublic(_ on: Bool) async -> Bool {

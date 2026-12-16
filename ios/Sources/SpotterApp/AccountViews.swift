@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import AuthenticationServices
 #if SWIFT_PACKAGE
 import SpotterCore
@@ -17,8 +18,7 @@ struct AccountCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 if let profile = account.profile {
                     HStack(spacing: 12) {
-                        Image(systemName: "person.crop.circle.fill").font(.system(size: 36)).foregroundStyle(palette.accent)
-                            .accessibilityHidden(true)
+                        AvatarView(url: profile.avatarUrl, name: profile.shownName, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(profile.shownName).font(.headline)
                             Text(status).font(.footnote).foregroundStyle(.secondary)
@@ -86,10 +86,39 @@ struct AccountSettingsView: View {
     @State private var email = ""
     @State private var confirmDelete = false
     @State private var working = false
+    @State private var pickedPhoto: PhotosPickerItem?
+    @State private var choosingPhoto = false
     var body: some View {
         NavigationStack {
             Form {
                 if let profile = account.profile {
+                    Section {
+                        VStack(spacing: 6) {
+                            AvatarView(url: profile.avatarUrl, name: profile.shownName, size: 96)
+                                .overlay(alignment: .bottomTrailing) {
+                                    Image(systemName: "camera.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+                                        .frame(width: 30, height: 30).background(Circle().fill(.tint))
+                                        .overlay(Circle().stroke(.background, lineWidth: 3))
+                                        .offset(x: 2, y: 2).accessibilityHidden(true)
+                                }
+                                .overlay { if account.avatarBusy { ProgressView().tint(.white) } }
+                            Menu {
+                                Button("Choose Photo", systemImage: "photo") { choosingPhoto = true }
+                                if profile.avatarUrl != nil {
+                                    Button("Remove Photo", systemImage: "trash", role: .destructive) { Task { _ = await account.removeAvatar() } }
+                                }
+                            } label: {
+                                Text(account.avatarBusy ? "Uploading…" : profile.avatarUrl == nil ? "Add Photo" : "Edit Photo")
+                                    .font(.body.weight(.semibold)).frame(minHeight: 44)
+                            }
+                            .disabled(account.avatarBusy)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                    } footer: {
+                        Text("Optional. Shown next to your reviews and photos and on your public profile. Uploaded without location data.")
+                            .frame(maxWidth: .infinity, alignment: .center).multilineTextAlignment(.center)
+                    }
                     Section {
                         TextField(profile.alias, text: $name)
                         #if os(iOS)
@@ -116,7 +145,7 @@ struct AccountSettingsView: View {
                                                                 set: { on in Task { working = true; _ = await account.setPublic(on); working = false } }))
                             .disabled(working)
                     } footer: {
-                        Text("Shows your name and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.")
+                        Text("Shows your name, picture and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.")
                     }
                     emailSection(profile)
                     if profile.isModerator {
@@ -134,6 +163,16 @@ struct AccountSettingsView: View {
                     } footer: {
                         Text("Your account and its synced journal are hidden at once and permanently deleted after 30 days. Sign in again within 30 days to restore it. Your journal on this device and in iCloud isn’t deleted.")
                     }
+                }
+            }
+            .photosPicker(isPresented: $choosingPhoto, selection: $pickedPhoto, matching: .images)
+            .onChange(of: pickedPhoto) { _, item in
+                guard let item else { return }
+                pickedPhoto = nil
+                Task {
+                    guard let data = try? await item.loadTransferable(type: Data.self),
+                          let jpeg = PhotoPreparation.avatarJPEG(from: data) else { return }
+                    _ = await account.setAvatar(jpeg)
                 }
             }
             .navigationTitle("Account").inlineNavigationTitle()

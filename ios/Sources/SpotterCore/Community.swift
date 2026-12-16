@@ -11,12 +11,17 @@ public struct CommunityPost: Codable, Identifiable, Equatable, Sendable {
         public let name: String
         /// Whether the author made their profile public, so their name can open it.
         public let isPublic: Bool
-        public init(id: String, name: String, isPublic: Bool = false) { self.id = id; self.name = name; self.isPublic = isPublic }
+        /// Their profile picture, a signed link valid for an hour; nil shows their initial.
+        public let avatarUrl: String?
+        public init(id: String, name: String, isPublic: Bool = false, avatarUrl: String? = nil) {
+            self.id = id; self.name = name; self.isPublic = isPublic; self.avatarUrl = avatarUrl
+        }
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(String.self, forKey: .id)
             name = try c.decode(String.self, forKey: .name)
             isPublic = try c.decodeIfPresent(Bool.self, forKey: .isPublic) ?? false
+            avatarUrl = try c.decodeIfPresent(String.self, forKey: .avatarUrl)
         }
     }
     public let id: String
@@ -55,6 +60,8 @@ public struct PublicProfile: Decodable, Equatable, Sendable {
     public let awards: [Award]
     /// Milliseconds since 1970.
     public let memberSince: Double?
+    /// The profile picture, a signed link valid for an hour.
+    public let avatarUrl: String?
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -63,8 +70,9 @@ public struct PublicProfile: Decodable, Equatable, Sendable {
         displayName = try c.decodeIfPresent(String.self, forKey: .displayName)
         awards = try c.decodeIfPresent([Award].self, forKey: .awards) ?? []
         memberSince = try c.decodeIfPresent(Double.self, forKey: .memberSince)
+        avatarUrl = try c.decodeIfPresent(String.self, forKey: .avatarUrl)
     }
-    private enum CodingKeys: String, CodingKey { case id, alias, displayName, awards, memberSince }
+    private enum CodingKeys: String, CodingKey { case id, alias, displayName, awards, memberSince, avatarUrl }
 
     public var name: String { (displayName?.isEmpty == false ? displayName : nil) ?? alias }
     public var memberSinceDate: Date? { memberSince.map { Date(timeIntervalSince1970: $0 / 1000) } }
@@ -117,6 +125,35 @@ public enum PhotoPreparation {
             kCGImageSourceShouldCacheImmediately: true,
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return encode(image)
+    }
+
+    public static let avatarEdge = 512
+
+    /// A profile picture: the photo's centered square, upright, at most 512 pixels a side, as a
+    /// JPEG with no location or camera data.
+    public static func avatarJPEG(from data: Data) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0 else { return nil }
+        // Decode upright with the short side at most 512 (never enlarged), then cut the middle square.
+        let scale = min(1, Double(avatarEdge) / Double(min(width, height)))
+        let longSide = max(1, Int((Double(max(width, height)) * scale).rounded(.up)))
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: longSide,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let side = min(image.width, image.height, avatarEdge)
+        let crop = CGRect(x: (image.width - side) / 2, y: (image.height - side) / 2, width: side, height: side)
+        guard let square = image.cropping(to: crop) else { return nil }
+        return encode(square)
+    }
+
+    private static func encode(_ image: CGImage) -> Data? {
         for quality in [0.85, 0.72, 0.6] {
             let output = NSMutableData()
             guard let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }

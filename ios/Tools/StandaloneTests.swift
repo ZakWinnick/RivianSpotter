@@ -154,7 +154,8 @@ struct StandaloneTests {
             ("Public profiles list earned awards in app order", communityTests.testPublicProfilesListEarnedAwardsInAppOrder),
             ("Report reasons match the service", { communityTests.testReasonsMatchTheService() }),
             ("Photos are upright, smaller and carry no location", communityTests.testPhotosAreUprightSmallerAndCarryNoLocation),
-            ("Small photos aren't enlarged; junk is refused", communityTests.testSmallPhotosAreNotEnlargedAndJunkIsRefused)
+            ("Small photos aren't enlarged; junk is refused", communityTests.testSmallPhotosAreNotEnlargedAndJunkIsRefused),
+            ("Profile pictures are square, small and carry no location", communityTests.testProfilePicturesAreSquareSmallAndCarryNoLocation)
         ]
         for (name, run) in communityCases {
             let before = failures
