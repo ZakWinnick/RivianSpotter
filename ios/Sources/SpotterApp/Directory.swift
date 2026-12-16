@@ -638,7 +638,7 @@ struct GalleryView: View {
     private func subtitle(_ place: Place) -> String? {
         if sort == .nearest, let distance = location.distanceLabel(to: place) { return "\(distance) · \(place.region)" }
         if destination.isVisited, let visit = store.visits(to: place).first {
-            return visit.visitedAt.formatted(date: .long, time: .omitted)
+            return visit.visitedAt.formatted(date: .long, time: .shortened)
         }
         return nil
     }

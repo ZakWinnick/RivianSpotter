@@ -30,6 +30,9 @@ struct ReceiptCard: View {
                 Label("Visited", systemImage: "checkmark.seal.fill").font(compact ? .caption2 : .subheadline).opacity(0.8)
                 Text(visit.visitedAt.formatted(date: compact ? .abbreviated : .long, time: .omitted))
                     .font(compact ? .caption.weight(.semibold) : .title3.weight(.semibold))
+                if !compact {
+                    Text(visit.visitedAt.formatted(date: .omitted, time: .shortened)).font(.subheadline).opacity(0.75)
+                }
             }.padding(.horizontal, compact ? 10 : 18).padding(.top, compact ? 0 : 4)
             Spacer(minLength: compact ? 8 : 18)
             HStack(alignment: .bottom) {
@@ -48,7 +51,7 @@ struct ReceiptCard: View {
         .clipShape(RoundedRectangle(cornerRadius: compact ? 12 : 22))
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Visit receipt: \(place.name), \(place.cardLocality), visited \(visit.visitedAt.formatted(date: .long, time: .omitted))")
+        .accessibilityLabel("Visit receipt: \(place.name), \(place.cardLocality), visited \(visit.visitedAt.formatted(date: .long, time: .shortened))")
     }
 }
 
