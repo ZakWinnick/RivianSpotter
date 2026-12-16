@@ -89,7 +89,7 @@
       ? `<ul class="profile-awards">${awards.map((d) => `<li><strong>${esc(d.name)}</strong><span>${esc(d.detail || "")}</span>${earnedAt.get(d.id) ? `<time datetime="${esc(new Date(earnedAt.get(d.id)).toISOString())}">${esc(when(earnedAt.get(d.id)))}</time>` : ""}</li>`).join("")}</ul>`
       : `<p class="muted">No awards yet.</p>`;
     const count = definitions.length ? `<span class="muted">${awards.length} of ${definitions.length}</span>` : "";
-    return `${avatarHtml({ name: p.displayName || p.alias, avatarUrl: p.avatarUrl }, "profile-avatar")}<h2 id="profile-title">${esc(p.displayName || p.alias || "RivSpotter Member")}</h2>${p.displayName && p.alias ? `<p class="muted">${esc(p.alias)}</p>` : ""}${since}<div class="profile-awards-head"><h3>Awards</h3>${count}</div>${list}${close}`;
+    return `${avatarHtml({ name: p.displayName || p.alias, avatarUrl: p.avatarUrl }, "profile-avatar")}<h2 id="profile-title">${esc(p.displayName || p.alias || "RivSpotter Member")}</h2>${p.displayName && p.alias ? `<p class="muted">${esc(p.alias)}</p>` : ""}${since}${p.handle ? `<a class="button profile-page-link" href="/u/${encodeURIComponent(p.handle)}">View Public Page</a>` : ""}${awards.length ? `<div class="profile-awards-head"><h3>Awards</h3>${count}</div>${list}` : ""}${close}`;
   }
 
   function composerHtml(placeId, { signedIn, available, draft = "", photo = null, busy = false, error = "" }) {

@@ -101,7 +101,9 @@ test('a public profile lists earned awards in app order with dates, and says whe
   assert.ok(html.indexOf('First Stop') < html.indexOf('First Space'));
   assert.doesNotMatch(html, /Getting Around|retired/);
   assert.match(html, /Oct 17, 2026/);
-  assert.match(P.profileHtml({ profile: { id: 'a', alias: 'Spotter K7QX', awards: [] } }, defs), /No awards yet\./);
+  // Awards are an opt-in section now: none shared means no Awards heading at all.
+  assert.doesNotMatch(P.profileHtml({ profile: { id: 'a', alias: 'Spotter K7QX', awards: [] } }, defs), /Awards/);
+  assert.match(P.profileHtml({ profile: { id: 'a', alias: 'Spotter K7QX', handle: 'spotter-k7qx', awards: [] } }, defs), /href="\/u\/spotter-k7qx">View Public Page/);
   assert.match(P.profileHtml({ missing: true }, defs), /isn’t public/);
   assert.match(P.profileHtml({ failed: true }, defs), /couldn’t load/);
   assert.match(P.profileHtml({ loading: true }, defs), /Loading profile/);
@@ -134,5 +136,6 @@ test('profile pictures are cut from the centered square and never enlarged', () 
 test('the privacy page explains profile pictures', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'privacy.html'), 'utf8');
   assert.match(html, /<strong>Profile Picture<\/strong> is optional/);
-  assert.match(html, /name, profile picture and the awards/);
+  assert.match(html, /<strong>Public Page<\/strong> is off until you turn it on/);
+  assert.match(html, /never your notes/);
 });
