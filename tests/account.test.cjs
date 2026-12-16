@@ -639,3 +639,26 @@ test('the email link page confirms the code once and drops it from the address b
   assert.match(html, /<h1 id="email-title">Confirming Your Email<\/h1>/);
   assert.match(fs.readFileSync(path.join(__dirname, '../build.js'), 'utf8'), /'auth\/email\/index\.html'/);
 });
+
+test('a slow profile read can’t undo a newer change, and a pending address stays with its account', async () => {
+  let profile = { id: 'u1', alias: 'A', email: 'zak@example.test', emailPrefs: { posts: true, account: true } };
+  let releaseRead;
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me' && method === 'GET') { const seen = profile; await new Promise((r) => { releaseRead = r; }); return { body: seen }; }
+    if (url === '/v1/me/email' && method === 'DELETE') { profile = { ...profile, email: null }; return { body: profile }; }
+    if (url === '/v1/me/email' && method === 'POST') return { body: { pending: body.email } };
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile, syncOn: false }) } });
+  const read = b.account.refreshProfile();
+  while (!releaseRead) await new Promise((r) => setTimeout(r, 1));
+  assert.equal(await b.account.removeEmail(), true);
+  releaseRead(); await read;
+  assert.equal(b.account.state().profile.email, null, 'the removal stands');
+  // Another tab switches accounts while this one waits for a confirmation link.
+  assert.equal(await b.account.requestEmail('zak@example.test'), true);
+  b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'u2', alias: 'B', email: null }, syncOn: false }));
+  b.fire('storage', { key: 'rivspotter-account' });
+  assert.equal(b.account.state().pendingEmail, '');
+});

@@ -24,6 +24,8 @@
   let persisted = true, accessPersisted = true, memoryAccess = null;
   const keepAccount = () => { persisted = write(ACCOUNT_KEY, account); };
   let pendingEmail = ""; // an address waiting for its confirmation link
+  let pendingEmailFor = ""; // the account that asked for it
+  let profileChanges = 0; // counts profile changes, so a slower read can't undo a newer change
   let catalogMissed = false, syncing = false, syncAgain = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
   const saveAccount = () => { keepAccount(); notify(); };
@@ -31,7 +33,7 @@
   function state() {
     const ledger = account ? read(SYNC_KEY, {}) : {};
     return { available, profile: account?.profile || null, syncOn: !!account?.syncOn, askToSync: !!account?.askToSync,
-      syncing, problem, pendingEmail: account ? pendingEmail : "", lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
+      syncing, problem, pendingEmail: account && account.profile?.id === pendingEmailFor ? pendingEmail : "", lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
       visits: ledger.account === account?.profile?.id ? Object.values(ledger.visits || {}) : [] };
   }
 
@@ -159,7 +161,7 @@
       const profile = await api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: await token() });
       // Another tab may have signed out or switched accounts meanwhile.
       if (account?.profile?.id !== profile.id) return false;
-      account.profile = profile;
+      profileChanges++; account.profile = profile;
       problem = ""; saveAccount(); return true;
     } catch (error) { problem = error.message; notify(); return false; }
   }
@@ -202,14 +204,14 @@
     if (!earned || sameAwards(earned, account.profile.awards) || account?.profile?.id !== id) return;
     try {
       const profile = await api("PATCH", "/v1/me", { body: { awards: earned }, token: await token() });
-      if (account?.profile?.id === profile.id) { account.profile = profile; saveAccount(); }
+      if (account?.profile?.id === profile.id) { profileChanges++; account.profile = profile; saveAccount(); }
     } catch {}
   }
   async function setPublic(on) {
     try {
       const profile = await api("PATCH", "/v1/me", { body: { isPublic: !!on }, token: await token() });
       if (account?.profile?.id !== profile.id) return false;
-      account.profile = profile; problem = ""; saveAccount();
+      profileChanges++; account.profile = profile; problem = ""; saveAccount();
       if (on) await publishAwards();
       return true;
     } catch (error) { problem = error.message; notify(); return false; }
@@ -221,6 +223,7 @@
     try {
       const profile = await call();
       if (account?.profile?.id !== profile.id) return false;
+      profileChanges++;
       account.profile = profile;
       if (profile.email && profile.email === pendingEmail) pendingEmail = "";
       problem = ""; saveAccount(); return true;
@@ -229,7 +232,7 @@
   async function requestEmail(address) {
     try {
       const r = await api("POST", "/v1/me/email", { body: { email: String(address || "").trim() }, token: await token() });
-      pendingEmail = r.pending; problem = ""; notify(); return true;
+      pendingEmail = r.pending; pendingEmailFor = account?.profile?.id || ""; problem = ""; notify(); return true;
     } catch (error) { problem = error.message; notify(); return false; }
   }
   const removeEmail = () => updateProfile(async () => api("DELETE", "/v1/me/email", { token: await token() }));
@@ -237,9 +240,11 @@
   /** Picks up changes made elsewhere, such as an email confirmed from the link. Quiet on failure. */
   async function refreshProfile() {
     if (!account?.profile) return;
+    const changes = profileChanges;
     try {
       const profile = await api("GET", "/v1/me", { token: await token() });
-      if (account?.profile?.id !== profile.id) return;
+      // A change made while this read was out is newer than what it brought back.
+      if (account?.profile?.id !== profile.id || changes !== profileChanges) return;
       account.profile = profile;
       if (profile.email && profile.email === pendingEmail) pendingEmail = "";
       saveAccount();
