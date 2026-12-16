@@ -267,6 +267,7 @@ struct SettingsView: View {
     }
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             Form {
                 Section {
                     VStack(spacing: 6) {
@@ -313,6 +314,7 @@ struct SettingsView: View {
                 } footer: { Text("Visits, notes, saved places, and Base Camp are private. Nothing is published when you check in.") }
                 #if os(iOS)
                 ArrivalDetectionSection(monitor: store.arrival)
+                NotificationsSection(push: .shared, account: store.account).id("notifications")
                 #endif
                 Section {
                     settingLabel("Location", "location.fill", .green)
@@ -322,6 +324,15 @@ struct SettingsView: View {
                     if let url = URL(string: UIApplication.openSettingsURLString) { Link("Location Settings", destination: url) }
                     #endif
                 }
+            }
+            #if DEBUG
+            // Screenshots: `-ScreenshotScroll notifications` scrolls to that section.
+            .task {
+                guard let target = UserDefaults.standard.string(forKey: "ScreenshotScroll") else { return }
+                try? await Task.sleep(for: .seconds(2))
+                withAnimation { proxy.scrollTo(target, anchor: .top) }
+            }
+            #endif
             }
             .fixedListTitle("Settings", background: GuidePalette(scheme: scheme).paper)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

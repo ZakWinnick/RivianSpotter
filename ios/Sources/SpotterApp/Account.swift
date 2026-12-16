@@ -22,6 +22,13 @@ struct AccountProfile: Codable, Equatable {
     var awards: [PublishedAward]?
     /// Roles the service grants, such as moderator.
     var roles: [String]?
+    /// The confirmed email address, if the person added one, and which emails they get.
+    var email: String?
+    var emailPrefs: EmailPrefs?
+    struct EmailPrefs: Codable, Equatable {
+        var posts: Bool
+        var account: Bool
+    }
     var shownName: String { displayName ?? alias }
     var isModerator: Bool { (roles ?? []).contains { $0 == "moderator" || $0 == "admin" } }
 }
@@ -164,7 +171,9 @@ final class AccountSession: ObservableObject {
         #if DEBUG
         // Screenshots: `-ScreenshotSignedIn YES` shows a signed-in moderator without a real session.
         if UserDefaults.standard.bool(forKey: "ScreenshotSignedIn") {
-            profile = AccountProfile(id: "me", alias: "Ridge Otter", displayName: "Zak", isPublic: false, roles: ["moderator"])
+            profile = AccountProfile(id: "me", alias: "Ridge Otter", displayName: "Zak", isPublic: false, roles: ["moderator"],
+                                     email: UserDefaults.standard.bool(forKey: "ScreenshotEmail") ? "zak@example.com" : nil,
+                                     emailPrefs: .init(posts: true, account: false))
             return
         }
         #endif
@@ -300,6 +309,47 @@ final class AccountSession: ObservableObject {
         }
     }
 
+    // MARK: Email
+
+    /// An address waiting for its confirmation link to be opened.
+    @Published private(set) var pendingEmail: String?
+
+    /// Sends a confirmation link. The address joins the account only once the link is opened.
+    func requestEmail(_ address: String) async -> Bool {
+        struct Request: Encodable { let email: String }
+        struct Response: Decodable { let pending: String }
+        do {
+            let response: Response = try await signed("POST", "v1/me/email", body: Request(email: address.trimmingCharacters(in: .whitespacesAndNewlines)))
+            pendingEmail = response.pending; problem = nil
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
+
+    func removeEmail() async -> Bool {
+        do {
+            let next: AccountProfile = try await signed("DELETE", "v1/me/email")
+            setProfile(next); pendingEmail = nil; problem = nil
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
+
+    func setEmailPrefs(_ prefs: AccountProfile.EmailPrefs) async -> Bool {
+        struct Change: Encodable { let emailPrefs: AccountProfile.EmailPrefs }
+        do {
+            let next: AccountProfile = try await signed("PATCH", "v1/me", body: Change(emailPrefs: prefs))
+            setProfile(next); problem = nil
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
+
+    /// Picks up changes made elsewhere, such as an address confirmed from the email's link.
+    func refreshProfile() async {
+        guard profile != nil, let next: AccountProfile = try? await signed("GET", "v1/me") else { return }
+        guard next.id == profile?.id else { return }
+        setProfile(next)
+        if next.email != nil, next.email == pendingEmail { pendingEmail = nil }
+    }
+
     func rename(to name: String) async -> Bool {
         struct Change: Encodable { let displayName: String? }
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -330,13 +380,24 @@ final class AccountSession: ObservableObject {
         AccountKeychain.write(nil)
         defaults.removeObject(forKey: "account.profile")
         accessToken = nil; accessExpiry = .distantPast
-        profile = nil; syncOn = false; lastSync = nil
+        profile = nil; syncOn = false; lastSync = nil; pendingEmail = nil
         if !keepProblem { problem = nil }
     }
 
     /// An access token good for at least another minute, refreshing the session when needed.
     private func validToken() async throws -> String {
         if let accessToken, accessExpiry.timeIntervalSinceNow > 60 { return accessToken }
+        // One refresh at a time: the service accepts each refresh token once, so a second
+        // request with the same token would end the session.
+        if let refreshing { return try await refreshing.value }
+        let task = Task { try await refreshSession() }
+        refreshing = task
+        defer { refreshing = nil }
+        return try await task.value
+    }
+    private var refreshing: Task<String, Error>?
+
+    private func refreshSession() async throws -> String {
         guard let api else { throw AccountError.unavailable }
         guard let refresh = AccountKeychain.read() else { throw AccountError.signedOut }
         struct Request: Encodable { let refreshToken: String }

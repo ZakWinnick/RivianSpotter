@@ -107,6 +107,14 @@ struct RootView: View {
         }) { BaseCampPicker().spotterEnvironment(store) }
         .task { await store.refreshCatalog() }
         .onOpenURL(perform: openLink)
+        .onReceive(PushNotifications.shared.$opened.compactMap { $0 }) { url in
+            PushNotifications.shared.opened = nil
+            // A place that just opened may be newer than this device's directory.
+            if url.host == "place", let id = url.pathComponents.dropFirst().first, store.place(id: id) == nil {
+                Task { await store.refreshCatalog(force: true) }
+            }
+            openLink(url)
+        }
         #if DEBUG
         .onAppear(perform: openScreenshotRoute)
         #endif
@@ -124,7 +132,7 @@ struct RootView: View {
 
     #if DEBUG
     /// App Store screenshots: `-ScreenshotTab trips|locations|lists|map|browse` selects a tab or
-    /// sidebar item, `-ScreenshotOpen place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary|awards|moderation` pushes a
+    /// sidebar item, `-ScreenshotOpen settings|place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary|awards|moderation` pushes a
     /// screen, and `-ScreenshotSample YES` fills an empty journal with sample visits, saves, a Base
     /// Camp and a trip. See `ios/Tools/capture-screenshots.sh`. Debug builds only.
     private func openScreenshotRoute() {
@@ -143,6 +151,7 @@ struct RootView: View {
         default: break
         }
         guard let open = defaults.string(forKey: "ScreenshotOpen") else { return }
+        if open == "settings" { showSettings = true; return }
         let route: Route
         switch open {
         case "data": route = .destination(.data)
@@ -201,7 +210,8 @@ struct RootView: View {
     }
     #endif
 
-    /// Widget links: `rivspotter://place/<id>` opens a place; `nearby` and `location` show the
+    /// Widget and notification links: `rivspotter://place/<id>` opens a place, `moderation` and
+    /// `awards` open those screens; `nearby` and `location` show the
     /// Map with Near Me on, which asks for location access when it hasn't been decided.
     /// Universal links: `https://app.rivspotter.com/locations/<slug>/` (or the old rivspotter.com address) opens that place.
     private func openLink(_ url: URL) {
@@ -217,6 +227,12 @@ struct RootView: View {
         case "place":
             guard let id = url.pathComponents.dropFirst().first, !id.isEmpty else { return }
             openPlace(id)
+        case "moderation", "awards":
+            // From a notification: a report to look at, or a newly earned award.
+            let destination: Destination = url.host == "moderation" ? .moderation : .awards
+            showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
+            widePath.append(Route.destination(destination))
+            paths[tab, default: []].append(Route.destination(destination))
         case "nearby", "location":
             showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
             tab = .map; selection = .map
