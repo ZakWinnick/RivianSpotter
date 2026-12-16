@@ -407,12 +407,16 @@ struct VisitEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     VisitFields(place: visit.place, date: $date, note: $note, type: $type, allowTypeChange: false)
-                    if pageShowsCheckIns || visit.hideFromPage == true {
+                    // The page reads the synced journal, so the switch only works while sync is on.
+                    if (pageShowsCheckIns || visit.hideFromPage == true) && account.syncOn {
                         VStack(alignment: .leading, spacing: 6) {
                             Toggle("Show on Public Page", isOn: $shownOnPage).guideFont(16, .semibold)
                             Text("Shows the place, day and time on your public page. Your note is never shared.")
                                 .guideFont(13).foregroundStyle(GuidePalette(scheme: scheme).secondary)
                         }
+                    } else if pageShowsCheckIns {
+                        Text("Your public page shows check-ins from your synced journal. Turn on Sync My Journal in Account to choose which visits it shows.")
+                            .guideFont(13).foregroundStyle(GuidePalette(scheme: scheme).secondary)
                     }
                     Button("Save Changes") {
                         let shown: Bool? = shownOnPage == (visit.hideFromPage != true) ? nil : shownOnPage

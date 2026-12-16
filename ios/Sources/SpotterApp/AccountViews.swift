@@ -296,7 +296,9 @@ struct PublicPageSettingsView: View {
                                 }
                             }.disabled(working)
                         } header: { Text("Check-In Privacy") } footer: {
-                            Text("To hide one visit, open it in your journal and turn off Show on Public Page. Notes are never shared.")
+                            Text(account.syncOn
+                                 ? "To hide one visit, open it in your journal and turn off Show on Public Page. Notes are never shared."
+                                 : "Check-ins come from your synced journal. With Sync My Journal off, your page shows the visits last synced and new ones don’t appear. Notes are never shared.")
                         }
                     }
                     if let url = profile.pageURL {
