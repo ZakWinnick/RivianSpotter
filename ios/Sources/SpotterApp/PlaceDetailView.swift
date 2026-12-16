@@ -365,7 +365,7 @@ private struct PlaceDetailContent: View {
                     Button { sheet = .edit(visit) } label: {
                         HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(visit.visitedAt.formatted(date: .long, time: .omitted)).font(.subheadline.weight(.semibold))
+                                Text(visit.visitedAt.formatted(date: .long, time: .shortened)).font(.subheadline.weight(.semibold))
                                 if !visit.note.isEmpty { Text(visit.note).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
                             }
                             Spacer()

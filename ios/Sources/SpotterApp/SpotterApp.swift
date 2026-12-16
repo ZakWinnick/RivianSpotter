@@ -302,7 +302,7 @@ private struct VisitFields: View {
                     .guideFont(13).foregroundStyle(palette.secondary)
             }
             VStack(spacing: 18) {
-                DatePicker("Visit Date", selection: $date, in: ...Date(), displayedComponents: .date)
+                DatePicker("Date and Time", selection: $date, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
                 if place.types.count > 1 && allowTypeChange {
                     Picker("Visited As", selection: $type) {
                         ForEach(place.types) { Text($0.rawValue).tag($0) }
