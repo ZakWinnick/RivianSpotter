@@ -187,12 +187,15 @@
   const newer = (a, b) => (a.updatedAt !== b.updatedAt ? a.updatedAt > b.updatedAt : a.revision > b.revision);
   const revision = () => (crypto.randomUUID ? crypto.randomUUID() : randomHex(16)).toUpperCase();
 
-  /** Splits uploads under the service's limits: 500 changes, and its 1 MB request size. */
-  function batches(changes, maxCount = 500, maxBytes = 700000) {
-    const out = []; let current = [], bytes = 0;
+  /** Splits uploads under the service's limits: 500 changes, and its 1 MB request size measured
+   *  as each change is actually sent (in UTF-8, escaping included), plus the request's framing. */
+  const utf8Length = (text) => unescape(encodeURIComponent(text)).length;
+  function batches(changes, maxCount = 500, maxBytes = 900000) {
+    const framing = 16; // {"changes":[ ... ]}
+    const out = []; let current = [], bytes = framing;
     for (const change of changes) {
-      const size = Math.ceil((change.payload || "").length * 1.25) + change.key.length + 160;
-      if (current.length && (current.length === maxCount || bytes + size > maxBytes)) { out.push(current); current = []; bytes = 0; }
+      const size = utf8Length(JSON.stringify(change)) + 1;
+      if (current.length && (current.length === maxCount || bytes + size > maxBytes)) { out.push(current); current = []; bytes = framing; }
       current.push(change); bytes += size;
     }
     if (current.length) out.push(current);

@@ -410,14 +410,28 @@ test('older trips get an ID that syncs, and unreadable trips are left alone', as
 
 test('large uploads are split under the service’s request limit', async () => {
   const state = { items: [] };
-  const stops = Array.from({ length: 2 }, (_, i) => ({ id: String(i), locationId: '23', slug: 'x', name: 'x', note: 'n'.repeat(150000) }));
-  const trips = Array.from({ length: 4 }, (_, i) => ({ id: `AAAAAAAA-0000-4000-8000-00000000000${i}`, name: 'T' + i, createdAt: 1, stops: [stops[0]] }));
+  const stops = Array.from({ length: 2 }, (_, i) => ({ id: String(i), locationId: '23', slug: 'x', name: 'x', note: 'n'.repeat(200000) }));
+  const trips = Array.from({ length: 6 }, (_, i) => ({ id: `AAAAAAAA-0000-4000-8000-00000000000${i}`, name: 'T' + i, createdAt: 1, stops: [stops[0]] }));
   const sizes = [];
   const b = browser({ server: journalServer(state, { onUpload: (body) => { sizes.push(JSON.stringify(body).length); } }), storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: null, trips }) }) });
   await b.account.sync();
   assert.ok(sizes.length >= 2, 'split into several requests');
   assert.ok(sizes.every((n) => n < 1024 * 1024), 'each under 1 MB');
-  assert.equal(state.uploads.length, 4);
+  assert.equal(state.uploads.length, 6);
+});
+
+test('upload sizes are measured as sent, so heavy escaping and non-ASCII text stay under the limit', async () => {
+  const state = { items: [] };
+  const bodies = [];
+  // Quotes double when escaped; accented letters are two bytes each in UTF-8.
+  const note = '"é'.repeat(60000);
+  const trips = Array.from({ length: 6 }, (_, i) => ({ id: `DDDDDDDD-0000-4000-8000-00000000000${i}`, name: 'T' + i, createdAt: 1,
+    stops: [{ id: '23', locationId: '23', slug: 'x', name: 'x', note }] }));
+  const b = browser({ server: journalServer(state, { onUpload: (body) => { bodies.push(Buffer.byteLength(JSON.stringify(body))); } }),
+    storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: null, trips }) }) });
+  await b.account.sync();
+  assert.equal(state.uploads.length, 6);
+  assert.ok(bodies.every((n) => n < 1024 * 1024), JSON.stringify(bodies));
 });
 
 const TRIP_ID = 'BBBBBBBB-0000-4000-8000-000000000001';
