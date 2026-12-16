@@ -136,12 +136,15 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
     const at = entries.findIndex((e) => e.sk > (pending.cursor || ''));
     const ordered = at < 0 ? entries : [...entries.slice(at), ...entries.slice(0, at)];
     try {
-      for (const entry of ordered) {
+      for (let entry of ordered) {
         if (clock() - started > NEARBY_RUN_MS) { retry = true; break; }
         pending.cursor = entry.sk;
         if (!entry.basecamp) continue;
         const deviceId = entry.sk.slice('DEVICE#'.length);
-        if (!(await devices.owns(entry.userId, deviceId))) continue;
+        if (!(await devices.owns(entry.userId, deviceId))) {
+          entry = await devices.nearbyFor(deviceId);
+          if (!entry) continue;
+        }
         if (!accounts.has(entry.userId)) accounts.set(entry.userId, await users.get(entry.userId));
         const user = accounts.get(entry.userId);
         if (user && !user.deletion) {

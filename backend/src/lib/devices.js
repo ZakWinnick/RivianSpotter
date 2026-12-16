@@ -76,7 +76,18 @@ function createDevices({ store, now = () => Date.now() }) {
     return (await store.get('DEVICE', id))?.userId === userId;
   }
 
-  return { register, remove, forUser, owns, removeForSession, removeAll, nearby, forgetForPurge, idFor };
+  /** The nearby entry for a device as its current account registered it. Overlapping sign-ins can
+   *  leave the entry naming the other account; this rewrites it from the owner's registration. */
+  async function nearbyFor(id) {
+    const owner = (await store.get('DEVICE', id))?.userId;
+    const device = owner && (await store.get(`USER#${owner}`, `DEVICE#${id}`))?.device;
+    if (!device?.topics?.nearby || !device.basecamp) { await store.delete('NEARBY', `DEVICE#${id}`); return null; }
+    const entry = { pk: 'NEARBY', sk: `DEVICE#${id}`, userId: owner, token: device.token, environment: device.environment, basecamp: device.basecamp };
+    await store.put(entry);
+    return entry;
+  }
+
+  return { register, remove, forUser, owns, nearbyFor, removeForSession, removeAll, nearby, forgetForPurge, idFor };
 }
 
 module.exports = { createDevices, TOPICS };

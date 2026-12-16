@@ -376,3 +376,19 @@ test('devices that keep timing out can’t keep the rest from being tried', asyn
   assert.equal((await app.nearby()).notified, 1, 'the next run starts with the device it hadn’t reached');
   assert.equal(apns.sent[0].device.token, order[2]);
 });
+
+test('a nearby entry left naming a device’s previous account is rebuilt for its owner', async () => {
+  const place = (id) => ({ id, aliases: [], name: `Place ${id}`, types: ['Space'], status: 'open', listed: true, latitude: 33.5, longitude: -112 });
+  const { app, call, person, apns, state, store } = setup({ catalog: { places: [place('0')] } });
+  const a = await person('a'), b = await person('b');
+  const body = { token: token(23), topics: { nearby: true }, basecamp: SCOTTSDALE };
+  await call('POST', '/v1/me/devices', { token: b.accessToken, body });
+  // An overlapping registration from a finished last and left the shared entry naming a.
+  const entry = (await store.query('NEARBY'))[0];
+  await store.put({ ...entry, userId: a.user.id });
+  await app.nearby();
+  state.catalog = { places: [place('0'), place('1')] };
+  assert.equal((await app.nearby()).notified, 1);
+  assert.equal((await store.query('NEARBY'))[0].userId, b.user.id);
+  assert.equal(apns.sent[0].device.token, token(23));
+});
