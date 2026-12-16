@@ -142,6 +142,8 @@
         // A click on the backdrop lands on the dialog itself; inside, only Close closes it.
         if (ev.target === profileDialog || ev.target.closest("[data-profile-close]")) profileDialog.close();
       });
+      // Escape closes only the profile: the map's place details underneath stay open.
+      profileDialog.addEventListener("keydown", (ev) => { if (ev.key === "Escape") ev.stopPropagation(); });
       profileDialog.addEventListener("close", () => { profileFor = ""; profileOpener?.focus?.(); profileOpener = null; });
       document.body.append(profileDialog);
     }
