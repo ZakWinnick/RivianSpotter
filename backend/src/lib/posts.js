@@ -119,8 +119,10 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     const shown = [];
     // A page of references at a time, so hidden posts or deleting authors never hide older ones.
     for (let i = 0; i < refs.length && shown.length < PAGE; i += 100) {
-      const posts = (await store.batchGet(refs.slice(i, i + 100).map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' }))))
-        .map((item) => item.post).filter((p) => p.status === 'live').sort((a, b) => b.createdAt - a.createdAt);
+      const page = refs.slice(i, i + 100);
+      // In the references' order (newest first, ties by post ID), since a batch read returns any order.
+      const byId = new Map((await store.batchGet(page.map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))).map((item) => [item.post.id, item.post]));
+      const posts = page.map((r) => byId.get(r.postId)).filter((p) => p && p.status === 'live');
       shown.push(...(await present(posts)));
     }
     return { posts: shown.slice(0, PAGE) };

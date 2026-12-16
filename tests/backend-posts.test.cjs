@@ -32,13 +32,14 @@ function setup() {
 }
 
 test('a review goes live at once and lists newest first with its author', async () => {
-  const { call, person } = setup();
+  const { call, person, tick } = setup();
   const a = await person('a'), b = await person('b');
   await call('PATCH', '/v1/me', { token: a.accessToken, body: { displayName: 'Trail Zak' } });
   const made = await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: '  Fast   chargers,\r\n\r\n\r\ngood coffee. ' } });
   assert.equal(made.status, 201);
   assert.equal(made.body.text, 'Fast chargers,\n\ngood coffee.');
   assert.equal(made.body.author.name, 'Trail Zak');
+  tick(1000);
   await call('POST', '/v1/places/41/posts', { token: b.accessToken, body: { kind: 'review', text: 'Second' } });
   const list = await call('GET', '/v1/places/41/posts');
   assert.deepEqual(list.body.posts.map((p) => p.text), ['Second', 'Fast chargers,\n\ngood coffee.']);
