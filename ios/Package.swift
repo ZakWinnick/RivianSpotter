@@ -9,6 +9,7 @@ let package = Package(
     targets: [
         .target(name: "SpotterCore", resources: [.process("Resources")]),
         .executableTarget(name: "SpotterApp", dependencies: ["SpotterCore"]),
-        .testTarget(name: "SpotterCoreTests", dependencies: ["SpotterCore"])
+        // The shared award cases are read from the source folder, which the website reads too.
+        .testTarget(name: "SpotterCoreTests", dependencies: ["SpotterCore"], exclude: ["Fixtures"])
     ]
 )
