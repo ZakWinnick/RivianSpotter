@@ -12,6 +12,8 @@ final class PlacePosts: ObservableObject {
     @Published private(set) var busy = false
     @Published var problem: String?
     let placeID: String
+    /// Posts and deletions made here, so a read that started before one of them can't undo it.
+    private var edits = 0
     /// Places opened recently keep their posts for a minute, so going back and forth doesn't reload.
     private static var cache: [String: (at: Date, posts: [CommunityPost])] = [:]
 
@@ -28,8 +30,11 @@ final class PlacePosts: ObservableObject {
         if !force, let hit = Self.cache[placeID], Date().timeIntervalSince(hit.at) < 60 { posts = hit.posts; return }
         guard let api = account.communityAPI else { return }
         struct List: Decodable { let posts: [CommunityPost] }
+        let before = edits
         do {
             let list: List = try await api.send("GET", path)
+            // A post or deletion made while this read was out is newer: keep it, read again next time.
+            guard edits == before else { Self.cache[placeID]?.at = .distantPast; return }
             set(list.posts); failed = false
         } catch { if posts == nil { failed = true } }
     }
@@ -60,7 +65,11 @@ final class PlacePosts: ObservableObject {
         defer { busy = false }
         do {
             let post = try await work()
+            edits += 1
             set([post] + (posts ?? []).filter { $0.id != post.id })
+            // The list may be missing others' posts (a failed or older read): read it fresh next time.
+            Self.cache[placeID]?.at = .distantPast
+            failed = false
             return true
         } catch { problem = error.localizedDescription; return false }
     }
@@ -75,6 +84,7 @@ final class PlacePosts: ObservableObject {
     func delete(_ post: CommunityPost, account: AccountSession) async {
         do {
             try await account.signedNoContent("DELETE", "v1/posts/\(post.id)")
+            edits += 1
             set((posts ?? []).filter { $0.id != post.id })
         } catch { problem = error.localizedDescription }
     }
