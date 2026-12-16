@@ -31,7 +31,7 @@ final class TripSyncTests: XCTestCase {
         XCTAssertEqual(try journal.migrateTrips(from: fileURL), .migrated)
         let store = try TripStore(persistence: journal)
         XCTAssertEqual(Set(store.trips.map(\.id)), [kept, gone])
-        XCTAssertEqual(store.trips.first { $0.id == kept }?.stops.map(\.id), stops.map(\.id))
+        XCTAssertEqual(store.trips.first { $0.id == kept }?.stops.map(\.place.id), stops.map(\.id))
         // Trip items are not reported as unreadable visits.
         _ = try journal.load()
         XCTAssertEqual(journal.unreadableRecordCount, 0)
@@ -60,7 +60,7 @@ final class TripSyncTests: XCTestCase {
         try sync(phone); try sync(pad)
         let padTrips = try TripStore(persistence: pad)
         XCTAssertEqual(padTrips.trips.first?.name, "Tahoe Weekend")
-        XCTAssertEqual(padTrips.trips.first?.stops.map(\.id), stops.map(\.id))
+        XCTAssertEqual(padTrips.trips.first?.stops.map(\.place.id), stops.map(\.id))
 
         // A rename on the iPad and a deletion on the phone: the later change wins everywhere.
         Thread.sleep(forTimeInterval: 0.005)
@@ -101,7 +101,7 @@ final class TripSyncTests: XCTestCase {
         let biggest = all.sorted { (try? JSONEncoder().encode($0).count) ?? 0 > (try? JSONEncoder().encode($1).count) ?? 0 }
         var added = 0
         for place in biggest where added < Trip.maxStops {
-            do { try store.add(place: place, to: trip); added += 1 } catch TripError.duplicateStop { continue }
+            try store.add(place: place, to: trip); added += 1
         }
         XCTAssertEqual(added, Trip.maxStops)
         XCTAssertThrowsError(try store.add(place: biggest[biggest.count - 1], to: trip))
@@ -134,5 +134,34 @@ final class TripSyncTests: XCTestCase {
         XCTAssertEqual(SyncChange.batches([]).count, 0)
         XCTAssertFalse(change(0, bytes: 17_000).fitsService)
         XCTAssertTrue(SyncChange(key: "trip:x", revision: "R", updatedAt: 0, deleted: false, payload: String(repeating: "x", count: 200_000)).fitsService)
+    }
+
+    func testATripCanStopAtTheSamePlaceTwice() throws {
+        let phone = try TripStore(persistence: try storage("phone"))
+        let trip = try phone.create(name: "LA and Back")
+        let three = try places(3)
+        let nella = three[0], willow = three[1], la = three[2]
+        for place in [nella, willow, la, willow, nella] { try phone.add(place: place, to: trip) }
+        var stops = try XCTUnwrap(phone.trips.first).stops
+        XCTAssertEqual(stops.map(\.place.id), [nella, willow, la, willow, nella].map(\.id))
+        XCTAssertEqual(Set(stops.map(\.id)).count, 5)
+        // A visit and a removal touch only the stop they name.
+        let visit = UUID()
+        try phone.attach(visit: visit, to: stops[4].id, in: trip)
+        try phone.removeStop(in: trip, place: stops[1].id)
+        stops = try XCTUnwrap(phone.trips.first).stops
+        XCTAssertEqual(stops.map(\.place.id), [nella, la, willow, nella].map(\.id))
+        XCTAssertEqual(stops.map(\.visitID), [nil, nil, nil, visit])
+        // The stop IDs survive encoding, as the account and the website carry them.
+        let decoded = try JSONDecoder().decode(Trip.self, from: try JSONEncoder().encode(try XCTUnwrap(phone.trips.first)))
+        XCTAssertEqual(decoded.stops.map(\.id), stops.map(\.id))
+        // A stop saved before stop IDs (none in the JSON) still goes by its place.
+        let old = try JSONDecoder().decode(TripStop.self, from: try JSONEncoder().encode(TripStop(place: nella, visitID: nil)))
+        XCTAssertEqual(old.id, nella.id)
+        // The website names a stop's ID "id"; the app reads and writes it under that name.
+        let web = try JSONEncoder().encode(TripStop(stopID: "web-a", place: nella, visitID: nil))
+        let fields = try XCTUnwrap(JSONSerialization.jsonObject(with: web) as? [String: Any])
+        XCTAssertEqual(fields["id"] as? String, "web-a")
+        XCTAssertEqual(try JSONDecoder().decode(TripStop.self, from: web).id, "web-a")
     }
 }

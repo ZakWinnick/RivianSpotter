@@ -129,6 +129,7 @@ struct StandaloneTests {
             ("Trips sync between devices through the account", tripTests.testTripsSyncBetweenDevicesThroughTheAccount),
             ("Website stop fields survive an edit in the app", tripTests.testWebsiteStopFieldsSurviveAnEditInTheApp),
             ("Trips stop at 50 stops and fit one synced item", tripTests.testTripsStopAtFiftyStopsAndFitOneSyncedItem),
+            ("A trip can stop at the same place twice", tripTests.testATripCanStopAtTheSamePlaceTwice),
             ("Uploads split by size and count", { tripTests.testUploadsSplitBySizeAndCount() })
         ]
         for (name, run) in tripCases {
