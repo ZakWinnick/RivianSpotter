@@ -37,7 +37,7 @@ struct AccountProfile: Codable, Equatable {
     /// Which sections the public page shows. Each is off until turned on; Wait a Day is on.
     var page: PageSettings?
     struct PageSettings: Codable, Equatable {
-        var checkIns = false, awards = false, posts = false, baseCamp = false, waitADay = true
+        var checkIns = false, awards = false, posts = false, baseCamp = false, waitADay = false
     }
     var pageSettings: PageSettings { page ?? PageSettings() }
     var pageURL: URL? { handle.flatMap { URL(string: "\(PublicPage.host)/u/\($0)") } }

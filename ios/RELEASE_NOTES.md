@@ -10,7 +10,7 @@
 
 **Profile pictures.** Add a profile picture in Account. It shows next to your reviews and photos and on your public page, and syncs with the website. It's uploaded without location data.
 
-**Public pages.** Turn on a public page in Account to get a link you can share, like rivspotter.com/u/your-name. It shows your name and picture, plus only what you turn on: check-ins, awards, reviews and photos, and Base Camp. New check-ins wait a day by default, any visit can be left off, and notes are never shared. The link follows your name if you change it.
+**Public pages.** Turn on a public page in Account to get a link you can share, like rivspotter.com/u/your-name. It shows your name and picture, plus only what you turn on: check-ins, awards, reviews and photos, and Base Camp. You can have new check-ins wait a day, any visit can be left off, and notes are never shared. The link follows your name if you change it.
 
 **Trips can stop at a place twice.** Add the same place more than once, like Santa Nella and Buttonwillow on the way down and on the way back. Trips like these sync with the website.
 
