@@ -136,6 +136,17 @@ struct StandaloneTests {
             do { try tripTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
+        let awardTests = AwardsTests()
+        let awardCases: [(String, () throws -> Void)] = [
+            ("Awards: the shared cases", awardTests.testSharedCases),
+            ("Awards: bundled definitions match the shared cases", awardTests.testBundledDefinitionsMatchTheSharedCases),
+            ("Awards: the app's journal earns awards", awardTests.testTheAppsJournalAndTripsEarnAwards)
+        ]
+        for (name, run) in awardCases {
+            let before = failures
+            do { try run() } catch { failure("\(name): \(error)") }
+            if failures == before { print("PASS: \(name)") }
+        }
         let ranTests = RanPerformanceTests()
         let rans: [(String, () throws -> Void)] = [
             ("RAN feed reads charger status and curves", ranTests.testReadsStatusAndCurves),
@@ -149,7 +160,7 @@ struct StandaloneTests {
             do { try run() } catch { failure("\(name): \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
-        print("\(cases.count + moves.count + snapshots.count + syncs.count + tripCases.count + rans.count + 17) cases, \(failures) failures")
+        print("\(cases.count + moves.count + snapshots.count + syncs.count + tripCases.count + awardCases.count + rans.count + 17) cases, \(failures) failures")
         if failures > 0 { exit(1) }
     }
 }

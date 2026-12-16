@@ -5,7 +5,7 @@ import SpotterCore
 
 /// Each collection the iPad sidebar and the iPhone Browse tab can open, following Facades.
 enum Destination: Hashable {
-    case trips, all, lists, visited, saved, receipts, regions, data, map, glossary
+    case trips, all, lists, visited, saved, receipts, regions, data, map, glossary, awards
     /// Base Camp is a sidebar destination; Settings is a sheet action.
     case baseCamp, settings
     case region(String), type(PlaceType), feature(String), status(PlaceStatusGroup)
@@ -149,6 +149,7 @@ struct RootView: View {
         case "receipts": route = .destination(.receipts)
         case "regions": route = .destination(.regions)
         case "glossary": route = .destination(.glossary)
+        case "awards": route = .destination(.awards)
         case "trip":
             guard let trip = store.trips.first else { return }
             route = .trip(trip.id)
@@ -438,6 +439,7 @@ struct DestinationView: View {
         case .regions: RegionsView()
         case .data: LocationDataView()
         case .glossary: GlossaryView()
+        case .awards: AwardsView()
         case .baseCamp:
             if let place = store.baseCamp {
                 PlaceDetail(placeID: place.id)
@@ -832,6 +834,7 @@ struct ListsView: View {
                     listRow(.receipts, "Visit Receipts", "ticket.fill", .gray, store.visits.count)
                     listRow(.visited, "Visited", "checkmark.seal.fill", .visited, visited.count)
                     listRow(.saved, "Saved", "bookmark.fill", palette.accent, store.journal.savedPlaces.count)
+                    listRow(.awards, "Awards", "rosette", .orange, store.earnedAwards.count)
                     if let camp = store.baseCamp {
                         NavigationLink(value: Route.place(camp.id)) { collectionLabel("Base Camp", "tent.fill", .brown, detail: camp.guideName) }
                             .buttonStyle(.plain)

@@ -19,6 +19,10 @@ final class SpotterStore: ObservableObject {
         placeIndex = index
     }
     @Published private(set) var journal = Journal()
+    /// Award definitions bundled with the app; the website uses the same file.
+    let awardDefinitions: [AwardDefinition] = (try? Awards.bundled()) ?? []
+    /// Earned from visits and trips as they stand now, so a visit removed takes its award with it.
+    var earnedAwards: [EarnedAward] { Awards.earned(awardDefinitions, journal: journal, trips: trips, catalog: places) }
     @Published private(set) var trips: [Trip] = []
     @Published private(set) var tripsAvailable = false
     private var tripStore: TripStore?
