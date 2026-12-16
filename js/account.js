@@ -528,8 +528,12 @@
       // If this browser can't store the list (storage full), the baseline stays as it was: otherwise
       // the places that never arrived here would look like removals next time and be deleted.
       const stored = write(SAVED_KEY, finalSaved);
+      const latestCanonical = stored ? [] : await canonicalAll(latest);
       // Refused or unknown places stay out of the baseline, so they're offered again next sync.
-      if (stored) ledger.baseline = synced.filter((x) => !refused.has(x));
+      // When it can't, only places both on the account and already in this browser's list count as synced:
+      // uploads that succeeded stay recorded, and incoming places that weren't stored don't.
+      const kept = stored ? synced : (() => { const here = new Set(latestCanonical); return synced.filter((x) => here.has(x)); })();
+      ledger.baseline = kept.filter((x) => !refused.has(x));
       ledger.lastSync = Date.now();
       write(SYNC_KEY, ledger);
       problem = !stored ? "This browser’s storage is full, so some saved places couldn’t be kept here."

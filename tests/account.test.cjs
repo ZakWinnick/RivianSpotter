@@ -768,3 +768,17 @@ test('a trip stop the iPhone app linked to a visit shows as visited on that day'
   assert.equal(trip.stops[0].visitID, visitId);
   assert.equal(trip.stops[0].visitDate, '2026-11-03');
 });
+
+test('when storage is full, places uploaded from here stay recorded as synced', async () => {
+  const state = { items: [{ key: 'saved:41', revision: 'R1', updatedAt: 1, deleted: false, payload: '{}' }] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivian-spotter-saved': '[23]',
+    'rivspotter-account-sync': JSON.stringify({ account: 'uA', cursor: 0, items: {}, visits: {}, baseline: [] }) }) });
+  b.quota.full = (k) => k === 'rivian-spotter-saved';
+  await b.account.sync();
+  assert.deepEqual(state.uploads.map((c) => c.key), ['saved:23']);
+  // The iPhone removes 23; storage recovers. The removal stands instead of 23 going up again.
+  b.quota.full = false; state.uploads = [];
+  state.items.push({ key: 'saved:23', revision: 'R9', updatedAt: Date.now() + 10, deleted: true });
+  await b.account.sync();
+  assert.ok(!state.uploads.some((c) => c.key === 'saved:23' && !c.deleted), '23 is not uploaded again');
+});
