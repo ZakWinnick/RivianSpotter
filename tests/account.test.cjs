@@ -101,7 +101,8 @@ test('an ended session signs this browser out and keeps its saved places', async
 test('the You page and the header use the account', () => {
   const html = fs.readFileSync(path.join(__dirname, '../saved.html'), 'utf8');
   assert.match(html, /id="account-card"/);
-  assert.match(html, /<script defer src="\/js\/account\.js"><\/script><script defer src="\/js\/app\.js/);
+  assert.match(html, /<script defer src="\/js\/account\.js"><\/script><script defer src="\/js\/posts\.js"><\/script><script defer src="\/js\/app\.js/);
+  assert.match(html, /id="moderation-queue"/);
   assert.match(html, /<span>You<\/span>/);
   for (const page of ['index.html', 'dynamic.html']) assert.match(fs.readFileSync(path.join(__dirname, '..', page), 'utf8'), /\/js\/account\.js/);
   assert.match(fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8'), /'\/js\/account\.js'/);

@@ -860,3 +860,31 @@
 
 /* Vendor CSS is unlayered; explicit host geometry must outrank its relative positioning. */
 #map.mapboxgl-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Reviews and photos on a place, and the moderation queue. */
+.posts-section > h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 1.05rem; }
+.detail-section.posts-section { background: var(--card); border-radius: var(--radius); padding: 18px 20px; }
+.post-composer { display: grid; gap: 10px; margin-bottom: 16px; }
+.post-composer textarea { width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); resize: vertical; }
+.post-composer .fine-print { margin-top: 0; }
+.post-photo-button { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.post-photo-button:focus-within { outline: 2px solid var(--forest); outline-offset: 2px; }
+.post-preview { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; }
+.post-preview img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; }
+.post-preview-fields { display: grid; gap: 6px; }
+.post-preview-fields input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
+.post-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.post { border-top: 1px solid var(--line); padding-top: 12px; }
+.post:first-child { border-top: 0; padding-top: 0; }
+.post-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; }
+.post-meta time { color: var(--muted); white-space: nowrap; }
+.post-photo { display: block; width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; margin-top: 8px; background: var(--bg); }
+.post-text { margin: 6px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.post-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.text-button { background: none; border: 0; padding: 4px 0; min-height: 32px; color: var(--muted); font-size: 0.85rem; cursor: pointer; text-decoration: underline; }
+.text-button:hover { color: var(--ink); }
+.report-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.report-form select { min-height: 40px; border-radius: 10px; }
+.posts-signin { margin: 0 0 14px; }
+.queue-photo { max-height: 260px; max-width: 420px; }
+#moderation-queue .post-list { margin-top: 12px; }

@@ -577,7 +577,9 @@
     });
   }
 
-  window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync, setPublic, earnedAwards,
+  /** A signed-in call to the RivSpotter service, for features built on the account (posts, moderation). */
+  async function request(method, path, body) { return api(method, path, { body, token: await token() }); }
+  window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync, setPublic, earnedAwards, request,
     subscribe(fn) { listeners.add(fn); fn(state()); return () => listeners.delete(fn); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();
