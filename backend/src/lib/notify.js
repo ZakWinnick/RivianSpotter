@@ -9,6 +9,8 @@ const NEARBY_PER_DEVICE = 3;
 // A larger batch at once is a catalog change, not openings; it's recorded without notifying anyone.
 const NEARBY_MAX_NEW = 25;
 const NEARBY_RETRY_MS = 3 * 86_400_000;
+// The daily run stops starting new devices after this long, inside its 120-second limit.
+const NEARBY_RUN_MS = 90_000;
 const NEARBY_TYPES = { RAN: 'Rivian Adventure Network site', Space: 'Rivian Space', 'Demo Center': 'Demo Center',
   'Service Center': 'Service Center', Outpost: 'Outpost' };
 const isModerator = (u) => (u.roles || []).some((r) => r === 'moderator' || r === 'admin');
@@ -103,8 +105,11 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
     const seen = new Set(seenItem?.ids || []);
     const fresh = seenItem ? open.filter((p) => !seen.has(p.id) && !(p.aliases || []).some((a) => seen.has(a))) : [];
     let pending = await store.get('META', 'NEARBY-PENDING');
-    const live = (pending?.places || []).filter((p) => clock() - (p.queuedAt || 0) <= NEARBY_RETRY_MS);
-    if (pending && live.length !== pending.places.length) {
+    // Still open and listed in today's catalog, and queued within the last three days.
+    const current = new Map(open.map((p) => [p.id, p]));
+    const live = (pending?.places || []).filter((p) => current.has(p.id) && clock() - (p.queuedAt || 0) <= NEARBY_RETRY_MS)
+      .map((p) => { const c = current.get(p.id); return { ...p, name: c.name, types: c.types, latitude: c.latitude, longitude: c.longitude }; });
+    if (pending) {
       const ids = new Set(live.map((p) => p.id));
       pending = live.length ? { ...pending, places: live, done: (pending.done || []).filter((k) => ids.has(k.split('|')[1])) } : null;
     }
@@ -113,7 +118,7 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
       for (const p of fresh) if (!places.some((x) => x.id === p.id)) {
         places.push({ id: p.id, name: p.name, types: p.types, latitude: p.latitude, longitude: p.longitude, queuedAt });
       }
-      pending = { pk: 'META', sk: 'NEARBY-PENDING', places, done: pending?.done || [] };
+      pending = { pk: 'META', sk: 'NEARBY-PENDING', ...pending, places, done: pending?.done || [] };
     }
     if (pending) await store.put(pending);
     else await store.delete('META', 'NEARBY-PENDING');
@@ -124,9 +129,16 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
     if (!apns) return { checked: open.length, opened: fresh.length, notified: 0 };
 
     let notified = 0, retry = false;
-    const accounts = new Map(), done = new Set(pending.done || []);
+    const accounts = new Map(), done = new Set(pending.done || []), started = clock();
+    // Each run starts after the device the last one reached, so devices that keep timing out
+    // can't use up every run before the rest are tried.
+    const entries = await devices.nearby();
+    const at = entries.findIndex((e) => e.sk > (pending.cursor || ''));
+    const ordered = at < 0 ? entries : [...entries.slice(at), ...entries.slice(0, at)];
     try {
-      for (const entry of await devices.nearby()) {
+      for (const entry of ordered) {
+        if (clock() - started > NEARBY_RUN_MS) { retry = true; break; }
+        pending.cursor = entry.sk;
         if (!entry.basecamp) continue;
         const deviceId = entry.sk.slice('DEVICE#'.length);
         if (!(await devices.owns(entry.userId, deviceId))) continue;
@@ -156,6 +168,7 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
             await store.put({ ...pending, done: [...done] });
           }
         }
+        await store.put({ ...pending, done: [...done] });
       }
       if (!retry) await store.delete('META', 'NEARBY-PENDING');
     } finally { apns?.close?.(); }

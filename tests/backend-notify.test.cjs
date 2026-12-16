@@ -338,3 +338,41 @@ test('each day’s openings get their own cap and their own three days', async (
   await app.nearby();
   assert.equal(await store.get('META', 'NEARBY-PENDING'), null);
 });
+
+test('a queued opening is checked against today’s catalog before it’s sent', async () => {
+  const place = (id, extra = {}) => ({ id, aliases: [], name: `Place ${id}`, types: ['Space'], status: 'open', listed: true, latitude: 33.5, longitude: -112, ...extra });
+  const { app, call, person, apns, state } = setup({ catalog: { places: [place('0')] } });
+  const p = await person('x');
+  await call('POST', '/v1/me/devices', { token: p.accessToken, body: { token: token(19), topics: { nearby: true }, basecamp: SCOTTSDALE } });
+  await app.nearby();
+  const send = apns.send;
+  apns.send = async () => ({ ok: false, gone: false, status: 503 });
+  state.catalog = { places: [place('0'), place('1'), place('2')] };
+  await app.nearby();
+  apns.send = send;
+  state.catalog = { places: [place('0'), place('1', { status: 'planned', listed: false }), place('2', { name: 'Renamed' })] };
+  assert.equal((await app.nearby()).notified, 1);
+  assert.deepEqual(apns.sent.map((s) => s.payload.placeId), ['2']);
+  assert.match(apns.sent[0].payload.aps.alert.body, /Renamed/);
+});
+
+test('devices that keep timing out can’t keep the rest from being tried', async () => {
+  const place = (id) => ({ id, aliases: [], name: `Place ${id}`, types: ['Space'], status: 'open', listed: true, latitude: 33.5, longitude: -112 });
+  const { app, call, person, apns, state, store, tick } = setup({ catalog: { places: [place('0')] } });
+  for (const [n, sub] of [[20, 'p'], [21, 'q'], [22, 'r']]) {
+    const p = await person(sub);
+    await call('POST', '/v1/me/devices', { token: p.accessToken, body: { token: token(n), topics: { nearby: true }, basecamp: SCOTTSDALE } });
+  }
+  await app.nearby();
+  const order = (await store.query('NEARBY')).map((e) => e.token);
+  const slow = new Set(order.slice(0, 2));
+  const send = apns.send;
+  apns.send = async (device, payload) => {
+    if (slow.has(device.token)) { tick(50_000); return { ok: false, gone: false, status: 0, reason: 'timeout' }; }
+    return send(device, payload);
+  };
+  state.catalog = { places: [place('0'), place('1')] };
+  assert.equal((await app.nearby()).notified, 0, 'the run ran out of time on the slow devices');
+  assert.equal((await app.nearby()).notified, 1, 'the next run starts with the device it hadn’t reached');
+  assert.equal(apns.sent[0].device.token, order[2]);
+});
