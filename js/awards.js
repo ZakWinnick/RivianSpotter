@@ -252,7 +252,8 @@
           if (stops.length < (r.minStops || 1)) continue;
           const dates = stops.map((s) => {
             if (s.visitID && visitDates.has(String(s.visitID).toUpperCase())) return visitDates.get(String(s.visitID).toUpperCase());
-            if (typeof s.visitDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.visitDate)) return Date.parse(s.visitDate + "T00:00:00Z");
+            // A day without a time counts at noon UTC, so it shows as that day across the Americas and Europe.
+            if (typeof s.visitDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.visitDate)) return Date.parse(s.visitDate + "T12:00:00Z");
             return null;
           });
           if (dates.every((t) => Number.isFinite(t))) { const done = Math.max(...dates); if (at === null || done < at) at = done; }

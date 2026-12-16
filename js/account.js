@@ -166,12 +166,29 @@
   // --- Awards ---------------------------------------------------------------------------------
   // Worked out here from the synced visits and this browser's trips (js/awards.js, the same rules
   // as the iPhone app). The account keeps the list only to show it on a public profile.
+  // The award rules load with the You page, and on demand anywhere else a sync may publish them.
+  let awardsLoading = null;
+  function loadAwards() {
+    if (window.RivAwards) return Promise.resolve(window.RivAwards);
+    awardsLoading ||= new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "/js/awards.js";
+      script.onload = () => resolve(window.RivAwards || null);
+      script.onerror = () => { awardsLoading = null; resolve(null); };
+      document.head.append(script);
+    });
+    return awardsLoading;
+  }
   async function earnedAwards() {
-    if (!window.RivAwards || !account?.syncOn) return null;
-    const ledger = read(SYNC_KEY, {});
-    if (ledger.account !== account.profile.id) return null;
+    if (!account?.syncOn) return null;
+    const id = account.profile.id;
+    if (!(await loadAwards())) return null;
     const places = [...new Set((await loadCatalog()).values())];
-    const visits = Object.values(ledger.visits || {}).map((v) => ({ ...v, visitedAt: visitTime(v.visitedAt) }));
+    // Read after the waits: the account or its ledger may have changed meanwhile.
+    const ledger = read(SYNC_KEY, {});
+    if (!account?.syncOn || account.profile.id !== id || ledger.account !== id) return null;
+    // Older ledgers kept visits without their ID; it's in the key.
+    const visits = Object.entries(ledger.visits || {}).map(([key, v]) => ({ ...v, id: v.id || key.slice(6), visitedAt: visitTime(v.visitedAt) }));
     const trips = (readTripData()?.trips || []).map((t) => t.stops.map((stop) => ({ placeId: stop.locationId, visitID: stop.visitID, visitDate: stop.visitDate })));
     return window.RivAwards.earned({ visits, trips, catalog: places.map((p) => ({ id: String(p.id), aliases: (p.aliases || []).map(String), types: p.types || [], status: p.status })) });
   }
@@ -518,9 +535,12 @@
     }).join("")}</ul>` : "";
   }
   const medal = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M7 2h4l1.5 4L14 2h3l-3 7.2A6 6 0 1 1 9.9 9.2L7 2Zm5 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 1.6.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3.9-1.9Z"/></svg>';
-  let awardsDrawn = "";
+  let awardsDrawn = "", awardsRender = 0;
   async function renderAwards(el, s) {
+    const run = ++awardsRender;
     const earned = s.profile && s.syncOn ? await earnedAwards().catch(() => null) : null;
+    // A newer render (sync turned off, signed out, another account) wins over this one.
+    if (run !== awardsRender) return;
     if (!earned || !window.RivAwards) { el.hidden = true; awardsDrawn = ""; return; }
     const at = new Map(earned.map((a) => [a.id, a.earnedAt]));
     const all = window.RivAwards.DEFINITIONS, ordered = [...all.filter((d) => at.has(d.id)), ...all.filter((d) => !at.has(d.id))];
