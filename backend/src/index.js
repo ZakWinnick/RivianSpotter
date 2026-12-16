@@ -6,19 +6,30 @@ const { createSessions } = require('./lib/sessions');
 const { createUsers, publicProfile, sharedProfile } = require('./lib/users');
 const { createJournal } = require('./lib/journal');
 const { createPosts } = require('./lib/posts');
+const { createDevices } = require('./lib/devices');
+const { createEmail } = require('./lib/email');
+const { createNotifier } = require('./lib/notify');
 
 /** Return URLs registered on the Services ID. v2 runs on beta first. */
 const WEB_RETURN_URLS = ['https://beta.rivspotter.com/auth/apple', 'https://app.rivspotter.com/auth/apple'];
 
 /** Builds the request handler from its dependencies, so tests can pass memory and fakes. */
-function createApp({ store, apple, secret, photos = null, notify = async () => {}, now = () => Date.now(), log = console }) {
+function createApp({ store, apple, secret, photos = null, notify = null, apns = null, mailer = null, moderatorEmail = null,
+  siteUrl = 'https://beta.rivspotter.com', fetchCatalog = null, now = () => Date.now(), log = console }) {
   let posts;
-  // An account purged for good takes its posts, photos and the reports it filed with it.
+  const devices = createDevices({ store, now });
+  // An account purged for good takes its posts, photos, the reports it filed and its devices with it.
   const users = createUsers({ store, now, onPurgeItem: async (item) => {
+    const userId = item.pk.slice('USER#'.length);
     if (item.sk.startsWith('POSTREF#')) await posts.purge(item.postId);
-    if (item.sk.startsWith('REPORTREF#')) await posts.forgetReport(item.postId, item.pk.slice('USER#'.length));
+    if (item.sk.startsWith('REPORTREF#')) await posts.forgetReport(item.postId, userId);
+    if (item.sk.startsWith('DEVICE#')) await devices.forgetForPurge(userId, item.sk);
   } });
-  posts = createPosts({ store, photos, now, notify: (event) => notify(event) });
+  const notifier = createNotifier({ store, users, devices, apns, mailer, moderatorEmail, siteUrl, log, clock: now });
+  // Tests may pass their own `notify` to watch events; otherwise they go to the notifier.
+  const raise = notify || ((event) => notifier.handle(event));
+  posts = createPosts({ store, photos, now, notify: (event) => raise(event) });
+  const email = createEmail({ store, users, mailer, siteUrl, now });
   const needPhotos = () => { if (!photos) throw new HttpError(503, 'photos_unavailable', 'Photos aren’t available right now.'); };
   const sessions = createSessions({ store, secret, now });
   const journal = createJournal({ store, now });
@@ -39,7 +50,8 @@ function createApp({ store, apple, secret, photos = null, notify = async () => {
       const body = readBody(event);
       const platform = body.platform === 'web' ? 'web' : 'ios';
       const identity = await apple.verifyIdentityToken(body.identityToken, { nonce: body.nonce });
-      let { user, created } = await users.forApple(identity.sub, { email: identity.emailVerified ? identity.email : null });
+      // Apple is asked for no email; an address is only ever one the person adds and confirms.
+      let { user, created } = await users.forApple(identity.sub);
       if (user.deletion) user = await users.cancelDeletion(user);
       if (body.authorizationCode) {
         // The web code exchange must name the return URL the sign-in used: the beta or the live site.
@@ -57,6 +69,7 @@ function createApp({ store, apple, secret, photos = null, notify = async () => {
     },
     'DELETE /v1/session': async (event) => {
       const auth = await signedIn(event);
+      await devices.removeForSession(auth.userId, auth.sessionId);
       await sessions.revoke(auth.sessionId, auth.userId);
       return { status: 204 };
     },
@@ -74,8 +87,20 @@ function createApp({ store, apple, secret, photos = null, notify = async () => {
       const appleToken = await store.get(`USER#${auth.userId}`, 'APPLETOKEN');
       if (appleToken) await apple.revoke(appleToken.token, appleToken.clientId).catch((e) => log.warn?.('apple revoke failed', e.message));
       await sessions.revokeAll(auth.userId);
+      await devices.removeAll(auth.userId);
+      await raise({ type: 'deletion-scheduled', userId: auth.userId });
       return { status: 202, body: publicProfile(user) };
     },
+
+    // Notifications on this device: which kinds it wants, and Base Camp for new places nearby.
+    'POST /v1/me/devices': async (event) => {
+      const auth = await signedIn(event);
+      return devices.register(auth.user, auth.sessionId, readBody(event));
+    },
+    // The optional email address: a confirmation link first, then it's the account's.
+    'POST /v1/me/email': async (event) => email.request((await signedIn(event)).user, readBody(event)),
+    'DELETE /v1/me/email': async (event) => publicProfile(await email.remove((await signedIn(event)).user)),
+    'POST /v1/email/confirm': async (event) => email.confirm(readBody(event)),
 
     'GET /v1/journal': async (event) => {
       const auth = await signedIn(event);
@@ -110,6 +135,11 @@ function createApp({ store, apple, secret, photos = null, notify = async () => {
       needPhotos();
       const { user } = await signedIn(event);
       return { status: 201, body: (await posts.forPlaceAfterCreate(user, placeId, readBody(event))) };
+    }],
+    ['DELETE', /^\/v1\/me\/devices\/([0-9a-f]{32})$/, async (event, [id]) => {
+      const auth = await signedIn(event);
+      await devices.remove(auth.userId, id);
+      return { status: 204 };
     }],
     ['DELETE', new RegExp(`^/v1/posts/${ID}$`), async (event, [id]) => posts.remove((await signedIn(event)).user, id)],
     ['POST', new RegExp(`^/v1/posts/${ID}/report$`), async (event, [id]) => posts.report((await signedIn(event)).user, id, readBody(event))],
@@ -153,6 +183,8 @@ function createApp({ store, apple, secret, photos = null, notify = async () => {
     }
   }
   handle.purgeDue = purgeDue;
+  /** The daily check for places newly open near someone's Base Camp. */
+  handle.nearby = async () => notifier.nearby(await fetchCatalog());
   return handle;
 }
 
@@ -166,20 +198,38 @@ async function production() {
     catch (error) { if (optional && error.name === 'ParameterNotFound') return null; throw error; }
   };
   const prefix = process.env.PARAMETER_PREFIX;
-  const [secret, privateKey] = await Promise.all([param(`${prefix}/session-secret`), param(`${prefix}/apple-private-key`, true)]);
+  const [secret, privateKey, apnsKey] = await Promise.all([param(`${prefix}/session-secret`),
+    param(`${prefix}/apple-private-key`, true), param(`${prefix}/apns-key`, true)]);
   const apple = createApple({
     audiences: [process.env.APPLE_BUNDLE_ID, process.env.APPLE_SERVICES_ID].filter(Boolean),
     teamId: process.env.APPLE_TEAM_ID, keyId: process.env.APPLE_KEY_ID, privateKey,
   });
   const { createS3Photos } = require('./lib/photos');
   const photos = process.env.PHOTOS_BUCKET ? createS3Photos({ bucket: process.env.PHOTOS_BUCKET }) : null;
-  return createApp({ store: createDynamoStore(process.env.TABLE_NAME), apple, secret, photos });
+  // Push needs the APNs key (from the GitHub secret, through Parameter Store); without it, nothing is pushed.
+  const { createApns } = require('./lib/apns');
+  const apns = apnsKey && process.env.APNS_KEY_ID ? createApns({ keyId: process.env.APNS_KEY_ID, teamId: process.env.APPLE_TEAM_ID,
+    key: apnsKey, topic: process.env.APPLE_BUNDLE_ID }) : null;
+  const { createSesMailer } = require('./lib/mailer');
+  const mailer = process.env.EMAIL_FROM ? createSesMailer({ from: process.env.EMAIL_FROM }) : null;
+  const fetchCatalog = async () => {
+    const res = await fetch(process.env.CATALOG_URL || 'https://rivspotter.com/api/v1/catalog.json');
+    if (!res.ok) throw new Error(`catalog ${res.status}`);
+    return res.json();
+  };
+  return createApp({ store: createDynamoStore(process.env.TABLE_NAME), apple, secret, photos, apns, mailer,
+    moderatorEmail: process.env.MODERATOR_EMAIL || null, siteUrl: process.env.SITE_URL || undefined, fetchCatalog });
 }
 
 const app = () => (ready ??= production().catch((error) => { ready = undefined; throw error; }));
 exports.handler = async (event) => (await app())(event);
 exports.purge = async () => {
   const result = await (await app()).purgeDue();
+  console.log(JSON.stringify(result));
+  return result;
+};
+exports.nearby = async () => {
+  const result = await (await app()).nearby();
   console.log(JSON.stringify(result));
   return result;
 };

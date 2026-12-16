@@ -48,7 +48,10 @@ test('Sign in with Apple creates one account per Apple subject and returns sessi
   assert.equal(again.body.user.id, first.body.user.id);
   const me = await call('GET', '/v1/me', { token: again.body.accessToken });
   assert.equal(me.body.id, first.body.user.id);
-  assert.equal(me.body.email, undefined, 'email never appears in the profile');
+  // Apple's address is never kept; the profile shows only an address the person confirmed.
+  assert.equal(me.body.email, null);
+  const withEmail = await call('POST', '/v1/session', { body: { identityToken: appleToken({ email: 'relay@privaterelay.appleid.com', email_verified: true }) } });
+  assert.equal((await store.get(`USER#${withEmail.body.user.id}`, 'PROFILE')).user.email, null);
 });
 
 test('Apple tokens with the wrong audience, issuer, signature, nonce or expiry are refused', async () => {
