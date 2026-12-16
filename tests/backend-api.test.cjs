@@ -4,6 +4,9 @@ const crypto = require('node:crypto');
 const { createApp } = require('../backend/src/index.js');
 const { createApple } = require('../backend/src/lib/apple.js');
 const { createMemoryStore } = require('../backend/src/lib/store.js');
+const { SETTLE_MS } = require('../backend/src/lib/journal.js');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const BUNDLE = 'com.rivianspotter.app', SERVICES = 'com.rivianspotter.web';
 const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -181,7 +184,7 @@ test('journal sync keeps the newest change, is idempotent and keeps tombstones',
   clock += 10;
   res = await call('POST', '/v1/journal', { token, body: { changes: [{ ...change, revision: 'rev-cccccccc', updatedAt: clock, deleted: true }] } });
   assert.deepEqual(res.body.applied, [`visit:${ID1}`]);
-  clock += 16_000; // downloads return changes once they're past the settling margin
+  clock += SETTLE_MS + 1000; // downloads return changes once they're past the settling margin
   const all = await call('GET', '/v1/journal', { token });
   assert.equal(all.body.items.length, 1);
   assert.equal(all.body.items[0].deleted, true);
@@ -189,7 +192,7 @@ test('journal sync keeps the newest change, is idempotent and keeps tombstones',
   // Only changes after the cursor come back.
   clock += 10;
   await call('POST', '/v1/journal', { token, body: { changes: [{ key: `visit:${ID2}`, revision: 'rev-dddddddd', updatedAt: clock, payload: visit(ID2) }] } });
-  clock += 16_000;
+  clock += SETTLE_MS + 1000;
   const later = await call('GET', '/v1/journal', { token, query: { since: String(all.body.cursor) } });
   assert.ok(later.body.items.some((i) => i.key === `visit:${ID2}`));
   assert.ok(later.body.cursor >= all.body.cursor);
@@ -296,14 +299,14 @@ test('a change written while another device reads is never left behind its curso
     return { key: `visit:${id}`, revision: 'rev-aaaaaaaa', updatedAt: clock, payload: visit(id) };
   });
   await call('POST', '/v1/journal', { token, body: { changes: many } });
-  clock += 16_000;
+  clock += SETTLE_MS + 1000;
   const read = (await call('GET', '/v1/journal', { token })).body;
   assert.equal(read.items.length, 100);
   assert.ok(read.cursor <= clock - 15000, 'the cursor trails the clock');
   // A change stamped a little after the read, as a slower concurrent request would be.
   clock += 5;
   await call('POST', '/v1/journal', { token, body: { changes: [{ key: `visit:${ID2}`, revision: 'rev-bbbbbbbb', updatedAt: clock, payload: visit(ID2) }] } });
-  clock += 16_000;
+  clock += SETTLE_MS + 1000;
   const next = (await call('GET', '/v1/journal', { token, query: { since: String(read.cursor) } })).body;
   assert.ok(next.items.some((i) => i.key === `visit:${ID2}`));
 });
@@ -638,4 +641,13 @@ test('awards are published on the account and shown only on a public profile', a
   // A deletion request hides the profile at once.
   await call('DELETE', '/v1/me', { token });
   assert.equal((await call('GET', `/v1/profiles/${user.id}`)).status, 404);
+});
+
+test('downloads wait out the longest a journal write can stay in flight', () => {
+  // A write is stamped before it lands; a download whose cursor passed it would skip it for good.
+  const template = fs.readFileSync(path.join(__dirname, '../backend/template.yaml'), 'utf8');
+  const api = template.slice(template.indexOf('  ApiFunction:'));
+  const timeout = Number(api.match(/\n\s+Timeout: (\d+)/)[1]);
+  assert.ok(timeout >= 20, 'reads the API function timeout');
+  assert.ok(SETTLE_MS >= timeout * 1000 + 10_000, `settling margin ${SETTLE_MS} ms vs a ${timeout} s Lambda timeout`);
 });

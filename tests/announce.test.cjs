@@ -60,3 +60,31 @@ test('the ledger starts switched off and seeded with what Codex already posted',
   assert.equal(A.SENDER, 'digest@rivianspotter.com');
   assert.equal(A.RECIPIENT, 'zak@winnick.io');
 });
+
+test('changes found after the morning digest go in the next one, and nothing is emailed twice', () => {
+  const f = feed([{date: '2026-12-14', entries: [entry(1, 'changed'), entry(2, 'now-active')]}, {date: '2026-12-13', entries: [entry(3, 'changed')]}]);
+  // The Dec 13 digest went out at 5 AM with only entry 3; entry 1 landed on Dec 14 at 5 AM, entry 2 at 1 PM.
+  const window = {since: '2026-12-13', through: '2026-12-14', sent: {'2026-12-13': ['e3changed']}};
+  assert.deepEqual(A.digestEntries(f, window).flatMap(d => d.entries.map(e => e.id)), ['e1changed', 'e2now-active']);
+  const body = A.emailBody(f, window);
+  assert.match(body, /Town 1, CA/);
+  assert.match(body, /Town 2, CA/);
+  assert.doesNotMatch(body, /Town 3/);
+  // Once entry 1 is sent with the Dec 14 digest, only entry 2 (added after it) is left for Dec 15.
+  assert.deepEqual(A.digestEntries(f, {since: '2026-12-14', through: '2026-12-15', sent: {'2026-12-14': ['e1changed']}}).flatMap(d => d.entries.map(e => e.id)), ['e2now-active']);
+  // The same change on another day is a new event and is emailed again.
+  const repeat = feed([{date: '2026-12-15', entries: [entry(3, 'changed')]}, {date: '2026-12-14', entries: [entry(3, 'changed')]}]);
+  assert.deepEqual(A.digestEntries(repeat, {since: '2026-12-14', through: '2026-12-15', sent: {'2026-12-14': ['e3changed']}}).map(d => d.date), ['2026-12-15']);
+  // A ledger without a sent list still skips the day it last covered.
+  assert.equal(A.digestEntries(f, {since: '2026-12-14', through: '2026-12-15'}).length, 0);
+});
+
+test('the ledger records which digest entries were already emailed', () => {
+  const {email} = JSON.parse(fs.readFileSync('ops/announcements.json', 'utf8'));
+  assert.match(email.lastDate, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(email.from <= email.lastDate);
+  for (const [date, ids] of Object.entries(email.sent)) {
+    assert.ok(date >= email.from && date <= email.lastDate);
+    assert.ok(ids.every(id => /^[a-f0-9]{64}$/.test(id)));
+  }
+});
