@@ -122,6 +122,20 @@ struct StandaloneTests {
             do { try syncTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
+        let tripTests = TripSyncTests()
+        let tripCases: [(String, () throws -> Void)] = [
+            ("Trips move from the old file once, and deletions stick", tripTests.testTripsMoveFromTheOldFileOnceAndDeletionsStick),
+            ("Trips sync between devices through the account", tripTests.testTripsSyncBetweenDevicesThroughTheAccount),
+            ("Website stop fields survive an edit in the app", tripTests.testWebsiteStopFieldsSurviveAnEditInTheApp),
+            ("Trips stop at 50 stops and fit one synced item", tripTests.testTripsStopAtFiftyStopsAndFitOneSyncedItem),
+            ("Uploads split by size and count", { tripTests.testUploadsSplitBySizeAndCount() })
+        ]
+        for (name, run) in tripCases {
+            let before = failures
+            do { try tripTests.setUpWithError(); try run() } catch { failure("\(name): \(error)") }
+            do { try tripTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
+            if failures == before { print("PASS: \(name)") }
+        }
         let ranTests = RanPerformanceTests()
         let rans: [(String, () throws -> Void)] = [
             ("RAN feed reads charger status and curves", ranTests.testReadsStatusAndCurves),
@@ -135,7 +149,7 @@ struct StandaloneTests {
             do { try run() } catch { failure("\(name): \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
-        print("\(cases.count + moves.count + snapshots.count + syncs.count + rans.count + 17) cases, \(failures) failures")
+        print("\(cases.count + moves.count + snapshots.count + syncs.count + tripCases.count + rans.count + 17) cases, \(failures) failures")
         if failures > 0 { exit(1) }
     }
 }
