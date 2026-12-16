@@ -7,6 +7,8 @@ public struct Visit: Codable, Identifiable, Equatable, Sendable {
     public let type: PlaceType
     public var visitedAt: Date
     public var note: String
+    /// Left off the public page when true. Optional, so earlier journals and exports still decode.
+    public var hideFromPage: Bool? = nil
 }
 
 public struct Journal: Codable, Equatable, Sendable {
@@ -106,13 +108,15 @@ public final class JournalRepository {
         try commit(next)
         return visit
     }
-    public func update(_ visit: Visit, date: Date, note: String, now: Date = Date()) throws {
+    public func update(_ visit: Visit, date: Date, note: String, shownOnPage: Bool? = nil, now: Date = Date()) throws {
         try validate(type: visit.type, place: visit.place, date: date, note: note, now: now)
         try reload()
         guard let index = journal.visits.firstIndex(where: { $0.id == visit.id }) else { throw JournalError.unknownVisit }
         var next = journal
         next.visits[index].visitedAt = date
         next.visits[index].note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Stored only when hidden, so a visit that was never changed keeps the same record.
+        if let shownOnPage { next.visits[index].hideFromPage = shownOnPage ? nil : true }
         try commit(next)
     }
     public func delete(_ visit: Visit) throws {

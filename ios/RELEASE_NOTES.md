@@ -8,7 +8,9 @@
 
 **Charger status and charging curves.** Rivian Adventure Network pages show how many chargers are available and the charging curves drivers have recorded there, by model and battery pack, with typical 20–80% times. Pages also list charging sites reported nearby from permits and construction, separate from Rivian's own places.
 
-**Profile pictures.** Add a profile picture in Account. It shows next to your reviews and photos and on your public profile, and syncs with the website. It's uploaded without location data.
+**Profile pictures.** Add a profile picture in Account. It shows next to your reviews and photos and on your public page, and syncs with the website. It's uploaded without location data.
+
+**Public pages.** Turn on a public page in Account to get a link you can share, like rivspotter.com/u/your-name. It shows your name and picture, plus only what you turn on: check-ins, awards, reviews and photos, and Base Camp. New check-ins wait a day by default, any visit can be left off, and notes are never shared. The link follows your name if you change it.
 
 **Visit times.** Visits show the time you checked in, on the place page, in your visited list and on the full visit receipt.
 

@@ -118,7 +118,7 @@ struct AccountSettingsView: View {
                         .frame(maxWidth: .infinity)
                         .listRowBackground(Color.clear)
                     } footer: {
-                        Text("Optional. Shown next to your reviews and photos and on your public profile. Uploaded without location data.")
+                        Text("Optional. Shown next to your reviews and photos and on your public page. Uploaded without location data.")
                             .frame(maxWidth: .infinity, alignment: .center).multilineTextAlignment(.center)
                     }
                     Section {
@@ -143,11 +143,11 @@ struct AccountSettingsView: View {
                         Text("Visits, notes, saved places and Base Camp sync with your account. Your iCloud copy stays as it is.")
                     }
                     Section {
-                        Toggle("Public Profile", isOn: Binding(get: { profile.isPublic },
-                                                                set: { on in Task { working = true; _ = await account.setPublic(on); working = false } }))
-                            .disabled(working)
+                        NavigationLink { PublicPageSettingsView() } label: {
+                            LabeledContent("Public Page", value: profile.isPublic ? "On" : "Off")
+                        }
                     } footer: {
-                        Text("Shows your name, picture and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.")
+                        Text("A page you can share, with your name, picture and only the sections you choose.")
                     }
                     emailSection(profile)
                     if profile.isModerator {
@@ -235,5 +235,85 @@ struct AccountSettingsView: View {
     }
     private func saveName() {
         Task { working = true; _ = await account.rename(to: name); working = false }
+    }
+}
+
+/// The public page: on or off, its address, and each section it shows. Everything is off until
+/// turned on; new check-ins wait a day unless that's turned off.
+struct PublicPageSettingsView: View {
+    @EnvironmentObject private var account: AccountSession
+    @Environment(\.openURL) private var openURL
+    @State private var working = false
+    @State private var copied = false
+    private let rows: [(key: String, label: String, hint: String, path: KeyPath<AccountProfile.PageSettings, Bool>)] = [
+        ("checkIns", "Check-Ins", "Place, day and time of each visit.", \.checkIns),
+        ("awards", "Awards", "The awards you have earned and when.", \.awards),
+        ("posts", "Reviews and Photos", "Your posts are already public on each place.", \.posts),
+        ("baseCamp", "Base Camp", "Shows the Rivian place you picked as your Base Camp.", \.baseCamp),
+    ]
+
+    var body: some View {
+        Form {
+            if let profile = account.profile {
+                Section {
+                    Toggle("Public Page", isOn: Binding(get: { profile.isPublic },
+                                                        set: { on in Task { working = true; _ = await account.setPublic(on); working = false } }))
+                        .disabled(working)
+                    if profile.isPublic, let url = profile.pageURL {
+                        Text(url.absoluteString.replacingOccurrences(of: "https://", with: ""))
+                            .font(.callout.weight(.semibold)).foregroundStyle(.tint).textSelection(.enabled)
+                        Button(copied ? "Link Copied" : "Copy Link") {
+                            #if os(iOS)
+                            UIPasteboard.general.url = url
+                            #endif
+                            copied = true
+                            Task { try? await Task.sleep(for: .seconds(2)); copied = false }
+                        }
+                        ShareLink("Share Page", item: url)
+                    }
+                } footer: {
+                    Text(profile.isPublic
+                         ? "Anyone with the link can see your page. It shows your name, picture and only the sections you turn on below. If you change your name, the link changes with it and old links still work."
+                         : "Off. Turn it on for a page you can share. Your notes and trips stay private.")
+                }
+                if profile.isPublic {
+                    Section("Show on Your Page") {
+                        ForEach(rows, id: \.key) { row in
+                            Toggle(isOn: binding(row.key, row.path)) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(row.label)
+                                    Text(row.hint).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }.disabled(working)
+                        }
+                    }
+                    if profile.pageSettings.checkIns {
+                        Section {
+                            Toggle(isOn: binding("waitADay", \.waitADay)) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Wait a Day")
+                                    Text("New check-ins appear the next day, not while you are there.").font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }.disabled(working)
+                        } header: { Text("Check-In Privacy") } footer: {
+                            Text("To hide one visit, open it in your journal and turn off Show on Public Page. Notes are never shared.")
+                        }
+                    }
+                    if let url = profile.pageURL {
+                        Section { Button("Preview Public Page") { openURL(url) } }
+                    }
+                }
+                if let problem = account.problem { Section { Text(problem).foregroundStyle(.orange) } }
+            }
+        }
+        .navigationTitle("Public Page")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+
+    private func binding(_ key: String, _ path: KeyPath<AccountProfile.PageSettings, Bool>) -> Binding<Bool> {
+        Binding(get: { account.profile?.pageSettings[keyPath: path] ?? false },
+                set: { on in Task { working = true; _ = await account.setPage(key, on); working = false } })
     }
 }

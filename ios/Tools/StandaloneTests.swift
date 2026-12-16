@@ -33,6 +33,7 @@ struct StandaloneTests {
         let tests = JournalTests()
         let cases: [(String, () throws -> Void)] = [
             ("Catalog types, identities, aliases, and imprecise pins", tests.testBundledInventoryCoversEveryKindAndStableIDs),
+            ("A visit can be left off the public page", tests.testAVisitCanBeLeftOffThePublicPage),
             ("Visit lookup matches place aliases", tests.testVisitsMatchPlaceAliases),
             ("Repeat check-ins have no daily limit, newest first", tests.testRepeatCheckInsHaveNoDailyLimit),
             ("Repeat visits persist; unique places count once", tests.testRepeatVisitsPersistAndCountUniquePlacesSeparately),

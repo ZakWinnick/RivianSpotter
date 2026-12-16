@@ -438,10 +438,11 @@ struct PublicProfileSheet: View {
                         }
                     }.padding(.vertical, 4)
                 }
-                Section {
-                    if earned.isEmpty {
-                        Text("No awards yet.").foregroundStyle(.secondary)
-                    }
+                if let handle = profile.handle, let url = URL(string: "\(PublicPage.host)/u/\(handle)") {
+                    Section { Link(destination: url) { Label("View Public Page", systemImage: "safari") } }
+                }
+                // Awards are an opt-in section of the page; none shared means no Awards section.
+                if !earned.isEmpty { Section {
                     ForEach(earned, id: \.award.id) { item in
                         HStack(spacing: 12) {
                             Image(systemName: item.award.symbol).font(.title3).foregroundStyle(.white)
@@ -462,7 +463,7 @@ struct PublicProfileSheet: View {
                     Text("Awards")
                 } footer: {
                     Text("\(earned.count) of \(definitions.count) Earned")
-                }
+                } }
             }
         }
     }

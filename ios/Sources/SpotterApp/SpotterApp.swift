@@ -385,6 +385,7 @@ struct CheckInView: View {
 struct VisitEditor: View {
     let visit: Visit
     @EnvironmentObject private var store: SpotterStore
+    @EnvironmentObject private var account: AccountSession
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @State private var date: Date
@@ -392,18 +393,30 @@ struct VisitEditor: View {
     @State private var type: PlaceType
     @State private var confirmDelete = false
     @State private var actionError: String?
+    @State private var shownOnPage: Bool
     init(visit: Visit) {
         self.visit = visit
         _date = State(initialValue: visit.visitedAt); _note = State(initialValue: visit.note); _type = State(initialValue: visit.type)
+        _shownOnPage = State(initialValue: visit.hideFromPage != true)
     }
+    /// The switch appears while check-ins are on the public page.
+    private var pageShowsCheckIns: Bool { account.profile.map { $0.isPublic && $0.pageSettings.checkIns } ?? false }
     var body: some View {
         VStack(spacing: 0) {
             SheetHeader(title: "Your Visit", close: { dismiss() }).padding(.horizontal, 24).padding(.top, 12)
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     VisitFields(place: visit.place, date: $date, note: $note, type: $type, allowTypeChange: false)
+                    if pageShowsCheckIns || visit.hideFromPage == true {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Toggle("Show on Public Page", isOn: $shownOnPage).guideFont(16, .semibold)
+                            Text("Shows the place, day and time on your public page. Your note is never shared.")
+                                .guideFont(13).foregroundStyle(GuidePalette(scheme: scheme).secondary)
+                        }
+                    }
                     Button("Save Changes") {
-                        if store.perform({ try $0.update(visit, date: date, note: note) }) { dismiss() }
+                        let shown: Bool? = shownOnPage == (visit.hideFromPage != true) ? nil : shownOnPage
+                        if store.perform({ try $0.update(visit, date: date, note: note, shownOnPage: shown) }) { dismiss() }
                         else { actionError = store.takeError() }
                     }.buttonStyle(PrimaryAction()).disabled(note.count > 4000)
                     ShareLink(item: receipt) { Label("Share This Visit", systemImage: "square.and.arrow.up").guideFont(15, .semibold) }
