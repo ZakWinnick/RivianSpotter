@@ -131,12 +131,13 @@ function postText(items) {
 
 const SECTIONS = [['added', 'Added to the map'], ['coming-soon', 'Coming soon'], ['now-active', 'Now active'],
   ['relisted', 'Back on the map'], ['changed', 'Location updates'], ['no-longer-listed', 'No longer on the map']];
-/** Entries from `since` through `through`, less any already emailed (`sent` ids). Without a
- *  `sent` list (older ledgers), the `since` day itself counts as already emailed. */
+/** Entries from `since` through `through`, less any already emailed. `sent` maps a feed day to
+ *  the ids emailed from that day: an id names a change, not when it happened, so the same change
+ *  on another day still counts. Without `sent` (older ledgers), the `since` day counts as emailed. */
 function digestEntries(feed, {since, through, sent}) {
-  const done = new Set(sent || []);
   return feed.days.filter(d => (sent ? d.date >= since : d.date > since) && d.date <= through)
-    .map(d => ({date: d.date, entries: d.entries.filter(e => !done.has(e.id))})).filter(d => d.entries.length);
+    .map(d => ({date: d.date, entries: d.entries.filter(e => !(sent?.[d.date] || []).includes(e.id))}))
+    .filter(d => d.entries.length);
 }
 function emailBody(feed, {since, through, sent}) {
   const days = digestEntries(feed, {since, through, sent});
@@ -267,7 +268,7 @@ async function run({dryRun, now = new Date(), env = process.env, log = console.l
       }
       // Everything on today's feed day has now been emailed; later refreshes today add to it.
       ledger.email = {lastDate: today, from: today,
-        sent: feed.days.filter(d => d.date === today).flatMap(d => d.entries.map(e => e.id))};
+        sent: {[today]: feed.days.filter(d => d.date === today).flatMap(d => d.entries.map(e => e.id))}};
       write(LEDGER, ledger);
     }
   }
