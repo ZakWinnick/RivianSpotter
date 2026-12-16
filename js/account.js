@@ -434,7 +434,8 @@
       const mine = local.get(key);
       // Changed in the Trips editor here after the account's version was made: this browser's goes
       // up and wins. Otherwise the account's change (an edit or a deletion) applies here.
-      if (mine && edits[key] && edits[key] > (ledger.items[key]?.updatedAt || 0)) continue;
+      // A trip deleted here counts as edited here, so an older change can't bring it back.
+      if (edits[key] && edits[key] > (ledger.items[key]?.updatedAt || 0)) continue;
       if (edits[key]) { delete edits[key]; editsChanged = true; }
       let remote = null;
       if (payload) { try { remote = JSON.parse(payload); } catch { continue; } }
