@@ -25,7 +25,10 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
     if (item.sk.startsWith('POSTREF#')) await posts.purge(item.postId);
     if (item.sk.startsWith('REPORTREF#')) await posts.forgetReport(item.postId, userId);
     if (item.sk.startsWith('DEVICE#')) await devices.forgetForPurge(userId, item.sk);
+    // The current picture, and any old one whose deletion failed earlier.
+    // The purge reads keys only, so a leftover's picture key comes from its record name.
     if (item.sk === 'AVATAR' && photos) await photos.remove(item.avatarKey);
+    if (item.sk.startsWith('AVATARGONE#') && photos) await photos.remove(item.sk.slice('AVATARGONE#'.length));
   } });
   const notifier = createNotifier({ store, users, devices, apns, mailer, moderatorEmail, siteUrl, log, clock: now });
   // Tests may pass their own `notify` to watch events; otherwise they go to the notifier.
@@ -36,6 +39,24 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
   /** The account as its owner sees it, with a profile picture URL valid for an hour. */
   const avatarUrl = async (user) => (user.avatar?.key && photos ? photos.viewUrl(user.avatar.key) : null);
   const mine = async (user) => ({ ...publicProfile(user), avatarUrl: await avatarUrl(user) });
+  /**
+   * Deletes a picture the account no longer uses. If storage refuses, a cleanup record under the
+   * account keeps the key until a later change or the account purge deletes it, so a removed
+   * picture is never left behind for good.
+   */
+  async function discardAvatar(userId, key) {
+    try { await photos.remove(key); }
+    catch (error) {
+      log.warn?.('avatar delete failed; kept for cleanup', error.message);
+      await store.put({ pk: `USER#${userId}`, sk: `AVATARGONE#${key}`, avatarKey: key });
+    }
+  }
+  /** Retries pictures whose deletion failed before. Each record goes only once its picture is gone. */
+  async function sweepAvatars(userId) {
+    for (const item of await store.query(`USER#${userId}`, 'AVATARGONE#')) {
+      try { await photos.remove(item.avatarKey); await store.delete(item.pk, item.sk); } catch { /* next time */ }
+    }
+  }
   const sessions = createSessions({ store, secret, now });
   const journal = createJournal({ store, now });
 
@@ -126,14 +147,18 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
       }
       let result;
       try { result = await users.setAvatar(auth.userId, key); }
-      catch (error) { await photos.remove(key).catch(() => {}); throw error; }
-      if (result.previous && result.previous !== key) await photos.remove(result.previous).catch((e) => log.warn?.('old avatar left', e.message));
+      catch (error) { await discardAvatar(auth.userId, key); throw error; }
+      if (result.previous && result.previous !== key) await discardAvatar(auth.userId, result.previous);
+      await sweepAvatars(auth.userId);
       return mine(result.user);
     },
     'DELETE /v1/me/avatar': async (event) => {
       const auth = await signedIn(event);
       const { user, previous } = await users.setAvatar(auth.userId, null);
-      if (previous && photos) await photos.remove(previous).catch((e) => log.warn?.('old avatar left', e.message));
+      if (photos) {
+        if (previous) await discardAvatar(auth.userId, previous);
+        await sweepAvatars(auth.userId);
+      }
       return mine(user);
     },
     'POST /v1/email/confirm': async (event) => email.confirm(readBody(event)),
