@@ -6,7 +6,7 @@ const source = fs.readFileSync(path.join(__dirname, '../js/account.js'), 'utf8')
 const API = 'https://nap82e5n7f.execute-api.us-east-1.amazonaws.com';
 
 // Runs js/account.js in a stand-in browser with a stand-in account service.
-function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server, shared, full = false } = {}) {
+function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server, shared, full = false, withAwards = false } = {}) {
   const quota = { full };
   // Pages in the same browser share one storage: pass the first page's store as `shared`.
   const store = shared || new Map(Object.entries(storage));
@@ -22,8 +22,11 @@ function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server,
   const listeners = {};
   const window = { addEventListener: (t, fn) => (listeners[t] ||= []).push(fn), dispatchEvent: (e) => { events.push(e.type); (listeners[e.type] || []).forEach((fn) => fn(e)); } };
   const context = vm.createContext({ window, localStorage, fetch, location: { origin }, console,
-    document: { readyState: 'complete', getElementById: () => null, addEventListener() {}, head: { append() {} } },
+    document: { readyState: 'complete', getElementById: () => null, addEventListener() {}, createElement: () => ({}),
+      // A script tag for the award rules runs them, as a browser would.
+      head: { append(el) { if (el.src === '/js/awards.js') { vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/awards.js'), 'utf8'), context); window.RivAwards = context.RivAwards; el.onload?.(); } } } },
     crypto: require('node:crypto').webcrypto, setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout() {}, Event: class { constructor(t) { this.type = t; } }, confirm: () => true });
+  if (withAwards) { vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/awards.js'), 'utf8'), context); window.RivAwards = context.RivAwards; }
   vm.runInContext(source, context);
   return { account: window.RivAccount, window, quota, store, calls, events, timers, fire: (type, ev) => (listeners[type] || []).forEach((fn) => fn(ev)) };
 }
@@ -540,4 +543,59 @@ test('the same place imported in two trips gets a different stop ID in each', as
   await b.account.sync();
   const [a, c] = JSON.parse(b.store.get('rivspotter-trips-v1')).trips;
   assert.notEqual(a.stops[0].id, c.stops[0].id);
+});
+
+test('visits from the iPhone app keep their real dates (Swift writes seconds since 2001)', async () => {
+  const state = { items: [{ key: 'visit:ABC', revision: 'R', updatedAt: 1, deleted: false,
+    payload: JSON.stringify({ id: 'ABC', type: 'RAN', visitedAt: 787000000, place: { id: '41', name: 'Bend, OR', city: 'Bend', region: 'OR' } }) }] };
+  const b = browser({ server: journalServer(state), storage: signedIn() });
+  await b.account.sync();
+  assert.equal(new Date(b.account.state().visits[0].visitedAt).toISOString(), '2025-12-09T19:06:40.000Z');
+});
+
+test('awards are worked out from synced visits and published only on a public profile', async () => {
+  const patches = [];
+  const state = { items: [{ key: 'visit:ABC', revision: 'R', updatedAt: 1, deleted: false,
+    payload: JSON.stringify({ id: 'ABC', type: 'RAN', visitedAt: 787000000, place: { id: '41', name: 'Bend, OR', region: 'OR' } }) }] };
+  const base = journalServer(state);
+  const server = async (url, method, body) => {
+    if (url === '/v1/me' && method === 'PATCH') { patches.push(body); return { body: { id: 'uA', alias: 'A', isPublic: body.isPublic ?? true, awards: body.awards || [] } }; }
+    return base(url, method, body);
+  };
+  const b = browser({ server, storage: signedIn(), withAwards: true });
+  await b.account.sync();
+  const earned = JSON.parse(JSON.stringify(await b.account.earnedAwards()));
+  assert.deepEqual(earned.map((a) => a.id), ['first-stop', 'ran-first']);
+  assert.deepEqual(patches, [], 'private: nothing sent');
+  await b.account.setPublic(true);
+  assert.deepEqual(patches[0], { isPublic: true });
+  assert.deepEqual(patches[1].awards.map((a) => a.id), ['first-stop', 'ran-first']);
+  // Already published and unchanged: a later sync sends nothing.
+  await b.account.sync();
+  assert.equal(patches.length, 2);
+});
+
+test('awards load on demand on pages without them, and older ledgers still match trips to visits', async () => {
+  const patches = [];
+  const ledger = { account: 'uA', cursor: 5, items: {}, baseline: [], tripBase: {}, visits: {
+    'visit:V1': { placeId: '23', type: 'Space', region: 'CA', visitedAt: 787000000 },
+    'visit:V2': { placeId: '41', type: 'RAN', region: 'OR', visitedAt: 787100000 } } };
+  const trips = { activeId: null, trips: [{ id: 'AAAAAAAA-0000-4000-8000-0000000000AA', name: 'Loop', createdAt: 1, stops: [
+    { id: 'a', locationId: '23', slug: 'x', name: 'x', note: '', visitID: 'V1' },
+    { id: 'b', locationId: '41', slug: 'y', name: 'y', note: '', visitID: 'V2' },
+    { id: 'c', locationId: '23', slug: 'x', name: 'x', note: '', visitDate: '2025-12-20' }] }] };
+  const state = { items: [] };
+  const base = journalServer(state);
+  const server = async (url, method, body) => {
+    if (url === '/v1/me' && method === 'PATCH') { patches.push(body); return { body: { id: 'uA', alias: 'A', isPublic: true, awards: body.awards || [] } }; }
+    return base(url, method, body);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'rA', profile: { id: 'uA', alias: 'A', isPublic: true }, syncOn: true }),
+    'rivspotter-account-sync': JSON.stringify(ledger), 'rivspotter-trips-v1': JSON.stringify(trips) } });
+  await b.account.sync();
+  const sent = JSON.parse(JSON.stringify(patches.find((p) => p.awards)));
+  assert.ok(sent, 'awards were published from a page without awards.js');
+  const trip = sent.awards.find((a) => a.id === 'trip-complete');
+  assert.ok(trip, 'visit IDs recovered from the ledger keys');
+  assert.equal(new Date(trip.earnedAt).toISOString(), '2025-12-20T12:00:00.000Z', 'a visit day counts at noon UTC');
 });

@@ -163,6 +163,57 @@
     } catch (error) { problem = error.message; notify(); return false; }
   }
 
+  // --- Awards ---------------------------------------------------------------------------------
+  // Worked out here from the synced visits and this browser's trips (js/awards.js, the same rules
+  // as the iPhone app). The account keeps the list only to show it on a public profile.
+  // The award rules load with the You page, and on demand anywhere else a sync may publish them.
+  let awardsLoading = null;
+  function loadAwards() {
+    if (window.RivAwards) return Promise.resolve(window.RivAwards);
+    awardsLoading ||= new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "/js/awards.js";
+      script.onload = () => resolve(window.RivAwards || null);
+      script.onerror = () => { awardsLoading = null; resolve(null); };
+      document.head.append(script);
+    });
+    return awardsLoading;
+  }
+  async function earnedAwards() {
+    if (!account?.syncOn) return null;
+    const id = account.profile.id;
+    if (!(await loadAwards())) return null;
+    const places = [...new Set((await loadCatalog()).values())];
+    // Read after the waits: the account or its ledger may have changed meanwhile.
+    const ledger = read(SYNC_KEY, {});
+    if (!account?.syncOn || account.profile.id !== id || ledger.account !== id) return null;
+    // Older ledgers kept visits without their ID; it's in the key.
+    const visits = Object.entries(ledger.visits || {}).map(([key, v]) => ({ ...v, id: v.id || key.slice(6), visitedAt: visitTime(v.visitedAt) }));
+    const trips = (readTripData()?.trips || []).map((t) => t.stops.map((stop) => ({ placeId: stop.locationId, visitID: stop.visitID, visitDate: stop.visitDate })));
+    return window.RivAwards.earned({ visits, trips, catalog: places.map((p) => ({ id: String(p.id), aliases: (p.aliases || []).map(String), types: p.types || [], status: p.status })) });
+  }
+  const sameAwards = (a = [], b = []) => a.length === b.length && a.every((x, i) => x.id === b[i]?.id && x.earnedAt === b[i]?.earnedAt);
+  /** Sends the earned awards to the account when they're public and have changed. */
+  async function publishAwards() {
+    if (!account?.profile?.isPublic) return;
+    const id = account.profile.id;
+    const earned = await earnedAwards().catch(() => null);
+    if (!earned || sameAwards(earned, account.profile.awards) || account?.profile?.id !== id) return;
+    try {
+      const profile = await api("PATCH", "/v1/me", { body: { awards: earned }, token: await token() });
+      if (account?.profile?.id === profile.id) { account.profile = profile; saveAccount(); }
+    } catch {}
+  }
+  async function setPublic(on) {
+    try {
+      const profile = await api("PATCH", "/v1/me", { body: { isPublic: !!on }, token: await token() });
+      if (account?.profile?.id !== profile.id) return false;
+      account.profile = profile; problem = ""; saveAccount();
+      if (on) await publishAwards();
+      return true;
+    } catch (error) { problem = error.message; notify(); return false; }
+  }
+
   // --- Saved place sync ---------------------------------------------------------------------
   // The browser keeps the server's newest revision for each saved key and the saved list as of the
   // last sync. Places added or removed here since then are this browser's changes; everything else
@@ -209,6 +260,13 @@
   // change and goes up, and the account's changes replace only trips not edited here.
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const APPLE_EPOCH = 978307200;
+  /** A visit's time in milliseconds. The iPhone app writes Swift dates (seconds since 2001); older
+   *  copies of the ledger kept them as written, so they're converted wherever they're read. */
+  function visitTime(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value < 1e11 ? (APPLE_EPOCH + value) * 1000 : value;
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
   const MAX_TRIP_BYTES = 256 * 1024;
   const tripKey = (trip) => "trip:" + String(trip.id).toUpperCase();
   const readTripData = () => {
@@ -349,8 +407,8 @@
             delete ledger.visits[item.key];
             if (!item.deleted) try {
               const v = JSON.parse(item.payload);
-              ledger.visits[item.key] = { placeId: String(v.place?.id), name: v.place?.name, city: v.place?.city,
-                region: v.place?.region, type: v.type, visitedAt: v.visitedAt };
+              ledger.visits[item.key] = { id: v.id, placeId: String(v.place?.id), name: v.place?.name, city: v.place?.city,
+                region: v.place?.region, type: v.type, visitedAt: visitTime(v.visitedAt) };
             } catch {}
           }
         }
@@ -407,6 +465,7 @@
       write(SYNC_KEY, ledger);
       problem = full ? "Your RivSpotter journal is full, so some places and trips are saved only in this browser." : "";
       if (during.added.length || during.removed.length || tripsEditedSince(tripChanges.seen)) scheduleSync(500);
+      await publishAwards();
       window.dispatchEvent(new Event("rivspotter:saved-synced"));
     } catch (error) {
       if (error.code !== "signed_out" && error.code !== "account_changed") problem = error.message;
@@ -458,6 +517,8 @@
       <details class="account-settings"><summary>Account Settings</summary>
         <form data-account="rename"><label for="account-name">Display Name</label><div class="account-row"><input id="account-name" name="name" maxlength="30" autocomplete="nickname" placeholder="${esc(p.alias)}" value="${esc(p.displayName || "")}"><button class="button" type="submit">Save Name</button></div>
         <p class="muted">Optional, 2 to 30 characters. Without one, you appear as ${esc(p.alias)}. Your journal is never public.</p></form>
+        <label class="account-toggle"><input type="checkbox" data-account="public"${p.isPublic ? " checked" : ""}> Public Profile</label>
+        <p class="muted">Shows your name and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.</p>
         ${s.syncOn ? '<button class="button" type="button" data-account="sync-off">Turn Off Journal Sync</button>' : ""}
         <button class="button" type="button" data-account="sign-out">Sign Out</button>
         <p class="muted">Signing out keeps your saved places in this browser.</p>
@@ -466,15 +527,32 @@
       </details>`;
   }
   function renderVisits(el, s) {
-    const visits = s.profile && s.syncOn ? [...s.visits].sort((a, b) => String(b.visitedAt).localeCompare(String(a.visitedAt))) : [];
+    const visits = s.profile && s.syncOn ? [...s.visits].sort((a, b) => (visitTime(b.visitedAt) || 0) - (visitTime(a.visitedAt) || 0)) : [];
     el.hidden = !visits.length;
     el.innerHTML = visits.length ? `<h2>Visited</h2><p class="muted">${visits.length} ${visits.length === 1 ? "visit" : "visits"} logged in the RivSpotter app.</p><ul class="visit-list">${visits.map((v) => {
-      const day = v.visitedAt ? new Date(v.visitedAt) : null;
+      const time = visitTime(v.visitedAt), day = time ? new Date(time) : null;
       return `<li><span class="visit-name">${esc(v.name)}</span><span class="muted">${esc([v.city, v.region].filter(Boolean).join(", "))}${day && !isNaN(day) ? " · " + esc(day.toLocaleDateString(undefined, { dateStyle: "medium" })) : ""}</span></li>`;
     }).join("")}</ul>` : "";
   }
+  const medal = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M7 2h4l1.5 4L14 2h3l-3 7.2A6 6 0 1 1 9.9 9.2L7 2Zm5 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 1.6.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3.9-1.9Z"/></svg>';
+  let awardsDrawn = "", awardsRender = 0;
+  async function renderAwards(el, s) {
+    const run = ++awardsRender;
+    const earned = s.profile && s.syncOn ? await earnedAwards().catch(() => null) : null;
+    // A newer render (sync turned off, signed out, another account) wins over this one.
+    if (run !== awardsRender) return;
+    if (!earned || !window.RivAwards) { el.hidden = true; awardsDrawn = ""; return; }
+    const at = new Map(earned.map((a) => [a.id, a.earnedAt]));
+    const all = window.RivAwards.DEFINITIONS, ordered = [...all.filter((d) => at.has(d.id)), ...all.filter((d) => !at.has(d.id))];
+    const html = `<h2>Awards</h2><p class="muted">${earned.length} of ${all.length} Earned${s.profile.isPublic ? " · Shown on your public profile" : ""}</p><ul class="award-grid">${ordered.map((d) => {
+      const when = at.get(d.id);
+      return `<li class="award${when ? " earned" : ""}"><span class="award-icon">${medal}</span><strong>${esc(d.name)}</strong><span class="muted">${when ? "Earned " + esc(new Date(when).toLocaleDateString(undefined, { dateStyle: "medium" })) : esc(d.detail)}</span></li>`;
+    }).join("")}</ul>`;
+    if (html !== awardsDrawn) { el.innerHTML = html; awardsDrawn = html; }
+    el.hidden = false;
+  }
   function mount() {
-    const card = document.getElementById("account-card"), visits = document.getElementById("visited-results");
+    const card = document.getElementById("account-card"), visits = document.getElementById("visited-results"), awards = document.getElementById("award-results");
     if (!card) return;
     card.addEventListener("click", async (ev) => {
       const action = ev.target.closest("[data-account]")?.dataset.account;
@@ -485,6 +563,7 @@
       else if (action === "sign-out") signOut();
       else if (action === "delete" && confirm("Delete your RivSpotter account? It’s permanently deleted after 30 days. Sign in again before then to restore it.")) deleteAccount();
     });
+    card.addEventListener("change", (ev) => { if (ev.target.dataset?.account === "public") setPublic(ev.target.checked); });
     card.addEventListener("submit", (ev) => { if (ev.target.dataset.account === "rename") { ev.preventDefault(); rename(ev.target.elements.name.value); } });
     window.RivAccount.subscribe((s) => {
       // Keep the settings open, and any name being typed, across re-renders from background syncs.
@@ -494,10 +573,11 @@
       if (open) card.querySelector("details.account-settings")?.setAttribute("open", "");
       if (typing != null) { const next = card.querySelector("#account-name"); if (next) { next.value = typing; next.focus(); } }
       if (visits) renderVisits(visits, s);
+      if (awards) renderAwards(awards, s);
     });
   }
 
-  window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync,
+  window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync, setPublic, earnedAwards,
     subscribe(fn) { listeners.add(fn); fn(state()); return () => listeners.delete(fn); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();
