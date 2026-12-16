@@ -95,7 +95,7 @@ final class PlacePosts: ObservableObject {
         return [
             CommunityPost(id: "aaaaaaaa-1111-4111-8111-111111111111", placeId: placeID, kind: "review",
                           text: "Friendly staff and a quick demo drive. Parking is in the back lot.", createdAt: now - 3_600_000, photoUrl: nil,
-                          author: .init(id: "other", name: "Trail Fox")),
+                          author: .init(id: "other", name: "Trail Fox", isPublic: true)),
             CommunityPost(id: "bbbbbbbb-1111-4111-8111-111111111111", placeId: placeID, kind: "review",
                           text: "Lounge has good coffee while you wait.", createdAt: now - 86_400_000, photoUrl: nil,
                           author: .init(id: "me", name: "Zak")),
@@ -115,6 +115,7 @@ struct PlacePostsCard: View {
     @State private var pendingPhoto: PendingPhoto?
     @State private var deleting: CommunityPost?
     @State private var thanks = false
+    @State private var profile: ProfileRequest?
     @FocusState private var writing: Bool
     private var palette: GuidePalette { .init(scheme: scheme) }
 
@@ -135,6 +136,7 @@ struct PlacePostsCard: View {
                 } else {
                     ForEach(posts) { post in
                         PostRow(post: post, mine: post.author?.id == account.profile?.id, signedIn: account.profile != nil,
+                                openProfile: { profile = ProfileRequest(id: $0) },
                                 report: { reason in Task { if await model.report(post, reason: reason, account: account) { thanks = true } } },
                                 delete: { deleting = post })
                         if post.id != posts.last?.id { Divider() }
@@ -168,6 +170,10 @@ struct PlacePostsCard: View {
                             titleVisibility: .visible, presenting: deleting) { post in
             Button("Delete Post", role: .destructive) { Task { await model.delete(post, account: account) } }
         } message: { _ in Text("This can’t be undone.") }
+        .sheet(item: $profile) { request in
+            PublicProfileSheet(userID: request.id, api: account.communityAPI)
+                .presentationDetents([.medium, .large])
+        }
         .alert("Thanks for the Report", isPresented: $thanks) { Button("OK", role: .cancel) {} } message: {
             Text("A moderator will take a look.")
         }
@@ -210,12 +216,21 @@ private struct PostRow: View {
     let post: CommunityPost
     let mine: Bool
     let signedIn: Bool
+    let openProfile: (String) -> Void
     let report: (ReportReason) -> Void
     let delete: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(post.authorName).font(.subheadline.weight(.semibold))
+                if let author = post.author, author.isPublic {
+                    Button { openProfile(author.id) } label: {
+                        Text(post.authorName).font(.subheadline.weight(.semibold)).underline()
+                    }
+                    .buttonStyle(.plain).foregroundStyle(.tint)
+                    .accessibilityHint("Opens their profile")
+                } else {
+                    Text(post.authorName).font(.subheadline.weight(.semibold))
+                }
                 Spacer(minLength: 8)
                 Text(post.created.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
                 if signedIn {
@@ -367,6 +382,107 @@ struct ModerationQueueView: View {
                 return
             }
             await load()
+        }
+    }
+}
+
+struct ProfileRequest: Identifiable { let id: String }
+
+/// A post author's public profile: their name and the awards they've earned. A profile that has
+/// gone private, or an account being deleted, reads as not available.
+struct PublicProfileSheet: View {
+    let userID: String
+    let api: CommunityAPI?
+    @Environment(\.dismiss) private var dismiss
+    @State private var state: LoadState = .loading
+    private let definitions: [AwardDefinition] = (try? Awards.bundled()) ?? []
+
+    enum LoadState { case loading, loaded(PublicProfile), missing, failed }
+
+    var body: some View {
+        NavigationStack {
+            content
+                .navigationTitle(title).inlineNavigationTitle()
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .task(id: userID) { await load() }
+    }
+
+    private var title: String {
+        if case .loaded(let profile) = state { return profile.name }
+        return "Profile"
+    }
+
+    @ViewBuilder private var content: some View {
+        switch state {
+        case .loading:
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .missing:
+            unavailable("This member’s profile isn’t public.")
+        case .failed:
+            unavailable("The profile couldn’t load. Try again later.")
+        case .loaded(let profile):
+            let earned = profile.earned(in: definitions)
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(profile.name).font(.title2.weight(.bold))
+                        if profile.displayName?.isEmpty == false {
+                            Text(profile.alias).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        if let since = profile.memberSinceDate {
+                            Text("Member Since \(since.formatted(.dateTime.month(.wide).year()))")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }.padding(.vertical, 4)
+                }
+                Section {
+                    if earned.isEmpty {
+                        Text("No awards yet.").foregroundStyle(.secondary)
+                    }
+                    ForEach(earned, id: \.award.id) { item in
+                        HStack(spacing: 12) {
+                            Image(systemName: item.award.symbol).font(.title3).foregroundStyle(.white)
+                                .frame(width: 40, height: 40)
+                                .background(.orange, in: RoundedRectangle(cornerRadius: 10))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.award.name).font(.subheadline.weight(.semibold))
+                                Text(item.award.detail).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 8)
+                            if let at = item.earnedAt {
+                                Text(at.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                } header: {
+                    Text("Awards")
+                } footer: {
+                    Text("\(earned.count) of \(definitions.count) Earned")
+                }
+            }
+        }
+    }
+
+    private func unavailable(_ message: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: "person.crop.circle.badge.questionmark").font(.largeTitle).foregroundStyle(.secondary)
+            Text("Profile Not Available").font(.headline)
+            Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+        .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func load() async {
+        guard let api else { state = .failed; return }
+        do {
+            let profile: PublicProfile = try await api.send("GET", "v1/profiles/\(userID)")
+            state = .loaded(profile)
+        } catch AccountError.server(status: 404, code: _, message: _) {
+            state = .missing
+        } catch {
+            state = .failed
         }
     }
 }

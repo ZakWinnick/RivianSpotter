@@ -150,6 +150,8 @@ struct StandaloneTests {
         let communityTests = CommunityTests()
         let communityCases: [(String, () throws -> Void)] = [
             ("Posts decode as the service sends them", communityTests.testPostsDecodeAsTheServiceSendsThem),
+            ("Authors say whether their profile is public", communityTests.testAuthorsSayWhetherTheirProfileIsPublic),
+            ("Public profiles list earned awards in app order", communityTests.testPublicProfilesListEarnedAwardsInAppOrder),
             ("Report reasons match the service", { communityTests.testReasonsMatchTheService() }),
             ("Photos are upright, smaller and carry no location", communityTests.testPhotosAreUprightSmallerAndCarryNoLocation),
             ("Small photos aren't enlarged; junk is refused", communityTests.testSmallPhotosAreNotEnlargedAndJunkIsRefused)
