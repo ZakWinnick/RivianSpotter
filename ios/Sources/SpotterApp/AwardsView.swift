@@ -1,5 +1,7 @@
 import SwiftUI
+#if SWIFT_PACKAGE
 import SpotterCore
+#endif
 
 /// Every award, earned ones first with the day they were earned, the rest with what they take.
 struct AwardsView: View {
