@@ -125,6 +125,9 @@ final class PushNotifications: ObservableObject {
     /// service is on and notifications are allowed. Never shows the permission prompt.
     func start() {
         #if os(iOS)
+        // A turned-off choice the service hasn't heard yet needs the token too. iOS gives a token
+        // whether or not notifications are allowed.
+        if registered?.anyOn == true { UIApplication.shared.registerForRemoteNotifications(); return }
         guard topics.contains(where: \.isRemote) else { return }
         Task {
             let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
@@ -164,8 +167,17 @@ final class PushNotifications: ObservableObject {
     /// Tells the service what this device wants when it has changed. A device that never turned
     /// anything on is never registered.
     func sync() async {
-        guard let account, let profile = account.profile, let deviceToken else { return }
         if syncing { syncAgain = true; return }
+        syncing = true
+        repeat {
+            syncAgain = false
+            await sendRegistration()
+        } while syncAgain
+        syncing = false
+    }
+
+    private func sendRegistration() async {
+        guard let account, let profile = account.profile, let deviceToken else { return }
         let camp = topics.contains(.nearby) ? baseCampCoordinate : nil
         let next = Registration(account: profile.id, token: deviceToken, nearby: camp != nil,
                                 posts: topics.contains(.posts), moderation: topics.contains(.moderation) && profile.isModerator,
@@ -181,8 +193,6 @@ final class PushNotifications: ObservableObject {
         #else
         let environment = "production"
         #endif
-        syncing = true
-        defer { syncing = false }
         do {
             let _: Response = try await account.signed("POST", "v1/me/devices", body: Body(
                 token: deviceToken, environment: environment,
@@ -195,7 +205,6 @@ final class PushNotifications: ObservableObject {
             // Tried again at the next launch, sign-in or change.
             notice = "Couldn’t update notifications with RivSpotter. \(error.localizedDescription)"
         }
-        if syncAgain { syncAgain = false; await sync() }
     }
 
     /// Signing out or deleting the account removes this device from it on the service.
@@ -226,7 +235,7 @@ final class PushNotifications: ObservableObject {
         knownAwards = known.union(earned.map(\.id))
         guard topics.contains(.awards), !fresh.isEmpty else { return }
         let definitions = Dictionary(uniqueKeysWithValues: store.awardDefinitions.map { ($0.id, $0) })
-        for award in fresh.prefix(3) where award.earnedAt.timeIntervalSinceNow > -86_400 {
+        for award in fresh.filter({ $0.earnedAt.timeIntervalSinceNow > -86_400 }).prefix(3) {
             guard let definition = definitions[award.id] else { continue }
             let content = UNMutableNotificationContent()
             content.title = "New Award: \(definition.name)"
