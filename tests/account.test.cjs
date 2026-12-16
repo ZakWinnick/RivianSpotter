@@ -600,3 +600,42 @@ test('awards load on demand on pages without them, and older ledgers still match
   assert.ok(trip, 'visit IDs recovered from the ledger keys');
   assert.equal(new Date(trip.earnedAt).toISOString(), '2025-12-20T12:00:00.000Z', 'a visit day counts at noon UTC');
 });
+
+test('an email address waits for its link, then its choices and removal follow the account', async () => {
+  let profile = { id: 'u1', alias: 'Spotter K7QX', email: null, emailPrefs: { posts: true, account: true } };
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me/email' && method === 'POST') return body.email.includes('@') ? { body: { pending: body.email } } : { status: 400, body: { error: 'invalid_email', message: 'Enter a valid email address.' } };
+    if (url === '/v1/me' && method === 'GET') return { body: profile };
+    if (url === '/v1/me' && method === 'PATCH') { profile = { ...profile, emailPrefs: { ...profile.emailPrefs, ...body.emailPrefs } }; return { body: profile }; }
+    if (url === '/v1/me/email' && method === 'DELETE') { profile = { ...profile, email: null }; return { body: profile }; }
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile, syncOn: false }) } });
+  assert.equal(await b.account.requestEmail('nope'), false);
+  assert.equal(b.account.state().problem, 'Enter a valid email address.');
+  assert.equal(await b.account.requestEmail(' zak@example.test '), true);
+  assert.equal(b.account.state().pendingEmail, 'zak@example.test');
+  assert.equal(b.account.state().profile.email, null, 'not the account’s until confirmed');
+  // The link was opened elsewhere; coming back to the page picks it up.
+  profile = { ...profile, email: 'zak@example.test' };
+  await b.account.refreshProfile();
+  assert.equal(b.account.state().profile.email, 'zak@example.test');
+  assert.equal(b.account.state().pendingEmail, '');
+  assert.equal(await b.account.setEmailPref('posts', false), true);
+  assert.deepEqual(b.account.state().profile.emailPrefs, { posts: false, account: true });
+  assert.equal(await b.account.removeEmail(), true);
+  assert.equal(b.account.state().profile.email, null);
+  assert.deepEqual(b.calls.filter((c) => c.url.includes('/v1/me')).map((c) => `${c.method} ${c.url.replace(API, '')}`),
+    ['POST /v1/me/email', 'POST /v1/me/email', 'GET /v1/me', 'PATCH /v1/me', 'DELETE /v1/me/email']);
+});
+
+test('the email link page confirms the code once and drops it from the address bar', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../auth/email/index.html'), 'utf8');
+  assert.match(html, /\/v1\/email\/confirm/);
+  assert.match(html, /history\.replaceState\(null, "", location\.pathname\)/);
+  assert.match(html, /<meta name="referrer" content="no-referrer">/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /<h1 id="email-title">Confirming Your Email<\/h1>/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../build.js'), 'utf8'), /'auth\/email\/index\.html'/);
+});
