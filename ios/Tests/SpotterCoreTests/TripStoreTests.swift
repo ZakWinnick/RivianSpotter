@@ -69,7 +69,7 @@ final class TripStoreTests: XCTestCase {
         XCTAssertThrowsError(try TripStore(url: url))
         XCTAssertEqual(try Data(contentsOf: url), bytes)
     }
-    func testRejectsEmptyNameAndDuplicateStopWithoutChangingTrip() throws {
+    func testRejectsEmptyNameAndBadMovesButAllowsRepeatStops() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = try TripStore(url: folder.appendingPathComponent("trips.json"))
@@ -77,10 +77,12 @@ final class TripStoreTests: XCTestCase {
         let trip = try store.create(name: "Trip")
         let place = try XCTUnwrap(Catalog.bundled().places.first)
         try store.add(place: place, to: trip)
-        XCTAssertThrowsError(try store.add(place: place, to: trip))
-        XCTAssertEqual(store.trips.first?.stops.count, 1)
+        // The same place can be a stop twice (down and back), each with its own ID.
+        try store.add(place: place, to: trip)
+        XCTAssertEqual(store.trips.first?.stops.count, 2)
+        XCTAssertEqual(Set(store.trips.first?.stops.map(\.id) ?? []).count, 2)
         XCTAssertThrowsError(try store.moveStop(in: trip, from: 0, to: 2))
-        XCTAssertEqual(try TripStore(url: folder.appendingPathComponent("trips.json")).trips.first?.stops.count, 1)
+        XCTAssertEqual(try TripStore(url: folder.appendingPathComponent("trips.json")).trips.first?.stops.count, 2)
     }
     func testMoveStopsMatchesListReorderingAndRenamePersists() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -90,7 +92,9 @@ final class TripStoreTests: XCTestCase {
         let trip = try store.create(name: "Coast")
         let places = Array(try Catalog.bundled().places.prefix(4))
         for place in places { try store.add(place: place, to: trip) }
-        let ids = places.map(\.id)
+        // Stops have their own IDs now; capture them in the order added.
+        let ids = store.trips[0].stops.map(\.id)
+        XCTAssertEqual(store.trips[0].stops.map(\.place.id), places.map(\.id))
         // Drag the first stop to the end: SwiftUI reports destination == count.
         try store.moveStops(in: trip, fromOffsets: IndexSet(integer: 0), toOffset: 4)
         XCTAssertEqual(store.trips[0].stops.map(\.id), [ids[1], ids[2], ids[3], ids[0]])
