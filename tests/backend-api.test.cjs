@@ -627,7 +627,7 @@ test('awards are published on the account and shown only on a public profile', a
   await call('PATCH', '/v1/me', { token, body: { isPublic: true, displayName: 'Trail Zak' } });
   const shared = await call('GET', `/v1/profiles/${user.id}`);
   assert.equal(shared.status, 200);
-  assert.deepEqual(Object.keys(shared.body).sort(), ['alias', 'awards', 'displayName', 'id', 'memberSince']);
+  assert.deepEqual(Object.keys(shared.body).sort(), ['alias', 'avatarUrl', 'awards', 'displayName', 'id', 'memberSince']);
   assert.equal(shared.body.displayName, 'Trail Zak');
   assert.deepEqual(shared.body.awards, awards);
   // Bad lists are refused whole.
