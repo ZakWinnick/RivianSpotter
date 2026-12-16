@@ -335,3 +335,87 @@ test('a rename finishing after another tab switched accounts doesn’t touch the
   assert.equal(stored.profile.displayName, undefined);
   assert.equal(stored.refresh, 'rB');
 });
+
+test('trips sync both ways in the iPhone app’s format, keeping notes and visit days', async () => {
+  const state = { items: [] };
+  const webTrip = { id: 'c0ffee00-1111-4222-8333-444455556666', name: 'Bay Loop', stops: [
+    { id: 's1', locationId: '23', slug: 'walnut-creek', name: 'Walnut Creek, CA', note: 'Coffee first', visitDate: '2026-12-01' },
+    { id: 's2', locationId: '41', slug: 'bend', name: 'Bend, OR', note: '' }] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: webTrip.id, trips: [webTrip] }) }) });
+  await b.account.sync();
+  const up = state.uploads.filter((c) => c.key.startsWith('trip:'));
+  assert.equal(up.length, 1);
+  assert.equal(up[0].key, 'trip:C0FFEE00-1111-4222-8333-444455556666');
+  const payload = JSON.parse(up[0].payload);
+  assert.equal(payload.id, 'C0FFEE00-1111-4222-8333-444455556666');
+  assert.equal(typeof payload.createdAt, 'number');
+  assert.deepEqual(payload.stops.map((s) => s.place.name), ['Walnut Creek, CA', 'Bend, OR']);
+  assert.equal(payload.stops[0].note, 'Coffee first');
+  assert.equal(payload.stops[0].visitDate, '2026-12-01');
+  assert.equal('note' in payload.stops[1], false);
+  // Nothing changed here, so the next sync uploads nothing.
+  state.uploads = [];
+  await b.account.sync();
+  assert.deepEqual(state.uploads, []);
+
+  // The iPhone app renames the trip and adds a stop: this browser follows, keeping its stop IDs.
+  const fromPhone = { ...payload, name: 'Bay Loop, Extended', stops: [...payload.stops, { place: { id: '99', slug: 'tahoe', name: 'Tahoe, CA' }, visitID: 'AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE' }] };
+  state.items.push({ key: up[0].key, revision: 'PHONE-2', updatedAt: Date.now() + 1, deleted: false, payload: JSON.stringify(fromPhone) });
+  await b.account.sync();
+  const saved = JSON.parse(b.store.get('rivspotter-trips-v1'));
+  assert.equal(saved.trips[0].name, 'Bay Loop, Extended');
+  assert.deepEqual(saved.trips[0].stops.map((s) => s.id), ['s1', 's2', '99']);
+  assert.equal(saved.trips[0].stops[2].visitID, 'AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE');
+  assert.equal(saved.activeId, 'C0FFEE00-1111-4222-8333-444455556666');
+  assert.ok(b.events.includes('rivspotter:trips-synced'));
+  assert.deepEqual(state.uploads, [], 'a change from the account is not sent back');
+
+  // Deleting the trip here sends a deletion.
+  b.store.set('rivspotter-trips-v1', JSON.stringify({ activeId: null, trips: [] }));
+  await b.account.sync();
+  assert.deepEqual(state.uploads.map((c) => [c.key, !!c.deleted]), [[up[0].key, true]]);
+});
+
+test('a trip edited here wins over an older change from the account, and a removed trip leaves', async () => {
+  const state = { items: [] };
+  const id = 'AAAAAAAA-0000-4000-8000-000000000001';
+  const trip = { id, name: 'Coast', createdAt: 800000000, stops: [{ id: '23', locationId: '23', slug: 'wc', name: 'Walnut Creek, CA', note: '' }] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: id, trips: [trip] }) }) });
+  await b.account.sync();
+  state.uploads = [];
+  // Renamed here, while the account also has a change for it: this browser's edit goes up.
+  b.store.set('rivspotter-trips-v1', JSON.stringify({ activeId: id, trips: [{ ...trip, name: 'Coast Highway' }] }));
+  state.items.push({ key: 'trip:' + id, revision: 'OTHER', updatedAt: 5, deleted: false, payload: JSON.stringify({ id, name: 'Old Name', createdAt: 800000000, stops: [] }) });
+  await b.account.sync();
+  assert.equal(JSON.parse(b.store.get('rivspotter-trips-v1')).trips[0].name, 'Coast Highway');
+  assert.equal(JSON.parse(state.uploads[0].payload).name, 'Coast Highway');
+  // Deleted on the phone, not edited here since: it leaves this browser.
+  state.items.push({ key: 'trip:' + id, revision: 'GONE', updatedAt: Date.now() + 10, deleted: true });
+  await b.account.sync();
+  assert.deepEqual(JSON.parse(b.store.get('rivspotter-trips-v1')).trips, []);
+});
+
+test('older trips get an ID that syncs, and unreadable trips are left alone', async () => {
+  const state = { items: [] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: 'old-1', trips: [{ id: 'old-1', name: 'Old', stops: [] }] }) }) });
+  await b.account.sync();
+  const data = JSON.parse(b.store.get('rivspotter-trips-v1'));
+  assert.match(data.trips[0].id, /^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/);
+  assert.equal(data.activeId, data.trips[0].id);
+  assert.equal(state.uploads.filter((c) => c.key.startsWith('trip:')).length, 1);
+  const c = browser({ server: journalServer({ items: [] }), storage: signedIn({ 'rivspotter-trips-v1': '{not json' }) });
+  await c.account.sync();
+  assert.equal(c.store.get('rivspotter-trips-v1'), '{not json');
+});
+
+test('large uploads are split under the service’s request limit', async () => {
+  const state = { items: [] };
+  const stops = Array.from({ length: 2 }, (_, i) => ({ id: String(i), locationId: '23', slug: 'x', name: 'x', note: 'n'.repeat(150000) }));
+  const trips = Array.from({ length: 4 }, (_, i) => ({ id: `AAAAAAAA-0000-4000-8000-00000000000${i}`, name: 'T' + i, createdAt: 1, stops: [stops[0]] }));
+  const sizes = [];
+  const b = browser({ server: journalServer(state, { onUpload: (body) => { sizes.push(JSON.stringify(body).length); } }), storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: null, trips }) }) });
+  await b.account.sync();
+  assert.ok(sizes.length >= 2, 'split into several requests');
+  assert.ok(sizes.every((n) => n < 1024 * 1024), 'each under 1 MB');
+  assert.equal(state.uploads.length, 4);
+});

@@ -143,6 +143,8 @@
         writeTrips(localStorage, next);
         data = next;
         render();
+        // Lets the optional account sync these trips with the iPhone app.
+        window.dispatchEvent(new Event("rivspotter:trips-edited"));
         callback?.();
       } catch {
         announce("Couldn’t save your changes. Check that browser storage is available and try again.");
@@ -421,8 +423,7 @@
     editor.addEventListener("focusout", () => setTimeout(() => {
       if (deferredRender && !editor.contains(document.activeElement)) render();
     }, 0));
-    window.addEventListener("storage", event => {
-      if (event.key !== STORAGE_KEY) return;
+    const reloadFromStorage = () => {
       try {
         const next = readTrips(localStorage);
         // Keep the trip currently being edited active in this tab.
@@ -430,7 +431,10 @@
         if (!editor.contains(document.activeElement)) render();
         else deferredRender = true;
       } catch { announce("Saved trips couldn’t be loaded from this browser."); }
-    });
+    };
+    window.addEventListener("storage", event => { if (event.key === STORAGE_KEY) reloadFromStorage(); });
+    // The account brought trips from the iPhone app or another browser.
+    window.addEventListener("rivspotter:trips-synced", reloadFromStorage);
     document.addEventListener("spotter:snapshot", event => refreshCatalog(event.detail));
     loadCatalog();
   }
