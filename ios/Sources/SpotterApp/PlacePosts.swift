@@ -154,11 +154,12 @@ struct PlacePostsCard: View {
                 guard let data = try? await item.loadTransferable(type: Data.self), let jpeg = PhotoPreparation.jpeg(from: data) else {
                     model.problem = "That photo couldn’t be read. Try another one."; return
                 }
+                model.problem = nil
                 pendingPhoto = PendingPhoto(jpeg: jpeg)
             }
         }
         .sheet(item: $pendingPhoto) { photo in
-            PhotoPostSheet(photo: photo, busy: model.busy) { caption in
+            PhotoPostSheet(photo: photo, busy: model.busy, problem: model.problem) { caption in
                 Task { if await model.postPhoto(photo.jpeg, caption: caption, account: account) { pendingPhoto = nil } }
             }
             .presentationDetents([.medium, .large])
@@ -250,6 +251,8 @@ private struct PostRow: View {
 private struct PhotoPostSheet: View {
     let photo: PendingPhoto
     let busy: Bool
+    /// Why the last try failed, shown here so the person can fix the caption or try again.
+    let problem: String?
     let post: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var caption = ""
@@ -265,6 +268,7 @@ private struct PhotoPostSheet: View {
                 Section {
                     TextField("Caption (Optional)", text: $caption, axis: .vertical).lineLimit(1...3)
                 } footer: { Text("Uploaded without location or camera data.") }
+                if let problem { Section { Text(problem).foregroundStyle(.orange) } }
             }
             .navigationTitle("Add Photo").inlineNavigationTitle()
             .toolbar {
@@ -355,9 +359,13 @@ struct ModerationQueueView: View {
         struct Done: Decodable { let status: String }
         working = post.id
         Task {
+            defer { working = nil }
             do { let _: Done = try await account.signed("POST", "v1/moderation/posts/\(post.id)", body: Body(action: action)) }
-            catch { problem = error.localizedDescription }
-            working = nil
+            catch {
+                // The decision wasn't applied: say so and leave the queue as it is.
+                problem = error.localizedDescription
+                return
+            }
             await load()
         }
     }
