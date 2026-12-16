@@ -1,19 +1,6 @@
 'use strict';
 
-// rivspotter.com is the landing page; the explorer lives at app.rivspotter.com.
-const APEX_HOST = 'rivspotter.com';
-const APP_HOST = 'app.rivspotter.com';
-const BETA_HOST = APP_HOST;
-// Files the landing page needs, served from the same shell build as the explorer.
-const APEX_FILES = new Map([
-  ['/', 'landing/index.html'],
-  ['/index.html', 'landing/index.html'],
-  // Replaces the explorer's old service worker so returning visitors see the landing page.
-  ['/service-worker.js', 'landing/service-worker.js'],
-  // Lets app.rivspotter.com copy saved places and trips kept in this origin's storage.
-  ['/storage-bridge.html', 'storage-bridge.html'],
-]);
-const APEX_ROBOTS = 'User-agent: *\nAllow: /\nSitemap: https://app.rivspotter.com/sitemap.xml\n';
+const BETA_HOST = 'rivspotter.com';
 const DATA_ORIGIN = 'https://production-data.d3qy7654vf25z2.amplifyapp.com';
 const SHELL_ORIGIN = 'https://production-shell.d3qy7654vf25z2.amplifyapp.com';
 const ROUTE_INDEX = 'data/beta-routes.json';
@@ -132,7 +119,7 @@ async function handleRequest(request, {
   routeCache = {},
 } = {}) {
   const url = new URL(request.url);
-  if (![APP_HOST, APEX_HOST].includes(url.hostname) || !['GET', 'HEAD'].includes(request.method)) return null;
+  if (url.hostname !== BETA_HOST || !['GET', 'HEAD'].includes(request.method)) return null;
 
   // Amplify redirects extensionless paths. Apple's association request must get JSON directly.
   if (url.pathname === '/.well-known/apple-app-site-association') {
@@ -141,8 +128,6 @@ async function handleRequest(request, {
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
     });
   }
-
-  if (url.hostname === APEX_HOST) return apexRequest(request, url, { origin, shellOrigin, fetcher });
 
   try {
     if (mode !== 'dynamic') {
@@ -170,47 +155,4 @@ async function handleRequest(request, {
   }
 }
 
-// rivspotter.com: the landing page and its assets, the read-only data the iOS app and widgets
-// fetch, and a permanent redirect to app.rivspotter.com for everything else, so old links keep working.
-async function apexRequest(request, url, { origin, shellOrigin, fetcher }) {
-  try {
-    if (url.pathname === '/robots.txt') {
-      return new Response(request.method === 'HEAD' ? null : APEX_ROBOTS, {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
-      });
-    }
-    if (BETA_DATA_PATHS.has(url.pathname)) {
-      if (origin !== DATA_ORIGIN) throw new Error('Invalid data origin');
-      return await proxy(request, origin, url.pathname.slice(1), fetcher);
-    }
-    const bare = !url.search;
-    if (APEX_FILES.has(url.pathname) && (bare || url.pathname !== '/')) {
-      if (shellOrigin !== SHELL_ORIGIN) throw new Error('Invalid shell origin');
-      const target = APEX_FILES.get(url.pathname);
-      const response = await proxy(request, shellOrigin, target, fetcher, { sharedPage: true });
-      if (url.pathname === '/service-worker.js') {
-        const headers = new Headers(response.headers);
-        headers.set('Content-Type', 'application/javascript; charset=utf-8');
-        headers.set('Cache-Control', 'no-cache');
-        return new Response(response.body, { status: response.status, headers });
-      }
-      return response;
-    }
-    if (/^\/(?:landing|assets)\/[A-Za-z0-9._\/-]+$/.test(url.pathname) && !url.pathname.includes('..') ||
-        url.pathname === '/favicon.ico') {
-      if (shellOrigin !== SHELL_ORIGIN) throw new Error('Invalid shell origin');
-      return await proxy(request, shellOrigin, url.pathname.slice(1), fetcher, { shellAsset: true });
-    }
-  } catch {
-    return errorResponse(request, 503);
-  }
-  return new Response(null, {
-    status: 301,
-    headers: {
-      Location: `https://${APP_HOST}${url.pathname}${url.search}`,
-      'Cache-Control': 'public, max-age=3600',
-    },
-  });
-}
-
-module.exports = { APPLE_APP_SITE_ASSOCIATION, APEX_HOST, APP_HOST, BETA_HOST, DATA_ORIGIN, SHELL_ORIGIN, routePath, handleRequest };
+module.exports = { APPLE_APP_SITE_ASSOCIATION, BETA_HOST, DATA_ORIGIN, SHELL_ORIGIN, routePath, handleRequest };

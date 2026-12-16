@@ -153,27 +153,20 @@ public final class JournalRepository {
     }
 }
 
-/// Itineraries. Place snapshots keep stops readable if the catalog changes. Trips live in the
-/// journal as "trip:<UUID>" items, so iCloud and the RivSpotter account carry them like visits.
+/// Private, device-local itineraries. Place snapshots keep stops readable if the catalog changes.
 public struct TripStop: Codable, Equatable, Identifiable, Sendable {
     public var id: String { place.id }
     public var place: Place
     public var visitID: UUID?
-    /// Set on the website, which keeps a note and a visit day per stop. Kept so a trip edited on
-    /// both never loses them.
-    public var note: String? = nil
-    public var visitDate: String? = nil
 }
 public struct Trip: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
     public var name: String
     public var stops: [TripStop]
     public let createdAt: Date
-    /// The most stops a trip can hold, so one trip always fits in a single synced item.
-    public static let maxStops = 50
 }
 public enum TripError: LocalizedError {
-    case invalidName, missingTrip, missingStop, invalidMove, duplicateStop, tooManyStops, unreadable
+    case invalidName, missingTrip, missingStop, invalidMove, duplicateStop, unreadable
     public var errorDescription: String? {
         switch self {
         case .invalidName: "Enter a trip name."
@@ -181,53 +174,25 @@ public enum TripError: LocalizedError {
         case .missingStop: "This stop could not be found."
         case .invalidMove: "This stop could not be moved."
         case .duplicateStop: "This place is already on the trip."
-        case .tooManyStops: "A trip can have up to \(Trip.maxStops) stops. Start another trip for the rest."
         case .unreadable: "Your trips could not be read. The file has been left untouched."
         }
     }
 }
-/// Where trips are kept: the journal in the app, or a plain file (the original format, read once
-/// to move trips into the journal).
-public protocol TripPersistence: AnyObject {
-    func loadTrips() throws -> [Trip]
-    func saveTrips(_ next: [Trip], replacing previous: [Trip]) throws
-}
-
-/// The original trips.json, one file holding every trip.
-public final class TripFile: TripPersistence {
-    private struct Archive: Codable { let version: Int; var trips: [Trip] }
-    public let url: URL
-    public init(url: URL) { self.url = url }
-    public func loadTrips() throws -> [Trip] {
-        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
-        do {
-            let archive = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: url))
-            guard archive.version == 1, Set(archive.trips.map(\.id)).count == archive.trips.count,
-                  archive.trips.allSatisfy({ Set($0.stops.map(\.id)).count == $0.stops.count }) else { throw TripError.unreadable }
-            return archive.trips
-        } catch { throw TripError.unreadable }
-    }
-    public func saveTrips(_ next: [Trip], replacing previous: [Trip]) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let data = try JSONEncoder().encode(Archive(version: 1, trips: next))
-        #if os(iOS)
-        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-        #else
-        try data.write(to: url, options: .atomic)
-        #endif
-    }
-}
-
 public final class TripStore {
+    private struct Archive: Codable { let version: Int; var trips: [Trip] }
     public private(set) var trips: [Trip]
-    private let persistence: TripPersistence
-    public convenience init(url: URL) throws { try self.init(persistence: TripFile(url: url)) }
-    public init(persistence: TripPersistence) throws {
-        self.persistence = persistence
-        trips = try persistence.loadTrips()
+    private let url: URL
+    public init(url: URL) throws {
+        self.url = url
+        if FileManager.default.fileExists(atPath: url.path) {
+            do {
+                let archive = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: url))
+                guard archive.version == 1, Set(archive.trips.map(\.id)).count == archive.trips.count,
+                      archive.trips.allSatisfy({ Set($0.stops.map(\.id)).count == $0.stops.count }) else { throw TripError.unreadable }
+                trips = archive.trips
+            } catch { throw TripError.unreadable }
+        } else { trips = [] }
     }
-    /// Picks up trips another device or the account changed.
-    public func reload() throws { trips = try persistence.loadTrips() }
     @discardableResult public func create(name: String) throws -> UUID {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, clean.count <= 120 else { throw TripError.invalidName }
@@ -243,7 +208,6 @@ public final class TripStore {
         try change(trip) { item in
             let ids = Set([place.id] + place.aliases)
             guard !item.stops.contains(where: { !ids.isDisjoint(with: [$0.place.id] + $0.place.aliases) }) else { throw TripError.duplicateStop }
-            guard item.stops.count < Trip.maxStops else { throw TripError.tooManyStops }
             item.stops.append(TripStop(place: place, visitID: nil))
         }
     }
@@ -252,24 +216,6 @@ public final class TripStore {
             guard item.stops.indices.contains(from), item.stops.indices.contains(to) else { throw TripError.invalidMove }
             let stop = item.stops.remove(at: from); item.stops.insert(stop, at: to)
         }
-    }
-    /// Moves the stops at `offsets` so they land before the stop at `destination`, as a list's
-    /// drag to reorder reports it. `destination` counts positions in the list before the move.
-    public func moveStops(in trip: UUID, fromOffsets offsets: IndexSet, toOffset destination: Int) throws {
-        try change(trip) { item in
-            guard !offsets.isEmpty, offsets.allSatisfy(item.stops.indices.contains),
-                  (0...item.stops.count).contains(destination) else { throw TripError.invalidMove }
-            let moving = offsets.map { item.stops[$0] }
-            let before = offsets.filter { $0 < destination }.count
-            var rest = item.stops.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
-            rest.insert(contentsOf: moving, at: destination - before)
-            item.stops = rest
-        }
-    }
-    public func rename(id: UUID, to name: String) throws {
-        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty, clean.count <= 120 else { throw TripError.invalidName }
-        try change(id) { $0.name = clean }
     }
     public func removeStop(in trip: UUID, place: String) throws {
         try change(trip) { item in
@@ -289,7 +235,13 @@ public final class TripStore {
         try body(&next[index]); try save(next)
     }
     private func save(_ next: [Trip]) throws {
-        try persistence.saveTrips(next, replacing: trips)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let data = try JSONEncoder().encode(Archive(version: 1, trips: next))
+        #if os(iOS)
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        #else
+        try data.write(to: url, options: .atomic)
+        #endif
         trips = next
     }
 }

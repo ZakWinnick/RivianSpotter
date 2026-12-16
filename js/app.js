@@ -66,12 +66,24 @@
   function normalizeSaved() {
     saveIds = [...new Set(saveIds.map((id) => find(id)?.id || id))];
   }
+  function reloadSaved() {
+    try {
+      const v = JSON.parse(localStorage.getItem("rivian-spotter-saved") || localStorage.getItem("rivian_favorites") || localStorage.getItem("rivianFavorites") || "[]");
+      if (Array.isArray(v)) saveIds = v.map((x) => (typeof x === "object" ? x.id : x)).map(Number).filter(Number.isFinite);
+    } catch {}
+    // Map places saved under older IDs to their current ID, as on first load.
+    if (all.length) normalizeSaved();
+  }
   function toggleSave(id) {
+    // Another tab, or an account sync there, may have changed the list since this page read it.
+    reloadSaved();
     id = Number(id);
     const had = saveIds.includes(id);
     saveIds = had ? saveIds.filter((x) => x !== id) : [...saveIds, id];
-    if (persist())
-      toast(had ? "Removed from saved places." : "Place saved on this device.");
+    if (persist()) {
+      toast(had ? "Removed from saved places." : window.RivAccount?.state().syncOn ? "Place saved." : "Place saved on this device.");
+      window.dispatchEvent(new Event("rivspotter:saved-edited"));
+    }
     document.querySelectorAll(`[data-save="${id}"]`).forEach((b) => {
       b.setAttribute("aria-pressed", String(!had));
       b.innerHTML = U.icon("save") + (had ? "Save" : "Saved");
@@ -79,6 +91,17 @@
     if (page === "saved") renderSaved();
     else if ($("saved-filter")?.checked) render();
   }
+  // A sync with the RivSpotter account can add or remove saved places.
+  window.addEventListener("rivspotter:saved-synced", () => {
+    reloadSaved();
+    document.querySelectorAll("[data-save]").forEach((b) => {
+      const on = saveIds.includes(Number(b.dataset.save));
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = U.icon("save") + (on ? "Saved" : "Save");
+    });
+    if (page === "saved") renderSaved();
+    else if ($("saved-filter")?.checked) render();
+  });
   function params() {
     return new URLSearchParams(location.search);
   }
@@ -160,12 +183,12 @@
     return `<article class="location-row${selected?.id === p.id ? " selected" : ""}" data-location="${p.id}">${saved ? `<a class="location-select" href="${M.locationUrl(p)}">` : `<button type="button" class="location-select" data-select="${p.id}" aria-label="View ${e(p.name)}, ${e(p.city)}, ${e(p.state)}" aria-pressed="${selected?.id === p.id}">`}${typeIcon(p)}<span class="row-text"><span class="row-name">${e(p.name)}</span><span class="row-meta">${e(U.locationTypeLabel(p))} · ${e(p.city)}, ${e(p.state)}</span><span class="status ${h.state}">${dist}${e(M.isCharging(p) ? M.chargingSummary(p) : h.label)}</span>${p.roamer?.connectorSummary ? `<span class="row-meta">${e(p.roamer.connectorSummary)}</span>` : ""}</span>${U.locationGrade(p, true) || U.icon("chevron", "row-arrow")}${saved ? "</a>" : "</button>"}${saved ? `<button class="icon-button remove-save" type="button" data-remove="${p.id}" aria-label="Remove ${e(p.name)} from saved places">${U.icon("close")}</button>` : ""}</article>`;
   }
   const categories = {
-    RAN: {name:"Rivian Adventure Network",short:"Rivian Adventure Network",description:"DC fast charging"},
-    Waypoint: {name:"Waypoints",short:"Waypoint",description:"Level 2 charging"},
+    RAN: {name:"Rivian Adventure Network",short:"Rivian Adventure Network",description:"DC Fast Charging"},
+    Waypoint: {name:"Waypoints",short:"Waypoint",description:"Level 2 Charging"},
     Space: {name:"Spaces",short:"Space",description:"Meet Rivian"},
-    "Demo Center": {name:"Demo Centers",short:"Demo",description:"Get behind the wheel"},
-    "Service Center": {name:"Service Centers",short:"Service",description:"Care for your vehicle"},
-    Outpost: {name:"Outposts",short:"Outpost",description:"Recharge and explore"}
+    "Demo Center": {name:"Demo Centers",short:"Demo",description:"Get Behind the Wheel"},
+    "Service Center": {name:"Service Centers",short:"Service",description:"Care for Your Vehicle"},
+    Outpost: {name:"Outposts",short:"Outpost",description:"Recharge and Explore"}
   };
   function browseChrome() {
     document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
@@ -219,7 +242,7 @@
       `${filtered.length} ${filtered.length === 1 ? "location" : "locations"}`;
     $("results").innerHTML = filtered.length
       ? filtered.map((p) => row(p)).join("")
-      : `<div class="empty">${U.icon("search")}<h2>No Places Found.</h2><p>Try another city or region, or clear your filters to see more locations.</p><button class="button" data-reset type="button">Clear Filters</button></div>`;
+      : `<div class="empty">${U.icon("search")}<h2>No places found.</h2><p>Try another city or region, or clear your filters to see more locations.</p><button class="button" data-reset type="button">Clear Filters</button></div>`;
     const count = [f.intent, f.state, f.openNow, f.savedOnly, area].filter(
       Boolean,
     ).length;
@@ -251,12 +274,13 @@
       phone ? `<a href="tel:${e(phone)}">Call ${e(p.phone)} ${U.icon("chevron")}</a>` : "",
     ].filter(Boolean).join("");
     const hoursLabel = p.type === "Service Center" ? "Service hours" : "Visiting hours";
-    return `<div class="detail-top"><span class="category">${typeIcon(p)}${e(U.locationTypeLabel(p))}</span><button id="close-detail" class="icon-button" type="button" aria-label="Close location details">${U.icon("close")}</button></div><div class="location-title"><h2 id="detail-title" tabindex="-1"><a href="${e(M.locationUrl(p))}">${e(p.name)}</a></h2>${U.locationGrade(p)}</div><address>${e(M.addressLine(p))}<br>${e(p.city)}, ${e(p.state)} ${e(p.postalCode || "")}${p.country ? " · " + e(p.country === "US" ? "United States" : p.country === "CA" ? "Canada" : p.country) : ""}</address><div class="detail-actions">${directions ? `<a class="button primary" href="${e(directions)}" target="_blank" rel="noopener">${U.icon("arrow")}Directions</a>` : ""}${linkRows ? `<div class="link-group">${linkRows}</div>` : ""}</div>${M.isCharging(p) ? `<div class="detail-section">${U.chargingDetails(p, {showPerformance: true})}</div>` : `<div class="detail-section card-section"><h3><span class="tile tile-hours">${U.icon("clock")}</span>${hoursLabel} <span class="status ${h.state}">${e(h.label)}</span></h3><p class="hours-text">${e((p.type === "Service Center" ? p.serviceHours : p.hours) || "Hours not listed.")}</p>${p.serviceHours && p.type !== "Service Center" ? `<h4>Service Hours</h4><p class="hours-text">${e(p.serviceHours)}</p>` : ""}${p.serviceStatus === "planned" ? '<p class="notice warning">Service coming soon. Visiting and demo-drive hours are listed above.</p>' : ""}${p.chargingHours ? `<h4>Charging Hours</h4><p class="hours-text">${e(p.chargingHours)}</p>` : ""}${p.timezone ? `<p class="muted fine-print">Local time · ${e(p.timezone.replaceAll("_", " "))}</p>` : ""}</div>${U.relatedPlaces(p.chargingStations, "Charging Nearby")}`}${sourceDate(p)}<div class="utility-actions"><button class="button" type="button" data-save="${p.id}" aria-pressed="${saveIds.includes(p.id)}">${U.icon("save")}${saveIds.includes(p.id) ? "Saved" : "Save"}</button><button class="button" type="button" data-share="${p.id}">${U.icon("share")}Share</button><a class="button" href="/contact.html?location=${encodeURIComponent(p.slug)}">Report Update</a></div><a class="detail-link" href="${M.locationUrl(p)}">Full location details ${U.icon("chevron")}</a>`;
+    return `<div class="detail-top"><span class="category">${typeIcon(p)}${e(U.locationTypeLabel(p))}</span><button id="close-detail" class="icon-button" type="button" aria-label="Close location details">${U.icon("close")}</button></div><div class="location-title"><h2 id="detail-title" tabindex="-1"><a href="${e(M.locationUrl(p))}">${e(p.name)}</a></h2>${U.locationGrade(p)}</div><address>${e(M.addressLine(p))}<br>${e(p.city)}, ${e(p.state)} ${e(p.postalCode || "")}${p.country ? " · " + e(p.country === "US" ? "United States" : p.country === "CA" ? "Canada" : p.country) : ""}</address><div class="detail-actions">${directions ? `<a class="button primary" href="${e(directions)}" target="_blank" rel="noopener">${U.icon("arrow")}Directions</a>` : ""}${linkRows ? `<div class="link-group">${linkRows}</div>` : ""}</div>${M.isCharging(p) ? `<div class="detail-section">${U.chargingDetails(p, {showPerformance: true})}</div>` : `<div class="detail-section card-section"><h3><span class="tile tile-hours">${U.icon("clock")}</span>${hoursLabel} <span class="status ${h.state}">${e(h.label)}</span></h3><p class="hours-text">${e((p.type === "Service Center" ? p.serviceHours : p.hours) || "Hours not listed.")}</p>${p.serviceHours && p.type !== "Service Center" ? `<h4>Service Hours</h4><p class="hours-text">${e(p.serviceHours)}</p>` : ""}${p.serviceStatus === "planned" ? '<p class="notice warning">Service coming soon. Visiting and demo-drive hours are listed above.</p>' : ""}${p.chargingHours ? `<h4>Charging Hours</h4><p class="hours-text">${e(p.chargingHours)}</p>` : ""}${p.timezone ? `<p class="muted fine-print">Local time · ${e(p.timezone.replaceAll("_", " "))}</p>` : ""}</div>${U.relatedPlaces(p.chargingStations, "Charging Nearby")}`}${sourceDate(p)}<section class="detail-section posts-section" data-posts="${p.id}" aria-label="Reviews and Photos"></section><div class="utility-actions"><button class="button" type="button" data-save="${p.id}" aria-pressed="${saveIds.includes(p.id)}">${U.icon("save")}${saveIds.includes(p.id) ? "Saved" : "Save"}</button><button class="button" type="button" data-share="${p.id}">${U.icon("share")}Share</button><a class="button" href="/contact.html?location=${encodeURIComponent(p.slug)}">Report Update</a></div><a class="detail-link" href="${M.locationUrl(p)}">Full location details ${U.icon("chevron")}</a>`;
   }
   function renderDetail(p, scrollTop = 0) {
     const detailSheet = $("detail");
     detailSheet.innerHTML = detail(p);
     globalThis.SpotterRanPerformance?.mount(detailSheet);
+    globalThis.RivPosts?.mount(detailSheet);
     detailSheet.scrollTop = scrollTop;
   }
   function select(id, { focus = true, push = true } = {}) {
@@ -358,7 +382,7 @@
   async function share(id) {
     const p = find(id);
     if (!p) return;
-    const url = "https://app.rivspotter.com" + M.locationUrl(p);
+    const url = "https://rivspotter.com" + M.locationUrl(p);
     try {
       if (navigator.share)
         await navigator.share({ title: p.name + " · RivSpotter", url });
@@ -380,10 +404,10 @@
   function renderSaved() {
     const saved = all.filter((p) => saveIds.includes(p.id));
     $("saved-count").textContent =
-      `${saved.length} ${saved.length === 1 ? "place" : "places"} saved on this device`;
+      `${saved.length} ${saved.length === 1 ? "place" : "places"} saved${window.RivAccount?.state().syncOn ? "" : " in this browser"}`;
     $("saved-results").innerHTML = saved.length
       ? saved.map((p) => row(p, true)).join("")
-      : `<div class="empty">${U.icon("save")}<h2>Nothing Saved Yet.</h2><p>Tap Save on any location and it shows up here.</p><a class="button primary" href="/">Open the Map</a></div>`;
+      : `<div class="empty">${U.icon("save")}<h2>Nothing saved yet.</h2><p>Tap Save on any location and it shows up here.</p><a class="button primary" href="/">Open the Map</a></div>`;
   }
   function contact() {
     const slug = params().get("location"),
@@ -413,7 +437,7 @@
     normalizeSaved();
     if (page === "explore") {
       const oldState = $("state-filter").value;
-      $("state-filter").innerHTML = '<option value="">All regions</option>' + [...new Set(all.map(p => p.state))].filter(Boolean).sort().map(s => `<option>${e(s)}</option>`).join("");
+      $("state-filter").innerHTML = '<option value="">All Regions</option>' + [...new Set(all.map(p => p.state))].filter(Boolean).sort().map(s => `<option>${e(s)}</option>`).join("");
       if (oldState) $("state-filter").value = oldState;
       if (initial) {
         const target = readUrl(); render(); SpotterMap.init((id) => select(id));
@@ -435,7 +459,7 @@
       const locations=typeof rivianLocations!=="undefined"?rivianLocations:window.rivianLocations||[];
       const charging=typeof rivianChargingLocations!=="undefined"?rivianChargingLocations:[];
       const roamer=typeof rivianRoamerSnapshot!=="undefined"?rivianRoamerSnapshot.stations:[];
-      if (!locations.length) { if ($("results")) $("results").innerHTML='<div class="empty"><h2>Locations Couldn’t Load.</h2><p>Check your connection and try again.</p><button class="button" data-reload>Try Again</button></div>'; return; }
+      if (!locations.length) { if ($("results")) $("results").innerHTML='<div class="empty"><h2>Locations couldn’t load.</h2><p>Check your connection and try again.</p><button class="button" data-reload>Try Again</button></div>'; return; }
       applySnapshot({locations,charging,roamer},!snapshotReady); snapshotReady=true;
       toast("Showing the bundled location directory. Live refresh is unavailable.");
     }

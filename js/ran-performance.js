@@ -103,8 +103,8 @@
     const station = feed?.stations?.[id];
     const messages = emptyMessages[state] || emptyMessages[id && !feed ? "unavailable" : "missing"];
     const status = renderStatus(station?.availability, station?.observedAt) ||
-      emptyCard("status", "Charger status", messages[0]);
-    const chart = renderCurves(station?.curves) || emptyCard("curves", "Charging curves", messages[1]);
+      emptyCard("status", "Charger Status", messages[0]);
+    const chart = renderCurves(station?.curves) || emptyCard("curves", "Charging Curves", messages[1]);
     target.innerHTML = status + chart;
   }
 

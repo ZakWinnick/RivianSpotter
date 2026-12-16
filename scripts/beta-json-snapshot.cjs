@@ -24,7 +24,7 @@ function buildJsonSnapshot({dataDir,catalog,output,combine=M.combineLocations}){
  const snapshotId=createHash('sha256').update(JSON.stringify(payload)).digest('hex');
  const routes={schemaVersion:1,snapshotId,locations,regions:[...regions].sort()};
  const urls=['/','/locations/','/regions/','/updates.html','/changelog.html','/about.html','/privacy.html','/contact.html',...Object.keys(locations).map(s=>`/locations/${s}/`),...routes.regions.map(s=>`/regions/${s}/`)];
- const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>`<url><loc>https://app.rivspotter.com${u}</loc></url>`).join('')+'</urlset>';
+ const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>`<url><loc>https://rivspotter.com${u}</loc></url>`).join('')+'</urlset>';
  fs.mkdirSync(path.join(output,'api/v1'),{recursive:true});fs.mkdirSync(path.join(output,'data'),{recursive:true});
  fs.writeFileSync(path.join(output,'api/v1/catalog.json'),catalog);
  fs.writeFileSync(path.join(output,'data/beta-bundle.json'),JSON.stringify({...payload,snapshotId})+'\n');

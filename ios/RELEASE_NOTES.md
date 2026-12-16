@@ -1,27 +1,5 @@
 # What’s New in RivSpotter
 
-## Version 2027.1 (TestFlight, internal)
-
-**RivSpotter accounts.** Sign in with Apple from the new You tab (formerly Lists) to sync your visits, notes, saved places and Base Camp with your RivSpotter account. Accounts are optional, and the app asks before uploading anything. Your iCloud journal stays as it is.
-
-**Everything about you in one place.** You is now the last tab, after Browse, and holds your Base Camp and Settings alongside your account, visits and saved places. On iPad, these sit together at the bottom of the sidebar.
-
-**Charger status and charging curves.** Rivian Adventure Network pages show how many chargers are available and the charging curves drivers have recorded there, by model and battery pack, with typical 20–80% times. Pages also list charging sites reported nearby from permits and construction, separate from Rivian's own places.
-
-**Account controls.** Choose a display name, turn journal sync on or off, sign out, or delete your account. A deleted account is permanently removed after 30 days; signing in again before then restores it.
-
-## Version 2026.51
-
-**A bigger map.** The Map now fills the screen. Search floats at the top, and the location types sit right under it as chips: tap one to show only that type. Clusters show the mix of types inside them, and Near Me is one tap away in the corner.
-
-**Easier trips.** Each trip shows its route on a map and how many stops you’ve visited. Tap Edit to drag stops into a new order, swipe a stop to log a visit or remove it, and rename a trip from the menu.
-
-**Accurate receipts.** A visit receipt no longer uses a stand-in photo of a different place. Locations without their own photo show their type instead.
-
-**Faster.** Lists and place pages find locations more quickly, especially with a long visit history.
-
-**Made for iPhone Duo.** Opening or closing iPhone Duo keeps you on the page you were reading, and the inner display shows the sidebar. Location cards keep their type symbol clear of the text, and the Directions, Call and Book Demo buttons fit the outer display.
-
 ## Version 2026.46.1
 
 Nearest sorting now restores when you return to the app. If your location isn’t available, the list tells you and lets you try again.

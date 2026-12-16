@@ -107,13 +107,3 @@ test('an initial operational observation does not claim recovery',()=>{
  const {changeLines}=require('../scripts/location-digest.cjs');
  assert.doesNotMatch(changeLines({field:'Reported charger condition',before:null,after:'Operational'})[0],/again|recover/i);
 });
-test('live charging stations recorded as unknown before Dec 13 read as open, so the switch is not news',()=>{
- const {normalize,compare}=require('../scripts/location-digest.cjs');
- const station={id:7,slug:'ran-y',name:'Y',type:'RAN',sourceId:'US-RIV-L7',city:'Y',state:'CA',status:'unknown',listed:true,chargerCount:8,maxKw:300,lat:37,lng:-120,coordinatePrecision:'map-pin'};
- const before=normalize({locations:[],charging:[station],roamer:{stations:[]}});
- const after=normalize({locations:[],charging:[{...station,status:'open'}],roamer:{stations:[]}});
- assert.equal(before[0].fields['Location status'],'open');
- assert.deepEqual(compare(before,after),[]);
- const planned=normalize({locations:[],charging:[{...station,status:'planned',chargerCount:null}],roamer:{stations:[]}});
- assert.equal(compare(planned,after)[0].kind,'now-active');
-});

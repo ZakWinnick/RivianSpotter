@@ -53,7 +53,7 @@ struct WidgetHarness {
         check({ if case .nearby(let p, _, false) = atSite { return p.id == price.id }; return false }(), "at Price → nearby Price")
         let before = entry(atSite)
         check(before.visitCount == 3 && !before.justCheckedIn, "before check-in: 3 visits, no confirmation")
-        check(CheckInCopy(entry: before).visitLine == "Last Visit 3 Weeks Ago", "visit line: \(CheckInCopy(entry: before).visitLine)")
+        check(CheckInCopy(entry: before).visitLine == "Last visit 3 weeks ago", "visit line: \(CheckInCopy(entry: before).visitLine)")
         let closest = CheckInSuggestion.make(places: places, fix: farAway, now: now)
         check({ if case .closest(let p, _) = closest { return p.name == "Big Mountain Lodge" }; return false }(), "far away → closest Big Mountain Lodge")
         let locationOff = CheckInSuggestion.make(places: places, fix: nil, now: now)
@@ -71,10 +71,10 @@ struct WidgetHarness {
         }
         check(WidgetLink.lockURL(for: locationOff)?.absoluteString == "rivspotter://location" && WidgetLink.lockURL(for: preciseOff)?.absoluteString == "rivspotter://location", "lock: location states open location")
         check(WidgetLink.lockURL(for: noSnapshot) == nil, "lock: no snapshot has no URL")
-        check(CheckInCopy(entry: before).lockVisitLine == "Last Visit 3w Ago", "lock visit line: \(CheckInCopy(entry: before).lockVisitLine)")
+        check(CheckInCopy(entry: before).lockVisitLine == "Last visit 3w ago", "lock visit line: \(CheckInCopy(entry: before).lockVisitLine)")
         let skewed = CheckInEntry(date: now, suggestion: atSite, lastVisit: now.addingTimeInterval(3600), visitCount: 1,
                                   justCheckedIn: false, failed: false, map: nil)
-        check(CheckInCopy(entry: skewed).lockVisitLine == "Last Visit Just Now", "lock visit line, future-dated: \(CheckInCopy(entry: skewed).lockVisitLine)")
+        check(CheckInCopy(entry: skewed).lockVisitLine == "Last visit just now", "lock visit line, future-dated: \(CheckInCopy(entry: skewed).lockVisitLine)")
 
         // The map, made the way the medium widget makes it.
         let map = await MapSnapshot.make(from: atPrice, to: price, size: MapSnapshot.mediumSize, scale: 3)
@@ -106,7 +106,7 @@ struct WidgetHarness {
         let gallery = GallerySample.entry(places: places), builtIn = GallerySample.entry(places: [])
         check({ if case .nearby(let p, _, _) = gallery.suggestion { return p.id == price.id }; return false }(), "gallery uses the snapshot's Price, UT")
         check({ if case .nearby(let p, _, _) = builtIn.suggestion { return p.id == price.id && p.isCheckable }; return false }(), "built-in gallery sample is Price, UT")
-        check(CheckInCopy(entry: builtIn).visitLine == "Last Visit 3 Weeks Ago", "gallery line: \(CheckInCopy(entry: builtIn).visitLine)")
+        check(CheckInCopy(entry: builtIn).visitLine == "Last visit 3 weeks ago", "gallery line: \(CheckInCopy(entry: builtIn).visitLine)")
         try render(builtIn, .small, "gallery-small", to: output)
         try render(builtIn, .medium, "gallery-medium", to: output)
         try render(CheckInEntry.placeholder, .small, "gallery-placeholder-small", to: output)
@@ -127,12 +127,12 @@ struct WidgetHarness {
         try render(entry(atSite, map: map), .medium, "medium-5-checked-in-map", to: output)
         try render(after, .lock, "lock-4-checked-in", to: output)
         let later = CheckInEntry.make(atSite, directory: folder, defaults: defaults, now: now.addingTimeInterval(16 * 60))
-        check(!later.justCheckedIn && CheckInCopy(entry: later).visitLine == "Last Visit Just Now", "after 15 min: Check In with Last visit just now")
+        check(!later.justCheckedIn && CheckInCopy(entry: later).visitLine == "Last visit just now", "after 15 min: Check In with Last visit just now")
         // The timeline's second entry ends the confirmation exactly 15 minutes after the tap.
         let reloadedLater = CheckInEntry.make(atSite, directory: folder, defaults: defaults, now: now.addingTimeInterval(5 * 60))
         let expiry = reloadedLater.afterConfirmation
         check(reloadedLater.justCheckedIn && abs((expiry?.date ?? .distantPast).timeIntervalSince(now.addingTimeInterval(15 * 60))) < 0.001, "expiry entry at tap + 15 min")
-        check(expiry.map { !$0.justCheckedIn && CheckInCopy(entry: $0).visitLine == "Last Visit Just Now" } ?? false,
+        check(expiry.map { !$0.justCheckedIn && CheckInCopy(entry: $0).visitLine == "Last visit just now" } ?? false,
               "expiry entry shows Check In with Last visit just now")
         check(entry(closest).afterConfirmation == nil, "no expiry entry without a confirmation")
         try render(expiry!, .small, "small-9-after-confirmation", to: output)

@@ -1,6 +1,6 @@
 # Automatic official-data refresh
 
-The `Refresh official location and charging data` GitHub Actions workflow runs three times a day, at **5:00 AM, 1:00 PM and 7:00 PM Pacific**, using `America/Los_Angeles` so daylight saving changes are handled automatically. GitHub may start scheduled jobs a little after the requested time. It can also be run manually from Actions. The 5 AM run, and any manual run, re-reads every charging-network detail page; the 1 PM and 7 PM runs read the network list and only the detail pages of stations that have none yet, so the source sees one full pass a day. Each listing records the time its source last confirmed it (`lastVerifiedAt`), and location pages show that date and time in Pacific Time. No personal access token, external scheduler, or manual approval is required.
+The `Refresh official location and charging data` GitHub Actions workflow runs daily at **5:00 AM Pacific**, using `America/Los_Angeles` so daylight saving changes are handled automatically. GitHub may start scheduled jobs a little after the requested time. It can also be run manually from Actions. No personal access token, external scheduler, or manual approval is required.
 
 ## Lifecycle
 

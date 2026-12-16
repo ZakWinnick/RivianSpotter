@@ -2,7 +2,6 @@
 import SwiftUI
 import CoreLocation
 import WidgetKit
-import UserNotifications
 #if DEBUG
 import os
 #endif
@@ -182,13 +181,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     /// entry, before any scene exists. Creating the monitor here gives it a delegate to call.
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         _ = ArrivalMonitor.shared
-        UNUserNotificationCenter.current().delegate = NotificationHandler.shared
-        PushNotifications.shared.start()
         return true
     }
-    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        PushNotifications.shared.didRegister(token: deviceToken)
-    }
-    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {}
 }
 #endif

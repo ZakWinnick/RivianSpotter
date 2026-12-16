@@ -75,6 +75,12 @@
     return true;
   }
 
+  /** The iPhone app keeps each place once per trip, so a trip that repeats one doesn't sync. */
+  function repeatsPlace(trip) {
+    const ids = trip.stops.map(stop => stop.locationId);
+    return new Set(ids).size !== ids.length;
+  }
+
   function indexCatalog(places) {
     const ids = new Map(), slugs = new Map();
     for (const place of places) {
@@ -143,6 +149,8 @@
         writeTrips(localStorage, next);
         data = next;
         render();
+        // Lets the optional account sync these trips with the iPhone app.
+        window.dispatchEvent(new Event("rivspotter:trips-edited"));
         callback?.();
       } catch {
         announce("Couldn’t save your changes. Check that browser storage is available and try again.");
@@ -173,6 +181,7 @@
         <div class="trip-heading"><h2 id="trip-title" tabindex="-1">${escape(trip.name)}</h2>
           <span class="trip-counts"><span class="tag">${stopCount(trip)}</span><span class="tag">${visitCount(trip)}</span></span>
         </div>
+        ${repeatsPlace(trip) && window.RivAccount?.state().syncOn ? '<p class="trip-quiet" id="trip-sync-note">This trip visits a place more than once, so it stays in this browser. The iPhone app keeps each place once per trip; remove the repeat to sync it.</p>' : ""}
         <div class="form-field trip-search">
           <label for="trip-search">Add a Stop</label>
           <input id="trip-search" type="search" placeholder="Search by location, city, or state" autocomplete="off">
@@ -227,7 +236,7 @@
         <details class="trip-note"${openDetails.has(noteSummaryId) ? " open" : ""}>
           <summary id="${escape(noteSummaryId)}">${stop.note ? "Edit Visit Note" : "Add Visit Note"}</summary>
           <form data-note-form>
-            <label class="sr-only" for="note-${escape(stop.id)}">Visit note for ${escape(name)}</label>
+            <label class="sr-only" for="note-${escape(stop.id)}">Visit Note for ${escape(name)}</label>
             <textarea id="note-${escape(stop.id)}" name="note" maxlength="${NOTE_LIMIT}" rows="3">${escape(note)}</textarea>
             <button type="submit" class="button">Save Note</button>
           </form>
@@ -421,8 +430,7 @@
     editor.addEventListener("focusout", () => setTimeout(() => {
       if (deferredRender && !editor.contains(document.activeElement)) render();
     }, 0));
-    window.addEventListener("storage", event => {
-      if (event.key !== STORAGE_KEY) return;
+    const reloadFromStorage = () => {
       try {
         const next = readTrips(localStorage);
         // Keep the trip currently being edited active in this tab.
@@ -430,10 +438,13 @@
         if (!editor.contains(document.activeElement)) render();
         else deferredRender = true;
       } catch { announce("Saved trips couldn’t be loaded from this browser."); }
-    });
+    };
+    window.addEventListener("storage", event => { if (event.key === STORAGE_KEY) reloadFromStorage(); });
+    // The account brought trips from the iPhone app or another browser.
+    window.addEventListener("rivspotter:trips-synced", reloadFromStorage);
     document.addEventListener("spotter:snapshot", event => refreshCatalog(event.detail));
     loadCatalog();
   }
 
-  return { STORAGE_KEY, readTrips, writeTrips, createTrip, makeStop, updateStops, indexCatalog, findPlace, searchPlaces, recapText, mount };
+  return { STORAGE_KEY, readTrips, writeTrips, createTrip, makeStop, updateStops, repeatsPlace, indexCatalog, findPlace, searchPlaces, recapText, mount };
 });

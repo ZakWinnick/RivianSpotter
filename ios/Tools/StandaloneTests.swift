@@ -109,70 +109,7 @@ struct StandaloneTests {
             do { try snapshotTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
-        let syncTests = AccountSyncTests()
-        let syncs: [(String, () throws -> Void)] = [
-            ("Two devices converge through the account service", syncTests.testTwoDevicesConvergeOnVisitsEditsSavesAndDeletions),
-            ("An older server change never replaces a newer local one", syncTests.testOlderServerChangeNeverReplacesANewerLocalOne),
-            ("Migrated items are dated no earlier than the service accepts", syncTests.testMigratedItemsAreDatedNoEarlierThanTheServiceAccepts),
-            ("The sync ledger belongs to one account", syncTests.testLedgerIsPerAccount)
-        ]
-        for (name, run) in syncs {
-            let before = failures
-            do { try syncTests.setUpWithError(); try run() } catch { failure("\(name): \(error)") }
-            do { try syncTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
-            if failures == before { print("PASS: \(name)") }
-        }
-        let tripTests = TripSyncTests()
-        let tripCases: [(String, () throws -> Void)] = [
-            ("Trips move from the old file once, and deletions stick", tripTests.testTripsMoveFromTheOldFileOnceAndDeletionsStick),
-            ("Trips sync between devices through the account", tripTests.testTripsSyncBetweenDevicesThroughTheAccount),
-            ("Website stop fields survive an edit in the app", tripTests.testWebsiteStopFieldsSurviveAnEditInTheApp),
-            ("Trips stop at 50 stops and fit one synced item", tripTests.testTripsStopAtFiftyStopsAndFitOneSyncedItem),
-            ("Uploads split by size and count", { tripTests.testUploadsSplitBySizeAndCount() })
-        ]
-        for (name, run) in tripCases {
-            let before = failures
-            do { try tripTests.setUpWithError(); try run() } catch { failure("\(name): \(error)") }
-            do { try tripTests.tearDownWithError() } catch { failure("cleanup: \(error)") }
-            if failures == before { print("PASS: \(name)") }
-        }
-        let awardTests = AwardsTests()
-        let awardCases: [(String, () throws -> Void)] = [
-            ("Awards: the shared cases", awardTests.testSharedCases),
-            ("Awards: bundled definitions match the shared cases", awardTests.testBundledDefinitionsMatchTheSharedCases),
-            ("Awards: the app's journal earns awards", awardTests.testTheAppsJournalAndTripsEarnAwards)
-        ]
-        for (name, run) in awardCases {
-            let before = failures
-            do { try run() } catch { failure("\(name): \(error)") }
-            if failures == before { print("PASS: \(name)") }
-        }
-        let communityTests = CommunityTests()
-        let communityCases: [(String, () throws -> Void)] = [
-            ("Posts decode as the service sends them", communityTests.testPostsDecodeAsTheServiceSendsThem),
-            ("Report reasons match the service", { communityTests.testReasonsMatchTheService() }),
-            ("Photos are upright, smaller and carry no location", communityTests.testPhotosAreUprightSmallerAndCarryNoLocation),
-            ("Small photos aren't enlarged; junk is refused", communityTests.testSmallPhotosAreNotEnlargedAndJunkIsRefused)
-        ]
-        for (name, run) in communityCases {
-            let before = failures
-            do { try run() } catch { failure("\(name): \(error)") }
-            if failures == before { print("PASS: \(name)") }
-        }
-        let ranTests = RanPerformanceTests()
-        let rans: [(String, () throws -> Void)] = [
-            ("RAN feed reads charger status and curves", ranTests.testReadsStatusAndCurves),
-            ("RAN feed leaves out values the website wouldn't show", ranTests.testLeavesOutValuesTheWebsiteWouldNotShow),
-            ("RAN feed rejects other schemas", { ranTests.testRejectsOtherSchemas() }),
-            ("Catalog RAN places carry station IDs", ranTests.testCatalogRANPlacesCarryStationIDs),
-            ("Title case matches the website", { TitleCaseTests().testMatchesTheWebsite() })
-        ]
-        for (name, run) in rans {
-            let before = failures
-            do { try run() } catch { failure("\(name): \(error)") }
-            if failures == before { print("PASS: \(name)") }
-        }
-        print("\(cases.count + moves.count + snapshots.count + syncs.count + tripCases.count + awardCases.count + communityCases.count + rans.count + 17) cases, \(failures) failures")
+        print("\(cases.count + moves.count + snapshots.count + 17) cases, \(failures) failures")
         if failures > 0 { exit(1) }
     }
 }
