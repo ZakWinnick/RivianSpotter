@@ -236,6 +236,17 @@ final class AccountSession: ObservableObject {
         } catch { problem = error.localizedDescription; return false }
     }
 
+    private var pendingPublish: Task<Void, Never>?
+    private func schedulePublish(after seconds: Double) {
+        guard profile?.isPublic == true else { return }
+        pendingPublish?.cancel()
+        pendingPublish = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            await self?.publishAwards()
+        }
+    }
+
     /// Sends the earned awards to the account when the profile is public and they've changed.
     func publishAwards() async {
         guard let profile, profile.isPublic else { return }
@@ -308,7 +319,9 @@ final class AccountSession: ObservableObject {
 
     /// Syncs soon, folding quick successive edits into one sync.
     func scheduleSync(after seconds: Double = 2) {
-        guard syncOn, profile != nil, storage != nil else { return }
+        guard profile != nil, storage != nil else { return }
+        // With journal sync off, a public profile's awards still follow the journal.
+        guard syncOn else { schedulePublish(after: seconds); return }
         pendingSync?.cancel()
         pendingSync = Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
