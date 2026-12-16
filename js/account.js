@@ -219,7 +219,15 @@
 
   // --- Email ------------------------------------------------------------------------------------
   // Optional. An address is the account's only after the link emailed to it is opened.
-  async function updateProfile(call) {
+  // Profile changes go one at a time, so answers can't arrive out of order (two toggles flipped
+  // quickly would otherwise let the older answer win).
+  let profileQueue = Promise.resolve();
+  function updateProfile(call) {
+    const run = profileQueue.then(() => applyProfileChange(call));
+    profileQueue = run.catch(() => {});
+    return run;
+  }
+  async function applyProfileChange(call) {
     try {
       const profile = await call();
       if (account?.profile?.id !== profile.id) return false;

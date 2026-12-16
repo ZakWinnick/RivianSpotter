@@ -662,3 +662,24 @@ test('a slow profile read can’t undo a newer change, and a pending address sta
   b.fire('storage', { key: 'rivspotter-account' });
   assert.equal(b.account.state().pendingEmail, '');
 });
+
+test('quick email choices are sent one at a time, so the last one stands', async () => {
+  let profile = { id: 'u1', alias: 'A', email: 'zak@example.test', emailPrefs: { posts: true, account: true } };
+  let first = true, inFlight = 0, most = 0;
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: 'r2', expiresIn: 900 } };
+    if (url === '/v1/me' && method === 'PATCH') {
+      inFlight++; most = Math.max(most, inFlight);
+      const next = { ...profile, emailPrefs: { ...profile.emailPrefs, ...body.emailPrefs } };
+      profile = next;
+      if (first) { first = false; await new Promise((r) => setTimeout(r, 20)); }
+      inFlight--;
+      return { body: next };
+    }
+    throw new Error('unexpected ' + method + ' ' + url);
+  };
+  const b = browser({ server, storage: { 'rivspotter-account': JSON.stringify({ refresh: 'r1', profile, syncOn: false }) } });
+  await Promise.all([b.account.setEmailPref('posts', false), b.account.setEmailPref('account', false)]);
+  assert.equal(most, 1);
+  assert.deepEqual(b.account.state().profile.emailPrefs, { posts: false, account: false });
+});
