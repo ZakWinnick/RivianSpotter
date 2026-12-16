@@ -606,8 +606,14 @@
   .place-header .chip-row { margin-top: 12px; }
   .place-main > .content-section { margin: 8px 0 0; max-width: none; }
   .place-main > .content-section > .link-row:first-of-type { border-radius: var(--radius) var(--radius) 0 0; }
-  /* Address and Directions sit under the name, as in the map popup. */
-  .place-where { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  /* Desktop: Address and Directions in the right column. Tablet and phone: under the name, as in the
+     map popup (the right column wraps below the page there). */
+  .place-side address { font-size: 1.05rem; color: var(--ink); }
+  .place-where { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  @media (max-width: 1100px) {
+    .place-where { display: flex; }
+    .place-side > .place-address, .place-side > .place-directions { display: none; }
+  }
   .place-where address { font-size: 1.05rem; color: var(--ink); }
   .place-where .button-large { flex: 0 0 auto; }
   .place-side .utility-actions { margin-top: 0; }
