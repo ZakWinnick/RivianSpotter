@@ -147,6 +147,18 @@ struct StandaloneTests {
             do { try run() } catch { failure("\(name): \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
+        let communityTests = CommunityTests()
+        let communityCases: [(String, () throws -> Void)] = [
+            ("Posts decode as the service sends them", communityTests.testPostsDecodeAsTheServiceSendsThem),
+            ("Report reasons match the service", { communityTests.testReasonsMatchTheService() }),
+            ("Photos are upright, smaller and carry no location", communityTests.testPhotosAreUprightSmallerAndCarryNoLocation),
+            ("Small photos aren't enlarged; junk is refused", communityTests.testSmallPhotosAreNotEnlargedAndJunkIsRefused)
+        ]
+        for (name, run) in communityCases {
+            let before = failures
+            do { try run() } catch { failure("\(name): \(error)") }
+            if failures == before { print("PASS: \(name)") }
+        }
         let ranTests = RanPerformanceTests()
         let rans: [(String, () throws -> Void)] = [
             ("RAN feed reads charger status and curves", ranTests.testReadsStatusAndCurves),
@@ -160,7 +172,7 @@ struct StandaloneTests {
             do { try run() } catch { failure("\(name): \(error)") }
             if failures == before { print("PASS: \(name)") }
         }
-        print("\(cases.count + moves.count + snapshots.count + syncs.count + tripCases.count + awardCases.count + rans.count + 17) cases, \(failures) failures")
+        print("\(cases.count + moves.count + snapshots.count + syncs.count + tripCases.count + awardCases.count + communityCases.count + rans.count + 17) cases, \(failures) failures")
         if failures > 0 { exit(1) }
     }
 }

@@ -20,7 +20,10 @@ struct AccountProfile: Codable, Equatable {
     var deletion: Deletion?
     /// The awards shown on the public profile, as this person's devices last sent them.
     var awards: [PublishedAward]?
+    /// Roles the service grants, such as moderator.
+    var roles: [String]?
     var shownName: String { displayName ?? alias }
+    var isModerator: Bool { (roles ?? []).contains { $0 == "moderator" || $0 == "admin" } }
 }
 
 /// An award as the service keeps it: its ID and when it was earned, in milliseconds.
@@ -93,6 +96,20 @@ struct CommunityAPI {
         }
         return data
     }
+
+    /// Uploads a photo to the short-lived address the service signed for it.
+    static func upload(_ data: Data, to url: URL, headers: [String: String]) async throws {
+        var request = URLRequest(url: url, timeoutInterval: 60)
+        request.httpMethod = "PUT"
+        for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+        let response: URLResponse
+        do { (_, response) = try await session.upload(for: request, from: data) }
+        catch { throw AccountError.offline }
+        guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else {
+            throw AccountError.server(status: (response as? HTTPURLResponse)?.statusCode ?? 0, code: "upload_failed",
+                                      message: "The photo couldn’t upload. Try again.")
+        }
+    }
 }
 
 /// The refresh token, kept in the Keychain on this device only.
@@ -144,6 +161,13 @@ final class AccountSession: ObservableObject {
     private let defaults = UserDefaults.standard
 
     init() {
+        #if DEBUG
+        // Screenshots: `-ScreenshotSignedIn YES` shows a signed-in moderator without a real session.
+        if UserDefaults.standard.bool(forKey: "ScreenshotSignedIn") {
+            profile = AccountProfile(id: "me", alias: "Ridge Otter", displayName: "Zak", isPublic: false, roles: ["moderator"])
+            return
+        }
+        #endif
         if let data = defaults.data(forKey: "account.profile"), let saved = try? JSONDecoder().decode(AccountProfile.self, from: data),
            AccountKeychain.read() != nil {
             profile = saved
@@ -219,6 +243,20 @@ final class AccountSession: ObservableObject {
             endSession(keepProblem: false)
             return true
         } catch { problem = error.localizedDescription; return false }
+    }
+
+    /// The service, for reads anyone can make (a place's posts).
+    var communityAPI: CommunityAPI? { api }
+
+    /// A signed-in call, for features built on the account (posts, reports, moderation).
+    func signed<Response: Decodable>(_ method: String, _ path: String, body: (any Encodable)? = nil) async throws -> Response {
+        guard let api else { throw AccountError.unavailable }
+        return try await api.send(method, path, body: body, token: try await validToken())
+    }
+    /// A signed-in call whose answer has no body (a deletion).
+    func signedNoContent(_ method: String, _ path: String, body: (any Encodable)? = nil) async throws {
+        guard let api else { throw AccountError.unavailable }
+        try await api.raw(method, path, body: body, token: try await validToken())
     }
 
     /// The awards this device has earned, supplied by the app's store.

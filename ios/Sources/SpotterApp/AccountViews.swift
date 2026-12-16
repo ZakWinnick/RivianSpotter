@@ -8,6 +8,7 @@ import SpotterCore
 /// account name and journal sync status.
 struct AccountCard: View {
     @EnvironmentObject private var account: AccountSession
+    @EnvironmentObject private var store: SpotterStore
     @Environment(\.colorScheme) private var scheme
     @State private var showSettings = false
     private var palette: GuidePalette { .init(scheme: scheme) }
@@ -57,7 +58,7 @@ struct AccountCard: View {
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
             .background(palette.surface, in: RoundedRectangle(cornerRadius: 14))
-            .sheet(isPresented: $showSettings) { AccountSettingsView().environmentObject(account) }
+            .sheet(isPresented: $showSettings) { AccountSettingsView().spotterEnvironment(store) }
         }
     }
     private var status: String {
@@ -107,6 +108,11 @@ struct AccountSettingsView: View {
                             .disabled(working)
                     } footer: {
                         Text("Shows your name and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.")
+                    }
+                    if profile.isModerator {
+                        Section {
+                            NavigationLink { ModerationQueueView() } label: { Label("Moderation Queue", systemImage: "flag") }
+                        } footer: { Text("Reported reviews and photos. Three reports hide a post until a moderator keeps or removes it.") }
                     }
                     if let problem = account.problem { Section { Text(problem).foregroundStyle(.orange) } }
                     Section {
