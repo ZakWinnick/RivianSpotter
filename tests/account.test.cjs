@@ -364,7 +364,8 @@ test('trips sync both ways in the iPhone app’s format, keeping notes and visit
   await b.account.sync();
   const saved = JSON.parse(b.store.get('rivspotter-trips-v1'));
   assert.equal(saved.trips[0].name, 'Bay Loop, Extended');
-  assert.deepEqual(saved.trips[0].stops.map((s) => s.id), ['s1', 's2', '99']);
+  assert.deepEqual(saved.trips[0].stops.slice(0, 2).map((s) => s.id), ['s1', 's2']);
+  assert.match(saved.trips[0].stops[2].id, /^[0-9a-f-]{36}$/i, 'a new stop gets a unique ID, not the place ID');
   assert.equal(saved.trips[0].stops[2].visitID, 'AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE');
   assert.equal(saved.activeId, 'C0FFEE00-1111-4222-8333-444455556666');
   assert.ok(b.events.includes('rivspotter:trips-synced'));
@@ -519,4 +520,24 @@ test('a trip that repeats a place stays in this browser, whole, until the repeat
   const up = state.uploads.filter((c) => c.key.startsWith('trip:'));
   assert.equal(up.length, 1);
   assert.equal(JSON.parse(up[0].payload).stops.length, 2);
+});
+
+test('damaged trip storage is left alone and never blocks saved places', async () => {
+  for (const damaged of ['{"trips":[null]}', '{"trips":[{"id":"x","name":"No Stops"}]}', '{"trips":[{"id":"x","name":"T","stops":[{"id":1}]}]}']) {
+    const state = { items: [{ key: 'saved:41', revision: 'R1', updatedAt: 1, deleted: false, payload: '{}' }] };
+    const b = browser({ server: journalServer(state), storage: signedIn({ 'rivspotter-trips-v1': damaged }) });
+    await b.account.sync();
+    assert.equal(b.store.get('rivspotter-trips-v1'), damaged);
+    assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), [41], damaged);
+  }
+});
+
+test('the same place imported in two trips gets a different stop ID in each', async () => {
+  const trip = (id) => ({ key: 'trip:' + id, revision: 'P' + id.slice(-1), updatedAt: 5, deleted: false,
+    payload: JSON.stringify({ id, name: 'T', createdAt: 1, stops: [{ place: { id: '23', slug: 'wc', name: 'Walnut Creek, CA' } }] }) });
+  const state = { items: [trip('FFFFFFFF-0000-4000-8000-000000000001'), trip('FFFFFFFF-0000-4000-8000-000000000002')] };
+  const b = browser({ server: journalServer(state), storage: signedIn() });
+  await b.account.sync();
+  const [a, c] = JSON.parse(b.store.get('rivspotter-trips-v1')).trips;
+  assert.notEqual(a.stops[0].id, c.stops[0].id);
 });

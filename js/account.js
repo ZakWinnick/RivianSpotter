@@ -214,7 +214,12 @@
   const readTripData = () => {
     const raw = localStorage.getItem(TRIPS_KEY);
     if (raw === null) return { activeId: null, trips: [] };
-    try { const d = JSON.parse(raw); return d && Array.isArray(d.trips) ? d : null; } catch { return null; }
+    // The same check as the trips page: anything else is left untouched and doesn't block other sync.
+    const valid = (d) => d && Array.isArray(d.trips) && d.trips.every((trip) =>
+      typeof trip?.id === "string" && typeof trip.name === "string" && Array.isArray(trip.stops) &&
+      trip.stops.every((stop) => typeof stop?.id === "string" && typeof stop.locationId === "string" &&
+        typeof stop.slug === "string" && typeof stop.name === "string" && typeof stop.note === "string"));
+    try { const d = JSON.parse(raw); return valid(d) ? d : null; } catch { return null; }
   };
   function fromAccount(remote, existing) {
     const before = new Map((existing?.stops || []).map((stop) => [stop.locationId, stop]));
@@ -223,7 +228,8 @@
       const place = s?.place;
       if (!place || place.id == null) continue;
       const locationId = String(place.id);
-      const stop = { id: before.get(locationId)?.id || locationId, locationId, slug: String(place.slug || ""), name: String(place.name || ""), note: String(s.note || "") };
+      // Stop IDs are unique across trips (the editor keeps drafts by stop ID); a stop already here keeps its own.
+      const stop = { id: before.get(locationId)?.id || crypto.randomUUID(), locationId, slug: String(place.slug || ""), name: String(place.name || ""), note: String(s.note || "") };
       if (typeof s.visitDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.visitDate)) stop.visitDate = s.visitDate;
       if (typeof s.visitID === "string") stop.visitID = s.visitID;
       stops.push(stop);
