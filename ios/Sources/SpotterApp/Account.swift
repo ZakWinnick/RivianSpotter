@@ -387,6 +387,17 @@ final class AccountSession: ObservableObject {
     /// An access token good for at least another minute, refreshing the session when needed.
     private func validToken() async throws -> String {
         if let accessToken, accessExpiry.timeIntervalSinceNow > 60 { return accessToken }
+        // One refresh at a time: the service accepts each refresh token once, so a second
+        // request with the same token would end the session.
+        if let refreshing { return try await refreshing.value }
+        let task = Task { try await refreshSession() }
+        refreshing = task
+        defer { refreshing = nil }
+        return try await task.value
+    }
+    private var refreshing: Task<String, Error>?
+
+    private func refreshSession() async throws -> String {
         guard let api else { throw AccountError.unavailable }
         guard let refresh = AccountKeychain.read() else { throw AccountError.signedOut }
         struct Request: Encodable { let refreshToken: String }
