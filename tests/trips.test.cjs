@@ -102,3 +102,10 @@ test("legacy notes remain unvisited and visits can be logged, edited, and cleare
   assert.match(cleared, /1 visit logged/);
   assert.doesNotMatch(cleared, /Visited Jan 3/);
 });
+
+test('a trip that repeats a place is flagged, since the iPhone app keeps each place once', () => {
+  const { repeatsPlace } = require('../js/trips.js');
+  const stop = (id, locationId) => ({ id, locationId, slug: 'x', name: 'x', note: '' });
+  assert.equal(repeatsPlace({ stops: [stop('a', '1'), stop('b', '2')] }), false);
+  assert.equal(repeatsPlace({ stops: [stop('a', '1'), stop('b', '2'), stop('c', '1')] }), true);
+});

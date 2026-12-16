@@ -503,3 +503,20 @@ test('a trip edited during an upload gets another sync right after', async () =>
   await c.account.sync();
   assert.equal(c.timers.filter((t) => t.ms === 500).length, 0);
 });
+
+test('a trip that repeats a place stays in this browser, whole, until the repeat is removed', async () => {
+  const state = { items: [] };
+  const id = 'EEEEEEEE-0000-4000-8000-000000000001';
+  const stop = (sid, note) => ({ id: sid, locationId: '23', slug: 'wc', name: 'Walnut Creek, CA', note });
+  const repeated = { id, name: 'Loop', createdAt: 1, stops: [stop('a', 'Out'), { id: 'b', locationId: '41', slug: 'bend', name: 'Bend, OR', note: '' }, stop('c', 'Back')] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: id, trips: [repeated] }) }) });
+  await b.account.sync();
+  assert.equal((state.uploads || []).filter((c) => c.key.startsWith('trip:')).length, 0);
+  assert.deepEqual(JSON.parse(b.store.get('rivspotter-trips-v1')).trips[0].stops.map((s) => s.id), ['a', 'b', 'c']);
+  // Remove the repeat and it syncs.
+  b.store.set('rivspotter-trips-v1', JSON.stringify({ activeId: id, trips: [{ ...repeated, stops: repeated.stops.slice(0, 2) }] }));
+  await b.account.sync();
+  const up = state.uploads.filter((c) => c.key.startsWith('trip:'));
+  assert.equal(up.length, 1);
+  assert.equal(JSON.parse(up[0].payload).stops.length, 2);
+});

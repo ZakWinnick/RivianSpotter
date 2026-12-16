@@ -75,6 +75,12 @@
     return true;
   }
 
+  /** The iPhone app keeps each place once per trip, so a trip that repeats one doesn't sync. */
+  function repeatsPlace(trip) {
+    const ids = trip.stops.map(stop => stop.locationId);
+    return new Set(ids).size !== ids.length;
+  }
+
   function indexCatalog(places) {
     const ids = new Map(), slugs = new Map();
     for (const place of places) {
@@ -175,6 +181,7 @@
         <div class="trip-heading"><h2 id="trip-title" tabindex="-1">${escape(trip.name)}</h2>
           <span class="trip-counts"><span class="tag">${stopCount(trip)}</span><span class="tag">${visitCount(trip)}</span></span>
         </div>
+        ${repeatsPlace(trip) && window.RivAccount?.state().syncOn ? '<p class="trip-quiet" id="trip-sync-note">This trip visits a place more than once, so it stays in this browser. The iPhone app keeps each place once per trip; remove the repeat to sync it.</p>' : ""}
         <div class="form-field trip-search">
           <label for="trip-search">Add a Stop</label>
           <input id="trip-search" type="search" placeholder="Search by location, city, or state" autocomplete="off">
@@ -439,5 +446,5 @@
     loadCatalog();
   }
 
-  return { STORAGE_KEY, readTrips, writeTrips, createTrip, makeStop, updateStops, indexCatalog, findPlace, searchPlaces, recapText, mount };
+  return { STORAGE_KEY, readTrips, writeTrips, createTrip, makeStop, updateStops, repeatsPlace, indexCatalog, findPlace, searchPlaces, recapText, mount };
 });

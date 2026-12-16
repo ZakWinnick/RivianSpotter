@@ -231,12 +231,14 @@
     return { id: String(remote.id).toUpperCase(), name: String(remote.name || "Trip").trim().slice(0, 100) || "Trip",
       createdAt: Number.isFinite(remote.createdAt) ? remote.createdAt : Date.now() / 1000 - APPLE_EPOCH, stops };
   }
+  /** The iPhone app keeps each place once per trip; a trip that repeats one stays in this browser. */
+  const REPEATED = Symbol("repeated");
   function toAccount(trip, byId) {
     const stops = [], seen = new Set();
     for (const stop of trip.stops) {
       const place = byId.get(String(stop.locationId));
       if (!place) return null; // not in this catalog yet: stays pending
-      if (seen.has(place.id)) continue;
+      if (seen.has(place.id)) return REPEATED;
       seen.add(place.id);
       stops.push({ place, ...(stop.visitID ? { visitID: stop.visitID } : {}), ...(stop.note ? { note: stop.note } : {}), ...(stop.visitDate ? { visitDate: stop.visitDate } : {}) });
     }
@@ -299,6 +301,7 @@
       seen[key] = json;
       if (json === ledger.tripBase[key]) continue;
       const payload = toAccount(trip, byId);
+      if (payload === REPEATED) continue; // pending until the repeat is removed; the trips page says why
       if (!payload) { catalogMissed = true; continue; }
       const text = JSON.stringify(payload);
       if (text.length > MAX_TRIP_BYTES) continue; // too large to sync; stays in this browser
