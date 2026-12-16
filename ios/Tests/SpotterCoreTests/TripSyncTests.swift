@@ -158,5 +158,10 @@ final class TripSyncTests: XCTestCase {
         // A stop saved before stop IDs (none in the JSON) still goes by its place.
         let old = try JSONDecoder().decode(TripStop.self, from: try JSONEncoder().encode(TripStop(place: nella, visitID: nil)))
         XCTAssertEqual(old.id, nella.id)
+        // The website names a stop's ID "id"; the app reads and writes it under that name.
+        let web = try JSONEncoder().encode(TripStop(stopID: "web-a", place: nella, visitID: nil))
+        let fields = try XCTUnwrap(JSONSerialization.jsonObject(with: web) as? [String: Any])
+        XCTAssertEqual(fields["id"] as? String, "web-a")
+        XCTAssertEqual(try JSONDecoder().decode(TripStop.self, from: web).id, "web-a")
     }
 }
