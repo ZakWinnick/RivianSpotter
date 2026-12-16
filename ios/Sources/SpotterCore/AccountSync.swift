@@ -22,6 +22,26 @@ public struct SyncChange: Codable, Equatable, Sendable {
         updatedAt != other.updatedAt ? updatedAt > other.updatedAt : revision > other.revision
     }
 
+    /// The service's size limit for this item: trips carry a place snapshot for every stop.
+    public var fitsService: Bool {
+        (payload?.utf8.count ?? 0) <= (key.hasPrefix("trip:") ? 256 * 1024 : 16 * 1024)
+    }
+
+    /// Splits uploads into requests the service accepts: at most 500 changes and well under its
+    /// 1 MB request limit, counting the escaping each payload gets inside the request.
+    public static func batches(_ changes: [SyncChange], maxCount: Int = 500, maxBytes: Int = 700_000) -> [[SyncChange]] {
+        var result: [[SyncChange]] = [], current: [SyncChange] = [], bytes = 0
+        for change in changes {
+            let size = (change.payload?.utf8.count ?? 0) * 5 / 4 + change.key.utf8.count + 160
+            if !current.isEmpty, current.count == maxCount || bytes + size > maxBytes {
+                result.append(current); current = []; bytes = 0
+            }
+            current.append(change); bytes += size
+        }
+        if !current.isEmpty { result.append(current) }
+        return result
+    }
+
     /// January 1, 2020, the earliest time the account service accepts.
     public static let earliest: Int64 = 1_577_836_800_000
     static func milliseconds(_ date: Date) -> Int64 { Int64((date.timeIntervalSince1970 * 1000).rounded(.down)) }

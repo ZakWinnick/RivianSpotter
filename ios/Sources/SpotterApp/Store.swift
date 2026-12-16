@@ -61,10 +61,8 @@ final class SpotterStore: ObservableObject {
             var directory = try FileManager.default.url(for: .applicationSupportDirectory,
                 in: .userDomainMask, appropriateFor: nil, create: true)
                 .appendingPathComponent(storageName, isDirectory: true)
-            do {
-                let trips = try TripStore(url: directory.appendingPathComponent("trips.json"))
-                tripStore = trips; self.trips = trips.trips; tripsAvailable = true
-            } catch { self.error = error.localizedDescription }
+            // Trips used to live in this file, beside the original journal; they move into the journal.
+            let legacyTrips = directory.appendingPathComponent("trips.json")
             #if os(iOS)
             // Moved before anything opens the journal. Without a group container the app keeps its
             // own folder and the widget has nothing to offer.
@@ -93,6 +91,13 @@ final class SpotterStore: ObservableObject {
             #endif
             let storage = try CloudJournalStorage(url: directory.appendingPathComponent("journal.sqlite"), cloudEnabled: cloudEnabled)
             legacyJournalUnreadable = try storage.migrate(from: directory.appendingPathComponent("journal.json")) == .unreadable
+            if (try? storage.migrateTrips(from: legacyTrips)) == .unreadable {
+                self.error = TripError.unreadable.localizedDescription
+            }
+            do {
+                let trips = try TripStore(persistence: storage)
+                tripStore = trips; self.trips = trips.trips; tripsAvailable = true
+            } catch { self.error = error.localizedDescription }
             let repository = try JournalRepository(storage: storage)
             self.repository = repository
             sync.start(storage: storage, enabled: cloudEnabled) { [weak self] in self?.refresh() }
@@ -109,9 +114,12 @@ final class SpotterStore: ObservableObject {
     /// post a remote change that lands here, and an unconditional reload would loop.
     func refresh() {
         let before = journal
+        let tripsBefore = trips
         do { try repository?.reload(); if let repository { apply(repository) } }
         catch { self.error = error.localizedDescription }
-        if journal != before { Self.reloadWidgets(); account.scheduleSync() }
+        if let tripStore { try? tripStore.reload(); trips = tripStore.trips }
+        if journal != before { Self.reloadWidgets() }
+        if journal != before || trips != tripsBefore { account.scheduleSync() }
     }
     /// Writes the checkable places for the widget off the main thread, one write after another so
     /// an older directory never lands last.
@@ -232,7 +240,7 @@ final class SpotterStore: ObservableObject {
     }
     @discardableResult func performTrip(_ action: (TripStore) throws -> Void) -> Bool {
         guard let tripStore else { error = TripError.unreadable.localizedDescription; return false }
-        do { try action(tripStore); trips = tripStore.trips; return true }
+        do { try action(tripStore); trips = tripStore.trips; account.scheduleSync(); return true }
         catch { self.error = error.localizedDescription; return false }
     }
 }

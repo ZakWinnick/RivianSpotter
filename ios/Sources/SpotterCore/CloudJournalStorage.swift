@@ -93,6 +93,8 @@ public final class CloudJournalStorage: JournalStorage {
                     journal.savedPlaces.append(place)
                 } else if key == Self.baseCampKey, let place = try? decoder.decode(Place.self, from: payload) {
                     journal.baseCamp = place
+                } else if key.hasPrefix(Self.tripPrefix) {
+                    continue // read by loadTrips()
                 } else { skipped += 1 }
             }
             journal.visits.sort { $0.id.uuidString < $1.id.uuidString }
@@ -114,8 +116,13 @@ public final class CloudJournalStorage: JournalStorage {
     }
 
     public func save(_ next: Journal, replacing previous: Journal) throws {
-        let before = try entries(previous), after = try entries(next)
+        try write(before: try entries(previous), after: try entries(next))
+    }
+
+    /// Writes a new event for every key whose payload differs (nil removes the item).
+    private func write(before: [String: Data], after: [String: Data]) throws {
         let changed = Set(before.keys).union(after.keys).filter { before[$0] != after[$0] }
+        guard !changed.isEmpty else { return }
         let context = container.newBackgroundContext()
         try context.performAndWait {
             let existing = try winners(in: context)
@@ -141,6 +148,35 @@ public final class CloudJournalStorage: JournalStorage {
         for event in try context.fetch(request) where !event.isInserted {
             context.delete(event)
         }
+    }
+
+    // MARK: Trips
+
+    static let tripPrefix = "trip:"
+
+    private func tripEntries(_ trips: [Trip]) throws -> [String: Data] {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        var entries: [String: Data] = [:]
+        for trip in trips { entries[Self.tripPrefix + trip.id.uuidString] = try encoder.encode(trip) }
+        return entries
+    }
+
+    /// Moves trips from the original trips.json into the journal. Like the first journal file,
+    /// the file is left untouched; a trip already in the journal, or deleted from it, always wins,
+    /// so running this again never brings a deleted trip back.
+    @discardableResult
+    public func migrateTrips(from legacyURL: URL) throws -> LegacyMigration {
+        guard FileManager.default.fileExists(atPath: legacyURL.path) else { return .noLegacyFile }
+        guard let legacy = try? tripEntries(TripFile(url: legacyURL).loadTrips()) else { return .unreadable }
+        let context = container.newBackgroundContext()
+        try context.performAndWait {
+            let existing = try winners(in: context)
+            for (key, payload) in legacy where existing[key] == nil {
+                insert(key: key, payload: payload, date: .distantPast, in: context)
+            }
+            if context.hasChanges { try context.save() }
+        }
+        return .migrated
     }
 
     public enum LegacyMigration: Equatable, Sendable { case noLegacyFile, migrated, unreadable }
@@ -171,5 +207,28 @@ public final class CloudJournalStorage: JournalStorage {
         event.setValue(date, forKey: "modifiedAt")
         event.setValue(payload, forKey: "payload")
         event.setValue(payload == nil, forKey: "isTombstone")
+    }
+}
+
+extension CloudJournalStorage: TripPersistence {
+    /// Trips in the journal, oldest first. One that can't be read (from a newer app version) is
+    /// left out and never overwritten, as with visits.
+    public func loadTrips() throws -> [Trip] {
+        let context = container.newBackgroundContext()
+        return try context.performAndWait {
+            let decoder = JSONDecoder()
+            return try winners(in: context).compactMap { key, event -> Trip? in
+                guard key.hasPrefix(Self.tripPrefix), !(event.value(forKey: "isTombstone") as? Bool ?? false),
+                      let payload = event.value(forKey: "payload") as? Data,
+                      let trip = try? decoder.decode(Trip.self, from: payload),
+                      key == Self.tripPrefix + trip.id.uuidString,
+                      Set(trip.stops.map(\.id)).count == trip.stops.count else { return nil }
+                return trip
+            }.sorted { $0.createdAt == $1.createdAt ? $0.id.uuidString < $1.id.uuidString : $0.createdAt < $1.createdAt }
+        }
+    }
+
+    public func saveTrips(_ next: [Trip], replacing previous: [Trip]) throws {
+        try write(before: try tripEntries(previous), after: try tripEntries(next))
     }
 }

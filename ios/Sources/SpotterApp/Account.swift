@@ -307,12 +307,11 @@ final class AccountSession: ObservableObject {
                 try ledger.save(to: ledgerURL)
             }
             if merged { onMerged() }
-            // An item over the service's 16 KB limit (only a very long note can reach it) stays on
+            // An item over the service's size limit (only a very long note can reach it) stays on
             // this device and in iCloud rather than blocking everything else.
-            let pending = ledger.pending(in: try storage.syncChanges()).filter { ($0.payload?.utf8.count ?? 0) <= 16_384 }
+            let pending = ledger.pending(in: try storage.syncChanges()).filter(\.fitsService)
             var full = false
-            for start in stride(from: 0, to: pending.count, by: 500) {
-                let batch = Array(pending[start..<min(start + 500, pending.count)])
+            for batch in SyncChange.batches(pending) {
                 let revisions = Dictionary(uniqueKeysWithValues: batch.map { ($0.key, $0.revision) })
                 do {
                     let result: Result = try await api.send("POST", "v1/journal", body: Upload(changes: batch), token: try await validToken())
