@@ -3,7 +3,7 @@
 const { HttpError, json, readBody, bearer } = require('./lib/http');
 const { createApple } = require('./lib/apple');
 const { createSessions } = require('./lib/sessions');
-const { createUsers, publicProfile } = require('./lib/users');
+const { createUsers, publicProfile, sharedProfile } = require('./lib/users');
 const { createJournal } = require('./lib/journal');
 
 /** Return URLs registered on the Services ID. v2 runs on beta first. */
@@ -82,6 +82,18 @@ function createApp({ store, apple, secret, now = () => Date.now(), log = console
     },
   };
 
+  // Routes with a path parameter, tried in order after the exact routes.
+  const ID = '([0-9a-f-]{36})';
+  const patterns = [
+    // A profile its owner made public: alias or display name and published awards. Anything else
+    // (no such account, private, being deleted) is the same 404, so profiles can't be probed.
+    ['GET', new RegExp(`^/v1/profiles/${ID}$`), async (event, [id]) => {
+      const user = await users.get(id);
+      if (!user || user.deletion || !user.isPublic) throw new HttpError(404, 'not_found');
+      return sharedProfile(user);
+    }],
+  ];
+
   /** The daily job: permanently deletes accounts whose 30-day window has ended. */
   async function purgeDue() {
     return { purged: await users.purgeDue() };
@@ -90,10 +102,17 @@ function createApp({ store, apple, secret, now = () => Date.now(), log = console
   async function handle(event) {
     const route = `${event.requestContext?.http?.method} ${event.rawPath}`;
     if (event.requestContext?.http?.method === 'OPTIONS') return json(event, 204);
-    const handler = routes[route];
+    let handler = routes[route], params = [];
+    if (!handler) {
+      const method = event.requestContext?.http?.method;
+      for (const [m, re, fn] of patterns) {
+        const match = method === m && re.exec(event.rawPath || '');
+        if (match) { handler = fn; params = match.slice(1); break; }
+      }
+    }
     if (!handler) return json(event, 404, { error: 'not_found' });
     try {
-      const result = await handler(event);
+      const result = await handler(event, params);
       if (result && typeof result.status === 'number' && ('body' in result || result.status === 204)) {
         return json(event, result.status, result.body);
       }
