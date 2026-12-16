@@ -132,7 +132,7 @@ struct RootView: View {
 
     #if DEBUG
     /// App Store screenshots: `-ScreenshotTab trips|locations|lists|map|browse` selects a tab or
-    /// sidebar item, `-ScreenshotOpen place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary|awards|moderation` pushes a
+    /// sidebar item, `-ScreenshotOpen settings|place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary|awards|moderation` pushes a
     /// screen, and `-ScreenshotSample YES` fills an empty journal with sample visits, saves, a Base
     /// Camp and a trip. See `ios/Tools/capture-screenshots.sh`. Debug builds only.
     private func openScreenshotRoute() {
@@ -151,6 +151,7 @@ struct RootView: View {
         default: break
         }
         guard let open = defaults.string(forKey: "ScreenshotOpen") else { return }
+        if open == "settings" { showSettings = true; return }
         let route: Route
         switch open {
         case "data": route = .destination(.data)

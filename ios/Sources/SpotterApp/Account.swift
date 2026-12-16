@@ -171,7 +171,9 @@ final class AccountSession: ObservableObject {
         #if DEBUG
         // Screenshots: `-ScreenshotSignedIn YES` shows a signed-in moderator without a real session.
         if UserDefaults.standard.bool(forKey: "ScreenshotSignedIn") {
-            profile = AccountProfile(id: "me", alias: "Ridge Otter", displayName: "Zak", isPublic: false, roles: ["moderator"])
+            profile = AccountProfile(id: "me", alias: "Ridge Otter", displayName: "Zak", isPublic: false, roles: ["moderator"],
+                                     email: UserDefaults.standard.bool(forKey: "ScreenshotEmail") ? "zak@example.com" : nil,
+                                     emailPrefs: .init(posts: true, account: false))
             return
         }
         #endif

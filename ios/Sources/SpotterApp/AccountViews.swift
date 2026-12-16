@@ -59,6 +59,13 @@ struct AccountCard: View {
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
             .background(palette.surface, in: RoundedRectangle(cornerRadius: 14))
             .sheet(isPresented: $showSettings) { AccountSettingsView().spotterEnvironment(store) }
+            #if DEBUG
+            // Screenshots: `-ScreenshotAccount YES` opens Account Settings.
+            .task {
+                guard UserDefaults.standard.bool(forKey: "ScreenshotAccount") else { return }
+                try? await Task.sleep(for: .seconds(2)); showSettings = true
+            }
+            #endif
         }
     }
     private var status: String {
