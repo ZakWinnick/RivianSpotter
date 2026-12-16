@@ -160,13 +160,18 @@ public final class JournalRepository {
 /// Itineraries. Place snapshots keep stops readable if the catalog changes. Trips live in the
 /// journal as "trip:<UUID>" items, so iCloud and the RivSpotter account carry them like visits.
 public struct TripStop: Codable, Equatable, Identifiable, Sendable {
-    public var id: String { place.id }
+    /// Each stop's own ID, so a trip can stop at the same place more than once (down and back).
+    /// Stops saved before it existed have none and go by their place, which was unique then.
+    public var stopID: String? = nil
+    public var id: String { stopID ?? place.id }
     public var place: Place
     public var visitID: UUID?
     /// Set on the website, which keeps a note and a visit day per stop. Kept so a trip edited on
     /// both never loses them.
     public var note: String? = nil
     public var visitDate: String? = nil
+    // Synced as "id", the name the website gives its stop IDs.
+    private enum CodingKeys: String, CodingKey { case stopID = "id", place, visitID, note, visitDate }
 }
 public struct Trip: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
@@ -243,12 +248,11 @@ public final class TripStore {
         guard trips.contains(where: { $0.id == id }) else { throw TripError.missingTrip }
         try save(trips.filter { $0.id != id })
     }
+    /// Adds a stop at the end. The same place can be on a trip more than once.
     public func add(place: Place, to trip: UUID) throws {
         try change(trip) { item in
-            let ids = Set([place.id] + place.aliases)
-            guard !item.stops.contains(where: { !ids.isDisjoint(with: [$0.place.id] + $0.place.aliases) }) else { throw TripError.duplicateStop }
             guard item.stops.count < Trip.maxStops else { throw TripError.tooManyStops }
-            item.stops.append(TripStop(place: place, visitID: nil))
+            item.stops.append(TripStop(stopID: UUID().uuidString, place: place, visitID: nil))
         }
     }
     public func moveStop(in trip: UUID, from: Int, to: Int) throws {
@@ -275,17 +279,22 @@ public final class TripStore {
         guard !clean.isEmpty, clean.count <= 120 else { throw TripError.invalidName }
         try change(id) { $0.name = clean }
     }
-    public func removeStop(in trip: UUID, place: String) throws {
+    /// Removes one stop, named by its ID. A place ID removes the first stop at that place.
+    public func removeStop(in trip: UUID, place stop: String) throws {
         try change(trip) { item in
-            guard let index = item.stops.firstIndex(where: { $0.id == place }) else { throw TripError.missingStop }
+            guard let index = Self.index(of: stop, in: item) else { throw TripError.missingStop }
             item.stops.remove(at: index)
         }
     }
-    public func attach(visit: UUID, to place: String, in trip: UUID) throws {
+    /// Links a visit to one stop, named by its ID. A place ID links the first stop at that place.
+    public func attach(visit: UUID, to stop: String, in trip: UUID) throws {
         try change(trip) { item in
-            guard let index = item.stops.firstIndex(where: { $0.id == place }) else { throw TripError.missingStop }
+            guard let index = Self.index(of: stop, in: item) else { throw TripError.missingStop }
             item.stops[index].visitID = visit
         }
+    }
+    private static func index(of stop: String, in trip: Trip) -> Int? {
+        trip.stops.firstIndex { $0.id == stop } ?? trip.stops.firstIndex { $0.place.id == stop }
     }
     private func change(_ id: UUID, _ body: (inout Trip) throws -> Void) throws {
         var next = trips
