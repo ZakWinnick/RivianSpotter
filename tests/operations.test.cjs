@@ -283,10 +283,10 @@ test('the announce workflow runs only after a successful main refresh and uses o
   assert.match(yml, /\[skip ci\]/);
 });
 
-test('the community API deploy uses only the Apple sign-in secrets and a role, never AWS keys', () => {
+test('the community API deploy uses only the Apple sign-in and push secrets and a role, never AWS keys', () => {
   const yml = read('.github/workflows/backend.yml');
   assert.deepEqual([...new Set([...yml.matchAll(/secrets\.([A-Z_]+)/g)].map(m => m[1]))].sort(),
-    ['APPLE_SERVICES_ID', 'APPLE_SIGNIN_KEY_ID', 'APPLE_SIGNIN_PRIVATE_KEY']);
+    ['APNS_KEY', 'APNS_KEY_ID', 'APPLE_SERVICES_ID', 'APPLE_SIGNIN_KEY_ID', 'APPLE_SIGNIN_PRIVATE_KEY']);
   assert.match(yml, /id-token: write/);
   assert.match(yml, /role-to-assume: arn:aws:iam::\d+:role\/RivSpotter-GitHub-Backend/);
   assert.doesNotMatch(yml, /aws-access-key-id|aws-secret-access-key/);

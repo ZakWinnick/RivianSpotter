@@ -9,6 +9,12 @@ Parameters:
   AppleServicesId:
     Type: String
     Default: com.rivianspotter.web
+  ApnsKeyId:
+    Type: String
+    Default: ''
+  ModeratorEmail:
+    Type: String
+    Default: zak@winnick.io
 
 Globals:
   Function:
@@ -97,6 +103,11 @@ Resources:
           APPLE_BUNDLE_ID: com.rivianspotter.app
           APPLE_SERVICES_ID: !Ref AppleServicesId
           APPLE_KEY_ID: !Ref AppleKeyId
+          APNS_KEY_ID: !Ref ApnsKeyId
+          EMAIL_FROM: RivSpotter <noreply@rivspotter.com>
+          MODERATOR_EMAIL: !Ref ModeratorEmail
+          SITE_URL: https://beta.rivspotter.com
+          CATALOG_URL: https://rivspotter.com/api/v1/catalog.json
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - Statement:
@@ -111,6 +122,10 @@ Resources:
             - Effect: Allow
               Action: ssm:GetParameter
               Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/rivspotter/api/*
+        - Statement:
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
       Events:
         Api:
           Type: HttpApi
@@ -134,6 +149,11 @@ Resources:
           APPLE_BUNDLE_ID: com.rivianspotter.app
           APPLE_SERVICES_ID: !Ref AppleServicesId
           APPLE_KEY_ID: !Ref AppleKeyId
+          APNS_KEY_ID: !Ref ApnsKeyId
+          EMAIL_FROM: RivSpotter <noreply@rivspotter.com>
+          MODERATOR_EMAIL: !Ref ModeratorEmail
+          SITE_URL: https://beta.rivspotter.com
+          CATALOG_URL: https://rivspotter.com/api/v1/catalog.json
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - Statement:
@@ -154,6 +174,45 @@ Resources:
           Properties:
             Schedule: cron(30 10 * * ? *)
             Description: Daily account-deletion purge
+
+  NearbyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: rivspotter-api-nearby
+      Description: Daily notice of places newly open near Base Camps
+      CodeUri: src/
+      Handler: index.nearby
+      Timeout: 120
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Table
+          PARAMETER_PREFIX: /rivspotter/api
+          APPLE_TEAM_ID: 9KV4L2R733
+          APPLE_BUNDLE_ID: com.rivianspotter.app
+          APPLE_SERVICES_ID: !Ref AppleServicesId
+          APPLE_KEY_ID: !Ref AppleKeyId
+          APNS_KEY_ID: !Ref ApnsKeyId
+          SITE_URL: https://beta.rivspotter.com
+          CATALOG_URL: https://rivspotter.com/api/v1/catalog.json
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/rivspotter/api/*
+      Events:
+        Daily:
+          Type: Schedule
+          Properties:
+            # 9 a.m. Pacific in winter (10 in summer): daytime across the US.
+            Schedule: cron(0 17 * * ? *)
+            Description: Daily check for places newly open near Base Camps
+
+  NearbyLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/rivspotter-api-nearby
+      RetentionInDays: 14
 
   PurgeLogs:
     Type: AWS::Logs::LogGroup

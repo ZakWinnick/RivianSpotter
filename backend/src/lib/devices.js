@@ -1,0 +1,72 @@
+'use strict';
+// Devices that receive notifications. Each is kept under its account ("DEVICE#<id>", the ID being
+// a hash of the token), with a reverse entry so a token that moves to another account leaves the
+// first one. Devices that want new places near Base Camp are also listed under "NEARBY", with the
+// Base Camp rounded to about a kilometer.
+const crypto = require('node:crypto');
+const { HttpError } = require('./http');
+
+const TOKEN = /^[0-9a-f]{64,200}$/;
+const TOPICS = ['nearby', 'posts', 'moderation'];
+const DEVICE_ID = /^[0-9a-f]{32}$/;
+
+function createDevices({ store, now = () => Date.now() }) {
+  const idFor = (token) => crypto.createHash('sha256').update(token).digest('hex').slice(0, 32);
+
+  async function register(user, sessionId, body = {}) {
+    const token = String(body.token || '').toLowerCase();
+    if (!TOKEN.test(token)) throw new HttpError(400, 'invalid_token');
+    const environment = body.environment === 'sandbox' ? 'sandbox' : 'production';
+    const topics = Object.fromEntries(TOPICS.map((t) => [t, body.topics?.[t] === true]));
+    let basecamp = null;
+    if (topics.nearby) {
+      const lat = Number(body.basecamp?.latitude), lng = Number(body.basecamp?.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        throw new HttpError(400, 'invalid_basecamp', 'Set a Base Camp first.');
+      }
+      basecamp = { latitude: Math.round(lat * 100) / 100, longitude: Math.round(lng * 100) / 100 };
+    }
+    const id = idFor(token);
+    // The token is this device's; if another account had it (a different sign-in on the same
+    // phone), that account stops getting this device's notifications.
+    const owner = await store.get('DEVICE', id);
+    if (owner && owner.userId !== user.id) await remove(owner.userId, id);
+    await store.put({ pk: 'DEVICE', sk: id, userId: user.id });
+    const device = { id, token, environment, topics, basecamp, sessionId: sessionId || null, updatedAt: now() };
+    await store.put({ pk: `USER#${user.id}`, sk: `DEVICE#${id}`, device });
+    if (topics.nearby) await store.put({ pk: 'NEARBY', sk: `DEVICE#${id}`, userId: user.id, token, environment, basecamp });
+    else await store.delete('NEARBY', `DEVICE#${id}`);
+    return { id, topics };
+  }
+
+  async function remove(userId, id) {
+    if (!DEVICE_ID.test(String(id))) throw new HttpError(404, 'not_found');
+    await store.delete('NEARBY', `DEVICE#${id}`);
+    await store.deleteIf('DEVICE', id, 'userId', userId);
+    await store.delete(`USER#${userId}`, `DEVICE#${id}`);
+  }
+
+  async function forUser(userId) {
+    return (await store.query(`USER#${userId}`, 'DEVICE#')).map((item) => item.device).filter(Boolean);
+  }
+  /** Signing out on a device stops its notifications. */
+  async function removeForSession(userId, sessionId) {
+    for (const device of await forUser(userId)) if (device.sessionId === sessionId) await remove(userId, device.id);
+  }
+  async function removeAll(userId) {
+    for (const device of await forUser(userId)) await remove(userId, device.id);
+  }
+  /** Every device that wants new places near its Base Camp. */
+  async function nearby() { return store.query('NEARBY'); }
+
+  /** The account purge deletes "DEVICE#" items itself; this clears their other entries first. */
+  async function forgetForPurge(userId, sk) {
+    const id = sk.slice('DEVICE#'.length);
+    await store.delete('NEARBY', `DEVICE#${id}`);
+    await store.deleteIf('DEVICE', id, 'userId', userId);
+  }
+
+  return { register, remove, forUser, removeForSession, removeAll, nearby, forgetForPurge, idFor };
+}
+
+module.exports = { createDevices, TOPICS };

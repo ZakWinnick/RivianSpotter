@@ -16,7 +16,15 @@ function alias() {
 function publicProfile(user) {
   return { id: user.id, alias: user.alias, displayName: user.displayName || null, isPublic: Boolean(user.isPublic),
     roles: user.roles || [], createdAt: user.createdAt, awards: user.awards || [],
+    // Only a confirmed address is the account's; it's shown to its owner and no one else.
+    email: user.emailVerifiedAt ? user.email : null, emailPrefs: emailPrefs(user),
     deletion: user.deletion ? { requestedAt: user.deletion.requestedAt, permanentAt: user.deletion.permanentAt } : null };
+}
+
+const EMAIL_KINDS = ['posts', 'account'];
+/** Which emails a confirmed address gets. Each kind is on until turned off. */
+function emailPrefs(user) {
+  return Object.fromEntries(EMAIL_KINDS.map((k) => [k, user.emailPrefs?.[k] !== false]));
 }
 
 /** What anyone may see of an account, only while its owner keeps the profile public. */
@@ -64,7 +72,7 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
   }
 
   /** Finds the account for an Apple subject, creating it on first sign-in. */
-  async function forApple(sub, { email = null } = {}) {
+  async function forApple(sub) {
     const link = await store.get(`APPLE#${sub}`, 'USER');
     if (link) {
       const user = await get(link.userId);
@@ -75,7 +83,7 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
       else await store.deleteIf(`APPLE#${sub}`, 'USER', 'userId', link.userId);
     }
     const user = { id: crypto.randomUUID(), alias: alias(), displayName: null, isPublic: false, roles: [],
-      createdAt: now(), email: email || null, appleSub: sub, deletion: null };
+      createdAt: now(), email: null, appleSub: sub, deletion: null };
     try {
       await store.transact([
         { item: { pk: `APPLE#${sub}`, sk: 'USER', userId: user.id }, ifAbsent: true },
@@ -101,11 +109,30 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
     }
     if ('isPublic' in changes) user.isPublic = changes.isPublic === true;
     if ('awards' in changes) user.awards = validAwards(changes.awards, now());
+    if ('emailPrefs' in changes) {
+      const prefs = changes.emailPrefs;
+      if (!prefs || typeof prefs !== 'object' || Object.entries(prefs).some(([k, v]) => !EMAIL_KINDS.includes(k) || typeof v !== 'boolean')) {
+        throw new HttpError(400, 'invalid_email_prefs');
+      }
+      user.emailPrefs = { ...emailPrefs(user), ...prefs };
+    }
     });
   }
 
+  /** A confirmed address, or null to remove it. */
+  async function setEmail(id, address) {
+    return mutate(id, (user) => {
+      user.email = address || null;
+      user.emailVerifiedAt = address ? now() : null;
+    });
+  }
+
+  /** Moderators are also listed under "ROLE#moderator", so new reports can reach them. */
   async function setRoles(id, roles) {
-    return mutate(id, (user) => { user.roles = [...new Set(roles)].filter((r) => ROLES.has(r)).sort(); });
+    const user = await mutate(id, (u) => { u.roles = [...new Set(roles)].filter((r) => ROLES.has(r)).sort(); });
+    if (user.roles.length) await store.put({ pk: 'ROLE#moderator', sk: `USER#${id}`, userId: id });
+    else await store.delete('ROLE#moderator', `USER#${id}`);
+    return user;
   }
 
   /** Starts the 30-day deletion window. Signing in again during the window restores the account. */
@@ -144,6 +171,7 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
       }
       startKey = page.next;
     } while (startKey);
+    await store.delete('ROLE#moderator', `USER#${id}`);
     await store.delete(`USER#${id}`, 'PROFILE');
     return true;
   }
@@ -170,7 +198,7 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
     if (canceled) await store.delete('DELETION', `${canceled.permanentAt}#${user.id}`);
     return restored;
   }
-  return { get, forApple, update, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
+  return { get, forApple, update, setEmail, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
 }
 
 module.exports = { createUsers, publicProfile, sharedProfile, alias, DELETION_DAYS };
