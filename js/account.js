@@ -33,7 +33,7 @@
   function state() {
     const ledger = account ? read(SYNC_KEY, {}) : {};
     return { available, profile: account?.profile || null, syncOn: !!account?.syncOn, askToSync: !!account?.askToSync,
-      syncing, problem, avatarBusy, pendingEmail: account && account.profile?.id === pendingEmailFor ? pendingEmail : "", lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
+      syncing, problem, avatarBusy, pageCopied, pendingEmail: account && account.profile?.id === pendingEmailFor ? pendingEmail : "", lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
       visits: ledger.account === account?.profile?.id ? Object.values(ledger.visits || {}) : [] };
   }
 
@@ -157,7 +157,7 @@
   // --- Profile picture -------------------------------------------------------------------------
   // Redrawn here as a square JPEG (no location or camera data), uploaded like a photo, then set on
   // the account, which keeps it in sync with the app.
-  let avatarBusy = false;
+  let avatarBusy = false, pageCopied = false;
   async function setAvatar(file) {
     if (!account?.profile || avatarBusy) return false;
     avatarBusy = true; problem = ""; notify();
@@ -219,6 +219,10 @@
     // Quiet on failure: tried again after the next sync.
     await updateProfile((t) => (sameAwards(earned, account?.profile?.awards) ? null
       : api("PATCH", "/v1/me", { body: { awards: earned }, token: t })), { quiet: true });
+  }
+  /** Turns one section of the public page on or off. */
+  async function setPage(changes) {
+    return updateProfile((t) => api("PATCH", "/v1/me", { body: { page: changes }, token: t }));
   }
   async function setPublic(on) {
     const ok = await updateProfile((t) => api("PATCH", "/v1/me", { body: { isPublic: !!on }, token: t }));
@@ -617,8 +621,7 @@
         <div class="account-photo"><span class="account-photo-preview" aria-hidden="true">${face}</span>
           <div class="account-photo-actions"><label class="button account-photo-button${s.avatarBusy ? " is-busy" : ""}">${s.avatarBusy ? "Uploading…" : p.avatarUrl ? "Change Photo" : "Add Photo"}<input class="sr-only" type="file" accept="image/*" data-account="avatar-file"${s.avatarBusy ? " disabled" : ""}></label>${p.avatarUrl && !s.avatarBusy ? '<button class="text-button account-photo-remove" type="button" data-account="avatar-remove">Remove</button>' : ""}</div></div>
         <p class="muted">Optional. Shown next to your reviews and photos and on your public profile. Uploaded without location data.</p>
-        <label class="account-toggle"><input type="checkbox" data-account="public"${p.isPublic ? " checked" : ""}> Public Profile</label>
-        <p class="muted">Shows your name, picture and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.</p>
+        ${pageSettingsHtml(p, s)}
         ${emailSettings(p, s)}
         ${s.syncOn ? '<button class="button" type="button" data-account="sync-off">Turn Off Journal Sync</button>' : ""}
         <button class="button" type="button" data-account="sign-out">Sign Out</button>
@@ -626,6 +629,23 @@
         <button class="button danger" type="button" data-account="delete">Delete Account</button>
         <p class="muted">Your account and its synced journal are hidden at once and permanently deleted after 30 days. Sign in again within 30 days to restore it.</p>
       </details>`;
+  }
+  // The public page: off until turned on, then each section separately.
+  const PAGE_ROWS = [["checkIns", "Check-Ins", "Place, day and time of each visit."], ["awards", "Awards", "The awards you have earned and when."],
+    ["posts", "Reviews and Photos", "Your posts are already public on each place."], ["baseCamp", "Base Camp", "Shows the Rivian place you picked as your Base Camp."]];
+  function pageSettingsHtml(p, s) {
+    const page = p.page || {}, url = p.handle ? `${location.origin}/u/${p.handle}` : "";
+    const head = `<h3 class="account-subhead">Public Page</h3>
+        <label class="account-toggle"><input type="checkbox" data-account="public"${p.isPublic ? " checked" : ""}> Public Page</label>`;
+    if (!p.isPublic) return `${head}<p class="muted">Off. Turn it on for a page you can share, with your name, picture and only the sections you choose. Your notes and trips stay private.</p>`;
+    return `${head}
+        ${url ? `<div class="account-link"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ""))}</a><button class="button" type="button" data-account="page-copy">${s.pageCopied ? "Copied" : "Copy Link"}</button></div>` : ""}
+        <p class="muted">Anyone with the link can see your page. It shows your name, picture and only the sections you turn on below. If you change your name, the link changes with it and old links still work.</p>
+        <h4 class="account-minorhead">Show on Your Page</h4>
+        ${PAGE_ROWS.map(([key, label, hint]) => `<label class="account-toggle"><input type="checkbox" data-account="page" data-key="${key}"${page[key] ? " checked" : ""}> ${label}</label><p class="muted account-hint">${hint}</p>`).join("")}
+        ${page.checkIns ? `<h4 class="account-minorhead">Check-In Privacy</h4>
+        <label class="account-toggle"><input type="checkbox" data-account="page" data-key="waitADay"${page.waitADay !== false ? " checked" : ""}> Wait a Day</label><p class="muted account-hint">New check-ins appear the next day, not while you are there.</p>
+        <p class="muted">To hide one visit, open it in the RivSpotter app and turn off Show on Public Page. Notes are never shared.</p>` : ""}`;
   }
   function emailSettings(p, s) {
     const note = '<p class="muted">Used only for the emails you choose. Never shown to anyone, shared or used for marketing.</p>';
@@ -656,7 +676,7 @@
     if (!earned || !window.RivAwards) { el.hidden = true; awardsDrawn = ""; return; }
     const at = new Map(earned.map((a) => [a.id, a.earnedAt]));
     const all = window.RivAwards.DEFINITIONS, ordered = [...all.filter((d) => at.has(d.id)), ...all.filter((d) => !at.has(d.id))];
-    const html = `<h2>Awards</h2><p class="muted">${earned.length} of ${all.length} Earned${s.profile.isPublic ? " · Shown on your public profile" : ""}</p><ul class="award-grid">${ordered.map((d) => {
+    const html = `<h2>Awards</h2><p class="muted">${earned.length} of ${all.length} Earned${s.profile.isPublic && s.profile.page?.awards ? " · Shown on your public page" : ""}</p><ul class="award-grid">${ordered.map((d) => {
       const when = at.get(d.id);
       return `<li class="award${when ? " earned" : ""}"><span class="award-icon">${medal}</span><strong>${esc(d.name)}</strong><span class="muted">${when ? "Earned " + esc(new Date(when).toLocaleDateString(undefined, { dateStyle: "medium" })) : esc(d.detail)}</span></li>`;
     }).join("")}</ul>`;
@@ -678,6 +698,7 @@
     card.addEventListener("change", (ev) => {
       const action = ev.target.dataset?.account;
       if (action === "public") setPublic(ev.target.checked);
+      else if (action === "page") setPage({ [ev.target.dataset.key]: ev.target.checked });
       else if (action === "avatar-file") { const file = ev.target.files?.[0]; ev.target.value = ""; if (file) setAvatar(file); }
       else if (action === "email-posts") setEmailPref("posts", ev.target.checked);
       else if (action === "email-account") setEmailPref("account", ev.target.checked);
@@ -695,6 +716,12 @@
     // An email confirmed in another tab or on another device shows up when this page is back.
     refreshProfile();
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshProfile(); });
+    card.addEventListener("click", async (ev) => {
+      if (ev.target.closest("[data-account]")?.dataset.account !== "page-copy") return;
+      const handle = account?.profile?.handle;
+      if (!handle) return;
+      try { await navigator.clipboard.writeText(`${location.origin}/u/${handle}`); pageCopied = true; notify(); setTimeout(() => { pageCopied = false; notify(); }, 2500); } catch {}
+    });
     window.RivAccount.subscribe((s) => {
       // Keep the settings open, and any name being typed, across re-renders from background syncs.
       const open = card.querySelector("details.account-settings")?.open;
@@ -710,7 +737,7 @@
 
   /** A signed-in call to the RivSpotter service, for features built on the account (posts, moderation). */
   async function request(method, path, body) { return api(method, path, { body, token: await token() }); }
-  window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync, setPublic, earnedAwards, request,
+  window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync, setPublic, setPage, earnedAwards, request,
     requestEmail, removeEmail, setEmailPref, refreshProfile, setAvatar, removeAvatar,
     subscribe(fn) { listeners.add(fn); fn(state()); return () => listeners.delete(fn); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
