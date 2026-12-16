@@ -458,3 +458,113 @@ test('a photo published for a post that then fails is still found and deleted by
   assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('photos/')).length, 0);
   assert.equal([...store.rows.values()].filter((r) => String(r.pk).startsWith('POST#')).length, 0);
 });
+
+test('a profile picture is uploaded like a photo, published under the account and shown with it', async () => {
+  const { call, person, photos } = setup();
+  const a = await person('a'), b = await person('b');
+  assert.equal(a.user.avatarUrl, null);
+  const up = (await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 2048 } })).body;
+  // Not uploaded yet, someone else's upload, or a path outside pending: refused.
+  assert.equal((await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: up.photoKey } })).status, 400);
+  photos.put(up.photoKey, 2048);
+  assert.equal((await call('PUT', '/v1/me/avatar', { token: b.accessToken, body: { photoKey: up.photoKey } })).status, 400);
+  assert.equal((await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: `pending/${a.user.id}/../photos/x.jpg` } })).status, 400);
+  assert.equal((await call('PUT', '/v1/me/avatar', { body: { photoKey: up.photoKey } })).status, 401);
+  const set = await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: up.photoKey } });
+  assert.equal(set.status, 200);
+  assert.match(set.body.avatarUrl, new RegExp(`avatars/${a.user.id}/[0-9a-f-]{36}\\.jpg\\?signed$`));
+  assert.ok(!photos.objects.has(up.photoKey));
+  const first = [...photos.objects.keys()].find((k) => k.startsWith(`avatars/${a.user.id}/`));
+  assert.ok(first);
+  // It comes back on the account, next to posts, and on the public profile once that's on.
+  assert.equal((await call('GET', '/v1/me', { token: a.accessToken })).body.avatarUrl, set.body.avatarUrl);
+  await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Nice' } });
+  assert.equal((await call('GET', '/v1/places/41/posts')).body.posts[0].author.avatarUrl, set.body.avatarUrl);
+  assert.equal((await call('GET', `/v1/profiles/${a.user.id}`)).status, 404);
+  await call('PATCH', '/v1/me', { token: a.accessToken, body: { isPublic: true } });
+  assert.equal((await call('GET', `/v1/profiles/${a.user.id}`)).body.avatarUrl, set.body.avatarUrl);
+  // A new picture replaces the old one, which is deleted.
+  const up2 = (await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 1024 } })).body;
+  photos.put(up2.photoKey, 1024);
+  const again = await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: up2.photoKey } });
+  assert.notEqual(again.body.avatarUrl, set.body.avatarUrl);
+  assert.ok(!photos.objects.has(first));
+  // Removing it deletes it and the account goes back to initials.
+  const removed = await call('DELETE', '/v1/me/avatar', { token: a.accessToken });
+  assert.equal(removed.status, 200);
+  assert.equal(removed.body.avatarUrl, null);
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('avatars/')).length, 0);
+  assert.equal((await call('GET', '/v1/places/41/posts')).body.posts[0].author.avatarUrl, null);
+});
+
+test('a profile picture is metadata-free and is deleted with the account', async () => {
+  const { call, person, photos, store } = setup();
+  const a = await person('a');
+  const up = (await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 64 } })).body;
+  photos.put(up.photoKey, Buffer.from('not a jpeg'));
+  assert.equal((await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: up.photoKey } })).status, 400);
+  assert.equal((await store.get(`USER#${a.user.id}`, 'PROFILE')).user.avatar ?? null, null);
+  const up2 = (await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 2048 } })).body;
+  photos.put(up2.photoKey, 2048);
+  await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: up2.photoKey } });
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('avatars/')).length, 1);
+  // Scheduled for deletion: the picture stays (signing in restores it) until the purge.
+  await call('DELETE', '/v1/me', { token: a.accessToken });
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('avatars/')).length, 1);
+  const purged = await createApp({ store, apple: {}, secret: 'test-secret-'.repeat(4), photos, now: () => Date.UTC(2027, 0, 20) }).purgeDue();
+  assert.equal(purged.purged, 1);
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('avatars/')).length, 0);
+});
+
+test('a picture whose deletion fails is kept for cleanup, then deleted by a later change or the purge', async () => {
+  const { call, person, photos, store } = setup();
+  const a = await person('a');
+  const upload = async () => {
+    const up = (await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 2048 } })).body;
+    photos.put(up.photoKey, 2048);
+    return up.photoKey;
+  };
+  await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: await upload() } });
+  const first = [...photos.objects.keys()].find((k) => k.startsWith('avatars/'));
+  // Storage refuses once: removal still succeeds for the person, and the old picture is remembered.
+  const remove = photos.remove;
+  photos.remove = async (key) => { if (key === first) throw new Error('S3 down'); return remove(key); };
+  const removed = await call('DELETE', '/v1/me/avatar', { token: a.accessToken });
+  assert.equal(removed.status, 200);
+  assert.equal(removed.body.avatarUrl, null);
+  assert.ok(photos.objects.has(first));
+  assert.equal((await store.query(`USER#${a.user.id}`, 'AVATARGONE#')).length, 1);
+  // The next change retries it.
+  photos.remove = remove;
+  await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: await upload() } });
+  assert.ok(!photos.objects.has(first));
+  assert.equal((await store.query(`USER#${a.user.id}`, 'AVATARGONE#')).length, 0);
+  // A leftover that's still there at the purge goes with the account.
+  const second = [...photos.objects.keys()].find((k) => k.startsWith('avatars/'));
+  photos.remove = async (key) => { if (key === second) throw new Error('S3 down'); return remove(key); };
+  await call('DELETE', '/v1/me/avatar', { token: a.accessToken });
+  assert.ok(photos.objects.has(second));
+  photos.remove = remove;
+  await call('DELETE', '/v1/me', { token: a.accessToken });
+  const purged = await createApp({ store, apple: {}, secret: 'test-secret-'.repeat(4), photos, now: () => Date.UTC(2027, 0, 20) }).purgeDue();
+  assert.equal(purged.purged, 1);
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('avatars/')).length, 0);
+  assert.equal((await store.query(`USER#${a.user.id}`)).length, 0);
+});
+
+test('the browser API allows PUT for profile pictures', () => {
+  const template = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'backend', 'template.yaml'), 'utf8');
+  assert.match(template, /AllowMethods: \[[^\]]*\bPUT\b[^\]]*\]/);
+});
+
+test('a picture stored by a publish that then fails is deleted, not left behind', async () => {
+  const { call, person, photos } = setup();
+  const a = await person('a');
+  const up = (await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 2048 } })).body;
+  photos.put(up.photoKey, 2048);
+  const publish = photos.publish;
+  photos.publish = async (from, to) => { photos.objects.set(to, 2048); throw new Error('pending delete failed'); };
+  assert.equal((await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: up.photoKey } })).status, 500);
+  photos.publish = publish;
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('avatars/')).length, 0);
+});

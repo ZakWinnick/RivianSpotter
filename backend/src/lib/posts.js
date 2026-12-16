@@ -116,7 +116,8 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
       if (!author || (author.deletion && !forModerator)) continue;
       out.push({ id: post.id, placeId: post.placeId, kind: post.kind, text: post.text, createdAt: post.createdAt,
         photoUrl: post.photoKey ? await photos.viewUrl(post.photoKey) : null,
-        author: { id: author.id, name: author.displayName || author.alias, isPublic: Boolean(author.isPublic) },
+        author: { id: author.id, name: author.displayName || author.alias, isPublic: Boolean(author.isPublic),
+          avatarUrl: author.avatar?.key ? await photos.viewUrl(author.avatar.key) : null },
         ...(forModerator ? { status: post.status, reports: post.reports } : {}) });
     }
     return out;

@@ -240,7 +240,7 @@ Resources:
           - https://rivspotter.com
           - https://www.rivspotter.com
           - https://beta.rivspotter.com
-        AllowMethods: [GET, POST, PATCH, DELETE, OPTIONS]
+        AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
         AllowHeaders: [authorization, content-type]
         MaxAge: 600
 

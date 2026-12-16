@@ -5,7 +5,8 @@ const { createApple } = require('./lib/apple');
 const { createSessions } = require('./lib/sessions');
 const { createUsers, publicProfile, sharedProfile } = require('./lib/users');
 const { createJournal } = require('./lib/journal');
-const { createPosts } = require('./lib/posts');
+const crypto = require('node:crypto');
+const { createPosts, MAX_PHOTO_BYTES } = require('./lib/posts');
 const { createDevices } = require('./lib/devices');
 const { createEmail } = require('./lib/email');
 const { createNotifier } = require('./lib/notify');
@@ -24,6 +25,10 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
     if (item.sk.startsWith('POSTREF#')) await posts.purge(item.postId);
     if (item.sk.startsWith('REPORTREF#')) await posts.forgetReport(item.postId, userId);
     if (item.sk.startsWith('DEVICE#')) await devices.forgetForPurge(userId, item.sk);
+    // The current picture, and any old one whose deletion failed earlier.
+    // The purge reads keys only, so a leftover's picture key comes from its record name.
+    if (item.sk === 'AVATAR' && photos) await photos.remove(item.avatarKey);
+    if (item.sk.startsWith('AVATARGONE#') && photos) await photos.remove(item.sk.slice('AVATARGONE#'.length));
   } });
   const notifier = createNotifier({ store, users, devices, apns, mailer, moderatorEmail, siteUrl, log, clock: now });
   // Tests may pass their own `notify` to watch events; otherwise they go to the notifier.
@@ -31,6 +36,27 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
   posts = createPosts({ store, photos, now, notify: (event) => raise(event) });
   const email = createEmail({ store, users, mailer, siteUrl, now });
   const needPhotos = () => { if (!photos) throw new HttpError(503, 'photos_unavailable', 'Photos aren’t available right now.'); };
+  /** The account as its owner sees it, with a profile picture URL valid for an hour. */
+  const avatarUrl = async (user) => (user.avatar?.key && photos ? photos.viewUrl(user.avatar.key) : null);
+  const mine = async (user) => ({ ...publicProfile(user), avatarUrl: await avatarUrl(user) });
+  /**
+   * Deletes a picture the account no longer uses. If storage refuses, a cleanup record under the
+   * account keeps the key until a later change or the account purge deletes it, so a removed
+   * picture is never left behind for good.
+   */
+  async function discardAvatar(userId, key) {
+    try { await photos.remove(key); }
+    catch (error) {
+      log.warn?.('avatar delete failed; kept for cleanup', error.message);
+      await store.put({ pk: `USER#${userId}`, sk: `AVATARGONE#${key}`, avatarKey: key });
+    }
+  }
+  /** Retries pictures whose deletion failed before. Each record goes only once its picture is gone. */
+  async function sweepAvatars(userId) {
+    for (const item of await store.query(`USER#${userId}`, 'AVATARGONE#')) {
+      try { await photos.remove(item.avatarKey); await store.delete(item.pk, item.sk); } catch { /* next time */ }
+    }
+  }
   const sessions = createSessions({ store, secret, now });
   const journal = createJournal({ store, now });
 
@@ -61,7 +87,7 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
         if (appleRefresh) await store.put({ pk: `USER#${user.id}`, sk: 'APPLETOKEN', token: appleRefresh, clientId: identity.audience });
       }
       const tokens = await sessions.issue(user, platform);
-      return { status: created ? 201 : 200, body: { ...tokens, user: publicProfile(user), created } };
+      return { status: created ? 201 : 200, body: { ...tokens, user: await mine(user), created } };
     },
     'POST /v1/session/refresh': async (event) => {
       const body = readBody(event);
@@ -74,10 +100,10 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
       return { status: 204 };
     },
 
-    'GET /v1/me': async (event) => publicProfile((await signedIn(event)).user),
+    'GET /v1/me': async (event) => mine((await signedIn(event)).user),
     'PATCH /v1/me': async (event) => {
       const auth = await signedIn(event);
-      return publicProfile(await users.update(auth.userId, readBody(event)));
+      return mine(await users.update(auth.userId, readBody(event)));
     },
     // Apple requires in-app account deletion. Content is hidden and every session ends now;
     // everything is permanently deleted after 30 days unless the person signs in again.
@@ -89,7 +115,7 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
       await sessions.revokeAll(auth.userId);
       await devices.removeAll(auth.userId);
       await raise({ type: 'deletion-scheduled', userId: auth.userId });
-      return { status: 202, body: publicProfile(user) };
+      return { status: 202, body: await mine(user) };
     },
 
     // Notifications on this device: which kinds it wants, and Base Camp for new places nearby.
@@ -99,7 +125,44 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
     },
     // The optional email address: a confirmation link first, then it's the account's.
     'POST /v1/me/email': async (event) => email.request((await signedIn(event)).user, readBody(event)),
-    'DELETE /v1/me/email': async (event) => publicProfile(await email.remove((await signedIn(event)).user)),
+    'DELETE /v1/me/email': async (event) => mine(await email.remove((await signedIn(event)).user)),
+
+    // The profile picture: uploaded like a photo, then published under the account. Only a
+    // metadata-free copy is kept, and the picture it replaces is deleted.
+    'PUT /v1/me/avatar': async (event) => {
+      needPhotos();
+      const auth = await signedIn(event);
+      const { photoKey } = readBody(event);
+      if (typeof photoKey !== 'string' || !photoKey.startsWith(`pending/${auth.userId}/`) || photoKey.includes('..')) {
+        throw new HttpError(400, 'invalid_photo');
+      }
+      const size = await photos.size(photoKey);
+      if (!size) throw new HttpError(400, 'invalid_photo', 'The photo didn’t finish uploading. Try again.');
+      if (size > MAX_PHOTO_BYTES) throw new HttpError(413, 'photo_too_large', 'Photos can be up to 8 MB.');
+      const key = `avatars/${auth.userId}/${crypto.randomUUID()}.jpg`;
+      try { await photos.publish(photoKey, key); }
+      catch (error) {
+        // Publishing may have stored the picture before failing; make sure nothing is left behind.
+        await discardAvatar(auth.userId, key);
+        if (error.code === 'not_jpeg') throw new HttpError(400, 'invalid_photo', 'That photo isn’t a JPEG we can read.');
+        throw error;
+      }
+      let result;
+      try { result = await users.setAvatar(auth.userId, key); }
+      catch (error) { await discardAvatar(auth.userId, key); throw error; }
+      if (result.previous && result.previous !== key) await discardAvatar(auth.userId, result.previous);
+      await sweepAvatars(auth.userId);
+      return mine(result.user);
+    },
+    'DELETE /v1/me/avatar': async (event) => {
+      const auth = await signedIn(event);
+      const { user, previous } = await users.setAvatar(auth.userId, null);
+      if (photos) {
+        if (previous) await discardAvatar(auth.userId, previous);
+        await sweepAvatars(auth.userId);
+      }
+      return mine(user);
+    },
     'POST /v1/email/confirm': async (event) => email.confirm(readBody(event)),
 
     'GET /v1/journal': async (event) => {
@@ -149,7 +212,7 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
     ['GET', new RegExp(`^/v1/profiles/${ID}$`), async (event, [id]) => {
       const user = await users.get(id);
       if (!user || user.deletion || !user.isPublic) throw new HttpError(404, 'not_found');
-      return sharedProfile(user);
+      return { ...sharedProfile(user), avatarUrl: await avatarUrl(user) };
     }],
   ];
 

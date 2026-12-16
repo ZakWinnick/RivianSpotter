@@ -119,6 +119,19 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
     });
   }
 
+  /**
+   * Sets the profile picture (its key in the photo bucket) or removes it with null. Returns the
+   * account and the key it replaced, so the old picture can be deleted once nothing points at it.
+   */
+  async function setAvatar(id, key) {
+    let previous = null;
+    const user = await mutate(id, (u) => {
+      previous = u.avatar?.key || null;
+      u.avatar = key ? { key, updatedAt: now() } : null;
+    });
+    return { user, previous };
+  }
+
   /** A confirmed address, or null to remove it. */
   async function setEmail(id, address) {
     return mutate(id, (user) => {
@@ -172,6 +185,8 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
       startKey = page.next;
     } while (startKey);
     await store.delete('ROLE#moderator', `USER#${id}`);
+    // The picture is named on the profile itself, so it goes just before the profile.
+    if (user.avatar?.key) await onPurgeItem({ pk: `USER#${id}`, sk: 'AVATAR', avatarKey: user.avatar.key });
     await store.delete(`USER#${id}`, 'PROFILE');
     return true;
   }
@@ -198,7 +213,7 @@ function createUsers({ store, now = () => Date.now(), onPurgeItem = async () => 
     if (canceled) await store.delete('DELETION', `${canceled.permanentAt}#${user.id}`);
     return restored;
   }
-  return { get, forApple, update, setEmail, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
+  return { get, forApple, update, setAvatar, setEmail, setRoles, requestDeletion, cancelDeletion, purge, purgeDue };
 }
 
 module.exports = { createUsers, publicProfile, sharedProfile, alias, DELETION_DAYS };
