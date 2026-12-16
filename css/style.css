@@ -838,7 +838,17 @@
 .account-card > p { margin: 0 0 14px; color: var(--muted); }
 .account-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .account-head p { margin: 2px 0 0; }
-.account-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--forest); color: var(--on-forest); font-weight: 700; font-size: 1.1rem; flex: none; }
+.account-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: var(--forest); color: var(--on-forest); font-weight: 700; font-size: 1.1rem; flex: none; }
+.account-avatar img, .post-avatar img, .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.account-photo-button { cursor: pointer; }
+.account-photo { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.account-photo-preview { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--forest); color: var(--on-forest); font-weight: 700; font-size: 1.5rem; flex: none; }
+.account-photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.account-photo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.account-settings .account-photo-button { display: inline-flex; align-items: center; margin: 0; background: var(--tint); color: var(--forest); }
+.account-settings .account-photo-remove { margin: 0; }
+.account-photo-button:focus-within { outline: 2px solid var(--forest); outline-offset: 2px; }
+.account-photo-button.is-busy { opacity: 0.6; cursor: default; }
 .account-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 8px; }
 .account-problem { color: #b25000; font-size: 0.92rem; }
 .apple-sign-in { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: #000; color: #fff; font-weight: 600; font-size: 1rem; }
@@ -888,6 +898,9 @@
 .post:first-child { border-top: 0; padding-top: 0; }
 .post-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; }
 .post-meta time { color: var(--muted); white-space: nowrap; }
+.post-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.post-avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; background: var(--tint); color: var(--forest); font-weight: 700; font-size: 0.8rem; flex: none; }
+.profile-avatar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: var(--forest); color: var(--on-forest); font-weight: 700; font-size: 1.8rem; margin-bottom: 12px; }
 .post-author { background: none; border: 0; padding: 0; min-height: 32px; font: inherit; font-weight: 700; color: var(--forest); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .post-author:hover { color: var(--ink); }
 .profile-dialog { width: min(440px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 32px)); border: 0; border-radius: var(--radius); padding: 24px; background: var(--card); color: var(--ink); box-shadow: var(--shadow-float); }

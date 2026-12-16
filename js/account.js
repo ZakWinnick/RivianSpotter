@@ -33,7 +33,7 @@
   function state() {
     const ledger = account ? read(SYNC_KEY, {}) : {};
     return { available, profile: account?.profile || null, syncOn: !!account?.syncOn, askToSync: !!account?.askToSync,
-      syncing, problem, pendingEmail: account && account.profile?.id === pendingEmailFor ? pendingEmail : "", lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
+      syncing, problem, avatarBusy, pendingEmail: account && account.profile?.id === pendingEmailFor ? pendingEmail : "", lastSync: ledger.account === account?.profile?.id ? ledger.lastSync : null,
       visits: ledger.account === account?.profile?.id ? Object.values(ledger.visits || {}) : [] };
   }
 
@@ -154,6 +154,27 @@
       return true;
     } catch (error) { problem = error.message; notify(); return false; }
   }
+  // --- Profile picture -------------------------------------------------------------------------
+  // Redrawn here as a square JPEG (no location or camera data), uploaded like a photo, then set on
+  // the account, which keeps it in sync with the app.
+  let avatarBusy = false;
+  async function setAvatar(file) {
+    if (!account?.profile || avatarBusy) return false;
+    avatarBusy = true; problem = ""; notify();
+    try {
+      if (!window.RivPosts?.prepareAvatar) throw new Error("Photos aren’t available right now.");
+      const blob = await window.RivPosts.prepareAvatar(file);
+      const slot = await api("POST", "/v1/photos/upload", { body: { contentType: "image/jpeg", bytes: blob.size }, token: await token() });
+      let put;
+      try { put = await fetch(slot.uploadUrl, { method: "PUT", headers: slot.uploadHeaders || { "Content-Type": "image/jpeg" }, body: blob }); }
+      catch { put = null; }
+      if (!put?.ok) throw new Error("The photo couldn’t be uploaded. Try again.");
+      return await updateProfile((t) => api("PUT", "/v1/me/avatar", { body: { photoKey: slot.photoKey }, token: t }));
+    } catch (error) { problem = error.message; return false; }
+    finally { avatarBusy = false; notify(); }
+  }
+  function removeAvatar() { return updateProfile((t) => api("DELETE", "/v1/me/avatar", { token: t })); }
+
   function rename(name) {
     const clean = String(name || "").trim();
     return updateProfile((t) => api("PATCH", "/v1/me", { body: { displayName: clean || null }, token: t }));
@@ -587,12 +608,17 @@
     const ask = s.askToSync
       ? `<p>Sync your saved places and trips to your account, so they appear in the iPhone app and your other browsers?</p><div class="account-actions"><button class="button primary" type="button" data-account="sync-on">Sync My Journal</button><button class="button" type="button" data-account="sync-off">Not Now</button></div>`
       : `<div class="account-actions">${s.syncOn ? `<button class="button" type="button" data-account="sync"${s.syncing ? " disabled" : ""}>Sync Now</button>` : `<button class="button primary" type="button" data-account="sync-on">Turn On Journal Sync</button>`}</div>`;
-    el.innerHTML = `<div class="account-head"><span class="account-avatar" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</span><div><h2>${esc(name)}</h2><p class="muted">${esc(status)}</p></div></div>${ask}${note}
+    const face = p.avatarUrl ? `<img src="${esc(p.avatarUrl)}" alt="">` : esc(name.slice(0, 1).toUpperCase());
+    el.innerHTML = `<div class="account-head"><span class="account-avatar" aria-hidden="true">${face}</span><div><h2>${esc(name)}</h2><p class="muted">${esc(status)}</p></div></div>${ask}${note}
       <details class="account-settings"><summary>Account Settings</summary>
         <form data-account="rename"><label for="account-name">Display Name</label><div class="account-row"><input id="account-name" name="name" maxlength="30" autocomplete="nickname" placeholder="${esc(p.alias)}" value="${esc(p.displayName || "")}"><button class="button" type="submit">Save Name</button></div>
         <p class="muted">Optional, 2 to 30 characters. Without one, you appear as ${esc(p.alias)}. Your journal is never public.</p></form>
+        <h3 class="account-subhead">Profile Picture</h3>
+        <div class="account-photo"><span class="account-photo-preview" aria-hidden="true">${face}</span>
+          <div class="account-photo-actions"><label class="button account-photo-button${s.avatarBusy ? " is-busy" : ""}">${s.avatarBusy ? "Uploading…" : p.avatarUrl ? "Change Photo" : "Add Photo"}<input class="sr-only" type="file" accept="image/*" data-account="avatar-file"${s.avatarBusy ? " disabled" : ""}></label>${p.avatarUrl && !s.avatarBusy ? '<button class="text-button account-photo-remove" type="button" data-account="avatar-remove">Remove</button>' : ""}</div></div>
+        <p class="muted">Optional. Shown next to your reviews and photos and on your public profile. Uploaded without location data.</p>
         <label class="account-toggle"><input type="checkbox" data-account="public"${p.isPublic ? " checked" : ""}> Public Profile</label>
-        <p class="muted">Shows your name and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.</p>
+        <p class="muted">Shows your name, picture and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.</p>
         ${emailSettings(p, s)}
         ${s.syncOn ? '<button class="button" type="button" data-account="sync-off">Turn Off Journal Sync</button>' : ""}
         <button class="button" type="button" data-account="sign-out">Sign Out</button>
@@ -652,11 +678,14 @@
     card.addEventListener("change", (ev) => {
       const action = ev.target.dataset?.account;
       if (action === "public") setPublic(ev.target.checked);
+      else if (action === "avatar-file") { const file = ev.target.files?.[0]; ev.target.value = ""; if (file) setAvatar(file); }
       else if (action === "email-posts") setEmailPref("posts", ev.target.checked);
       else if (action === "email-account") setEmailPref("account", ev.target.checked);
     });
     card.addEventListener("click", (ev) => {
-      if (ev.target.closest("[data-account]")?.dataset.account === "email-remove" && confirm("Remove your email address? RivSpotter won’t email you anymore.")) removeEmail();
+      const action = ev.target.closest("[data-account]")?.dataset.account;
+      if (action === "email-remove" && confirm("Remove your email address? RivSpotter won’t email you anymore.")) removeEmail();
+      else if (action === "avatar-remove" && confirm("Remove your profile picture?")) removeAvatar();
     });
     card.addEventListener("submit", (ev) => {
       const action = ev.target.dataset.account;
@@ -682,7 +711,7 @@
   /** A signed-in call to the RivSpotter service, for features built on the account (posts, moderation). */
   async function request(method, path, body) { return api(method, path, { body, token: await token() }); }
   window.RivAccount = { state, signIn, setSync, signOut, deleteAccount, rename, sync, setPublic, earnedAwards, request,
-    requestEmail, removeEmail, setEmailPref, refreshProfile,
+    requestEmail, removeEmail, setEmailPref, refreshProfile, setAvatar, removeAvatar,
     subscribe(fn) { listeners.add(fn); fn(state()); return () => listeners.delete(fn); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();
