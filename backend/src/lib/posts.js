@@ -81,13 +81,19 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
       await store.put({ pk: `POST#${post.id}`, sk: 'POST', post, version: 0 });
       await store.put({ pk: `PLACE#${post.placeId}`, sk: placeSort(post), postId: post.id });
     } catch (error) {
-      // Nothing was posted: the record goes first (the author's reference is how a purge finds
-      // it), then the reference, and the day's allowance is given back.
+      // Nothing was posted, and the day's allowance is given back. A published photo is deleted
+      // first; if that fails, a removed record and the author's reference stay behind so the
+      // account purge can find the photo and finish. Otherwise the record goes, then the reference.
       await store.delete(`PLACE#${post.placeId}`, placeSort(post)).catch(() => {});
-      await store.delete(`POST#${post.id}`, 'POST');
-      await store.delete(`USER#${user.id}`, `POSTREF#${post.id}`);
       await store.increment(counter.pk, counter.sk, counter.field, -1).catch(() => {});
-      if (post.photoKey) await photos.remove(post.photoKey).catch(() => {});
+      let photoGone = true;
+      if (post.photoKey) await photos.remove(post.photoKey).catch(() => { photoGone = false; });
+      if (photoGone) {
+        await store.delete(`POST#${post.id}`, 'POST');
+        await store.delete(`USER#${user.id}`, `POSTREF#${post.id}`);
+      } else {
+        await store.put({ pk: `POST#${post.id}`, sk: 'POST', post: { ...post, status: 'removed', removedBy: 'failed' }, version: 0 }).catch(() => {});
+      }
       if (error.code === 'not_jpeg') throw new HttpError(400, 'invalid_photo', 'That photo isn’t a JPEG we can read.');
       throw error;
     }
@@ -138,8 +144,10 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     for (let i = 0; i < refs.length; i += 100) {
       for (const item of await store.batchGet(refs.slice(i, i + 100).map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))) posts.push(item.post);
     }
-    posts.sort((a, b) => b.createdAt - a.createdAt);
-    const shown = await present(posts, { forModerator: true });
+    // A post that never finished being created isn't the author's to see.
+    const own = posts.filter((p) => p.removedBy !== 'failed');
+    own.sort((a, b) => b.createdAt - a.createdAt);
+    const shown = await present(own, { forModerator: true });
     return { posts: shown.map(({ reports, ...post }) => post) };
   }
 

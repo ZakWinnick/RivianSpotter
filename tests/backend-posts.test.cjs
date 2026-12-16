@@ -439,3 +439,22 @@ test('the queue reads a post once when an old entry for it is still there', asyn
   assert.deepEqual(res.body.posts.map((p) => p.id), [post.id]);
   assert.equal((await store.query('MODQUEUE')).length, 1, 'old entry cleared');
 });
+
+test('a photo published for a post that then fails is still found and deleted by the purge', async () => {
+  const { call, person, store, photos } = setup();
+  const a = await person('a');
+  photos.put(`pending/${a.user.id}/p.jpg`, 100);
+  const put = store.put.bind(store);
+  store.put = async (item, opts) => { if (item.pk === 'PLACE#41') throw new Error('write failed'); return put(item, opts); };
+  const remove = photos.remove;
+  photos.remove = async () => { throw new Error('S3 down'); };
+  assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/p.jpg` } })).status, 500);
+  store.put = put; photos.remove = remove;
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('photos/')).length, 1);
+  assert.deepEqual((await call('GET', '/v1/me/posts', { token: a.accessToken })).body.posts, [], 'not shown to the author');
+  await call('DELETE', '/v1/me', { token: a.accessToken });
+  const purged = await createApp({ store, apple: {}, secret: 'test-secret-'.repeat(4), photos, now: () => Date.UTC(2027, 0, 20) }).purgeDue();
+  assert.equal(purged.purged, 1);
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('photos/')).length, 0);
+  assert.equal([...store.rows.values()].filter((r) => String(r.pk).startsWith('POST#')).length, 0);
+});
