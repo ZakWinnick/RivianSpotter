@@ -9,6 +9,7 @@
   const ORIGINS = ["https://beta.rivspotter.com", "https://app.rivspotter.com"];
   const APPLE_JS = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
   const ACCOUNT_KEY = "rivspotter-account", SYNC_KEY = "rivspotter-account-sync", SAVED_KEY = "rivian-spotter-saved";
+  const TRIPS_KEY = "rivspotter-trips-v1";
   // The short-lived access token is shared by every tab, so a reload or another tab reuses it
   // instead of spending the refresh token again.
   const ACCESS_KEY = "rivspotter-account-access";
@@ -22,7 +23,7 @@
   // this page from memory instead.
   let persisted = true, accessPersisted = true, memoryAccess = null;
   const keepAccount = () => { persisted = write(ACCOUNT_KEY, account); };
-  let catalogMissed = false, syncing = false, problem = "", timer = null, catalog = null;
+  let catalogMissed = false, syncing = false, syncAgain = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
   const saveAccount = () => { keepAccount(); notify(); };
 
@@ -186,20 +187,164 @@
   const newer = (a, b) => (a.updatedAt !== b.updatedAt ? a.updatedAt > b.updatedAt : a.revision > b.revision);
   const revision = () => (crypto.randomUUID ? crypto.randomUUID() : randomHex(16)).toUpperCase();
 
+  /** Splits uploads under the service's limits: 500 changes, and its 1 MB request size measured
+   *  as each change is actually sent (in UTF-8, escaping included), plus the request's framing. */
+  const utf8Length = (text) => unescape(encodeURIComponent(text)).length;
+  function batches(changes, maxCount = 500, maxBytes = 900000) {
+    const framing = 16; // {"changes":[ ... ]}
+    const out = []; let current = [], bytes = framing;
+    for (const change of changes) {
+      const size = utf8Length(JSON.stringify(change)) + 1;
+      if (current.length && (current.length === maxCount || bytes + size > maxBytes)) { out.push(current); current = []; bytes = framing; }
+      current.push(change); bytes += size;
+    }
+    if (current.length) out.push(current);
+    return out;
+  }
+
+  // --- Trip sync ------------------------------------------------------------------------------
+  // Trips travel in the iPhone app's format: { id, name, createdAt, stops: [{ place, visitID?,
+  // note?, visitDate? }] }, with createdAt in seconds since 2001 as Swift writes it. The browser
+  // keeps each trip as it was at the last sync (tripBase); a trip that differs is this browser's
+  // change and goes up, and the account's changes replace only trips not edited here.
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const APPLE_EPOCH = 978307200;
+  const MAX_TRIP_BYTES = 256 * 1024;
+  const tripKey = (trip) => "trip:" + String(trip.id).toUpperCase();
+  const readTripData = () => {
+    const raw = localStorage.getItem(TRIPS_KEY);
+    if (raw === null) return { activeId: null, trips: [] };
+    // The same check as the trips page: anything else is left untouched and doesn't block other sync.
+    const valid = (d) => d && Array.isArray(d.trips) && d.trips.every((trip) =>
+      typeof trip?.id === "string" && typeof trip.name === "string" && Array.isArray(trip.stops) &&
+      trip.stops.every((stop) => typeof stop?.id === "string" && typeof stop.locationId === "string" &&
+        typeof stop.slug === "string" && typeof stop.name === "string" && typeof stop.note === "string"));
+    try { const d = JSON.parse(raw); return valid(d) ? d : null; } catch { return null; }
+  };
+  function fromAccount(remote, existing) {
+    const before = new Map((existing?.stops || []).map((stop) => [stop.locationId, stop]));
+    const stops = [];
+    for (const s of Array.isArray(remote.stops) ? remote.stops : []) {
+      const place = s?.place;
+      if (!place || place.id == null) continue;
+      const locationId = String(place.id);
+      // Stop IDs are unique across trips (the editor keeps drafts by stop ID); a stop already here keeps its own.
+      const stop = { id: before.get(locationId)?.id || crypto.randomUUID(), locationId, slug: String(place.slug || ""), name: String(place.name || ""), note: String(s.note || "") };
+      if (typeof s.visitDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.visitDate)) stop.visitDate = s.visitDate;
+      if (typeof s.visitID === "string") stop.visitID = s.visitID;
+      stops.push(stop);
+    }
+    return { id: String(remote.id).toUpperCase(), name: String(remote.name || "Trip").trim().slice(0, 100) || "Trip",
+      createdAt: Number.isFinite(remote.createdAt) ? remote.createdAt : Date.now() / 1000 - APPLE_EPOCH, stops };
+  }
+  /** The iPhone app keeps each place once per trip; a trip that repeats one stays in this browser. */
+  const REPEATED = Symbol("repeated");
+  function toAccount(trip, byId) {
+    const stops = [], seen = new Set();
+    for (const stop of trip.stops) {
+      const place = byId.get(String(stop.locationId));
+      if (!place) return null; // not in this catalog yet: stays pending
+      if (seen.has(place.id)) return REPEATED;
+      seen.add(place.id);
+      stops.push({ place, ...(stop.visitID ? { visitID: stop.visitID } : {}), ...(stop.note ? { note: stop.note } : {}), ...(stop.visitDate ? { visitDate: stop.visitDate } : {}) });
+    }
+    return { id: String(trip.id).toUpperCase(), name: trip.name, createdAt: trip.createdAt, stops };
+  }
+  /** True when trips here changed after this sync looked at them (an edit during the upload). */
+  function tripsEditedSince(seen) {
+    const data = readTripData();
+    if (!data || !seen) return false;
+    const now = new Map(data.trips.map((trip) => [tripKey(trip), JSON.stringify(trip)]));
+    if (now.size !== Object.keys(seen).length) return true;
+    for (const [key, json] of now) if (seen[key] !== json) return true;
+    return false;
+  }
+  /**
+   * Applies the account's trip changes to this browser and returns this browser's own changes to
+   * upload. Runs without awaiting, so no edit in this tab can land halfway through.
+   */
+  function tripsToUpload(ledger, byId) {
+    const none = { changes: [], sent: {}, seen: null, wrote: false };
+    const incoming = ledger.tripIncoming || {};
+    const data = readTripData();
+    if (!data) return none; // unreadable trips are left alone
+    // Worked on a copy: the baseline only moves once the trips it describes are stored.
+    const base = { ...(ledger.tripBase || {}) };
+    let wrote = false;
+    // Trips need a UUID and a creation time to sync; older trips get them once.
+    for (const trip of data.trips) {
+      if (!UUID_RE.test(String(trip.id))) {
+        const next = crypto.randomUUID().toUpperCase();
+        if (data.activeId === trip.id) data.activeId = next;
+        trip.id = next; wrote = true;
+      }
+      if (!Number.isFinite(trip.createdAt)) { trip.createdAt = Math.floor(Date.now() / 1000 - APPLE_EPOCH); wrote = true; }
+    }
+    const local = new Map(data.trips.map((trip) => [tripKey(trip), trip]));
+    for (const [key, payload] of Object.entries(incoming)) {
+      const mine = local.get(key);
+      // Edited here since the last sync: this browser's version goes up and wins.
+      if ((mine ? JSON.stringify(mine) : undefined) !== base[key]) continue;
+      let remote = null;
+      if (payload) { try { remote = JSON.parse(payload); } catch { continue; } }
+      if (remote && tripKey(remote) !== key) continue;
+      if (!remote) {
+        if (mine) { data.trips = data.trips.filter((t) => t !== mine); local.delete(key); if (data.activeId === mine.id) data.activeId = null; wrote = true; }
+        delete base[key];
+      } else {
+        const next = fromAccount(remote, mine);
+        if (mine) data.trips[data.trips.indexOf(mine)] = next; else data.trips.push(next);
+        if (mine && data.activeId === mine.id) data.activeId = next.id;
+        local.set(key, next); base[key] = JSON.stringify(next); wrote = true;
+      }
+    }
+    // Storage full: keep the account's changes for the next try, and change nothing else.
+    if (wrote && !write(TRIPS_KEY, data)) return none;
+    ledger.tripBase = base; ledger.tripIncoming = {};
+    const changes = [], sent = {}, seen = {}, now = Date.now();
+    for (const [key, trip] of local) {
+      const json = JSON.stringify(trip);
+      seen[key] = json;
+      if (json === ledger.tripBase[key]) continue;
+      const payload = toAccount(trip, byId);
+      if (payload === REPEATED) continue; // pending until the repeat is removed; the trips page says why
+      if (!payload) { catalogMissed = true; continue; }
+      const text = JSON.stringify(payload);
+      if (text.length > MAX_TRIP_BYTES) continue; // too large to sync; stays in this browser
+      changes.push({ key, revision: revision(), updatedAt: now, payload: text });
+      sent[key] = json;
+    }
+    for (const key of Object.keys(ledger.tripBase)) {
+      if (!local.has(key)) changes.push({ key, revision: revision(), updatedAt: now, deleted: true });
+    }
+    return { changes, sent, seen, wrote };
+  }
+
   async function sync() {
-    if (!account?.syncOn || syncing) return;
+    if (!account?.syncOn) return;
+    // An edit made while a sync runs (often during a slow upload) gets its own pass afterwards.
+    if (syncing) { syncAgain = true; return; }
     syncing = true; notify();
     if (catalogMissed) { catalog = null; catalogMissed = false; }
     const id = account.profile.id;
     let ledger = read(SYNC_KEY, {});
     if (ledger.account !== id) ledger = { account: id, cursor: 0, items: {}, visits: {}, baseline: null };
+    // A browser that synced before trips did has seen the account's trips without keeping them:
+    // read the journal from the start once, taking each trip as it stands now.
+    const replayTrips = !ledger.tripBase && ledger.cursor > 0;
+    if (replayTrips) ledger.cursor = 0;
     try {
       for (let more = true; more;) {
         const page = await api("GET", "/v1/journal?since=" + encodeURIComponent(ledger.cursor), { token: await token() });
         for (const item of page.items) {
           const known = ledger.items[item.key];
+          if (replayTrips && item.key.startsWith("trip:") && known && item.revision === known.revision) {
+            (ledger.tripIncoming ||= {})[item.key] = item.deleted ? null : item.payload;
+            continue;
+          }
           if (known && !newer(item, known)) continue;
           ledger.items[item.key] = { revision: item.revision, updatedAt: item.updatedAt, deleted: !!item.deleted };
+          if (item.key.startsWith("trip:")) (ledger.tripIncoming ||= {})[item.key] = item.deleted ? null : item.payload;
           if (item.key.startsWith("visit:")) {
             delete ledger.visits[item.key];
             if (!item.deleted) try {
@@ -233,15 +378,22 @@
       for (const placeId of removed) changes.push({ key: "saved:" + placeId, revision: revision(), updatedAt: now, deleted: true });
       // Turning sync off, or another tab switching accounts, stops this sync where it is.
       const stillOn = () => account?.syncOn && account.profile.id === id;
-      for (let i = 0; i < changes.length; i += 500) {
+      const byId = await loadCatalog();
+      // Another tab may have signed out or switched accounts while this sync read the journal.
+      if (!stillOn()) return;
+      const tripChanges = tripsToUpload(ledger, byId);
+      if (tripChanges.wrote) window.dispatchEvent(new Event("rivspotter:trips-synced"));
+      for (const batch of batches([...changes, ...tripChanges.changes])) {
         if (!stillOn()) return;
-        const batch = changes.slice(i, i + 500);
         let result;
         try { result = await api("POST", "/v1/journal", { body: { changes: batch }, token: await token() }); }
         catch (error) { if (error.code !== "journal_full") throw error; result = { applied: [], kept: [], full: batch.map((c) => c.key) }; }
-        for (const change of batch) if (result.applied.includes(change.key))
+        for (const change of batch) if (result.applied.includes(change.key)) {
           ledger.items[change.key] = { revision: change.revision, updatedAt: change.updatedAt, deleted: !!change.deleted };
-        for (const key of result.full || []) refused.add(Number(key.slice(6)));
+          // Kept as it was sent, so a trip edited during the upload goes up again next time.
+          if (change.key.startsWith("trip:")) { if (change.deleted) delete ledger.tripBase[change.key]; else ledger.tripBase[change.key] = tripChanges.sent[change.key]; }
+        }
+        for (const key of result.full || []) if (key.startsWith("saved:")) refused.add(Number(key.slice(6)));
         if (result.full?.length) full = true;
       }
       if (!stillOn()) return;
@@ -253,13 +405,16 @@
       // Refused or unknown places stay out of the baseline, so they're offered again next sync.
       ledger.baseline = synced.filter((x) => !refused.has(x)); ledger.lastSync = Date.now();
       write(SYNC_KEY, ledger);
-      problem = full ? "Your RivSpotter journal is full, so some places are saved only in this browser." : "";
-      if (during.added.length || during.removed.length) scheduleSync(500);
+      problem = full ? "Your RivSpotter journal is full, so some places and trips are saved only in this browser." : "";
+      if (during.added.length || during.removed.length || tripsEditedSince(tripChanges.seen)) scheduleSync(500);
       window.dispatchEvent(new Event("rivspotter:saved-synced"));
     } catch (error) {
       if (error.code !== "signed_out" && error.code !== "account_changed") problem = error.message;
       if (account?.profile?.id === id) write(SYNC_KEY, ledger);
-    } finally { syncing = false; notify(); }
+    } finally {
+      syncing = false; notify();
+      if (syncAgain) { syncAgain = false; scheduleSync(500); }
+    }
   }
   function scheduleSync(delay = 1500) {
     if (!account?.syncOn) return;
@@ -267,7 +422,8 @@
   }
 
   window.addEventListener("rivspotter:saved-edited", () => scheduleSync());
-  window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) { window.dispatchEvent(new Event("rivspotter:saved-synced")); scheduleSync(); } if (ev.key === ACCOUNT_KEY) {
+  window.addEventListener("rivspotter:trips-edited", () => scheduleSync());
+  window.addEventListener("storage", (ev) => { if (ev.key === SAVED_KEY) { window.dispatchEvent(new Event("rivspotter:saved-synced")); scheduleSync(); } if (ev.key === TRIPS_KEY) scheduleSync(); if (ev.key === ACCOUNT_KEY) {
     // Another tab signed in, out, refreshed, or switched accounts. The shared access token is
     // checked against the account on every use, so only the account needs reloading here.
     account = read(ACCOUNT_KEY, null); notify();
@@ -290,13 +446,13 @@
     el.hidden = false;
     const note = s.problem ? `<p class="account-problem">${esc(s.problem)}</p>` : "";
     if (!s.profile) {
-      el.innerHTML = `<h2>RivSpotter Account</h2><p>Optional. Sign in to sync your saved places with the RivSpotter app on iPhone and your other browsers, and to see the visits you log in the app. Your journal stays private.</p><button class="button apple-sign-in" type="button" data-account="sign-in">${appleLogo}<span>Sign in with Apple</span></button>${note}`;
+      el.innerHTML = `<h2>RivSpotter Account</h2><p>Optional. Sign in to sync your saved places and trips with the RivSpotter app on iPhone and your other browsers, and to see the visits you log in the app. Your journal stays private.</p><button class="button apple-sign-in" type="button" data-account="sign-in">${appleLogo}<span>Sign in with Apple</span></button>${note}`;
       return;
     }
     const p = s.profile, name = p.displayName || p.alias;
     const status = !s.syncOn ? "Journal sync is off" : s.syncing ? "Syncing…" : s.lastSync ? `Synced ${relative(s.lastSync)}` : "Journal sync is on";
     const ask = s.askToSync
-      ? `<p>Sync your saved places to your account, so they appear in the iPhone app and your other browsers?</p><div class="account-actions"><button class="button primary" type="button" data-account="sync-on">Sync My Journal</button><button class="button" type="button" data-account="sync-off">Not Now</button></div>`
+      ? `<p>Sync your saved places and trips to your account, so they appear in the iPhone app and your other browsers?</p><div class="account-actions"><button class="button primary" type="button" data-account="sync-on">Sync My Journal</button><button class="button" type="button" data-account="sync-off">Not Now</button></div>`
       : `<div class="account-actions">${s.syncOn ? `<button class="button" type="button" data-account="sync"${s.syncing ? " disabled" : ""}>Sync Now</button>` : `<button class="button primary" type="button" data-account="sync-on">Turn On Journal Sync</button>`}</div>`;
     el.innerHTML = `<div class="account-head"><span class="account-avatar" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</span><div><h2>${esc(name)}</h2><p class="muted">${esc(status)}</p></div></div>${ask}${note}
       <details class="account-settings"><summary>Account Settings</summary>
