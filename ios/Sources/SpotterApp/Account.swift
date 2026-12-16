@@ -281,26 +281,29 @@ final class AccountSession: ObservableObject {
         struct Ask: Encodable { let contentType = "image/jpeg"; let bytes: Int }
         struct Slot: Decodable { let photoKey: String; let uploadUrl: String; let uploadHeaders: [String: String]? }
         struct Body: Encodable { let photoKey: String }
-        guard !avatarBusy else { return false }
+        guard !avatarBusy, let owner = profile?.id else { return false }
         avatarBusy = true
         defer { avatarBusy = false }
         do {
             let slot: Slot = try await signed("POST", "v1/photos/upload", body: Ask(bytes: jpeg.count))
             guard let url = URL(string: slot.uploadUrl) else { throw AccountError.unavailable }
             try await CommunityAPI.upload(jpeg, to: url, headers: slot.uploadHeaders ?? ["Content-Type": "image/jpeg"])
-            let profile: AccountProfile = try await signed("PUT", "v1/me/avatar", body: Body(photoKey: slot.photoKey))
-            setProfile(profile); problem = nil
+            let next: AccountProfile = try await signed("PUT", "v1/me/avatar", body: Body(photoKey: slot.photoKey))
+            // Signed out (or switched accounts) while this was in flight: don't bring the old account back.
+            guard profile?.id == owner, next.id == owner else { return false }
+            setProfile(next); problem = nil
             return true
         } catch { problem = error.localizedDescription; return false }
     }
 
     func removeAvatar() async -> Bool {
-        guard !avatarBusy else { return false }
+        guard !avatarBusy, let owner = profile?.id else { return false }
         avatarBusy = true
         defer { avatarBusy = false }
         do {
-            let profile: AccountProfile = try await signed("DELETE", "v1/me/avatar")
-            setProfile(profile); problem = nil
+            let next: AccountProfile = try await signed("DELETE", "v1/me/avatar")
+            guard profile?.id == owner, next.id == owner else { return false }
+            setProfile(next); problem = nil
             return true
         } catch { problem = error.localizedDescription; return false }
     }

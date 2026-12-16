@@ -19,6 +19,8 @@ struct AccountCard: View {
                 if let profile = account.profile {
                     HStack(spacing: 12) {
                         AvatarView(url: profile.avatarUrl, name: profile.shownName, size: 40)
+                            // Picture links last an hour, so fetch fresh ones whenever the card appears.
+                            .task(id: profile.id) { await account.refreshProfile() }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(profile.shownName).font(.headline)
                             Text(status).font(.footnote).foregroundStyle(.secondary)
@@ -156,7 +158,7 @@ struct AccountSettingsView: View {
                     if let problem = account.problem { Section { Text(problem).foregroundStyle(.orange) } }
                     Section {
                         Button("Sign Out") { Task { working = true; await account.signOut(); working = false; dismiss() } }
-                            .disabled(working)
+                            .disabled(working || account.avatarBusy)
                     } footer: { Text("Signing out keeps your journal on this device and in iCloud.") }
                     Section {
                         Button("Delete Account", role: .destructive) { confirmDelete = true }.disabled(working)
