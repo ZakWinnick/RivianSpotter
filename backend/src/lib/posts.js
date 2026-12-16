@@ -154,13 +154,15 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
 
   /** An author's posts anyone can see (live, newest first), for their public page. */
   async function byAuthor(user, limit = 100) {
-    const refs = (await store.query(`USER#${user.id}`, 'POSTREF#')).sort((a, b) => b.createdAt - a.createdAt).slice(0, limit * 2);
-    const posts = [];
-    for (let i = 0; i < refs.length; i += 100) {
-      for (const item of await store.batchGet(refs.slice(i, i + 100).map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))) posts.push(item.post);
+    const refs = (await store.query(`USER#${user.id}`, 'POSTREF#')).sort((a, b) => b.createdAt - a.createdAt);
+    const live = [];
+    // A batch of references at a time, so removed or hidden posts never push older live ones out.
+    for (let i = 0; i < refs.length && live.length < limit; i += 100) {
+      const page = refs.slice(i, i + 100);
+      const byId = new Map((await store.batchGet(page.map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))).map((item) => [item.post.id, item.post]));
+      live.push(...page.map((r) => byId.get(r.postId)).filter((p) => p && p.status === 'live'));
     }
-    const live = posts.filter((p) => p.status === 'live').sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
-    return (await present(live)).map(({ author, ...post }) => post);
+    return (await present(live.slice(0, limit))).map(({ author, ...post }) => post);
   }
 
   /** Takes a post down for good: its place listing, its photo, and its queue entry. */

@@ -1,4 +1,5 @@
 'use strict';
+const { HttpError } = require('./http');
 // Public page addresses: rivspotter.com/u/<handle>. A handle comes from the display name (or the
 // Spotter alias), with -2, -3… when it's taken. Renaming moves the page to a new handle; the old
 // ones stay reserved for the same account, so shared links keep working and redirect.
@@ -41,23 +42,29 @@ function createHandles({ store }) {
    */
   async function assign(user) {
     const base = baseFor(user);
-    if (user.handle && fits(user.handle, base)) return user.handle;
+    // The account's own record is written before (and again whenever) a handle is used, so a
+    // claim interrupted halfway still gets released when the account is purged.
+    const remember = (handle) => store.put({ pk: `USER#${user.id}`, sk: `HANDLEREF#${handle}`, handle });
+    const claim = async (candidate) => {
+      const holder = await owner(candidate);
+      if (holder === user.id) { await remember(candidate); return true; }
+      if (holder) return false;
+      await remember(candidate);
+      // Someone may claim it at the same moment; only one write wins.
+      return store.put({ pk: key(candidate), sk: 'USER', userId: user.id }, { ifAbsent: true });
+    };
+    if (user.handle && fits(user.handle, base) && await claim(user.handle)) return user.handle;
     for (let n = 1; n <= MAX_TRIES; n++) {
       const candidate = n === 1 ? base : `${base}-${n}`;
-      const holder = await owner(candidate);
-      if (holder === user.id) return candidate;
-      if (holder) continue;
-      if (await store.put({ pk: key(candidate), sk: 'USER', userId: user.id }, { ifAbsent: true })) {
-        await store.put({ pk: `USER#${user.id}`, sk: `HANDLEREF#${candidate}`, handle: candidate });
-        return candidate;
-      }
-      // Someone claimed it at the same moment; try the next number.
+      if (await claim(candidate)) return candidate;
     }
-    // Practically unreachable: fall back to an address no one else can have.
-    const unique = `${base.slice(0, 30)}-${user.id.slice(0, 8)}`;
-    await store.put({ pk: key(unique), sk: 'USER', userId: user.id });
-    await store.put({ pk: `USER#${user.id}`, sk: `HANDLEREF#${unique}`, handle: unique });
-    return unique;
+    // Practically unreachable: an address built from the account ID, still claimed conditionally.
+    const id = user.id.replace(/-/g, '');
+    for (const length of [8, 12, 16]) {
+      const candidate = `${base.slice(0, 30).replace(/-+$/, '')}-${id.slice(0, length)}`;
+      if (await claim(candidate)) return candidate;
+    }
+    throw new HttpError(409, 'handle_unavailable', 'Your page address couldn’t be set. Try a different display name.');
   }
   /** Releases a handle when its account is purged, only while it still names that account. */
   async function release(handle, userId) {

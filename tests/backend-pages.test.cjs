@@ -143,3 +143,36 @@ test('a page can be reported once per person, never by its owner', async () => {
   assert.deepEqual(notices.filter((n) => n.type === 'page-reported').map((n) => n.reason), ['offensive'], 'one alert for repeat reports');
   assert.equal((await call('POST', '/v1/u/nobody/report', { token: b.accessToken, body: { reason: 'spam' } })).status, 404);
 });
+
+test('a claim interrupted before its purge record is repaired on the next use', async () => {
+  const { call, person, store } = setup();
+  const a = await person('a');
+  const me = (await call('PATCH', '/v1/me', { token: a.accessToken, body: { displayName: 'Trail Zak', isPublic: true } })).body;
+  await store.delete(`USER#${me.id}`, 'HANDLEREF#trail-zak');
+  await call('GET', '/v1/me', { token: a.accessToken });
+  assert.ok(await store.get(`USER#${me.id}`, 'HANDLEREF#trail-zak'));
+});
+
+test('when every numbered address is taken, the fallback never takes someone else’s', async () => {
+  const { call, person, store } = setup();
+  for (let n = 1; n <= 50; n++) await store.put({ pk: `HANDLE#${n === 1 ? 'busy-name' : `busy-name-${n}`}`, sk: 'USER', userId: 'someone' });
+  const a = await person('a');
+  const me = (await call('PATCH', '/v1/me', { token: a.accessToken, body: { displayName: 'Busy Name', isPublic: true } })).body;
+  assert.match(me.handle, /^busy-name-[0-9a-f]{8}$/);
+  assert.equal((await store.get('HANDLE#busy-name', 'USER')).userId, 'someone');
+});
+
+test('older live posts still show after many removed ones', async () => {
+  const { call, person, store, tick } = setup();
+  const a = await person('a');
+  const me = (await call('PATCH', '/v1/me', { token: a.accessToken, body: { displayName: 'Trail Zak', isPublic: true, page: { posts: true } } })).body;
+  await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Still here.' } });
+  // 210 newer posts that were removed, written straight to the store.
+  for (let i = 0; i < 210; i++) {
+    tick(10);
+    const id = require('node:crypto').randomUUID();
+    await store.put({ pk: `POST#${id}`, sk: 'POST', post: { id, placeId: '41', userId: me.id, kind: 'review', text: 'x', status: 'removed', createdAt: Date.now() + i }, version: 0 });
+    await store.put({ pk: `USER#${me.id}`, sk: `POSTREF#${id}`, postId: id, createdAt: Date.UTC(2027, 0, 1) + i });
+  }
+  assert.deepEqual((await call('GET', '/v1/u/trail-zak')).body.posts.map((p) => p.text), ['Still here.']);
+});
