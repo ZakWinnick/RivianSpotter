@@ -323,7 +323,12 @@
         typeof stop.slug === "string" && typeof stop.name === "string" && typeof stop.note === "string"));
     try { const d = JSON.parse(raw); return valid(d) ? d : null; } catch { return null; }
   };
-  function fromAccount(remote, existing) {
+  /** The local calendar day of a visit, as the trip editor records it (YYYY-MM-DD). */
+  function visitDayOf(ms) {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function fromAccount(remote, existing, visits = {}) {
     const before = new Map((existing?.stops || []).map((stop) => [stop.locationId, stop]));
     const stops = [];
     for (const s of Array.isArray(remote.stops) ? remote.stops : []) {
@@ -333,7 +338,15 @@
       // Stop IDs are unique across trips (the editor keeps drafts by stop ID); a stop already here keeps its own.
       const stop = { id: before.get(locationId)?.id || crypto.randomUUID(), locationId, slug: String(place.slug || ""), name: String(place.name || ""), note: String(s.note || "") };
       if (typeof s.visitDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.visitDate)) stop.visitDate = s.visitDate;
-      if (typeof s.visitID === "string") stop.visitID = s.visitID;
+      if (typeof s.visitID === "string") {
+        stop.visitID = s.visitID;
+        // The iPhone app links a stop to its visit rather than writing a date; the editor reads dates.
+        if (!stop.visitDate) {
+          const visit = Object.values(visits).find((v) => v && String(v.id).toUpperCase() === s.visitID.toUpperCase());
+          const at = visit ? visitTime(visit.visitedAt) : null;
+          if (at != null) stop.visitDate = visitDayOf(at);
+        }
+      }
       stops.push(stop);
     }
     return { id: String(remote.id).toUpperCase(), name: String(remote.name || "Trip").trim().slice(0, 100) || "Trip",
@@ -394,7 +407,7 @@
         if (mine) { data.trips = data.trips.filter((t) => t !== mine); local.delete(key); if (data.activeId === mine.id) data.activeId = null; wrote = true; }
         delete base[key];
       } else {
-        const next = fromAccount(remote, mine);
+        const next = fromAccount(remote, mine, ledger.visits);
         if (mine) data.trips[data.trips.indexOf(mine)] = next; else data.trips.push(next);
         if (mine && data.activeId === mine.id) data.activeId = next.id;
         local.set(key, next); base[key] = JSON.stringify(next); wrote = true;
@@ -462,8 +475,15 @@
       // catalog's current ID (a place saved here under an older ID counts as the same place).
       const canonical = async (x) => { const place = await iosPlace(x); return place ? Number(place.id) : x; };
       const canonicalAll = async (list) => [...new Set(await Promise.all(list.map(canonical)))];
-      const remote = new Set(Object.entries(ledger.items).filter(([k, v]) => k.startsWith("saved:") && !v.deleted)
-        .map(([k]) => Number(k.slice(6))).filter(Number.isFinite));
+      // Remote entries can sit under an older ID too; each current ID keeps the keys it was saved under,
+      // so removing the place here removes every one of them.
+      const remoteKeys = new Map();
+      for (const raw of Object.entries(ledger.items).filter(([k, v]) => k.startsWith("saved:") && !v.deleted)
+        .map(([k]) => Number(k.slice(6))).filter(Number.isFinite)) {
+        const id = await canonical(raw);
+        remoteKeys.set(id, [...(remoteKeys.get(id) || []), raw]);
+      }
+      const remote = new Set(remoteKeys.keys());
       const snapshot = localSaved(), here = await canonicalAll(snapshot);
       const baseline = new Set(ledger.baseline ? await canonicalAll(ledger.baseline) : []);
       // The first sync on a browser uploads everything saved here (the person agreed to it).
@@ -477,7 +497,9 @@
         if (!place) { refused.add(placeId); catalogMissed = true; continue; }
         changes.push({ key: "saved:" + place.id, revision: revision(), updatedAt: now, payload: JSON.stringify(place) });
       }
-      for (const placeId of removed) changes.push({ key: "saved:" + placeId, revision: revision(), updatedAt: now, deleted: true });
+      for (const placeId of removed) for (const key of remoteKeys.get(placeId) || [placeId]) {
+        changes.push({ key: "saved:" + key, revision: revision(), updatedAt: now, deleted: true });
+      }
       // Turning sync off, or another tab switching accounts, stops this sync where it is.
       const stillOn = () => account?.syncOn && account.profile.id === id;
       const byId = await loadCatalog();
@@ -503,11 +525,15 @@
       // Places saved or removed here while this sync ran are kept as they are, and go up next time.
       const latest = localSaved(), during = { added: latest.filter((x) => !snapshot.includes(x)), removed: snapshot.filter((x) => !latest.includes(x)) };
       const finalSaved = [...new Set([...synced, ...during.added])].filter((x) => !during.removed.includes(x));
-      write(SAVED_KEY, finalSaved);
+      // If this browser can't store the list (storage full), the baseline stays as it was: otherwise
+      // the places that never arrived here would look like removals next time and be deleted.
+      const stored = write(SAVED_KEY, finalSaved);
       // Refused or unknown places stay out of the baseline, so they're offered again next sync.
-      ledger.baseline = synced.filter((x) => !refused.has(x)); ledger.lastSync = Date.now();
+      if (stored) ledger.baseline = synced.filter((x) => !refused.has(x));
+      ledger.lastSync = Date.now();
       write(SYNC_KEY, ledger);
-      problem = full ? "Your RivSpotter journal is full, so some places and trips are saved only in this browser." : "";
+      problem = !stored ? "This browser’s storage is full, so some saved places couldn’t be kept here."
+        : full ? "Your RivSpotter journal is full, so some places and trips are saved only in this browser." : "";
       if (during.added.length || during.removed.length || tripsEditedSince(tripChanges.seen)) scheduleSync(500);
       await publishAwards();
       window.dispatchEvent(new Event("rivspotter:saved-synced"));

@@ -731,3 +731,40 @@ test('a slower rename can’t undo an email removal, and a link sent during an a
   assert.equal(await link, false);
   assert.equal(b.account.state().pendingEmail, '');
 });
+
+test('a saved list this browser can’t store doesn’t turn into removals next sync', async () => {
+  const state = { items: [{ key: 'saved:23', revision: 'R1', updatedAt: 1, deleted: false, payload: '{}' }] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivian-spotter-saved': '[]',
+    'rivspotter-account-sync': JSON.stringify({ account: 'uA', cursor: 0, items: {}, visits: {}, baseline: [] }) }) });
+  b.quota.full = (k) => k === 'rivian-spotter-saved';
+  await b.account.sync();
+  assert.match(b.account.state().problem, /storage is full/);
+  b.quota.full = false;
+  await b.account.sync();
+  assert.ok(!(state.uploads || []).some((c) => c.deleted), 'nothing is deleted from the account');
+  assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), [23]);
+});
+
+test('removing a place the account saved under an older ID deletes that entry', async () => {
+  const state = { items: [{ key: 'saved:230', revision: 'R1', updatedAt: 1, deleted: false, payload: '{}' }] };
+  const b = browser({ server: journalServer(state), storage: signedIn({ 'rivian-spotter-saved': '[]',
+    'rivspotter-account-sync': JSON.stringify({ account: 'uA', cursor: 0, items: {}, visits: {}, baseline: [23] }) }) });
+  await b.account.sync();
+  assert.deepEqual((state.uploads || []).map((c) => [c.key, !!c.deleted]), [['saved:230', true]]);
+  assert.deepEqual(JSON.parse(b.store.get('rivian-spotter-saved')), []);
+});
+
+test('a trip stop the iPhone app linked to a visit shows as visited on that day', async () => {
+  const id = 'C0FFEE00-2222-4222-8333-444455556666', visitId = 'A1B2C3D4-0000-4000-8000-000000000001';
+  const at = new Date(2026, 10, 3, 15, 30).getTime() / 1000 - 978307200;
+  const state = { items: [
+    { key: 'visit:' + visitId, revision: 'V1', updatedAt: 1, deleted: false, payload: JSON.stringify({ id: visitId, place: { id: 23, name: 'Place' }, type: 'Space', visitedAt: at }) },
+    { key: 'trip:' + id, revision: 'T1', updatedAt: 2, deleted: false, payload: JSON.stringify({ id, name: 'Road Trip', createdAt: 800000000,
+      stops: [{ place: { id: 23, slug: 'place', name: 'Place' }, visitID: visitId }] }) },
+  ] };
+  const b = browser({ server: journalServer(state), storage: signedIn() });
+  await b.account.sync();
+  const trip = JSON.parse(b.store.get('rivspotter-trips-v1')).trips.find((t) => t.id === id);
+  assert.equal(trip.stops[0].visitID, visitId);
+  assert.equal(trip.stops[0].visitDate, '2026-11-03');
+});
