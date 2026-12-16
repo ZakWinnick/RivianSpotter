@@ -172,7 +172,7 @@ test('a failed post gives back its place in the day’s allowance', async () => 
   const { call, person, photos, store } = setup();
   const a = await person('a');
   photos.put(`pending/${a.user.id}/p.jpg`, 100);
-  photos.move = async () => { throw new Error('S3 down'); };
+  photos.publish = async () => { throw new Error('S3 down'); };
   assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/p.jpg` } })).status, 500);
   const counter = (await store.query(`USER#${a.user.id}`, 'POSTDAY#'))[0];
   assert.equal(counter.count, 0);
@@ -270,4 +270,93 @@ test('a report racing the author’s delete leaves nothing in the queue', async 
   await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
   assert.equal((await store.query('MODQUEUE')).length, 0);
   assert.equal((await get(`POST#${post.id}`, 'POST')).post.status, 'removed');
+});
+
+// A small JPEG with the metadata phones write: EXIF with GPS, XMP, a comment, an ICC profile,
+// and a second image with its own EXIF appended after the end, as phones do.
+function phoneJpeg() {
+  const seg = (marker, body) => { const b = Buffer.from(body, 'latin1'); const h = Buffer.alloc(4); h[0] = 0xff; h[1] = marker; h.writeUInt16BE(b.length + 2, 2); return Buffer.concat([h, b]); };
+  return Buffer.concat([
+    Buffer.from([0xff, 0xd8]),
+    seg(0xe0, 'JFIF\0\x01\x01\0\0\x01\0\x01\0\0'),
+    seg(0xe1, 'Exif\0\0GPSLatitude 37.7749 GPSLongitude -122.4194'),
+    seg(0xe1, 'http://ns.adobe.com/xap/1.0/\0<x:xmpmeta>exif:GPSLatitude</x:xmpmeta>'),
+    seg(0xe2, 'ICC_PROFILE\0\x01\x01colour-data'),
+    seg(0xe2, 'MPF\0secondary images'),
+    seg(0xfe, 'Shot at home'),
+    seg(0xdb, '\0' + 'q'.repeat(64)),
+    seg(0xda, '\x01\x01\0\0\x3f\0'),
+    Buffer.from([0x12, 0xff, 0x00, 0x34, 0xff, 0xd0, 0x56, 0xff, 0xd9]),
+    Buffer.from([0xff, 0xd8]), seg(0xe1, 'Exif\0\0GPSLatitude 37.7749'), Buffer.from([0xff, 0xd9]),
+  ]);
+}
+
+test('a published photo keeps its picture but loses its location and other metadata', async () => {
+  const { call, person, photos } = setup();
+  const a = await person('a');
+  const key = `pending/${a.user.id}/geo.jpg`;
+  photos.put(key, phoneJpeg());
+  const made = await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: key } });
+  assert.equal(made.status, 201);
+  const published = photos.objects.get(`photos/${made.body.id}.jpg`).toString('latin1');
+  for (const gone of ['Exif', 'GPS', 'xmpmeta', 'MPF', 'Shot at home']) assert.ok(!published.includes(gone), `${gone} removed`);
+  for (const kept of ['JFIF', 'ICC_PROFILE', 'q'.repeat(64)]) assert.ok(published.includes(kept), `${kept} kept`);
+  assert.ok(published.endsWith('\x12\xff\x00\x34\xff\xd0\x56\xff\xd9'), 'image data intact, nothing after its end');
+  assert.ok(!photos.objects.has(key));
+});
+
+test('an upload that isn’t a JPEG is refused and gives back the day’s allowance', async () => {
+  const { call, person, photos, store, at } = setup();
+  const a = await person('a');
+  photos.put(`pending/${a.user.id}/x.jpg`, Buffer.from('GIF89a not a jpeg'));
+  const res = await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/x.jpg` } });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error, 'invalid_photo');
+  const dayKey = new Date(at()).toISOString().slice(0, 10);
+  assert.equal((await store.get(`USER#${a.user.id}`, `POSTDAY#${dayKey}`))?.count || 0, 0);
+});
+
+test('a report retried after its queue entry failed still counts once', async () => {
+  const { call, person, store, tick } = setup();
+  const a = await person('a'), r = await person('r');
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Hi' } })).body;
+  const put = store.put.bind(store);
+  store.put = async (item, opts) => { if (item.pk === 'MODQUEUE') throw new Error('storage blip'); return put(item, opts); };
+  assert.equal((await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } })).status, 500);
+  store.put = put;
+  tick(20_000);
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  assert.equal((await store.get(`POST#${post.id}`, 'POST')).post.reports, 1);
+  assert.equal((await store.query('MODQUEUE')).length, 1);
+});
+
+test('a moderator removal that fails part way can be retried to finish', async () => {
+  const { call, person, store, photos } = setup();
+  const a = await person('a'), r = await person('r'), m = await person('m');
+  const profile = await store.get(`USER#${m.user.id}`, 'PROFILE');
+  profile.user.roles = ['moderator']; await store.put(profile);
+  photos.put(`pending/${a.user.id}/p.jpg`, 100);
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/p.jpg` } })).body;
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  const del = store.delete.bind(store);
+  store.delete = async (pk, sk) => { if (pk === 'MODQUEUE') throw new Error('storage blip'); return del(pk, sk); };
+  assert.equal((await call('POST', `/v1/moderation/posts/${post.id}`, { token: m.accessToken, body: { action: 'remove' } })).status, 500);
+  store.delete = del;
+  const again = await call('POST', `/v1/moderation/posts/${post.id}`, { token: m.accessToken, body: { action: 'remove' } });
+  assert.equal(again.status, 200);
+  assert.equal((await store.query('MODQUEUE')).length, 0);
+  assert.equal((await store.query('PLACE#41')).length, 0);
+  assert.ok(![...photos.objects.keys()].some((k) => k.startsWith('photos/')));
+  // Done once, it's done: a third try finds nothing to decide.
+  assert.equal((await call('POST', `/v1/moderation/posts/${post.id}`, { token: m.accessToken, body: { action: 'remove' } })).status, 404);
+});
+
+test('the queue clears entries an interrupted review left behind', async () => {
+  const { call, person, store } = setup();
+  const m = await person('m');
+  const profile = await store.get(`USER#${m.user.id}`, 'PROFILE');
+  profile.user.roles = ['moderator']; await store.put(profile);
+  await store.put({ pk: 'MODQUEUE', sk: '000000000000001#gone', postId: 'gone' });
+  assert.deepEqual((await call('GET', '/v1/moderation/queue', { token: m.accessToken })).body.posts, []);
+  assert.equal((await store.query('MODQUEUE')).length, 0);
 });
