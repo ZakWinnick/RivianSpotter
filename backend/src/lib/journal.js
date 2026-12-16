@@ -8,6 +8,9 @@ const { HttpError } = require('./http');
 const KEY = /^(visit:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|saved:[A-Za-z0-9_.:-]{1,80}|basecamp|trip:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$/;
 const REVISION = /^[0-9A-Za-z-]{8,64}$/;
 const MAX_PAYLOAD = 16 * 1024;
+/** A trip carries a snapshot of each stop's place (up to about 5 KB each), so it gets more room.
+ *  DynamoDB items stop at 400 KB. */
+const MAX_TRIP_PAYLOAD = 256 * 1024;
 const MAX_BATCH = 500;
 const MAX_ITEMS = 20_000;
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
@@ -35,7 +38,7 @@ function validate(change, now) {
   if (deleted) payload = null;
   else {
     if (typeof payload !== 'string' || !payload.length) throw new HttpError(400, 'invalid_payload');
-    if (Buffer.byteLength(payload) > MAX_PAYLOAD) throw new HttpError(413, 'payload_too_large');
+    if (Buffer.byteLength(payload) > (key.startsWith('trip:') ? MAX_TRIP_PAYLOAD : MAX_PAYLOAD)) throw new HttpError(413, 'payload_too_large');
     let parsed;
     try { parsed = JSON.parse(payload); } catch { throw new HttpError(400, 'invalid_payload'); }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new HttpError(400, 'invalid_payload');
