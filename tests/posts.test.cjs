@@ -114,3 +114,25 @@ test('place pages load the award names the profile dialog shows', () => {
     assert.ok(html.indexOf('/js/awards.js') > -1 && html.indexOf('/js/awards.js') < html.indexOf('/js/posts.js'), page);
   }
 });
+
+test('authors show their profile picture, or their initial without one', () => {
+  const withPic = P.postHtml(post({ author: { id: 'a', name: 'Trail Zak', isPublic: true, avatarUrl: 'https://photos.test/avatars/a/x.jpg?sig=1&x="' } }), {});
+  assert.match(withPic, /<span class="post-avatar" aria-hidden="true"><img src="https:\/\/photos\.test\/avatars\/a\/x\.jpg\?sig=1&amp;x=&quot;" alt=""/);
+  const without = P.postHtml(post({ author: { id: 'a', name: 'trail Zak', isPublic: false } }), {});
+  assert.match(without, /<span class="post-avatar" aria-hidden="true">T<\/span><strong>trail Zak<\/strong>/);
+  const profile = P.profileHtml({ profile: { id: 'a', alias: 'Spotter 3JZ6', displayName: 'Current Heading', avatarUrl: 'https://photos.test/p.jpg', awards: [] } }, []);
+  assert.match(profile, /<span class="profile-avatar" aria-hidden="true"><img src="https:\/\/photos\.test\/p\.jpg"/);
+  assert.match(P.profileHtml({ profile: { id: 'a', alias: 'Spotter 3JZ6', awards: [] } }, []), /<span class="profile-avatar" aria-hidden="true">S<\/span>/);
+});
+
+test('profile pictures are cut from the centered square and never enlarged', () => {
+  assert.deepEqual(P.squareCrop(4032, 3024), { sx: 504, sy: 0, side: 3024, size: 512 });
+  assert.deepEqual(P.squareCrop(3024, 4032), { sx: 0, sy: 504, side: 3024, size: 512 });
+  assert.deepEqual(P.squareCrop(300, 200), { sx: 50, sy: 0, side: 200, size: 200 });
+});
+
+test('the privacy page explains profile pictures', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'privacy.html'), 'utf8');
+  assert.match(html, /<strong>Profile Picture<\/strong> is optional/);
+  assert.match(html, /name, profile picture and the awards/);
+});

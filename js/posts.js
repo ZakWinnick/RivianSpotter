@@ -9,7 +9,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
   "use strict";
   const API = "https://nap82e5n7f.execute-api.us-east-1.amazonaws.com";
-  const MAX_EDGE = 2048, MAX_BYTES = 8 * 1024 * 1024, MAX_REVIEW = 1000, MAX_CAPTION = 200;
+  const MAX_EDGE = 2048, MAX_BYTES = 8 * 1024 * 1024, MAX_REVIEW = 1000, MAX_CAPTION = 200, AVATAR_EDGE = 512;
   const FRESH_MS = 60 * 1000;
   const REASONS = [["spam", "Spam"], ["offensive", "Offensive"], ["wrong-place", "Wrong Place"],
     ["personal-info", "Personal Info"], ["other", "Something Else"]];
@@ -22,6 +22,12 @@
   function fitSize(width, height, max = MAX_EDGE) {
     const scale = Math.min(1, max / Math.max(width, height));
     return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+  }
+
+  /** The centered square a profile picture is cut from, and the size it's drawn at (never enlarged). */
+  function squareCrop(width, height, max = AVATAR_EDGE) {
+    const side = Math.min(width, height);
+    return { sx: Math.round((width - side) / 2), sy: Math.round((height - side) / 2), side, size: Math.max(1, Math.min(side, max)) };
   }
 
   const account = () => root.RivAccount?.state?.() || { available: false, profile: null };
@@ -52,11 +58,19 @@
     return `<li class="post" data-post="${esc(post.id)}"><div class="post-meta">${authorHtml(post.author)}<time datetime="${esc(new Date(post.createdAt || 0).toISOString())}">${esc(when(post.createdAt))}</time></div>${photo}${text}${actions ? `<div class="post-actions">${actions}</div>` : ""}</li>`;
   }
 
-  /** The author's name, a button that opens their profile when they've made it public. */
+  /** A profile picture, or the name's first letter when there isn't one. Decorative: the name is beside it. */
+  function avatarHtml(person, cls = "post-avatar") {
+    const name = String(person?.name || person?.displayName || person?.alias || "R");
+    const url = person?.avatarUrl;
+    return `<span class="${cls}" aria-hidden="true">${url ? `<img src="${esc(url)}" alt="" loading="lazy" decoding="async">` : esc(name.slice(0, 1).toUpperCase())}</span>`;
+  }
+
+  /** The author's picture and name; the name is a button that opens their profile when they've made it public. */
   function authorHtml(author) {
     const name = esc(author?.name || "RivSpotter Member");
-    if (!author?.id || !author.isPublic) return `<strong>${name}</strong>`;
-    return `<button class="post-author" type="button" data-posts-author="${esc(author.id)}" aria-haspopup="dialog">${name}</button>`;
+    const who = !author?.id || !author.isPublic ? `<strong>${name}</strong>`
+      : `<button class="post-author" type="button" data-posts-author="${esc(author.id)}" aria-haspopup="dialog">${name}</button>`;
+    return `<span class="post-who">${avatarHtml(author)}${who}</span>`;
   }
 
   const monthYear = (ms) => { try { return new Date(ms).toLocaleDateString("en-US", { month: "long", year: "numeric" }); } catch { return ""; } };
@@ -75,7 +89,7 @@
       ? `<ul class="profile-awards">${awards.map((d) => `<li><strong>${esc(d.name)}</strong><span>${esc(d.detail || "")}</span>${earnedAt.get(d.id) ? `<time datetime="${esc(new Date(earnedAt.get(d.id)).toISOString())}">${esc(when(earnedAt.get(d.id)))}</time>` : ""}</li>`).join("")}</ul>`
       : `<p class="muted">No awards yet.</p>`;
     const count = definitions.length ? `<span class="muted">${awards.length} of ${definitions.length}</span>` : "";
-    return `<h2 id="profile-title">${esc(p.displayName || p.alias || "RivSpotter Member")}</h2>${p.displayName && p.alias ? `<p class="muted">${esc(p.alias)}</p>` : ""}${since}<div class="profile-awards-head"><h3>Awards</h3>${count}</div>${list}${close}`;
+    return `${avatarHtml({ name: p.displayName || p.alias, avatarUrl: p.avatarUrl }, "profile-avatar")}<h2 id="profile-title">${esc(p.displayName || p.alias || "RivSpotter Member")}</h2>${p.displayName && p.alias ? `<p class="muted">${esc(p.alias)}</p>` : ""}${since}<div class="profile-awards-head"><h3>Awards</h3>${count}</div>${list}${close}`;
   }
 
   function composerHtml(placeId, { signedIn, available, draft = "", photo = null, busy = false, error = "" }) {
@@ -115,7 +129,7 @@
     }).join("")}</ul>`;
   }
 
-  if (typeof document === "undefined") return { fitSize, postHtml, authorHtml, profileHtml, composerHtml, sectionHtml, queueHtml, REASONS };
+  if (typeof document === "undefined") return { fitSize, squareCrop, avatarHtml, postHtml, authorHtml, profileHtml, composerHtml, sectionHtml, queueHtml, REASONS };
 
   // ---- Network ----
 
@@ -161,7 +175,7 @@
   }
 
   /** Redraws a photo as a JPEG at most MAX_EDGE on its long side, upright, with no metadata. */
-  async function prepare(file) {
+  async function decode(file) {
     let source, width, height;
     try {
       source = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -175,16 +189,33 @@
       } catch { throw new Error("That photo couldn’t be read. Try a JPEG or PNG."); }
       finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
     }
-    const size = fitSize(width, height);
-    const canvas = document.createElement("canvas");
-    canvas.width = size.width; canvas.height = size.height;
-    canvas.getContext("2d").drawImage(source, 0, 0, size.width, size.height);
-    source.close?.();
+    return { source, width, height };
+  }
+  async function encode(canvas) {
     for (const quality of [0.85, 0.72, 0.6]) {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
       if (blob && blob.size <= MAX_BYTES) return blob;
     }
     throw new Error("That photo is too large. Try a smaller one.");
+  }
+  async function prepare(file) {
+    const { source, width, height } = await decode(file);
+    const size = fitSize(width, height);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width; canvas.height = size.height;
+    canvas.getContext("2d").drawImage(source, 0, 0, size.width, size.height);
+    source.close?.();
+    return encode(canvas);
+  }
+  /** A profile picture: the centered square of the photo, redrawn as a JPEG with no metadata. */
+  async function prepareAvatar(file) {
+    const { source, width, height } = await decode(file);
+    const crop = squareCrop(width, height);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = crop.size;
+    canvas.getContext("2d").drawImage(source, crop.sx, crop.sy, crop.side, crop.side, 0, 0, crop.size, crop.size);
+    source.close?.();
+    return encode(canvas);
   }
 
   // ---- Place sections ----
@@ -355,5 +386,5 @@
   const start = () => mountQueue(document.getElementById("moderation-queue"));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
-  return { mount, mountQueue, openProfile, fitSize, postHtml, authorHtml, profileHtml, composerHtml, sectionHtml, queueHtml, REASONS };
+  return { mount, mountQueue, openProfile, prepareAvatar, fitSize, squareCrop, avatarHtml, postHtml, authorHtml, profileHtml, composerHtml, sectionHtml, queueHtml, REASONS };
 });
