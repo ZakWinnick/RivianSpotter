@@ -14,7 +14,7 @@ const locations = require('./js/location-model.js').combineLocations(places, cha
 const shellHash = require('node:crypto').createHash('sha256');
 for (const file of ['index.html', 'dynamic.html', 'service-worker.js', 'css/style.css',
   'js/components.js', 'js/ran-performance.js', 'js/app.js', 'js/map.js', 'js/snapshot-store.js', 'js/dynamic-views.js', 'js/location-update-feed.js', 'js/updates.js',
-  'trips.html', 'js/trips.js', 'js/account.js', 'auth/apple/index.html']) {
+  'trips.html', 'js/trips.js', 'js/awards.js', 'js/account.js', 'auth/apple/index.html']) {
   shellHash.update(file).update(fs.readFileSync(path.join(root, file)));
 }
 const release = require('./package.json').version + '-' + shellHash.digest('hex').slice(0, 12);
@@ -48,6 +48,7 @@ for (const file of [
   "js/location-update-feed.js",
   "js/ran-performance.js",
   "js/trips.js",
+  "js/awards.js",
   "js/account.js",
   "auth/apple/index.html",
   "js/config.js",
