@@ -9,7 +9,15 @@ public struct CommunityPost: Codable, Identifiable, Equatable, Sendable {
     public struct Author: Codable, Equatable, Sendable {
         public let id: String
         public let name: String
-        public init(id: String, name: String) { self.id = id; self.name = name }
+        /// Whether the author made their profile public, so their name can open it.
+        public let isPublic: Bool
+        public init(id: String, name: String, isPublic: Bool = false) { self.id = id; self.name = name; self.isPublic = isPublic }
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(String.self, forKey: .id)
+            name = try c.decode(String.self, forKey: .name)
+            isPublic = try c.decodeIfPresent(Bool.self, forKey: .isPublic) ?? false
+        }
     }
     public let id: String
     public let placeId: String
@@ -31,6 +39,46 @@ public struct CommunityPost: Codable, Identifiable, Equatable, Sendable {
     public var created: Date { Date(timeIntervalSince1970: createdAt / 1000) }
     public var photoURL: URL? { photoUrl.flatMap(URL.init(string:)) }
     public var authorName: String { author?.name ?? "RivSpotter Member" }
+}
+
+/// A profile its owner made public, as GET v1/profiles/{id} sends it: a name and earned awards,
+/// never the journal behind them.
+public struct PublicProfile: Decodable, Equatable, Sendable {
+    public struct Award: Decodable, Equatable, Sendable {
+        public let id: String
+        /// Milliseconds since 1970.
+        public let earnedAt: Double?
+    }
+    public let id: String
+    public let alias: String
+    public let displayName: String?
+    public let awards: [Award]
+    /// Milliseconds since 1970.
+    public let memberSince: Double?
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        alias = try c.decode(String.self, forKey: .alias)
+        displayName = try c.decodeIfPresent(String.self, forKey: .displayName)
+        awards = try c.decodeIfPresent([Award].self, forKey: .awards) ?? []
+        memberSince = try c.decodeIfPresent(Double.self, forKey: .memberSince)
+    }
+    private enum CodingKeys: String, CodingKey { case id, alias, displayName, awards, memberSince }
+
+    public var name: String { (displayName?.isEmpty == false ? displayName : nil) ?? alias }
+    public var memberSinceDate: Date? { memberSince.map { Date(timeIntervalSince1970: $0 / 1000) } }
+
+    /// The earned awards in the order the definitions list them, with the day each was earned.
+    /// Awards the app doesn't know (retired or newer) are left out.
+    public func earned(in definitions: [AwardDefinition]) -> [(award: AwardDefinition, earnedAt: Date?)] {
+        var dates: [String: Double?] = [:]
+        for award in awards where dates[award.id] == nil { dates[award.id] = award.earnedAt }
+        return definitions.compactMap { d in
+            guard let at = dates[d.id] else { return nil }
+            return (d, at.map { Date(timeIntervalSince1970: $0 / 1000) })
+        }
+    }
 }
 
 /// Why someone reports a post. The raw values are what the service accepts.

@@ -27,6 +27,31 @@ final class CommunityTests: XCTestCase {
         XCTAssertEqual(posts[1].reasons?.map(ReportReason.title(for:)), ["Spam", "Personal Info"])
     }
 
+    func testAuthorsSayWhetherTheirProfileIsPublic() throws {
+        let decode = { (json: String) in try JSONDecoder().decode(CommunityPost.Author.self, from: Data(json.utf8)) }
+        XCTAssertEqual(try decode(#"{"id":"u1","name":"Trail Fox","isPublic":true}"#).isPublic, true)
+        XCTAssertEqual(try decode(#"{"id":"u1","name":"Trail Fox","isPublic":false}"#).isPublic, false)
+        XCTAssertEqual(try decode(#"{"id":"u1","name":"Trail Fox"}"#).isPublic, false)
+    }
+
+    func testPublicProfilesListEarnedAwardsInAppOrder() throws {
+        let json = #"""
+        {"id":"u2","alias":"Spotter 3JZ6","displayName":"Current Heading","memberSince":1764633600000,
+         "awards":[{"id":"space-first","earnedAt":1760659200000},{"id":"first-stop","earnedAt":1760486400000},{"id":"retired","earnedAt":1}]}
+        """#
+        let profile = try JSONDecoder().decode(PublicProfile.self, from: Data(json.utf8))
+        XCTAssertEqual(profile.name, "Current Heading")
+        XCTAssertEqual(profile.memberSinceDate, Date(timeIntervalSince1970: 1_764_633_600))
+        let definitions = try Awards.bundled()
+        let earned = profile.earned(in: definitions)
+        XCTAssertEqual(earned.map(\.award.id), ["first-stop", "space-first"])
+        XCTAssertEqual(earned.first?.earnedAt, Date(timeIntervalSince1970: 1_760_486_400))
+        let bare = try JSONDecoder().decode(PublicProfile.self, from: Data(#"{"id":"u3","alias":"Spotter K7QX","displayName":null}"#.utf8))
+        XCTAssertEqual(bare.name, "Spotter K7QX")
+        XCTAssertTrue(bare.earned(in: definitions).isEmpty)
+        XCTAssertNil(bare.memberSinceDate)
+    }
+
     func testReasonsMatchTheService() {
         XCTAssertEqual(ReportReason.allCases.map(\.rawValue), ["spam", "offensive", "wrong-place", "personal-info", "other"])
         XCTAssertEqual(ReportReason.allCases.map(\.title), ["Spam", "Offensive", "Wrong Place", "Personal Info", "Something Else"])
