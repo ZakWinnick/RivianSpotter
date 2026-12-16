@@ -53,7 +53,7 @@ struct WebsiteTags: View {
     var body: some View {
         TagFlow(spacing: 8) {
             ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                Text(value).font(.footnote).padding(.horizontal, 10).padding(.vertical, 5)
+                Text(value.titleCased).font(.footnote).padding(.horizontal, 10).padding(.vertical, 5)
                     .overlay(RoundedRectangle(cornerRadius: 4).stroke(.secondary.opacity(0.25), lineWidth: 1))
             }
         }

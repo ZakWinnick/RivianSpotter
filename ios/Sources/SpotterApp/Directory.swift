@@ -117,7 +117,7 @@ struct RootView: View {
                 Task { await store.refreshCatalog() }
             }
         }
-        .alert("Couldn’t complete that", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
+        .alert("Couldn’t Complete That", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
             Button("OK") { store.error = nil }
         } message: { Text(store.error ?? "") }
     }
@@ -189,7 +189,7 @@ struct RootView: View {
         }
         if let home = store.place(id: cortemadera) { store.perform { try $0.setBaseCamp(home) } }
         store.performTrip { trips in
-            let trip = try trips.create(name: "Highway 1 weekend")
+            let trip = try trips.create(name: "Highway 1 Weekend")
             for id in [cortemadera, sanFrancisco, asilomar, pismo, ventura, laguna] {
                 guard let place = store.place(id: id) else { continue }
                 try trips.add(place: place, to: trip)
@@ -565,7 +565,7 @@ struct GalleryView: View {
         case .visitedType(let type): "Visited \(type == .ran ? "RAN" : type.browseTitle)"
         case .saved: "Saved"
         case .type(let type): type.browseTitle
-        case .feature(let feature): feature
+        case .feature(let feature): feature.titleCased
         case .status(let status): status.rawValue
         case .region(let code): RegionNames.name(code)
         default: "Locations"
@@ -676,7 +676,7 @@ struct GalleryView: View {
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.refreshCatalog(force: true) }
         .fixedListTitle(title, background: palette.paper)
-        .searchable(text: $search, prompt: "Find a location")
+        .searchable(text: $search, prompt: "Find a Location")
         .toolbar {
             ToolbarItem(placement: .primaryAction) { optionsMenu }
         }
@@ -1032,7 +1032,7 @@ struct GlossaryEntry: Identifiable, Hashable {
         case "Service appointments": ("wrench.and.screwdriver.fill", Color(hex: PlaceType.service.mapColorHex), "Rivian service is listed as available by appointment.")
         default: ("sparkles", .pink, "Listed by Rivian for this location.")
         }
-        return GlossaryEntry(id: "feature:\(feature)", title: feature, kind: "Site Feature", symbol: symbol, color: color,
+        return GlossaryEntry(id: "feature:\(feature)", title: feature.titleCased, kind: "Site Feature", symbol: symbol, color: color,
                              text: text, destination: .feature(feature))
     }
 
@@ -1166,7 +1166,7 @@ struct BaseCampPicker: View {
                     }
                 }
             }
-            .searchable(text: $search, prompt: "Find a location")
+            .searchable(text: $search, prompt: "Find a Location")
             .fixedListTitle("Choose Base Camp", background: GuidePalette(scheme: scheme).paper)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }

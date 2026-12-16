@@ -129,7 +129,7 @@ final class LocationService: NSObject, ObservableObject, @preconcurrency CLLocat
 
 @MainActor
 final class CloudSyncStatus: ObservableObject {
-    @Published private(set) var title = "Stored on this device"
+    @Published private(set) var title = "Stored on This Device"
     @Published private(set) var detail = "Visits, notes, and saved places are private."
     private var observers: [NSObjectProtocol] = []
     private var enabled = false
@@ -150,16 +150,16 @@ final class CloudSyncStatus: ObservableObject {
                     guard let self else { return }
                     if event.endDate == nil {
                         self.activeEvents.insert(event.identifier)
-                        self.title = "Syncing with iCloud"
+                        self.title = "Syncing With iCloud"
                     } else {
                         self.activeEvents.remove(event.identifier)
                         if event.succeeded {
-                            self.title = self.activeEvents.isEmpty ? "iCloud connected" : "Syncing with iCloud"
+                            self.title = self.activeEvents.isEmpty ? "iCloud Connected" : "Syncing With iCloud"
                             if event.type != .setup {
                                 self.detail = "Last iCloud transfer: \(event.endDate!.formatted(date: .abbreviated, time: .shortened)). Changes sync automatically when a connection is available."
                             }
                         } else {
-                            self.title = "iCloud sync delayed"
+                            self.title = "iCloud Sync Delayed"
                             self.detail = "Your journal is saved on this device. iCloud will retry automatically. \(event.error?.localizedDescription ?? "Check your connection and iCloud settings.")"
                         }
                         onChange()
@@ -178,19 +178,19 @@ final class CloudSyncStatus: ObservableObject {
                 let status = try await CKContainer(identifier: CloudJournalStorage.containerID).accountStatus()
                 switch status {
                 case .available:
-                    if title == "Stored on this device" || title == "iCloud unavailable" {
-                        title = "iCloud enabled"
+                    if title == "Stored on This Device" || title == "iCloud Unavailable" {
+                        title = "iCloud Enabled"
                         detail = "Your journal is stored locally and syncs privately through your iCloud account. The first sync may take a few minutes."
                     }
                 case .noAccount:
-                    title = "iCloud unavailable"; detail = "Sign in to iCloud in Settings to sync your journal and keep it backed up across devices."
+                    title = "iCloud Unavailable"; detail = "Sign in to iCloud in Settings to sync your journal and keep it backed up across devices."
                 case .restricted:
-                    title = "iCloud unavailable"; detail = "iCloud is restricted on this device. Your journal is saved locally."
+                    title = "iCloud Unavailable"; detail = "iCloud is restricted on this device. Your journal is saved locally."
                 default:
-                    title = "iCloud unavailable"; detail = "iCloud couldn’t be reached. Your journal is saved locally and sync will retry automatically."
+                    title = "iCloud Unavailable"; detail = "iCloud couldn’t be reached. Your journal is saved locally and sync will retry automatically."
                 }
             } catch {
-                title = "iCloud unavailable"
+                title = "iCloud Unavailable"
                 detail = "Your journal is saved locally. \(error.localizedDescription)"
             }
         }

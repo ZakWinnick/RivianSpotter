@@ -50,7 +50,7 @@ extension Place {
     var cardCaption: String {
         let types = shortTypeLabel
         guard statusGroup == .comingSoon else { return types }
-        return permit.map { "\(types) · \($0.label ?? $0.stageLabel)" } ?? "\(types) · Coming Soon"
+        return permit.map { "\(types) · \(($0.label ?? $0.stageLabel).titleCased)" } ?? "\(types) · Coming Soon"
     }
     var cardLocality: String { [city, region].filter { !$0.isEmpty }.joined(separator: ", ") }
     /// The detail line under a card's name. Many charging sites are named for their city, so
@@ -192,12 +192,12 @@ extension PlaceType {
     }
     var browseSubtitle: String {
         switch self {
-        case .ran: "DC fast charging"
-        case .waypoint: "Level 2 charging"
+        case .ran: "DC Fast Charging"
+        case .waypoint: "Level 2 Charging"
         case .space: "Meet Rivian"
-        case .demo: "Get behind the wheel"
-        case .service: "Care for your vehicle"
-        case .outpost: "Recharge and explore"
+        case .demo: "Get Behind the Wheel"
+        case .service: "Care for Your Vehicle"
+        case .outpost: "Recharge and Explore"
         }
     }
     func browseColor(in scheme: ColorScheme) -> Color {
@@ -302,9 +302,9 @@ private struct VisitFields: View {
                     .guideFont(13).foregroundStyle(palette.secondary)
             }
             VStack(spacing: 18) {
-                DatePicker("Visit date", selection: $date, in: ...Date(), displayedComponents: .date)
+                DatePicker("Visit Date", selection: $date, in: ...Date(), displayedComponents: .date)
                 if place.types.count > 1 && allowTypeChange {
-                    Picker("Visited as", selection: $type) {
+                    Picker("Visited As", selection: $type) {
                         ForEach(place.types) { Text($0.rawValue).tag($0) }
                     }
                 }
@@ -321,7 +321,7 @@ private struct VisitFields: View {
                         Text("Optional").guideFont(13).foregroundStyle(palette.secondary)
                     }
                 }.frame(minHeight: 44)
-                TextField("Add a private note", text: $note, axis: .vertical).textFieldStyle(.plain).focused($noteFocused)
+                TextField("Add a Private Note", text: $note, axis: .vertical).textFieldStyle(.plain).focused($noteFocused)
                     .guideFont(17).lineLimit(5...8).padding(18)
                     .background(palette.surface, in: RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(palette.line, lineWidth: 1))
@@ -354,7 +354,7 @@ struct CheckInView: View {
                         VStack(spacing: 22) {
                             Image(systemName: "checkmark.seal").font(.system(size: 64, weight: .ultraLight))
                                 .foregroundStyle(GuidePalette(scheme: scheme).accent).padding(.top, 48)
-                            Text("Visit saved").guideFont(34, .bold).tracking(-1)
+                            Text("Visit Saved").guideFont(34, .bold).tracking(-1)
                             Text(place.guideTitle).guideFont(17, .semibold).multilineTextAlignment(.center)
                             Text(date, format: .dateTime.month(.wide).day().year()).guideFont(15)
                             Text("Added to Visited.").guideFont(15).foregroundStyle(GuidePalette(scheme: scheme).secondary)
@@ -448,7 +448,7 @@ extension View {
         environmentObject(store).environmentObject(store.location).environmentObject(store.sync).environmentObject(store.account)
     }
     func actionError(_ message: Binding<String?>) -> some View {
-        alert("Couldn’t save your change", isPresented: Binding(
+        alert("Couldn’t Save Your Change", isPresented: Binding(
             get: { message.wrappedValue != nil },
             set: { if !$0 { message.wrappedValue = nil } })) {
                 Button("OK") { message.wrappedValue = nil }

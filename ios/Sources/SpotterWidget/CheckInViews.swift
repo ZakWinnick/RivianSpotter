@@ -62,22 +62,22 @@ struct CheckInCopy {
         if entry.failed { return "Couldn't check in. Open RivSpotter." }
         // Once checked in, the "✓ Checked In" button says it all.
         if entry.justCheckedIn { return "" }
-        guard let last = entry.lastVisit else { return "First visit" }
+        guard let last = entry.lastVisit else { return "First Visit" }
         let age = entry.date.timeIntervalSince(last)
-        if age < 30 * 60 { return "Last visit just now" }
+        if age < 30 * 60 { return "Last Visit Just Now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
-        return "Last visit \(formatter.localizedString(for: last, relativeTo: entry.date))"
+        return "Last Visit \(formatter.localizedString(for: last, relativeTo: entry.date).titleCased)"
     }
 
-    /// The Lock Screen's third line: abbreviated so it fits on one line ("Last visit 3w ago").
+    /// The Lock Screen's third line: abbreviated so it fits on one line ("Last Visit 3w Ago").
     var lockVisitLine: String {
-        guard let last = entry.lastVisit else { return "First visit" }
+        guard let last = entry.lastVisit else { return "First Visit" }
         // A future date (clock skew) is negative, so it reads as just now too.
-        if entry.date.timeIntervalSince(last) < 30 * 60 { return "Last visit just now" }
+        if entry.date.timeIntervalSince(last) < 30 * 60 { return "Last Visit Just Now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
-        return "Last visit \(formatter.localizedString(for: last, relativeTo: entry.date))"
+        return "Last Visit \(formatter.localizedString(for: last, relativeTo: entry.date).titleCased)"
     }
 }
 
@@ -147,8 +147,8 @@ struct CheckInText: View {
                     Text("\(CheckInCopy.typeName(place)) · \(CheckInCopy.miles(meters, nearby: false)) away")
                 }.font(.system(size: 13)).foregroundStyle(WidgetPalette.secondary).lineLimit(1).minimumScaleFactor(0.75)
             case .noUsableLocation:
-                title(entry.locationAllowed ? "Tap ↻ to try again" : "Allow location to find sites near you", size: 17)
-            case .needsPreciseLocation: title("Turn on Precise Location to check in", size: 17)
+                title(entry.locationAllowed ? "Tap ↻ to Try Again" : "Allow Location to Find Sites Near You", size: 17)
+            case .needsPreciseLocation: title("Turn On Precise Location to Check In", size: 17)
             case .noPlaces: EmptyView()
             }
         }
@@ -161,9 +161,9 @@ struct CheckInText: View {
                 Circle().fill(CheckInCopy.dotColor(place)).frame(width: 7, height: 7)
                 Text("\(CheckInCopy.typeName(place)) · \(CheckInCopy.miles(meters, nearby: true))")
             }
-        case .closest: Text("No nearby site")
-        case .noUsableLocation: Text(entry.locationAllowed ? "Location unavailable" : "Location off")
-        case .needsPreciseLocation: Text("Precise Location off")
+        case .closest: Text("No Nearby Site")
+        case .noUsableLocation: Text(entry.locationAllowed ? "Location Unavailable" : "Location Off")
+        case .needsPreciseLocation: Text("Precise Location Off")
         case .noPlaces: Text("RivSpotter")
         }
     }
@@ -188,7 +188,7 @@ struct CheckInAction: View {
                     pill("Check In", fill: WidgetPalette.mint, ink: WidgetPalette.onMint)
                 }.buttonStyle(.plain)
             }
-        case .closest: pill("Closest site", fill: .white.opacity(0.08), ink: .white.opacity(0.4))
+        case .closest: pill("Closest Site", fill: .white.opacity(0.08), ink: .white.opacity(0.4))
         // Permission is on but the fix was weak or stale: only the refresh button, beside this.
         case .noUsableLocation where entry.locationAllowed: Spacer(minLength: 0)
         // A tap anywhere opens the app (`widgetURL`), so this is a label rather than a link.
@@ -291,16 +291,16 @@ struct LockScreenCheckIn: View {
         switch entry.suggestion {
         case .nearby(let place, let meters, _):
             let type = place.browseTypes.first
-            let third = entry.justCheckedIn ? "Checked in" : CheckInCopy(entry: entry).lockVisitLine
+            let third = entry.justCheckedIn ? "Checked In" : CheckInCopy(entry: entry).lockVisitLine
             return (heading(type?.symbol ?? "mappin", place.guideName),
                     "\(CheckInCopy.typeName(place)) · \(CheckInCopy.miles(meters, nearby: true))", third)
         case .closest(let place, let meters):
             return (heading("bolt.fill", "Nearest Rivian"), place.guideName, "\(CheckInCopy.miles(meters, nearby: false)) away")
         case .noUsableLocation:
-            return entry.locationAllowed ? (Text("Location unavailable"), "Open RivSpotter", nil)
-                                         : (Text("Location off"), "Open RivSpotter to allow location", nil)
-        case .needsPreciseLocation: return (Text("Precise Location off"), "Open RivSpotter", nil)
-        case .noPlaces: return (Text("RivSpotter"), "Open the app to load places", nil)
+            return entry.locationAllowed ? (Text("Location Unavailable"), "Open RivSpotter", nil)
+                                         : (Text("Location Off"), "Open RivSpotter to Allow Location", nil)
+        case .needsPreciseLocation: return (Text("Precise Location Off"), "Open RivSpotter", nil)
+        case .noPlaces: return (Text("RivSpotter"), "Open the App to Load Places", nil)
         }
     }
 }
