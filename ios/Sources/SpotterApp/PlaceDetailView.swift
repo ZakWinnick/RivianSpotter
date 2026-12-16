@@ -80,9 +80,9 @@ private struct PlaceDetailContent: View {
                     // Charger status and curves follow the RAN summary, before pricing, as on the website.
                     if index == ranPerformanceIndex { RanPerformanceCards(place: place).id("ran-performance") }
                 }
+                PlacePostsCard(place: place).id("posts")
                 nearbyCard
                 visitsCard
-                PlacePostsCard(place: place).id("posts")
                 CardButtonRow {
                     if let url = place.websiteURL {
                         Link(destination: url) { Label("Website", systemImage: "link").cardButton() }
