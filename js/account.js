@@ -23,7 +23,7 @@
   // this page from memory instead.
   let persisted = true, accessPersisted = true, memoryAccess = null;
   const keepAccount = () => { persisted = write(ACCOUNT_KEY, account); };
-  let catalogMissed = false, syncing = false, problem = "", timer = null, catalog = null;
+  let catalogMissed = false, syncing = false, syncAgain = false, problem = "", timer = null, catalog = null;
   const notify = () => listeners.forEach((fn) => { try { fn(state()); } catch {} });
   const saveAccount = () => { keepAccount(); notify(); };
 
@@ -239,15 +239,26 @@
     }
     return { id: String(trip.id).toUpperCase(), name: trip.name, createdAt: trip.createdAt, stops };
   }
+  /** True when trips here changed after this sync looked at them (an edit during the upload). */
+  function tripsEditedSince(seen) {
+    const data = readTripData();
+    if (!data || !seen) return false;
+    const now = new Map(data.trips.map((trip) => [tripKey(trip), JSON.stringify(trip)]));
+    if (now.size !== Object.keys(seen).length) return true;
+    for (const [key, json] of now) if (seen[key] !== json) return true;
+    return false;
+  }
   /**
    * Applies the account's trip changes to this browser and returns this browser's own changes to
    * upload. Runs without awaiting, so no edit in this tab can land halfway through.
    */
   function tripsToUpload(ledger, byId) {
-    ledger.tripBase ||= {};
+    const none = { changes: [], sent: {}, seen: null, wrote: false };
     const incoming = ledger.tripIncoming || {};
     const data = readTripData();
-    if (!data) return { changes: [], sent: {}, wrote: false }; // unreadable trips are left alone
+    if (!data) return none; // unreadable trips are left alone
+    // Worked on a copy: the baseline only moves once the trips it describes are stored.
+    const base = { ...(ledger.tripBase || {}) };
     let wrote = false;
     // Trips need a UUID and a creation time to sync; older trips get them once.
     for (const trip of data.trips) {
@@ -260,27 +271,29 @@
     }
     const local = new Map(data.trips.map((trip) => [tripKey(trip), trip]));
     for (const [key, payload] of Object.entries(incoming)) {
-      const mine = local.get(key), base = ledger.tripBase[key];
+      const mine = local.get(key);
       // Edited here since the last sync: this browser's version goes up and wins.
-      if ((mine ? JSON.stringify(mine) : undefined) !== base) continue;
+      if ((mine ? JSON.stringify(mine) : undefined) !== base[key]) continue;
       let remote = null;
       if (payload) { try { remote = JSON.parse(payload); } catch { continue; } }
       if (remote && tripKey(remote) !== key) continue;
       if (!remote) {
         if (mine) { data.trips = data.trips.filter((t) => t !== mine); local.delete(key); if (data.activeId === mine.id) data.activeId = null; wrote = true; }
-        delete ledger.tripBase[key];
+        delete base[key];
       } else {
         const next = fromAccount(remote, mine);
         if (mine) data.trips[data.trips.indexOf(mine)] = next; else data.trips.push(next);
         if (mine && data.activeId === mine.id) data.activeId = next.id;
-        local.set(key, next); ledger.tripBase[key] = JSON.stringify(next); wrote = true;
+        local.set(key, next); base[key] = JSON.stringify(next); wrote = true;
       }
     }
-    ledger.tripIncoming = {};
-    if (wrote) write(TRIPS_KEY, data);
-    const changes = [], sent = {}, now = Date.now();
+    // Storage full: keep the account's changes for the next try, and change nothing else.
+    if (wrote && !write(TRIPS_KEY, data)) return none;
+    ledger.tripBase = base; ledger.tripIncoming = {};
+    const changes = [], sent = {}, seen = {}, now = Date.now();
     for (const [key, trip] of local) {
       const json = JSON.stringify(trip);
+      seen[key] = json;
       if (json === ledger.tripBase[key]) continue;
       const payload = toAccount(trip, byId);
       if (!payload) { catalogMissed = true; continue; }
@@ -292,21 +305,31 @@
     for (const key of Object.keys(ledger.tripBase)) {
       if (!local.has(key)) changes.push({ key, revision: revision(), updatedAt: now, deleted: true });
     }
-    return { changes, sent, wrote };
+    return { changes, sent, seen, wrote };
   }
 
   async function sync() {
-    if (!account?.syncOn || syncing) return;
+    if (!account?.syncOn) return;
+    // An edit made while a sync runs (often during a slow upload) gets its own pass afterwards.
+    if (syncing) { syncAgain = true; return; }
     syncing = true; notify();
     if (catalogMissed) { catalog = null; catalogMissed = false; }
     const id = account.profile.id;
     let ledger = read(SYNC_KEY, {});
     if (ledger.account !== id) ledger = { account: id, cursor: 0, items: {}, visits: {}, baseline: null };
+    // A browser that synced before trips did has seen the account's trips without keeping them:
+    // read the journal from the start once, taking each trip as it stands now.
+    const replayTrips = !ledger.tripBase && ledger.cursor > 0;
+    if (replayTrips) ledger.cursor = 0;
     try {
       for (let more = true; more;) {
         const page = await api("GET", "/v1/journal?since=" + encodeURIComponent(ledger.cursor), { token: await token() });
         for (const item of page.items) {
           const known = ledger.items[item.key];
+          if (replayTrips && item.key.startsWith("trip:") && known && item.revision === known.revision) {
+            (ledger.tripIncoming ||= {})[item.key] = item.deleted ? null : item.payload;
+            continue;
+          }
           if (known && !newer(item, known)) continue;
           ledger.items[item.key] = { revision: item.revision, updatedAt: item.updatedAt, deleted: !!item.deleted };
           if (item.key.startsWith("trip:")) (ledger.tripIncoming ||= {})[item.key] = item.deleted ? null : item.payload;
@@ -343,7 +366,10 @@
       for (const placeId of removed) changes.push({ key: "saved:" + placeId, revision: revision(), updatedAt: now, deleted: true });
       // Turning sync off, or another tab switching accounts, stops this sync where it is.
       const stillOn = () => account?.syncOn && account.profile.id === id;
-      const tripChanges = tripsToUpload(ledger, await loadCatalog());
+      const byId = await loadCatalog();
+      // Another tab may have signed out or switched accounts while this sync read the journal.
+      if (!stillOn()) return;
+      const tripChanges = tripsToUpload(ledger, byId);
       if (tripChanges.wrote) window.dispatchEvent(new Event("rivspotter:trips-synced"));
       for (const batch of batches([...changes, ...tripChanges.changes])) {
         if (!stillOn()) return;
@@ -368,12 +394,15 @@
       ledger.baseline = synced.filter((x) => !refused.has(x)); ledger.lastSync = Date.now();
       write(SYNC_KEY, ledger);
       problem = full ? "Your RivSpotter journal is full, so some places and trips are saved only in this browser." : "";
-      if (during.added.length || during.removed.length) scheduleSync(500);
+      if (during.added.length || during.removed.length || tripsEditedSince(tripChanges.seen)) scheduleSync(500);
       window.dispatchEvent(new Event("rivspotter:saved-synced"));
     } catch (error) {
       if (error.code !== "signed_out" && error.code !== "account_changed") problem = error.message;
       if (account?.profile?.id === id) write(SYNC_KEY, ledger);
-    } finally { syncing = false; notify(); }
+    } finally {
+      syncing = false; notify();
+      if (syncAgain) { syncAgain = false; scheduleSync(500); }
+    }
   }
   function scheduleSync(delay = 1500) {
     if (!account?.syncOn) return;

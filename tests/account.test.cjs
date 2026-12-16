@@ -10,8 +10,8 @@ function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server,
   const quota = { full };
   // Pages in the same browser share one storage: pass the first page's store as `shared`.
   const store = shared || new Map(Object.entries(storage));
-  const calls = [], events = [];
-  const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { if (quota.full) throw new Error('QuotaExceededError'); store.set(k, String(v)); }, removeItem: (k) => store.delete(k) };
+  const calls = [], events = [], timers = [];
+  const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { if (quota.full === true || (typeof quota.full === 'function' && quota.full(k))) throw new Error('QuotaExceededError'); store.set(k, String(v)); }, removeItem: (k) => store.delete(k) };
   const catalog = { places: [{ id: '23', aliases: ['230'], name: 'Walnut Creek, CA', types: ['Space'] }, { id: '41', aliases: [], name: 'Bend, OR', types: ['RAN'] }] };
   async function fetch(url, options = {}) {
     calls.push({ url, method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null });
@@ -23,9 +23,9 @@ function browser({ origin = 'https://beta.rivspotter.com', storage = {}, server,
   const window = { addEventListener: (t, fn) => (listeners[t] ||= []).push(fn), dispatchEvent: (e) => { events.push(e.type); (listeners[e.type] || []).forEach((fn) => fn(e)); } };
   const context = vm.createContext({ window, localStorage, fetch, location: { origin }, console,
     document: { readyState: 'complete', getElementById: () => null, addEventListener() {}, head: { append() {} } },
-    crypto: require('node:crypto').webcrypto, setTimeout: () => 0, clearTimeout() {}, Event: class { constructor(t) { this.type = t; } }, confirm: () => true });
+    crypto: require('node:crypto').webcrypto, setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout() {}, Event: class { constructor(t) { this.type = t; } }, confirm: () => true });
   vm.runInContext(source, context);
-  return { account: window.RivAccount, window, quota, store, calls, events, fire: (type, ev) => (listeners[type] || []).forEach((fn) => fn(ev)) };
+  return { account: window.RivAccount, window, quota, store, calls, events, timers, fire: (type, ev) => (listeners[type] || []).forEach((fn) => fn(ev)) };
 }
 
 test('signed out, nothing contacts the account service', async () => {
@@ -418,4 +418,74 @@ test('large uploads are split under the service’s request limit', async () => 
   assert.ok(sizes.length >= 2, 'split into several requests');
   assert.ok(sizes.every((n) => n < 1024 * 1024), 'each under 1 MB');
   assert.equal(state.uploads.length, 4);
+});
+
+const TRIP_ID = 'BBBBBBBB-0000-4000-8000-000000000001';
+const phoneTrip = (name = 'From iPhone') => JSON.stringify({ id: TRIP_ID, name, createdAt: 800000000, stops: [{ place: { id: '23', slug: 'wc', name: 'Walnut Creek, CA' } }] });
+
+test('a trip that can’t be stored here is retried, never deleted from the account', async () => {
+  const state = { items: [{ key: 'trip:' + TRIP_ID, revision: 'P1', updatedAt: 5, deleted: false, payload: phoneTrip() }] };
+  const b = browser({ server: journalServer(state), storage: signedIn() });
+  // Room for the small sync ledger, but not for the trip.
+  b.quota.full = (key) => key === 'rivspotter-trips-v1';
+  await b.account.sync();
+  assert.equal(b.store.get('rivspotter-trips-v1'), undefined);
+  b.quota.full = false;
+  await b.account.sync();
+  assert.equal(JSON.parse(b.store.get('rivspotter-trips-v1')).trips[0].name, 'From iPhone');
+  assert.equal((state.uploads || []).filter((c) => c.key.startsWith('trip:')).length, 0, 'no deletion or re-upload');
+});
+
+test('a browser that synced before trips did picks up the account’s trips once', async () => {
+  const trip = { key: 'trip:' + TRIP_ID, revision: 'P1', updatedAt: 5, deleted: false, payload: phoneTrip() };
+  const seen = [];
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: body.refreshToken, expiresIn: 900 } };
+    if (method === 'GET') { seen.push(url); return { body: { items: url.endsWith('since=0') ? [trip] : [], cursor: 50, more: false } }; }
+    return { body: { applied: body.changes.map((c) => c.key), kept: [] } };
+  };
+  // The ledger an older version of the site left: the trip's revision known, its payload not kept.
+  const ledger = { account: 'uA', cursor: 50, items: { [trip.key]: { revision: 'P1', updatedAt: 5, deleted: false } }, visits: {}, baseline: [] };
+  const b = browser({ server, storage: signedIn({ 'rivspotter-account-sync': JSON.stringify(ledger) }) });
+  await b.account.sync();
+  assert.equal(seen[0], '/v1/journal?since=0');
+  assert.equal(JSON.parse(b.store.get('rivspotter-trips-v1')).trips[0].name, 'From iPhone');
+  await b.account.sync();
+  assert.equal(seen[1], '/v1/journal?since=50', 'only once');
+});
+
+test('switching accounts in another tab mid-sync never copies trips across', async () => {
+  let b;
+  const server = async (url, method, body) => {
+    if (url === '/v1/session/refresh') return { body: { accessToken: 'a', refreshToken: body.refreshToken, expiresIn: 900 } };
+    if (method === 'GET') {
+      // Another tab signs in to account B while A's journal is being read.
+      b.store.set('rivspotter-account', JSON.stringify({ refresh: 'rB', profile: { id: 'uB', alias: 'B' }, syncOn: true }));
+      b.fire('storage', { key: 'rivspotter-account' });
+      return { body: { items: [{ key: 'trip:' + TRIP_ID, revision: 'P1', updatedAt: 5, deleted: false, payload: phoneTrip('A’s Private Trip') }], cursor: 1, more: false } };
+    }
+    throw new Error('nothing should upload');
+  };
+  b = browser({ server, storage: signedIn() });
+  await b.account.sync();
+  assert.equal(b.store.get('rivspotter-trips-v1'), undefined);
+});
+
+test('a trip edited during an upload gets another sync right after', async () => {
+  const state = { items: [] };
+  const id = 'CCCCCCCC-0000-4000-8000-000000000001';
+  let b;
+  const server = journalServer(state, { onUpload: () => {
+    // Edited in this tab while the upload is in flight.
+    b.store.set('rivspotter-trips-v1', JSON.stringify({ activeId: id, trips: [{ id, name: 'Renamed Mid-Upload', createdAt: 1, stops: [] }] }));
+  } });
+  b = browser({ server, storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: id, trips: [{ id, name: 'First', createdAt: 1, stops: [] }] }) }) });
+  b.timers.length = 0;
+  await b.account.sync();
+  assert.ok(b.timers.some((t) => t.ms === 500), 'a follow-up sync is scheduled');
+  // A trip that can't upload (its place isn't in the catalog) doesn't loop.
+  const c = browser({ server: journalServer({ items: [] }), storage: signedIn({ 'rivspotter-trips-v1': JSON.stringify({ activeId: null, trips: [{ id, name: 'Unknown', createdAt: 1, stops: [{ id: 'x', locationId: '999', slug: 'x', name: 'x', note: '' }] }] }) }) });
+  c.timers.length = 0;
+  await c.account.sync();
+  assert.equal(c.timers.filter((t) => t.ms === 500).length, 0);
 });
