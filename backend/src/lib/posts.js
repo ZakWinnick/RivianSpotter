@@ -81,7 +81,10 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
       await store.put({ pk: `POST#${post.id}`, sk: 'POST', post, version: 0 });
       await store.put({ pk: `PLACE#${post.placeId}`, sk: placeSort(post), postId: post.id });
     } catch (error) {
-      // Nothing was posted, so the day's allowance is given back.
+      // Nothing was posted: the record goes first (the author's reference is how a purge finds
+      // it), then the reference, and the day's allowance is given back.
+      await store.delete(`PLACE#${post.placeId}`, placeSort(post)).catch(() => {});
+      await store.delete(`POST#${post.id}`, 'POST');
       await store.delete(`USER#${user.id}`, `POSTREF#${post.id}`);
       await store.increment(counter.pk, counter.sk, counter.field, -1).catch(() => {});
       if (post.photoKey) await photos.remove(post.photoKey).catch(() => {});
@@ -162,17 +165,30 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     const post = await get(id);
     if (!post || post.status === 'removed') throw new HttpError(404, 'not_found');
     if (post.userId === user.id) throw new HttpError(400, 'own_post');
-    // One report per person per post; a repeat changes nothing.
-    if (!(await store.put({ pk: `POST#${id}`, sk: `REPORT#${user.id}`, reason, at: now() }, { ifAbsent: true }))) return { reported: true };
+    // One report per person per post. The marker is written first and marked counted only once
+    // the post's count and the queue have it, so a retry after a failure finishes the job.
+    const markerKey = { pk: `POST#${id}`, sk: `REPORT#${user.id}` };
+    const marker = await store.get(markerKey.pk, markerKey.sk);
+    if (marker?.counted) return { reported: true };
+    // A marker left uncounted by an attempt that failed more than 15 s ago is finished here; one
+    // still in flight (or a second request racing this one) is left to that attempt.
+    if (marker && now() - marker.at < 15_000) return { reported: true };
+    if (!marker && !(await store.put({ ...markerKey, reason, at: now(), counted: false }, { ifAbsent: true }))) return { reported: true };
     let newlyQueued = false;
     const updated = await mutate(id, (p) => {
+      // Removed meanwhile: nothing to report, and nothing to queue.
+      if (p.status === 'removed') throw new HttpError(404, 'not_found');
       newlyQueued = !p.queuedAt;
       p.reports = (p.reports || 0) + 1;
       if (!p.queuedAt) p.queuedAt = now();
       if (p.reports >= HIDE_AT_REPORTS && p.status === 'live') p.status = 'hidden';
     });
-    await store.put({ pk: 'MODQUEUE', sk: `${String(updated.queuedAt).padStart(15, '0')}#${id}`, postId: id });
-    if (newlyQueued) await notify({ type: 'moderation', postId: id }).catch(() => {});
+    const queueKey = `${String(updated.queuedAt).padStart(15, '0')}#${id}`;
+    await store.put({ pk: 'MODQUEUE', sk: queueKey, postId: id });
+    await store.put({ ...markerKey, reason: marker?.reason || reason, at: marker?.at || now(), counted: true });
+    // A removal that finished while the queue entry was written takes the entry with it.
+    if ((await get(id))?.status === 'removed') await store.delete('MODQUEUE', queueKey);
+    else if (newlyQueued) await notify({ type: 'moderation', postId: id }).catch(() => {});
     return { reported: true };
   }
 

@@ -226,3 +226,48 @@ test('a moderator can’t bring back a post its author deleted', async () => {
   assert.equal((await call('POST', `/v1/moderation/posts/${post.id}`, { token: mod.accessToken, body: { action: 'keep' } })).status, 404);
   assert.equal((await store.get(`POST#${post.id}`, 'POST')).post.status, 'removed');
 });
+
+test('a failed create leaves no post behind', async () => {
+  const { call, person, store } = setup();
+  const a = await person('a');
+  const put = store.put.bind(store);
+  store.put = async (item, opts) => { if (item.pk === 'PLACE#41') throw new Error('write failed'); return put(item, opts); };
+  assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Lost' } })).status, 500);
+  store.put = put;
+  assert.equal([...store.rows.values()].filter((r) => String(r.pk).startsWith('POST#')).length, 0);
+  assert.equal((await store.query(`USER#${a.user.id}`, 'POSTREF#')).length, 0);
+});
+
+test('a report that fails after its marker is saved still counts when retried', async () => {
+  const { call, person, store, tick } = setup();
+  const a = await person('a'), r = await person('r');
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Hi' } })).body;
+  const putIf = store.putIf.bind(store);
+  store.putIf = async () => { throw new Error('storage blip'); };
+  assert.equal((await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } })).status, 500);
+  store.putIf = putIf;
+  tick(20_000);
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  assert.equal((await store.get(`POST#${post.id}`, 'POST')).post.reports, 1);
+  assert.equal((await store.query('MODQUEUE')).length, 1);
+  // And it counts only once, however often it's retried.
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  assert.equal((await store.get(`POST#${post.id}`, 'POST')).post.reports, 1);
+});
+
+test('a report racing the author’s delete leaves nothing in the queue', async () => {
+  const { call, person, store } = setup();
+  const a = await person('a'), r = await person('r');
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Bye' } })).body;
+  const get = store.get.bind(store);
+  let raced = false;
+  store.get = async (pk, sk) => {
+    // The author deletes right after the report reads the post.
+    const row = await get(pk, sk);
+    if (!raced && pk === `POST#${post.id}` && sk === 'POST') { raced = true; store.get = get; await call('DELETE', `/v1/posts/${post.id}`, { token: a.accessToken }); }
+    return row;
+  };
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  assert.equal((await store.query('MODQUEUE')).length, 0);
+  assert.equal((await get(`POST#${post.id}`, 'POST')).post.status, 'removed');
+});
