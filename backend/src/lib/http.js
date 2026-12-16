@@ -1,7 +1,9 @@
 'use strict';
 // HTTP helpers for API Gateway HTTP API (payload format 2.0) events.
 
-const MAX_BODY = 512 * 1024;
+// Room for one trip at its 256 KB limit once escaped inside the request, with other changes.
+// Clients split larger uploads into several requests.
+const MAX_BODY = 1024 * 1024;
 const ALLOWED_ORIGINS = new Set([
   'https://app.rivspotter.com', 'https://rivspotter.com', 'https://www.rivspotter.com',
   'https://beta.rivspotter.com', 'http://localhost:8080', 'http://127.0.0.1:8080',

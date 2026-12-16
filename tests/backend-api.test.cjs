@@ -586,3 +586,27 @@ test('a write still in flight during a paged download is never skipped', async (
   assert.equal(seen.size, 451);
 });
 
+test('trips have room for their place snapshots, within a batch size limit', async () => {
+  const clock = Date.UTC(2026, 11, 15);
+  const { call } = setup({ now: () => clock });
+  const { accessToken: token } = (await call('POST', '/v1/session', { body: { identityToken: appleToken({ iat: clock / 1000, exp: clock / 1000 + 600 }) } })).body;
+  const tripID = (n) => `${String(n).padStart(8, '0')}-AAAA-4AAA-8AAA-AAAAAAAAAAAA`;
+  const trip = (id, bytes) => JSON.stringify({ id, name: 'Coast Run', createdAt: 0, stops: [{ place: { id: 'x', pad: 'p'.repeat(bytes) } }] });
+  // A 40 KB trip (about eight charging stops) is accepted; a visit that size is not.
+  const big = { key: `trip:${tripID(1)}`, revision: 'rev-aaaaaaaa', updatedAt: clock, payload: trip(tripID(1), 40_000) };
+  const ok = await call('POST', '/v1/journal', { token, body: { changes: [big] } });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(ok.body.applied, [big.key]);
+  const fatVisit = { key: `visit:${ID1}`, revision: 'rev-aaaaaaaa', updatedAt: clock, payload: JSON.stringify({ id: ID1, pad: 'p'.repeat(40_000) }) };
+  assert.equal((await call('POST', '/v1/journal', { token, body: { changes: [fatVisit] } })).status, 413);
+  // Over 256 KB is still too large for one trip.
+  const huge = { ...big, key: `trip:${tripID(2)}`, payload: trip(tripID(2), 270_000) };
+  assert.equal((await call('POST', '/v1/journal', { token, body: { changes: [huge] } })).status, 413);
+  // One trip at the limit fits in a request; several of them are refused whole, so clients split them.
+  const atLimit = { ...big, key: `trip:${tripID(3)}`, payload: trip(tripID(3), 255_000) };
+  assert.deepEqual((await call('POST', '/v1/journal', { token, body: { changes: [atLimit] } })).body.applied, [atLimit.key]);
+  const many = Array.from({ length: 5 }, (_, i) => ({ key: `trip:${tripID(10 + i)}`, revision: 'rev-bbbbbbbb', updatedAt: clock, payload: trip(tripID(10 + i), 250_000) }));
+  const refused = await call('POST', '/v1/journal', { token, body: { changes: many } });
+  assert.equal(refused.status, 413);
+  assert.equal(refused.body.error, 'body_too_large');
+});
