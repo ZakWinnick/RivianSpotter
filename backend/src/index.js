@@ -5,13 +5,21 @@ const { createApple } = require('./lib/apple');
 const { createSessions } = require('./lib/sessions');
 const { createUsers, publicProfile, sharedProfile } = require('./lib/users');
 const { createJournal } = require('./lib/journal');
+const { createPosts } = require('./lib/posts');
 
 /** Return URLs registered on the Services ID. v2 runs on beta first. */
 const WEB_RETURN_URLS = ['https://beta.rivspotter.com/auth/apple', 'https://app.rivspotter.com/auth/apple'];
 
 /** Builds the request handler from its dependencies, so tests can pass memory and fakes. */
-function createApp({ store, apple, secret, now = () => Date.now(), log = console }) {
-  const users = createUsers({ store, now });
+function createApp({ store, apple, secret, photos = null, notify = async () => {}, now = () => Date.now(), log = console }) {
+  let posts;
+  // An account purged for good takes its posts, photos and the reports it filed with it.
+  const users = createUsers({ store, now, onPurgeItem: async (item) => {
+    if (item.sk.startsWith('POSTREF#')) await posts.purge(item.postId);
+    if (item.sk.startsWith('REPORTREF#')) await posts.forgetReport(item.postId, item.pk.slice('USER#'.length));
+  } });
+  posts = createPosts({ store, photos, now, notify: (event) => notify(event) });
+  const needPhotos = () => { if (!photos) throw new HttpError(503, 'photos_unavailable', 'Photos aren’t available right now.'); };
   const sessions = createSessions({ store, secret, now });
   const journal = createJournal({ store, now });
 
@@ -80,11 +88,32 @@ function createApp({ store, apple, secret, now = () => Date.now(), log = console
       const body = readBody(event);
       return journal.apply(auth.userId, body.changes);
     },
+
+    // Photos and reviews.
+    'POST /v1/photos/upload': async (event) => {
+      needPhotos();
+      return posts.uploadUrl((await signedIn(event)).user, readBody(event));
+    },
+    'GET /v1/me/posts': async (event) => posts.mine((await signedIn(event)).user),
+    'GET /v1/moderation/queue': async (event) => posts.queue((await signedIn(event)).user),
   };
 
   // Routes with a path parameter, tried in order after the exact routes.
   const ID = '([0-9a-f-]{36})';
+  const PLACE = '([A-Za-z0-9_.:-]{1,80})';
   const patterns = [
+    ['GET', new RegExp(`^/v1/places/${PLACE}/posts$`), async (event, [placeId]) => {
+      needPhotos();
+      return posts.forPlace(placeId);
+    }],
+    ['POST', new RegExp(`^/v1/places/${PLACE}/posts$`), async (event, [placeId]) => {
+      needPhotos();
+      const { user } = await signedIn(event);
+      return { status: 201, body: (await posts.forPlaceAfterCreate(user, placeId, readBody(event))) };
+    }],
+    ['DELETE', new RegExp(`^/v1/posts/${ID}$`), async (event, [id]) => posts.remove((await signedIn(event)).user, id)],
+    ['POST', new RegExp(`^/v1/posts/${ID}/report$`), async (event, [id]) => posts.report((await signedIn(event)).user, id, readBody(event))],
+    ['POST', new RegExp(`^/v1/moderation/posts/${ID}$`), async (event, [id]) => posts.decide((await signedIn(event)).user, id, readBody(event))],
     // A profile its owner made public: alias or display name and published awards. Anything else
     // (no such account, private, being deleted) is the same 404, so profiles can't be probed.
     ['GET', new RegExp(`^/v1/profiles/${ID}$`), async (event, [id]) => {
@@ -142,7 +171,9 @@ async function production() {
     audiences: [process.env.APPLE_BUNDLE_ID, process.env.APPLE_SERVICES_ID].filter(Boolean),
     teamId: process.env.APPLE_TEAM_ID, keyId: process.env.APPLE_KEY_ID, privateKey,
   });
-  return createApp({ store: createDynamoStore(process.env.TABLE_NAME), apple, secret });
+  const { createS3Photos } = require('./lib/photos');
+  const photos = process.env.PHOTOS_BUCKET ? createS3Photos({ bucket: process.env.PHOTOS_BUCKET }) : null;
+  return createApp({ store: createDynamoStore(process.env.TABLE_NAME), apple, secret, photos });
 }
 
 const app = () => (ready ??= production().catch((error) => { ready = undefined; throw error; }));

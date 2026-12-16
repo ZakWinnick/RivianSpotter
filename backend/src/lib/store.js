@@ -67,7 +67,7 @@ function createDynamoStore(tableName) {
     async keysPage(pk, limit, startKey) {
       const res = await doc.send(new QueryCommand({ TableName: tableName, ConsistentRead: true, Limit: limit, ExclusiveStartKey: startKey,
         KeyConditionExpression: 'pk = :pk', ExpressionAttributeValues: { ':pk': pk },
-        ProjectionExpression: 'pk, sk, sessionId' }));
+        ProjectionExpression: 'pk, sk, sessionId, postId' }));
       return { items: res.Items || [], next: res.LastEvaluatedKey };
     },
     /**
@@ -130,7 +130,11 @@ function createMemoryStore() {
       return [...rows.values()].filter((r) => r.pk === pk && r.sk.startsWith(prefix))
         .sort((a, b) => (a.sk < b.sk ? -1 : a.sk > b.sk ? 1 : 0)).map(clone);
     },
-    async batchGet(keys) { return keys.map(({ pk, sk }) => clone(rows.get(key(pk, sk)))).filter(Boolean); },
+    async batchGet(keys) {
+      // DynamoDB refuses a batch that names the same key twice; so does this stand-in.
+      if (new Set(keys.map(({ pk, sk }) => key(pk, sk))).size !== keys.length) throw new Error('ValidationException: duplicate keys');
+      return keys.map(({ pk, sk }) => clone(rows.get(key(pk, sk)))).filter(Boolean);
+    },
     async changesAfter(owner, since, limit, startKey) {
       const all = [...rows.values()].filter((r) => r.changeOwner === owner && r.changedAt > since)
         .sort((a, b) => a.changedAt - b.changedAt || (a.sk < b.sk ? -1 : 1));
@@ -143,7 +147,7 @@ function createMemoryStore() {
       const all = [...rows.values()].filter((r) => r.pk === pk).sort((a, b) => (a.sk < b.sk ? -1 : 1));
       const from = startKey ? all.findIndex((r) => r.sk === startKey.sk) + 1 : 0;
       const page = all.slice(from, from + limit);
-      return { items: page.map(({ pk: p, sk, sessionId }) => ({ pk: p, sk, sessionId })),
+      return { items: page.map(({ pk: p, sk, sessionId, postId }) => ({ pk: p, sk, sessionId, postId })),
         next: from + limit < all.length ? { pk, sk: page[page.length - 1].sk } : undefined };
     },
     async createCounted(item, counter, max) {
