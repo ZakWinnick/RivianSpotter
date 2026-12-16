@@ -78,3 +78,39 @@ test('every page with a place loads the posts module, which the build and offlin
   assert.match(read('service-worker.js'), /'\/js\/posts\.js'/);
   assert.match(read('build.js'), /'js\/posts\.js'/);
 });
+
+test('an author with a public profile is a button that opens it; others are plain text', () => {
+  const open = P.postHtml(post({ author: { id: 'a"b', name: 'Trail Zak', isPublic: true } }), {});
+  assert.match(open, /<button class="post-author" type="button" data-posts-author="a&quot;b" aria-haspopup="dialog">Trail Zak<\/button>/);
+  const closed = P.postHtml(post(), {});
+  assert.doesNotMatch(closed, /data-posts-author/);
+  assert.match(closed, /<strong>Trail Zak<\/strong>/);
+  assert.doesNotMatch(P.authorHtml({ name: 'No Id', isPublic: true }), /button/);
+});
+
+test('a public profile lists earned awards in app order with dates, and says when it is not available', () => {
+  const defs = [{ id: 'first-stop', name: 'First Stop', detail: 'Log your first visit.' },
+    { id: 'places-10', name: 'Getting Around', detail: 'Visit 10 different places.' },
+    { id: 'first-space', name: 'First Space', detail: 'Visit a Rivian Space.' }];
+  const html = P.profileHtml({ profile: { id: 'a', alias: 'Spotter 3JZ6', displayName: 'Current <Heading>', memberSince: Date.UTC(2026, 11, 2, 20),
+    awards: [{ id: 'first-space', earnedAt: Date.UTC(2026, 9, 17, 20) }, { id: 'first-stop', earnedAt: Date.UTC(2026, 9, 15, 20) }, { id: 'retired', earnedAt: 1 }] } }, defs);
+  assert.match(html, /Current &lt;Heading&gt;/);
+  assert.match(html, /Spotter 3JZ6/);
+  assert.match(html, /Member Since December 2026/);
+  assert.match(html, /2 of 3/);
+  assert.ok(html.indexOf('First Stop') < html.indexOf('First Space'));
+  assert.doesNotMatch(html, /Getting Around|retired/);
+  assert.match(html, /Oct 17, 2026/);
+  assert.match(P.profileHtml({ profile: { id: 'a', alias: 'Spotter K7QX', awards: [] } }, defs), /No awards yet\./);
+  assert.match(P.profileHtml({ missing: true }, defs), /isn’t public/);
+  assert.match(P.profileHtml({ failed: true }, defs), /couldn’t load/);
+  assert.match(P.profileHtml({ loading: true }, defs), /Loading profile/);
+  for (const v of [{ loading: true }, { missing: true }, { profile: {} }]) assert.match(P.profileHtml(v, defs), /data-profile-close/);
+});
+
+test('place pages load the award names the profile dialog shows', () => {
+  for (const page of ['index.html', 'dynamic.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+    assert.ok(html.indexOf('/js/awards.js') > -1 && html.indexOf('/js/awards.js') < html.indexOf('/js/posts.js'), page);
+  }
+});
