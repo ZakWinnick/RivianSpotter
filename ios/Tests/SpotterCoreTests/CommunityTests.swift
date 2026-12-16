@@ -50,6 +50,9 @@ final class CommunityTests: XCTestCase {
         XCTAssertEqual(bare.name, "Spotter K7QX")
         XCTAssertTrue(bare.earned(in: definitions).isEmpty)
         XCTAssertEqual(bare.memberSinceDate, nil)
+        XCTAssertEqual(bare.handle, nil)
+        let paged = try JSONDecoder().decode(PublicProfile.self, from: Data(#"{"id":"u4","alias":"Spotter K7QX","handle":"current-heading"}"#.utf8))
+        XCTAssertEqual(paged.handle, "current-heading")
     }
 
     func testReasonsMatchTheService() {

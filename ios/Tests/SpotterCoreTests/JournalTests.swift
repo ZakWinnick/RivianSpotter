@@ -18,6 +18,22 @@ final class JournalTests: XCTestCase {
     private func place(_ type: PlaceType = .ran) throws -> Place {
         try XCTUnwrap(Catalog.bundled().places.first { $0.types.contains(type) && $0.status != "planned" })
     }
+    func testAVisitCanBeLeftOffThePublicPage() throws {
+        let repo = try repository()
+        let visit = try repo.checkIn(at: try place(.space), type: .space, date: Date(), note: "Private note")
+        XCTAssertEqual(repo.journal.visits[0].hideFromPage, nil)
+        try repo.update(visit, date: visit.visitedAt, note: visit.note, shownOnPage: false)
+        XCTAssertEqual(repo.journal.visits[0].hideFromPage, true)
+        // Editing only the note keeps the choice.
+        try repo.update(repo.journal.visits[0], date: visit.visitedAt, note: "Changed")
+        XCTAssertEqual(repo.journal.visits[0].hideFromPage, true)
+        try repo.update(repo.journal.visits[0], date: visit.visitedAt, note: "Changed", shownOnPage: true)
+        XCTAssertEqual(repo.journal.visits[0].hideFromPage, nil)
+        // Shown visits store nothing extra, and older records without the field still decode.
+        let encoded = try JSONEncoder().encode(repo.journal.visits[0])
+        XCTAssertFalse(String(decoding: encoded, as: UTF8.self).contains("hideFromPage"))
+        XCTAssertEqual(try JSONDecoder().decode(Visit.self, from: encoded).hideFromPage, nil)
+    }
     func testBundledInventoryCoversEveryKindAndStableIDs() throws {
         let catalog = try Catalog.bundled()
         XCTAssertGreaterThan(catalog.places.count, 500)

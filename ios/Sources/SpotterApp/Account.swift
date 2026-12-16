@@ -11,6 +11,11 @@ import SpotterCore
 
 /// The optional RivSpotter account: Sign in with Apple, sessions, and private journal sync with the
 /// RivSpotter service. Signed out, nothing here runs and the journal stays in private iCloud only.
+/// Where public pages live. v2 runs on the beta site until it launches.
+enum PublicPage {
+    static let host = "https://beta.rivspotter.com"
+}
+
 struct AccountProfile: Codable, Equatable {
     struct Deletion: Codable, Equatable { let requestedAt: Double; let permanentAt: Double }
     let id: String
@@ -27,6 +32,15 @@ struct AccountProfile: Codable, Equatable {
     var emailPrefs: EmailPrefs?
     /// The profile picture, a signed link valid for an hour; nil shows the initial.
     var avatarUrl: String?
+    /// The public page's address (rivspotter.com/u/<handle>), once the page is on.
+    var handle: String?
+    /// Which sections the public page shows. Each is off until turned on; Wait a Day is on.
+    var page: PageSettings?
+    struct PageSettings: Codable, Equatable {
+        var checkIns = false, awards = false, posts = false, baseCamp = false, waitADay = true
+    }
+    var pageSettings: PageSettings { page ?? PageSettings() }
+    var pageURL: URL? { handle.flatMap { URL(string: "\(PublicPage.host)/u/\($0)") } }
     struct EmailPrefs: Codable, Equatable {
         var posts: Bool
         var account: Bool
@@ -308,7 +322,19 @@ final class AccountSession: ObservableObject {
         } catch { problem = error.localizedDescription; return false }
     }
 
-    /// Turns the public profile on or off. Turning it on shares the name and awards, never the journal.
+    /// Turns one section of the public page on or off (keys: checkIns, awards, posts, baseCamp, waitADay).
+    func setPage(_ key: String, _ on: Bool) async -> Bool {
+        struct Change: Encodable { let page: [String: Bool] }
+        guard let owner = profile?.id else { return false }
+        do {
+            let next: AccountProfile = try await signed("PATCH", "v1/me", body: Change(page: [key: on]))
+            guard profile?.id == owner, next.id == owner else { return false }
+            setProfile(next); problem = nil
+            return true
+        } catch { problem = error.localizedDescription; return false }
+    }
+
+    /// Turns the public page on or off. It shows the name and picture, plus only the sections turned on.
     func setPublic(_ on: Bool) async -> Bool {
         struct Change: Encodable { let isPublic: Bool }
         do {

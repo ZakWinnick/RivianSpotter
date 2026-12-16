@@ -62,6 +62,8 @@ public struct PublicProfile: Decodable, Equatable, Sendable {
     public let memberSince: Double?
     /// The profile picture, a signed link valid for an hour.
     public let avatarUrl: String?
+    /// The public page's address (rivspotter.com/u/<handle>), when the member has one.
+    public let handle: String?
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -71,8 +73,9 @@ public struct PublicProfile: Decodable, Equatable, Sendable {
         awards = try c.decodeIfPresent([Award].self, forKey: .awards) ?? []
         memberSince = try c.decodeIfPresent(Double.self, forKey: .memberSince)
         avatarUrl = try c.decodeIfPresent(String.self, forKey: .avatarUrl)
+        handle = try c.decodeIfPresent(String.self, forKey: .handle)
     }
-    private enum CodingKeys: String, CodingKey { case id, alias, displayName, awards, memberSince, avatarUrl }
+    private enum CodingKeys: String, CodingKey { case id, alias, displayName, awards, memberSince, avatarUrl, handle }
 
     public var name: String { (displayName?.isEmpty == false ? displayName : nil) ?? alias }
     public var memberSinceDate: Date? { memberSince.map { Date(timeIntervalSince1970: $0 / 1000) } }
