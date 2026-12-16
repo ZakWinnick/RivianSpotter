@@ -34,7 +34,7 @@ struct AccountProfile: Codable, Equatable {
     var avatarUrl: String?
     /// The public page's address (rivspotter.com/u/<handle>), once the page is on.
     var handle: String?
-    /// Which sections the public page shows. Each is off until turned on; Wait a Day is on.
+    /// Which sections the public page shows. Each is off until turned on, Wait a Day too.
     var page: PageSettings?
     struct PageSettings: Codable, Equatable {
         var checkIns = false, awards = false, posts = false, baseCamp = false, waitADay = false
