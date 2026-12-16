@@ -74,7 +74,9 @@ struct AccountCard: View {
 struct AccountSettingsView: View {
     @EnvironmentObject private var account: AccountSession
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var name = ""
+    @State private var email = ""
     @State private var confirmDelete = false
     @State private var working = false
     var body: some View {
@@ -109,6 +111,7 @@ struct AccountSettingsView: View {
                     } footer: {
                         Text("Shows your name and awards to people who open your profile from a photo or review. Your journal, visits and trips stay private.")
                     }
+                    emailSection(profile)
                     if profile.isModerator {
                         Section {
                             NavigationLink { ModerationQueueView() } label: { Label("Moderation Queue", systemImage: "flag") }
@@ -129,6 +132,11 @@ struct AccountSettingsView: View {
             .navigationTitle("Account").inlineNavigationTitle()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear { name = account.profile?.displayName ?? "" }
+            .task { await account.refreshProfile() }
+            .onChange(of: scenePhase) { _, phase in
+                // Back from Mail or Safari after opening the confirmation link.
+                if phase == .active { Task { await account.refreshProfile() } }
+            }
             .confirmationDialog("Delete Your RivSpotter Account?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete Account", role: .destructive) {
                     Task {
@@ -141,6 +149,41 @@ struct AccountSettingsView: View {
                 Text("It’s permanently deleted after 30 days. Sign in again before then to restore it.")
             }
         }
+    }
+    @ViewBuilder private func emailSection(_ profile: AccountProfile) -> some View {
+        Section {
+            if let address = profile.email {
+                Text(address)
+                let prefs = profile.emailPrefs ?? .init(posts: true, account: true)
+                Toggle("Updates About My Posts", isOn: Binding(get: { prefs.posts }, set: { on in
+                    Task { working = true; var next = prefs; next.posts = on; _ = await account.setEmailPrefs(next); working = false }
+                })).disabled(working)
+                Toggle("Account Notices", isOn: Binding(get: { prefs.account }, set: { on in
+                    Task { working = true; var next = prefs; next.account = on; _ = await account.setEmailPrefs(next); working = false }
+                })).disabled(working)
+                Button("Remove Email", role: .destructive) {
+                    Task { working = true; _ = await account.removeEmail(); working = false }
+                }.disabled(working)
+            } else {
+                TextField("Email (Optional)", text: $email)
+                #if os(iOS)
+                    .keyboardType(.emailAddress).textInputAutocapitalization(.never).textContentType(.emailAddress)
+                #endif
+                    .autocorrectionDisabled().submitLabel(.send).onSubmit(sendLink)
+                Button("Send Confirmation Link", action: sendLink)
+                    .disabled(working || !email.contains("@"))
+                if let pending = account.pendingEmail {
+                    Text("Check \(pending) for a confirmation link. It works for 24 hours.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        } header: { Text("Email") } footer: {
+            Text("Used only for the emails you choose. Never shown to anyone, shared or used for marketing.")
+        }
+    }
+    private func sendLink() {
+        guard email.contains("@") else { return }
+        Task { working = true; if await account.requestEmail(email) { email = "" }; working = false }
     }
     private func saveName() {
         Task { working = true; _ = await account.rename(to: name); working = false }

@@ -25,6 +25,7 @@ DB65BF4084A70531A816D771 /* Sources/SpotterCore/Community.swift in Sources */ = 
 		7ED37B0FB2C17108DF8DBB18 /* Sources/SpotterApp/AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685239CB7060FB433612972B /* Sources/SpotterApp/AccountViews.swift */; };
 E0B2B939843AA252BE374589 /* Sources/SpotterApp/AwardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F64FA79AE602DCBF0A94795 /* Sources/SpotterApp/AwardsView.swift */; };
 AEA6D5321E6EA29AA1E2F984 /* Sources/SpotterApp/PlacePosts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE28D5AEF6C981D9A1967506 /* Sources/SpotterApp/PlacePosts.swift */; };
+135256C42FD33A5D0CEEA5DF /* Sources/SpotterApp/Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A1D4DECE371E50669318BA /* Sources/SpotterApp/Notifications.swift */; };
 		AA4F47AB2DD96041F95B44B4 /* Sources/SpotterApp/Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2383F50C069A410A80A5722 /* Sources/SpotterApp/Account.swift */; };
 		80BC3A082D542BEAF04FC4CC /* Sources/SpotterApp/Trips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */; };
 		60B380A9CFBFC3FA76C78F44 /* Sources/SpotterApp/MapScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */; };
@@ -102,6 +103,7 @@ D00FDD27DCF2588C5BCA3CF0 /* Sources/SpotterCore/Resources/awards.json */ = {isa 
 		685239CB7060FB433612972B /* Sources/SpotterApp/AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/AccountViews.swift; sourceTree = "<group>"; };
 4F64FA79AE602DCBF0A94795 /* Sources/SpotterApp/AwardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/AwardsView.swift; sourceTree = "<group>"; };
 DE28D5AEF6C981D9A1967506 /* Sources/SpotterApp/PlacePosts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/PlacePosts.swift; sourceTree = "<group>"; };
+B6A1D4DECE371E50669318BA /* Sources/SpotterApp/Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/Notifications.swift; sourceTree = "<group>"; };
 		D2383F50C069A410A80A5722 /* Sources/SpotterApp/Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/Account.swift; sourceTree = "<group>"; };
 		6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/Trips.swift; sourceTree = "<group>"; };
 		1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/SpotterApp/MapScreen.swift; sourceTree = "<group>"; };
@@ -179,6 +181,7 @@ C905A1A9B4174EFC18E24BA0 /* Sources/SpotterCore/Awards.swift */ = {isa = PBXFile
 				685239CB7060FB433612972B /* Sources/SpotterApp/AccountViews.swift */,
 				4F64FA79AE602DCBF0A94795 /* Sources/SpotterApp/AwardsView.swift */,
 				DE28D5AEF6C981D9A1967506 /* Sources/SpotterApp/PlacePosts.swift */,
+				B6A1D4DECE371E50669318BA /* Sources/SpotterApp/Notifications.swift */,
 				D2383F50C069A410A80A5722 /* Sources/SpotterApp/Account.swift */,
 				6B3DD4513729DF7E38A287DB /* Sources/SpotterApp/Trips.swift */,
 				1EC1D3EEFDAFFE86083DCE60 /* Sources/SpotterApp/MapScreen.swift */,
@@ -327,6 +330,7 @@ C905A1A9B4174EFC18E24BA0 /* Sources/SpotterCore/Awards.swift */ = {isa = PBXFile
 				7ED37B0FB2C17108DF8DBB18 /* Sources/SpotterApp/AccountViews.swift in Sources */,
 				E0B2B939843AA252BE374589 /* Sources/SpotterApp/AwardsView.swift in Sources */,
 				AEA6D5321E6EA29AA1E2F984 /* Sources/SpotterApp/PlacePosts.swift in Sources */,
+				135256C42FD33A5D0CEEA5DF /* Sources/SpotterApp/Notifications.swift in Sources */,
 				AA4F47AB2DD96041F95B44B4 /* Sources/SpotterApp/Account.swift in Sources */,
 				80BC3A082D542BEAF04FC4CC /* Sources/SpotterApp/Trips.swift in Sources */,
 				60B380A9CFBFC3FA76C78F44 /* Sources/SpotterApp/MapScreen.swift in Sources */,

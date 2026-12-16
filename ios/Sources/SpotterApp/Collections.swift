@@ -313,6 +313,7 @@ struct SettingsView: View {
                 } footer: { Text("Visits, notes, saved places, and Base Camp are private. Nothing is published when you check in.") }
                 #if os(iOS)
                 ArrivalDetectionSection(monitor: store.arrival)
+                NotificationsSection(push: .shared, account: store.account)
                 #endif
                 Section {
                     settingLabel("Location", "location.fill", .green)
