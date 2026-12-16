@@ -221,7 +221,8 @@ private struct PostRow: View {
     let delete: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center, spacing: 8) {
+                AvatarView(url: post.author?.avatarUrl, name: post.authorName, size: 28)
                 if let author = post.author, author.isPublic {
                     Button { openProfile(author.id) } label: {
                         Text(post.authorName).font(.subheadline.weight(.semibold)).underline()
@@ -426,6 +427,7 @@ struct PublicProfileSheet: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
+                        AvatarView(url: profile.avatarUrl, name: profile.name, size: 72).padding(.bottom, 6)
                         Text(profile.name).font(.title2.weight(.bold))
                         if profile.displayName?.isEmpty == false {
                             Text(profile.alias).font(.subheadline).foregroundStyle(.secondary)
@@ -484,5 +486,28 @@ struct PublicProfileSheet: View {
         } catch {
             state = .failed
         }
+    }
+}
+
+/// A profile picture, or the name's first letter on the accent color when there isn't one (or it
+/// hasn't loaded). Decorative: the name is always shown beside it.
+struct AvatarView: View {
+    let url: String?
+    let name: String
+    var size: CGFloat = 28
+    var body: some View {
+        ZStack {
+            Circle().fill(.tint)
+            Text(String(name.prefix(1)).uppercased())
+                .font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(.white)
+            if let url, let link = URL(string: url) {
+                AsyncImage(url: link) { phase in
+                    if let image = phase.image { image.resizable().scaledToFill() }
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
     }
 }

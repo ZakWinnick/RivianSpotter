@@ -103,4 +103,24 @@ final class CommunityTests: XCTestCase {
         XCTAssertEqual(out[kCGImagePropertyPixelHeight] as? Int, 600)
         XCTAssertTrue(PhotoPreparation.jpeg(from: Data("not an image".utf8)) == nil)
     }
+
+    func testProfilePicturesAreSquareSmallAndCarryNoLocation() throws {
+        let avatar = try XCTUnwrap(PhotoPreparation.avatarJPEG(from: try phonePhoto()))
+        let out = try properties(avatar)
+        XCTAssertEqual(out[kCGImagePropertyPixelWidth] as? Int, 512)
+        XCTAssertEqual(out[kCGImagePropertyPixelHeight] as? Int, 512)
+        XCTAssertTrue(out[kCGImagePropertyGPSDictionary] == nil)
+        let exif = out[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        XCTAssertTrue(exif?[kCGImagePropertyExifUserComment] == nil)
+        // A small photo is cut to its own short side, never enlarged.
+        let small = try properties(try XCTUnwrap(PhotoPreparation.avatarJPEG(from: try phonePhoto(width: 300, height: 200, orientation: 1))))
+        XCTAssertEqual(small[kCGImagePropertyPixelWidth] as? Int, 200)
+        XCTAssertEqual(small[kCGImagePropertyPixelHeight] as? Int, 200)
+        XCTAssertTrue(PhotoPreparation.avatarJPEG(from: Data("not an image".utf8)) == nil)
+        // Authors and public profiles carry the picture's link when there is one.
+        let author = try JSONDecoder().decode(CommunityPost.Author.self, from: Data(#"{"id":"u1","name":"Trail Fox","isPublic":true,"avatarUrl":"https://example.test/a.jpg"}"#.utf8))
+        XCTAssertEqual(author.avatarUrl, "https://example.test/a.jpg")
+        let profile = try JSONDecoder().decode(PublicProfile.self, from: Data(#"{"id":"u1","alias":"Spotter K7QX","avatarUrl":"https://example.test/a.jpg"}"#.utf8))
+        XCTAssertEqual(profile.avatarUrl, "https://example.test/a.jpg")
+    }
 }
