@@ -49,7 +49,7 @@ test('turning the page on gives an address; a second Zak gets -2; a rename moves
   assert.equal(me.handle, null, 'no address while the page is off');
   me = (await call('PATCH', '/v1/me', { token: a.accessToken, body: { isPublic: true } })).body;
   assert.equal(me.handle, 'zak-winnick');
-  assert.deepEqual(me.page, { checkIns: false, awards: false, posts: false, baseCamp: false, waitADay: true });
+  assert.deepEqual(me.page, { checkIns: false, awards: false, posts: false, baseCamp: false, waitADay: false });
   const other = (await call('PATCH', '/v1/me', { token: b.accessToken, body: { displayName: 'Zak  Winnick', isPublic: true } })).body;
   assert.equal(other.handle, 'zak-winnick-2');
   const renamed = (await call('PATCH', '/v1/me', { token: a.accessToken, body: { displayName: 'Current Heading' } })).body;
@@ -96,13 +96,14 @@ test('check-ins: no notes, hidden ones left out, Wait a Day holds back the last 
     { key: 'basecamp', revision: crypto.randomUUID(), updatedAt: at(), payload: JSON.stringify(pa) },
   ] } });
   let page = (await call('GET', '/v1/u/trail-zak')).body;
-  assert.deepEqual(page.checkIns.map((c) => c.placeId), ['41'], 'today’s visit waits; the hidden one never shows');
-  assert.equal(page.checkIns[0].at, at() - 3 * 86_400_000);
+  assert.deepEqual(page.checkIns.map((c) => c.placeId), ['7', '41'], 'the hidden one never shows');
+  assert.equal(page.checkIns[1].at, at() - 3 * 86_400_000);
   assert.equal(JSON.stringify(page).includes('secret note'), false);
   assert.deepEqual(page.baseCamp, { placeId: '41', name: 'Palo Alto', city: 'Palo Alto', region: 'CA' });
-  await call('PATCH', '/v1/me', { token: a.accessToken, body: { page: { waitADay: false } } });
+  // Wait a Day is opt-in: turned on, today's visit is held back until tomorrow.
+  await call('PATCH', '/v1/me', { token: a.accessToken, body: { page: { waitADay: true } } });
   page = (await call('GET', '/v1/u/trail-zak')).body;
-  assert.deepEqual(page.checkIns.map((c) => c.placeId), ['7', '41']);
+  assert.deepEqual(page.checkIns.map((c) => c.placeId), ['41']);
 });
 
 test('posts on the page are the live ones, without author details', async () => {
