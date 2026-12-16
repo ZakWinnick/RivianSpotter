@@ -14,8 +14,10 @@ const MAX_TRIP_PAYLOAD = 256 * 1024;
 const MAX_BATCH = 500;
 const MAX_ITEMS = 20_000;
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
-/** Longer than a request can run (the Lambda timeout is 10 s). */
-const SETTLE_MS = 15_000;
+/** Longer than a write can stay in flight: the API Lambda can run 20 s (template.yaml), and the
+ *  change index needs a moment more to show it. Downloads only return changes older than this.
+ *  A test keeps it at least 10 s above the Lambda timeout. */
+const SETTLE_MS = 35_000;
 /** A change dated further ahead than this is refused, so a fast device clock can't win forever.
  *  Refusing (rather than capping) keeps a retried change exactly the same each time. */
 const FUTURE_SLACK_MS = 5 * 60 * 1000;

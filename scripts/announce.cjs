@@ -131,8 +131,15 @@ function postText(items) {
 
 const SECTIONS = [['added', 'Added to the map'], ['coming-soon', 'Coming soon'], ['now-active', 'Now active'],
   ['relisted', 'Back on the map'], ['changed', 'Location updates'], ['no-longer-listed', 'No longer on the map']];
-function emailBody(feed, {since, through}) {
-  const days = feed.days.filter(d => d.date > since && d.date <= through);
+/** Entries from `since` through `through`, less any already emailed (`sent` ids). Without a
+ *  `sent` list (older ledgers), the `since` day itself counts as already emailed. */
+function digestEntries(feed, {since, through, sent}) {
+  const done = new Set(sent || []);
+  return feed.days.filter(d => (sent ? d.date >= since : d.date > since) && d.date <= through)
+    .map(d => ({date: d.date, entries: d.entries.filter(e => !done.has(e.id))})).filter(d => d.entries.length);
+}
+function emailBody(feed, {since, through, sent}) {
+  const days = digestEntries(feed, {since, through, sent});
   const entries = days.flatMap(d => d.entries);
   const lines = ['# RivSpotter', `**Your location update · ${dateLabel(through)}**`, ''];
   const gap = days.length && days.some(d => d.date < through) ? `Changes since ${dateLabel(since)}.` : null;
@@ -236,13 +243,16 @@ async function run({dryRun, now = new Date(), env = process.env, log = console.l
     }
   } else log('Nothing new to post on X.');
 
-  // Email: once per Pacific day, from the first successful refresh at or after 5 AM.
+  // Email: once per Pacific day, from the first successful refresh at or after 5 AM. Refreshes
+  // later that day add to the same feed day, so the ledger keeps the ids already emailed and the
+  // next digest picks up the rest.
   const today = pacificDate(now);
+  const window = {since: ledger.email.from || ledger.email.lastDate, through: today, sent: ledger.email.sent};
   if (ledger.email.lastDate >= today) log(`Digest for ${today} already sent.`);
   else if (pacificHour(now) < EMAIL_FROM_HOUR) log('Too early for the digest.');
   else {
     const subject = emailSubject(today);
-    const text = emailBody(feed, {since: ledger.email.lastDate, through: today});
+    const text = emailBody(feed, window);
     const html = require('./email-template.cjs').render(text);
     log(`Digest "${subject}" (${text.split('\n').length} lines).`);
     if (!live) {
@@ -255,13 +265,15 @@ async function run({dryRun, now = new Date(), env = process.env, log = console.l
         if (!sent.message_id) throw Error('AgentMail did not confirm the send');
         log('Digest sent.');
       }
-      ledger.email.lastDate = today;
+      // Everything on today's feed day has now been emailed; later refreshes today add to it.
+      ledger.email = {lastDate: today, from: today,
+        sent: feed.days.filter(d => d.date === today).flatMap(d => d.entries.map(e => e.id))};
       write(LEDGER, ledger);
     }
   }
 }
 
-module.exports = {candidates, postText, single, emailBody, emailSubject, weight, pacificDate, pacificHour, run, BUFFER_CHANNEL, SENDER, RECIPIENT};
+module.exports = {candidates, postText, single, emailBody, digestEntries, emailSubject, weight, pacificDate, pacificHour, run, BUFFER_CHANNEL, SENDER, RECIPIENT};
 if (require.main === module) run({dryRun: process.argv.includes('--dry-run')}).catch(error => {
   console.error(error.message);
   process.exitCode = 1;
