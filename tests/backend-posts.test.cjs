@@ -157,3 +157,71 @@ test('upload URLs sign the photo’s type and size', () => {
   assert.match(url, /X-Amz-Security-Token=TOKEN/);
   assert.match(url, /X-Amz-Expires=600/);
 });
+
+test('a photo that isn’t uploaded yet doesn’t use up the day’s posts', async () => {
+  const { call, person } = setup();
+  const a = await person('a');
+  for (let i = 0; i < 25; i++) {
+    assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/missing.jpg` } })).status, 400);
+  }
+  assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Still allowed' } })).status, 201);
+});
+
+test('a failed post gives back its place in the day’s allowance', async () => {
+  const { call, person, photos, store } = setup();
+  const a = await person('a');
+  photos.put(`pending/${a.user.id}/p.jpg`, 100);
+  photos.move = async () => { throw new Error('S3 down'); };
+  assert.equal((await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/p.jpg` } })).status, 500);
+  const counter = (await store.query(`USER#${a.user.id}`, 'POSTDAY#'))[0];
+  assert.equal(counter.count, 0);
+  assert.equal((await store.query(`USER#${a.user.id}`, 'POSTREF#')).length, 0);
+});
+
+test('older live posts still show behind many hidden ones', async () => {
+  const { call, person, store, tick } = setup();
+  const a = await person('a');
+  const old = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'The old one' } })).body;
+  // 120 newer posts, all hidden.
+  for (let i = 0; i < 120; i++) {
+    tick(1000);
+    const id = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, createdAt = Date.UTC(2026, 11, 16) + i;
+    await store.put({ pk: `POST#${id}`, sk: 'POST', version: 0, post: { id, placeId: '41', userId: a.user.id, kind: 'review', text: 'x', status: 'hidden', reports: 3, createdAt } });
+    await store.put({ pk: 'PLACE#41', sk: `POST#${String(createdAt).padStart(15, '0')}#${id}`, postId: id });
+  }
+  assert.deepEqual((await call('GET', '/v1/places/41/posts')).body.posts.map((p) => p.id), [old.id]);
+});
+
+test('a purge keeps the post until its photo is really deleted', async () => {
+  const { call, person, photos, store } = setup();
+  const a = await person('a');
+  photos.put(`pending/${a.user.id}/p.jpg`, 100);
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'photo', photoKey: `pending/${a.user.id}/p.jpg` } })).body;
+  await call('DELETE', '/v1/me', { token: a.accessToken });
+  const remove = photos.remove;
+  photos.remove = async () => { throw new Error('S3 down'); };
+  const app = createApp({ store, apple: {}, secret: 'test-secret-'.repeat(4), photos, now: () => Date.UTC(2027, 0, 20), log: { error() {}, warn() {} } });
+  await assert.rejects(app.purgeDue());
+  assert.ok(await store.get(`POST#${post.id}`, 'POST'), 'record kept for the retry');
+  photos.remove = remove;
+  assert.equal((await app.purgeDue()).purged, 1);
+  assert.equal(await store.get(`POST#${post.id}`, 'POST'), null);
+  assert.ok(!photos.objects.has(`photos/${post.id}.jpg`));
+});
+
+test('a moderator can’t bring back a post its author deleted', async () => {
+  const { call, person, store } = setup();
+  const a = await person('a'), r = await person('r'), mod = await person('mod');
+  const profile = await store.get(`USER#${mod.user.id}`, 'PROFILE'); profile.user.roles = ['moderator']; await store.put(profile);
+  const post = (await call('POST', '/v1/places/41/posts', { token: a.accessToken, body: { kind: 'review', text: 'Mine' } })).body;
+  await call('POST', `/v1/posts/${post.id}/report`, { token: r.accessToken, body: { reason: 'spam' } });
+  // The author deletes it just as the moderator's keep is being written.
+  const putIf = store.putIf.bind(store);
+  let raced = false;
+  store.putIf = async (item, field, expected) => {
+    if (!raced && item.post?.reviewedAt) { raced = true; await call('DELETE', `/v1/posts/${post.id}`, { token: a.accessToken }); }
+    return putIf(item, field, expected);
+  };
+  assert.equal((await call('POST', `/v1/moderation/posts/${post.id}`, { token: mod.accessToken, body: { action: 'keep' } })).status, 404);
+  assert.equal((await store.get(`POST#${post.id}`, 'POST')).post.status, 'removed');
+});

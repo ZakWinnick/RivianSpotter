@@ -60,25 +60,30 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     if (kind === 'photo' && (typeof body.photoKey !== 'string' || !body.photoKey.startsWith(`pending/${user.id}/`) || body.photoKey.includes('..'))) {
       throw new HttpError(400, 'invalid_photo');
     }
+    // An upload that isn't there yet is refused before anything counts against the day.
+    if (kind === 'photo') {
+      const size = await photos.size(body.photoKey);
+      if (!size) throw new HttpError(400, 'invalid_photo', 'The photo didn’t finish uploading. Try again.');
+      if (size > MAX_PHOTO_BYTES) throw new HttpError(413, 'photo_too_large', 'Photos can be up to 8 MB.');
+    }
     const at = now();
     const post = { id: crypto.randomUUID(), placeId: String(placeId), userId: user.id, kind, text, photoKey: null,
       status: 'live', reports: 0, createdAt: at };
     // The daily limit and the author's list entry are written together, so a burst can't pass it.
-    const counted = await store.createCounted({ pk: `USER#${user.id}`, sk: `POSTREF#${post.id}`, postId: post.id, createdAt: at },
-      { pk: `USER#${user.id}`, sk: `POSTDAY#${day(at)}`, field: 'count' }, PER_DAY);
+    const counter = { pk: `USER#${user.id}`, sk: `POSTDAY#${day(at)}`, field: 'count' };
+    const counted = await store.createCounted({ pk: `USER#${user.id}`, sk: `POSTREF#${post.id}`, postId: post.id, createdAt: at }, counter, PER_DAY);
     if (counted === 'full') throw new HttpError(429, 'too_many_posts', `You can post up to ${PER_DAY} times a day.`);
     try {
       if (kind === 'photo') {
-        const size = await photos.size(body.photoKey);
-        if (!size) throw new HttpError(400, 'invalid_photo', 'The photo didn’t finish uploading. Try again.');
-        if (size > MAX_PHOTO_BYTES) throw new HttpError(413, 'photo_too_large', 'Photos can be up to 8 MB.');
         post.photoKey = `photos/${post.id}.jpg`;
         await photos.move(body.photoKey, post.photoKey);
       }
       await store.put({ pk: `POST#${post.id}`, sk: 'POST', post, version: 0 });
       await store.put({ pk: `PLACE#${post.placeId}`, sk: placeSort(post), postId: post.id });
     } catch (error) {
+      // Nothing was posted, so the day's allowance is given back.
       await store.delete(`USER#${user.id}`, `POSTREF#${post.id}`);
+      await store.increment(counter.pk, counter.sk, counter.field, -1).catch(() => {});
       if (post.photoKey) await photos.remove(post.photoKey).catch(() => {});
       throw error;
     }
@@ -107,16 +112,18 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     return out;
   }
 
-  /** The newest live posts for a place. */
+  /** The newest posts anyone can see for a place: live, by an account that isn't being deleted. */
   async function forPlace(placeId) {
     if (!PLACE_ID.test(String(placeId))) throw new HttpError(400, 'invalid_place');
-    const refs = (await store.query(`PLACE#${placeId}`, 'POST#')).sort((a, b) => (a.sk < b.sk ? 1 : -1)).slice(0, PAGE * 2);
-    const posts = [];
-    for (let i = 0; i < refs.length; i += 100) {
-      for (const item of await store.batchGet(refs.slice(i, i + 100).map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' })))) posts.push(item.post);
+    const refs = (await store.query(`PLACE#${placeId}`, 'POST#')).sort((a, b) => (a.sk < b.sk ? 1 : -1));
+    const shown = [];
+    // A page of references at a time, so hidden posts or deleting authors never hide older ones.
+    for (let i = 0; i < refs.length && shown.length < PAGE; i += 100) {
+      const posts = (await store.batchGet(refs.slice(i, i + 100).map((r) => ({ pk: `POST#${r.postId}`, sk: 'POST' }))))
+        .map((item) => item.post).filter((p) => p.status === 'live').sort((a, b) => b.createdAt - a.createdAt);
+      shown.push(...(await present(posts)));
     }
-    const live = posts.filter((p) => p.status === 'live').sort((a, b) => b.createdAt - a.createdAt).slice(0, PAGE);
-    return { posts: await present(live) };
+    return { posts: shown.slice(0, PAGE) };
   }
 
   async function mine(user) {
@@ -131,9 +138,10 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
   }
 
   /** Takes a post down for good: its place listing, its photo, and its queue entry. */
-  async function takeDown(post) {
+  async function takeDown(post, { strict = false } = {}) {
     await store.delete(`PLACE#${post.placeId}`, placeSort(post));
-    if (post.photoKey) await photos.remove(post.photoKey).catch(() => {});
+    // A permanent purge keeps its records until the photo is really gone, so a failure can be retried.
+    if (post.photoKey) await photos.remove(post.photoKey).catch((error) => { if (strict) throw error; });
     if (post.queuedAt) await store.delete('MODQUEUE', `${String(post.queuedAt).padStart(15, '0')}#${post.id}`);
   }
 
@@ -190,6 +198,8 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
     const before = await get(id);
     if (!before || before.status === 'removed') throw new HttpError(404, 'not_found');
     const post = await mutate(id, (p) => {
+      // Removed meanwhile (by its author or another moderator): nothing to decide.
+      if (p.status === 'removed') throw new HttpError(404, 'not_found');
       if (action === 'keep') { p.status = 'live'; p.reports = 0; } else { p.status = 'removed'; p.removedBy = 'moderator'; }
       p.reviewedAt = now();
       delete p.queuedAt;
@@ -204,7 +214,7 @@ function createPosts({ store, photos, now = () => Date.now(), notify = async () 
   async function purge(postId) {
     const post = await get(postId);
     if (!post) return;
-    await takeDown(post);
+    await takeDown(post, { strict: true });
     for (const report of await store.query(`POST#${postId}`, 'REPORT#')) await store.delete(report.pk, report.sk);
     await store.delete(`POST#${postId}`, 'POST');
   }
