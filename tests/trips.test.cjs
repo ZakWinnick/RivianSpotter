@@ -103,11 +103,19 @@ test("legacy notes remain unvisited and visits can be logged, edited, and cleare
   assert.doesNotMatch(cleared, /Visited Jan 3/);
 });
 
-test('a trip that repeats a place is flagged, since the iPhone app keeps each place once', () => {
-  const { repeatsPlace } = require('../js/trips.js');
-  const stop = (id, locationId) => ({ id, locationId, slug: 'x', name: 'x', note: '' });
-  assert.equal(repeatsPlace({ stops: [stop('a', '1'), stop('b', '2')] }), false);
-  assert.equal(repeatsPlace({ stops: [stop('a', '1'), stop('b', '2'), stop('c', '1')] }), true);
+test('the editor reports which trips changed, so sync knows what was edited here', () => {
+  const { changedTrips } = require('../js/trips.js');
+  const trip = (id, name) => ({ id, name, stops: [] });
+  const before = { trips: [trip('a', 'A'), trip('b', 'B'), trip('c', 'C')] };
+  const after = { trips: [trip('a', 'A'), trip('b', 'B2'), trip('d', 'D')] };
+  assert.deepEqual(changedTrips(before, after).sort(), ['b', 'c', 'd']);
+  assert.deepEqual(changedTrips(before, before), []);
+});
+
+test('the Trips page offers Delete Trip and no longer warns about repeat stops', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../js/trips.js'), 'utf8');
+  assert.match(source, /data-delete-trip>Delete Trip</);
+  assert.doesNotMatch(source, /visits a place more than once/);
 });
 
 test("marking an iPhone-linked stop unvisited drops the link to its visit", () => {

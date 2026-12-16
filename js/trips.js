@@ -79,10 +79,13 @@
     return true;
   }
 
-  /** The iPhone app keeps each place once per trip, so a trip that repeats one doesn't sync. */
-  function repeatsPlace(trip) {
-    const ids = trip.stops.map(stop => stop.locationId);
-    return new Set(ids).size !== ids.length;
+  /** IDs of trips that differ between two versions of the saved data (changed, added or removed). */
+  function changedTrips(before, after) {
+    const old = new Map(before.trips.map(trip => [trip.id, JSON.stringify(trip)]));
+    const ids = new Set();
+    for (const trip of after.trips) { if (old.get(trip.id) !== JSON.stringify(trip)) ids.add(trip.id); old.delete(trip.id); }
+    for (const id of old.keys()) ids.add(id);
+    return [...ids];
   }
 
   function indexCatalog(places) {
@@ -144,6 +147,7 @@
       try {
         const next = readTrips(localStorage);
         if (next.trips.some(trip => trip.id === data.activeId)) next.activeId = data.activeId;
+        const before = JSON.parse(JSON.stringify(next));
         if (!action(next)) {
           data = next;
           render();
@@ -153,8 +157,8 @@
         writeTrips(localStorage, next);
         data = next;
         render();
-        // Lets the optional account sync these trips with the iPhone app.
-        window.dispatchEvent(new Event("rivspotter:trips-edited"));
+        // Lets the optional account sync these trips with the iPhone app, naming the trips changed.
+        window.dispatchEvent(new CustomEvent("rivspotter:trips-edited", { detail: { ids: changedTrips(before, next) } }));
         callback?.();
       } catch {
         announce("Couldn’t save your changes. Check that browser storage is available and try again.");
@@ -185,7 +189,6 @@
         <div class="trip-heading"><h2 id="trip-title" tabindex="-1">${escape(trip.name)}</h2>
           <span class="trip-counts"><span class="tag">${stopCount(trip)}</span><span class="tag">${visitCount(trip)}</span></span>
         </div>
-        ${repeatsPlace(trip) && window.RivAccount?.state().syncOn ? '<p class="trip-quiet" id="trip-sync-note">This trip visits a place more than once, so it stays in this browser. The iPhone app keeps each place once per trip; remove the repeat to sync it.</p>' : ""}
         <div class="form-field trip-search">
           <label for="trip-search">Add a Stop</label>
           <input id="trip-search" type="search" placeholder="Search by location, city, or state" autocomplete="off">
@@ -201,7 +204,8 @@
         <textarea id="trip-recap-text" rows="7" readonly></textarea>
         <div class="trip-actions"><button class="button primary" type="button" data-copy>Copy Recap</button>
         ${typeof navigator.share === "function" ? '<button class="button" type="button" data-share>Share Recap</button>' : ""}</div>
-      </details>` : ""}`;
+      </details>` : ""}
+      <div class="trip-delete"><button class="button danger" type="button" data-delete-trip>Delete Trip</button></div>`;
       editor.querySelector("#trip-search").value = query;
       renderResults();
       renderRecap();
@@ -384,6 +388,23 @@
       const trip = activeTrip();
       if (!button || !trip) return;
       if (button.hasAttribute("data-retry")) return loadCatalog();
+      if (button.hasAttribute("data-delete-trip")) {
+        const synced = window.RivAccount?.state().syncOn;
+        if (!window.confirm(`Delete “${trip.name}”? ${synced ? "It’s removed from your account and the iPhone app too. " : ""}This can’t be undone.`)) return;
+        const name = trip.name;
+        change(next => {
+          const before = next.trips.length;
+          next.trips = next.trips.filter(item => item.id !== trip.id);
+          if (next.trips.length === before) return false;
+          next.activeId = next.trips[0]?.id ?? null;
+          data.activeId = next.activeId;
+          return true;
+        }, () => {
+          announce(`Deleted ${name}.`);
+          (library.querySelector('[aria-current="true"]') || form.querySelector("input"))?.focus();
+        });
+        return;
+      }
       if (button.hasAttribute("data-copy") || button.hasAttribute("data-share")) {
         const output = editor.querySelector("#trip-recap-text");
         try {
@@ -450,5 +471,5 @@
     loadCatalog();
   }
 
-  return { STORAGE_KEY, readTrips, writeTrips, createTrip, makeStop, updateStops, repeatsPlace, indexCatalog, findPlace, searchPlaces, recapText, mount };
+  return { STORAGE_KEY, readTrips, writeTrips, createTrip, makeStop, updateStops, changedTrips, indexCatalog, findPlace, searchPlaces, recapText, mount };
 });
