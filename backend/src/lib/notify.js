@@ -69,6 +69,21 @@ function createNotifier({ store, users, devices, apns = null, mailer = null, mod
               text: `${what}\n\nIt has ${post?.reports ?? 1} ${post?.reports === 1 ? 'report' : 'reports'}${post?.status === 'hidden' ? ' and is hidden until reviewed' : ''}.\n\nReview it in the Moderation Queue:\n${siteUrl}/saved.html#moderation-queue\n` });
           } catch (error) { log.warn?.('moderator email failed', error.message); }
         }
+      } else if (event.type === 'page-reported') {
+        const user = await users.get(event.userId);
+        if (!user || user.deletion || !user.handle) return;
+        for (const ref of await store.query('ROLE#moderator')) {
+          const mod = await users.get(ref.userId);
+          if (mod && !mod.deletion && isModerator(mod)) {
+            await push(mod.id, 'moderation', { title: 'Public Page Reported', body: `${user.displayName || user.alias}’s public page was reported.` }, { route: 'moderation' });
+          }
+        }
+        if (mailer && moderatorEmail) {
+          try {
+            await mailer.send({ to: moderatorEmail, subject: 'Public Page Reported on RivSpotter',
+              text: `${user.displayName || user.alias}’s public page was reported (${event.reason}).\n\n${siteUrl}/u/${user.handle}\n\nAccount ID: ${user.id}\n` });
+          } catch (error) { log.warn?.('moderator email failed', error.message); }
+        }
       } else if (event.type === 'post-reviewed') {
         const user = await users.get(event.userId);
         if (!user || user.deletion) return;

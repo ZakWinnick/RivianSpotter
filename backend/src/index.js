@@ -29,6 +29,8 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
     if (item.sk.startsWith('DEVICE#')) await devices.forgetForPurge(userId, item.sk);
     // Page addresses go with the account, so they can be claimed again.
     if (item.sk.startsWith('HANDLEREF#')) await handles.release(item.sk.slice('HANDLEREF#'.length), userId);
+    // A report this account filed against someone's page goes with it.
+    if (item.sk.startsWith('PAGEREPORTREF#')) await store.delete(`USER#${item.sk.slice('PAGEREPORTREF#'.length)}`, `PAGEREPORT#${userId}`);
     // The current picture, and any old one whose deletion failed earlier.
     // The purge reads keys only, so a leftover's picture key comes from its record name.
     if (item.sk === 'AVATAR' && photos) await photos.remove(item.avatarKey);
@@ -80,6 +82,7 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
   };
   const placeOf = (p) => (p && p.id != null ? { placeId: String(p.id), name: String(p.name || ''), city: p.city || null, region: p.region || null } : null);
   const MAX_PAGE_CHECKINS = 500;
+  const PAGE_REPORT_REASONS = new Set(['spam', 'offensive', 'impersonation', 'personal-info', 'other']);
   const DAY_MS = 86_400_000;
 
   /**
@@ -278,6 +281,21 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
       if (!user || user.deletion || !user.isPublic || !user.handle) throw new HttpError(404, 'not_found');
       if (user.handle !== handle) return { moved: user.handle };
       return page(user);
+    }],
+    // Reporting a page alerts the moderators. One report per person per page.
+    ['POST', /^\/v1\/u\/([a-z0-9-]{1,48})\/report$/, async (event, [handle]) => {
+      const { user: reporter } = await signedIn(event);
+      const { reason } = readBody(event);
+      if (!PAGE_REPORT_REASONS.has(reason)) throw new HttpError(400, 'invalid_reason');
+      const id = await handles.owner(handle);
+      const user = id && await users.get(id);
+      if (!user || user.deletion || !user.isPublic) throw new HttpError(404, 'not_found');
+      if (user.id === reporter.id) throw new HttpError(400, 'own_page');
+      await store.put({ pk: `USER#${reporter.id}`, sk: `PAGEREPORTREF#${user.id}` });
+      if (await store.put({ pk: `USER#${user.id}`, sk: `PAGEREPORT#${reporter.id}`, reason, at: now() }, { ifAbsent: true })) {
+        await raise({ type: 'page-reported', userId: user.id, reason });
+      }
+      return { reported: true };
     }],
   ];
 

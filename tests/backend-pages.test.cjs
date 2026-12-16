@@ -20,17 +20,17 @@ function appleToken(sub, clock) {
 }
 function setup() {
   let clock = Date.UTC(2026, 11, 15, 20);
-  const store = createMemoryStore(), photos = createMemoryPhotos();
+  const store = createMemoryStore(), photos = createMemoryPhotos(), notices = [];
   const apple = createApple({ audiences: [BUNDLE], fetch: async () => ({ ok: true, json: async () => ({ keys: [jwk] }) }), now: () => clock });
   apple.revoke = async () => true; apple.exchangeCode = async () => null;
-  const app = createApp({ store, apple, secret: 'test-secret-'.repeat(4), photos, now: () => clock, notify: async () => {}, log: { error() {}, warn() {} } });
+  const app = createApp({ store, apple, secret: 'test-secret-'.repeat(4), photos, now: () => clock, notify: async (e) => { notices.push(e); }, log: { error() {}, warn() {} } });
   const call = async (method, path, { body, token } = {}) => {
     const res = await app({ rawPath: path, requestContext: { http: { method } }, headers: token ? { authorization: `Bearer ${token}` } : {},
       body: body === undefined ? undefined : JSON.stringify(body) });
     return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : undefined };
   };
   const person = async (sub) => (await call('POST', '/v1/session', { body: { identityToken: appleToken(sub, clock) } })).body;
-  return { store, photos, call, person, tick: (ms) => { clock += ms; }, at: () => clock };
+  return { store, photos, notices, call, person, tick: (ms) => { clock += ms; }, at: () => clock };
 }
 const APPLE = Date.UTC(2001, 0, 1);
 const visit = (id, place, at, extra = {}) => ({ key: `visit:${id}`, revision: crypto.randomUUID(), updatedAt: at,
@@ -129,4 +129,17 @@ test('a purged account releases its addresses', async () => {
   await person('a');
   assert.equal(await store.get('HANDLE#trail-zak', 'USER'), null);
   assert.equal(await store.get('HANDLE#other-name', 'USER'), null);
+});
+
+test('a page can be reported once per person, never by its owner', async () => {
+  const { call, person, notices } = setup();
+  const a = await person('a'), b = await person('b');
+  await call('PATCH', '/v1/me', { token: a.accessToken, body: { displayName: 'Trail Zak', isPublic: true } });
+  assert.equal((await call('POST', '/v1/u/trail-zak/report', { body: { reason: 'spam' } })).status, 401);
+  assert.equal((await call('POST', '/v1/u/trail-zak/report', { token: b.accessToken, body: { reason: 'nope' } })).status, 400);
+  assert.equal((await call('POST', '/v1/u/trail-zak/report', { token: a.accessToken, body: { reason: 'spam' } })).status, 400);
+  assert.equal((await call('POST', '/v1/u/trail-zak/report', { token: b.accessToken, body: { reason: 'offensive' } })).status, 200);
+  assert.equal((await call('POST', '/v1/u/trail-zak/report', { token: b.accessToken, body: { reason: 'offensive' } })).status, 200);
+  assert.deepEqual(notices.filter((n) => n.type === 'page-reported').map((n) => n.reason), ['offensive'], 'one alert for repeat reports');
+  assert.equal((await call('POST', '/v1/u/nobody/report', { token: b.accessToken, body: { reason: 'spam' } })).status, 404);
 });
