@@ -73,7 +73,7 @@ test('retired announcement becomes a detailed station while preserving both publ
  const combined=M.combineLocations([],merged,[{sourceId:active.sourceId,sourceUrl:'https://rivianroamer.com/charging/sites/'+active.sourceId,detailRates:{Energy:'$0.45/kWh'},hours:'24/7',chargers:[{name:'1',powerKw:300,connector:'NACS',features:[]}]}])[0];
  const html=U.chargingDetails(combined);assert.match(html,/0.45/);assert.match(html,/NACS/);assert.doesNotMatch(html,/Coming Soon/);assert(M.getDirectionsUrl(combined));
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spotter-promoted-page-'));
- try{require('../scripts/build-pages.cjs').buildPages(dir,[combined]);const page=fs.readFileSync(path.join(dir,M.locationUrl(p),'index.html'),'utf8'),alias=fs.readFileSync(path.join(dir,M.locationUrl(active),'index.html'),'utf8');assert.equal(page,alias);assert(page.includes('https://rivspotter.com'+M.locationUrl(p)));assert.match(page,/100 Main St/);assert.match(page,/0.45/);}finally{fs.rmSync(dir,{recursive:true,force:true});}
+ try{require('../scripts/build-pages.cjs').buildPages(dir,[combined]);const page=fs.readFileSync(path.join(dir,M.locationUrl(p),'index.html'),'utf8'),alias=fs.readFileSync(path.join(dir,M.locationUrl(active),'index.html'),'utf8');assert.equal(page,alias);assert(page.includes('https://app.rivspotter.com'+M.locationUrl(p)));assert.match(page,/100 Main St/);assert.match(page,/0.45/);}finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('promotion is stable across repeated updates, source disappearance, and announcement reappearance',async()=>{
  const {plannedRecords,mergePlanned}=await api(),p=plannedRecords([rows[0]],'2026-10-16')[0],active=activeFrom(p);
@@ -111,4 +111,18 @@ test('a still-announced city keeps its announcement beside an older existing sta
  const report={},merged=mergePlanned([activeFrom(p,{firstSeen:'2026-10-01'})],[rows[0]],'2026-10-18',[p],report);
  assert.equal(merged.length,2);assert.equal(merged.find(x=>x.id===p.id).status,'planned');
  assert.equal(report.promoted.length,0);assert.equal(report.unresolved.length,0);
+});
+test('a live station that took over an announced city keeps working while Rivian still announces that city',async()=>{
+ const {mergePlanned}=await api(),{validateRefresh}=await import('../scripts/refresh-charging.mjs');
+ const published=require('../data/charging.json');
+ // A live station that carries a planned identity must say which announcement it replaced,
+ // or the next refresh lists the announcement again under the same id.
+ for(const p of published.filter(p=>p.status!=='planned'&&/^ran-(coming-soon|permit)-/.test(p.slug)))
+  assert(p.promotion?.plannedSourceId||p.promotion?.permitSourceId,`${p.name} reuses a planned identity without promotion evidence`);
+ const promoted=published.filter(p=>p.promotion?.plannedSourceId?.startsWith('RIVIAN-PLANNED-'));
+ const announcements=promoted.map(p=>({city:p.city,state:p.state,latitude:p.lat,longitude:p.lng}));
+ const active=published.filter(p=>p.sourceId.startsWith('US-RIV-')&&p.listed!==false).map(({promotion,...p})=>p);
+ const merged=mergePlanned(active,announcements,'2099-01-01',published,{},{permits:[]});
+ assert.doesNotThrow(()=>validateRefresh(merged,published));
+ for(const p of promoted)assert.equal(merged.filter(m=>m.id===p.id).length,1,p.name);
 });

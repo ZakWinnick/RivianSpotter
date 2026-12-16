@@ -10,14 +10,17 @@ const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const TITLE = 'Daily data refresh needs a look';
 
-// Roamer stations are joined to Rivian's official map by exact source ID. A station Roamer reports
-// that the official map doesn't list (yet) gets no page, so call it out rather than drop it quietly.
+// Roamer stations are joined to Rivian's official map by exact source ID. A station that sits at a
+// site Rivian still shows as coming soon is shown on that page and needs nobody. Anything else the
+// official map doesn't list gets no page, so call it out rather than drop it quietly.
 function unmatchedRoamerStations(root = ROOT) {
   const read = name => JSON.parse(fs.readFileSync(path.join(root, 'data', name), 'utf8'));
   const roamerFile = path.join(root, 'data', 'roamer.json');
   if (!fs.existsSync(roamerFile)) return [];
-  const official = new Set(read('charging.json').filter(p => p.listed !== false).map(p => p.sourceId));
-  return (read('roamer.json').stations || []).filter(s => s.networkListed !== false && !official.has(s.sourceId))
+  const charging = read('charging.json'), stations = read('roamer.json').stations || [];
+  const official = new Set(charging.filter(p => p.listed !== false).map(p => p.sourceId));
+  const atComingSoon = new Set([...require('../js/location-model.js').roamerNearbyMatches(charging, stations).values()].map(s => s.sourceId));
+  return stations.filter(s => s.networkListed !== false && !official.has(s.sourceId) && !atComingSoon.has(s.sourceId))
     .map(s => `Roamer reports ${s.name} (${s.sourceId}) as ${(s.reportedStatus || 'listed').toLowerCase()}, but Rivian’s official charging map doesn’t list it yet, so it has no page.`);
 }
 

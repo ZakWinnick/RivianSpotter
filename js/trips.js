@@ -68,24 +68,11 @@
       const day = visitDay(value);
       if (!day || day > localDay()) return false;
       trip.stops[index].visitDate = day;
-    } else if (action === "unvisit") {
-      // A stop the iPhone app linked to a visit drops the link too, so the next sync can't bring the date back.
-      delete trip.stops[index].visitDate;
-      delete trip.stops[index].visitID;
-    }
+    } else if (action === "unvisit") delete trip.stops[index].visitDate;
     else if (["up", "down"].includes(action) && destination >= 0 && destination < trip.stops.length) {
       [trip.stops[index], trip.stops[destination]] = [trip.stops[destination], trip.stops[index]];
     } else return false;
     return true;
-  }
-
-  /** IDs of trips that differ between two versions of the saved data (changed, added or removed). */
-  function changedTrips(before, after) {
-    const old = new Map(before.trips.map(trip => [trip.id, JSON.stringify(trip)]));
-    const ids = new Set();
-    for (const trip of after.trips) { if (old.get(trip.id) !== JSON.stringify(trip)) ids.add(trip.id); old.delete(trip.id); }
-    for (const id of old.keys()) ids.add(id);
-    return [...ids];
   }
 
   function indexCatalog(places) {
@@ -147,7 +134,6 @@
       try {
         const next = readTrips(localStorage);
         if (next.trips.some(trip => trip.id === data.activeId)) next.activeId = data.activeId;
-        const before = JSON.parse(JSON.stringify(next));
         if (!action(next)) {
           data = next;
           render();
@@ -157,8 +143,6 @@
         writeTrips(localStorage, next);
         data = next;
         render();
-        // Lets the optional account sync these trips with the iPhone app, naming the trips changed.
-        window.dispatchEvent(new CustomEvent("rivspotter:trips-edited", { detail: { ids: changedTrips(before, next) } }));
         callback?.();
       } catch {
         announce("Couldn’t save your changes. Check that browser storage is available and try again.");
@@ -204,8 +188,7 @@
         <textarea id="trip-recap-text" rows="7" readonly></textarea>
         <div class="trip-actions"><button class="button primary" type="button" data-copy>Copy Recap</button>
         ${typeof navigator.share === "function" ? '<button class="button" type="button" data-share>Share Recap</button>' : ""}</div>
-      </details>` : ""}
-      <div class="trip-delete"><button class="button danger" type="button" data-delete-trip>Delete Trip</button></div>`;
+      </details>` : ""}`;
       editor.querySelector("#trip-search").value = query;
       renderResults();
       renderRecap();
@@ -244,7 +227,7 @@
         <details class="trip-note"${openDetails.has(noteSummaryId) ? " open" : ""}>
           <summary id="${escape(noteSummaryId)}">${stop.note ? "Edit Visit Note" : "Add Visit Note"}</summary>
           <form data-note-form>
-            <label class="sr-only" for="note-${escape(stop.id)}">Visit Note for ${escape(name)}</label>
+            <label class="sr-only" for="note-${escape(stop.id)}">Visit note for ${escape(name)}</label>
             <textarea id="note-${escape(stop.id)}" name="note" maxlength="${NOTE_LIMIT}" rows="3">${escape(note)}</textarea>
             <button type="submit" class="button">Save Note</button>
           </form>
@@ -388,23 +371,6 @@
       const trip = activeTrip();
       if (!button || !trip) return;
       if (button.hasAttribute("data-retry")) return loadCatalog();
-      if (button.hasAttribute("data-delete-trip")) {
-        const synced = window.RivAccount?.state().syncOn;
-        if (!window.confirm(`Delete “${trip.name}”? ${synced ? "It’s removed from your account and the iPhone app too. " : ""}This can’t be undone.`)) return;
-        const name = trip.name;
-        change(next => {
-          const before = next.trips.length;
-          next.trips = next.trips.filter(item => item.id !== trip.id);
-          if (next.trips.length === before) return false;
-          next.activeId = next.trips[0]?.id ?? null;
-          data.activeId = next.activeId;
-          return true;
-        }, () => {
-          announce(`Deleted ${name}.`);
-          (library.querySelector('[aria-current="true"]') || form.querySelector("input"))?.focus();
-        });
-        return;
-      }
       if (button.hasAttribute("data-copy") || button.hasAttribute("data-share")) {
         const output = editor.querySelector("#trip-recap-text");
         try {
@@ -455,7 +421,8 @@
     editor.addEventListener("focusout", () => setTimeout(() => {
       if (deferredRender && !editor.contains(document.activeElement)) render();
     }, 0));
-    const reloadFromStorage = () => {
+    window.addEventListener("storage", event => {
+      if (event.key !== STORAGE_KEY) return;
       try {
         const next = readTrips(localStorage);
         // Keep the trip currently being edited active in this tab.
@@ -463,13 +430,10 @@
         if (!editor.contains(document.activeElement)) render();
         else deferredRender = true;
       } catch { announce("Saved trips couldn’t be loaded from this browser."); }
-    };
-    window.addEventListener("storage", event => { if (event.key === STORAGE_KEY) reloadFromStorage(); });
-    // The account brought trips from the iPhone app or another browser.
-    window.addEventListener("rivspotter:trips-synced", reloadFromStorage);
+    });
     document.addEventListener("spotter:snapshot", event => refreshCatalog(event.detail));
     loadCatalog();
   }
 
-  return { STORAGE_KEY, readTrips, writeTrips, createTrip, makeStop, updateStops, changedTrips, indexCatalog, findPlace, searchPlaces, recapText, mount };
+  return { STORAGE_KEY, readTrips, writeTrips, createTrip, makeStop, updateStops, indexCatalog, findPlace, searchPlaces, recapText, mount };
 });

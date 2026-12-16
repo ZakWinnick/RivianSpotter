@@ -53,6 +53,7 @@ export function retainedComingSoonRows(prior){
 }
 const CANADA=['AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','QC','SK','YT'];
 const placeKey=p=>`${p.state}-${p.city.trim().toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-')}`;
+const permitSourceId=(place,address)=>`PERMIT-${placeKey(place)}-${createHash('sha256').update(address.toLowerCase()).digest('hex').slice(0,8)}`;
 // Rows are Rivian announcements ({city,state,latitude,longitude}) or, with permitOnly, permit
 // sites Rivian hasn't announced. A permit-only site is keyed by its address so two filings in one
 // city stay separate. When Rivian later announces a city that had one permit-only site, the
@@ -60,7 +61,7 @@ const placeKey=p=>`${p.state}-${p.city.trim().toLowerCase().normalize('NFKD').re
 export function plannedRecords(rows,date,prior=[],{retained=false}={}){
  return rows.map(p=>{
   const city=p.city.trim(),key=placeKey(p);
-  const sourceId=p.permitOnly?`PERMIT-${key}-${createHash('sha256').update(p.address.toLowerCase()).digest('hex').slice(0,8)}`:'RIVIAN-PLANNED-'+key;
+  const sourceId=p.permitOnly?permitSourceId(p,p.address):'RIVIAN-PLANNED-'+key;
   const digest=createHash('sha256').update(sourceId).digest('hex');
   const permitPrior=prior.filter(x=>x.planningSource==='permit-filing'&&x.status==='planned'&&!x.promotion&&placeKey(x)===key);
   const old=prior.find(x=>x.sourceId===sourceId)||(!p.permitOnly&&permitPrior.length===1?permitPrior[0]:undefined);
@@ -74,7 +75,7 @@ export function plannedRecords(rows,date,prior=[],{retained=false}={}){
 // takes the permit only when exactly one permit site is in that city.
 function attachPermits(planned,permits,date){
  return planned.map(p=>{
-  const matches=p.planningSource==='permit-filing'?permits.filter(s=>p.sourceId.endsWith(createHash('sha256').update(s.address.toLowerCase()).digest('hex').slice(0,8))&&placeKey(s)===placeKey(p))
+  const matches=p.planningSource==='permit-filing'?permits.filter(s=>p.sourceId===permitSourceId(s,s.address))
    :permits.filter(s=>placeKey(s)===placeKey(p));
   if(matches.length!==1)return p;
   const site=matches[0];
@@ -87,27 +88,36 @@ function distanceKm(a,b){
  const rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);
  return 12742*Math.asin(Math.min(1,Math.sqrt(Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2)));
 }
+function matchesPermitAddress(station,permitAddress,pin){
+ const street=addressKey(permitAddress.split(',')[0]);
+ const published=addressKey((station.displayAddress||station.address||'').split(',')[0]);
+ return /^\d/.test(street)&&street===published&&distanceKm(station,pin)<=1;
+}
+// Saved snapshots may predate explicit permit links. Consider only permits already known when
+// this city announcement was promoted. An ambiguous match leaves the permits independent.
+function restorePermitLink(station,permits){
+ const promotion=station.promotion;
+ const key=placeKey(station);
+ if(promotion.permitSourceId||promotion.plannedSourceId!=='RIVIAN-PLANNED-'+key)return promotion;
+ const earlier=permits.filter(s=>placeKey(s)===key&&(s.firstReported||s.reportedOn)<=promotion.matchedAt);
+ const byAddress=earlier.filter(s=>matchesPermitAddress(station,s.address,s));
+ const matches=byAddress.length?byAddress:earlier.filter(s=>distanceKm(station,s)<=0.25);
+ return matches.length===1?{...promotion,permitSourceId:permitSourceId(matches[0],matches[0].address)}:promotion;
+}
 export function mergePlanned(active,rows,date,prior=[],report={},{retained: keepDates=false,permits=[]}={}){
- const oldBySource=new Map(prior.map(p=>[p.sourceId,p]));
+ const oldBySource=new Map(prior.map(p=>[p.sourceId,p.promotion?{...p,promotion:restorePermitLink(p,permits)}:p]));
  // Preserve established identities even if a source temporarily removes a station.
  active=active.map(p=>{
   const old=oldBySource.get(p.sourceId);
   return old?.promotion?{...p,id:old.id,slug:old.slug,firstSeen:old.firstSeen,legacyIds:old.legacyIds,legacySlugs:old.legacySlugs,promotion:old.promotion}:p;
  });
- const promotedStations=prior.filter(p=>p.promotion);
- const linked=new Set(promotedStations.map(p=>p.promotion.plannedSourceId));
+ const linked=new Set([...oldBySource.values()].filter(p=>p.promotion)
+  .flatMap(p=>[p.promotion.plannedSourceId,p.promotion.permitSourceId].filter(Boolean)));
  // A permit site in a city Rivian has announced enriches that announcement; any other permit site
  // (including a second filing in an announced city) is listed on its own.
  const announcedCities=rows.map(placeKey).filter(key=>!linked.has('RIVIAN-PLANNED-'+key));
- // After a promotion, retained rows no longer include the old city announcement. Recognize
- // its permit by the street address and nearby pin so another filing in that city stays visible.
- const permitOnly=permits.filter(s=>{
-  const key=placeKey(s), street=addressKey(s.address.split(',')[0]);
-  const promoted=/^\d/.test(street)&&promotedStations.some(p=>
-   p.promotion.plannedSourceId==='RIVIAN-PLANNED-'+key &&
-   addressKey((p.displayAddress||p.address||'').split(',')[0])===street && distanceKm(s,p)<=0.25);
-  return !promoted&&(!announcedCities.includes(key)||permits.filter(o=>placeKey(o)===key).length>1);
- })
+ const permitOnly=permits.filter(s=>!linked.has(permitSourceId(s,s.address))&&
+  (!announcedCities.includes(placeKey(s))||permits.filter(o=>placeKey(o)===placeKey(s)).length>1))
   .map(s=>({city:s.city,state:s.state,latitude:s.lat,longitude:s.lng,permitOnly:true,address:s.address,sourceUrl:s.sourceUrl,coordinateSource:s.coordinateSource}));
  let planned=attachPermits(plannedRecords([...rows,...permitOnly],date,prior,{retained:keepDates}),permits,date).filter(p=>!linked.has(p.sourceId));
  const absorbed=new Set(planned.map(p=>p.absorbedSourceId).filter(Boolean));
@@ -129,7 +139,12 @@ export function mergePlanned(active,rows,date,prior=[],report={},{retained: keep
    if(!stillAnnounced||candidates.length)report.unresolved.push({sourceId:p.sourceId,candidateIds:candidates.map(a=>a.sourceId),reason:!candidate?'No unique new active site':competitors.length!==1?'Multiple announcements':'Station beyond 10 km matching radius'});
    continue;
   }
-  const evidence={plannedSourceId:p.sourceId,activeSourceId:candidate.sourceId,matchedAt:date,activeFirstSeen:candidate.firstSeen,method:stillAnnounced?'announced-city-new-local-station':'retired-announcement-new-local-station',distanceKm:Math.round(distanceKm(p,candidate)*100)/100};
+  if(p.permit&&!matchesPermitAddress(candidate,p.permit.address,p)&&distanceKm(p,candidate)>0.25){
+   report.unresolved.push({sourceId:p.sourceId,candidateIds:[candidate.sourceId],reason:'Station does not match the permit address or pin'});
+   continue;
+  }
+  const evidence={plannedSourceId:p.sourceId,activeSourceId:candidate.sourceId,matchedAt:date,activeFirstSeen:candidate.firstSeen,method:stillAnnounced?'announced-city-new-local-station':'retired-announcement-new-local-station',distanceKm:Math.round(distanceKm(p,candidate)*100)/100,
+   ...(p.permit?{permitSourceId:permitSourceId(p,p.permit.address)}:{})};
   const replacement={...candidate,id:p.id,slug:p.slug,firstSeen:p.firstSeen,
    legacyIds:[...new Set([...(p.legacyIds||[]),...(candidate.legacyIds||[]),candidate.id])].filter(id=>id!==p.id),
    legacySlugs:[...new Set([...(p.legacySlugs||[]),...(candidate.legacySlugs||[]),candidate.slug])].filter(slug=>slug!==p.slug),promotion:evidence};
@@ -137,6 +152,6 @@ export function mergePlanned(active,rows,date,prior=[],report={},{retained: keep
  }
  planned=planned.filter(p=>!promoted.has(p.sourceId));
  const ids=new Set([...active,...planned].map(s=>s.sourceId));
- const retained=prior.filter(s=>!ids.has(s.sourceId)&&!promoted.has(s.sourceId)&&!linked.has(s.sourceId)&&!absorbed.has(s.sourceId)).map(s=>({...s,listed:false,status:s.status==='planned'?'planned':'unknown'}));
+ const retained=[...oldBySource.values()].filter(s=>!ids.has(s.sourceId)&&!promoted.has(s.sourceId)&&!linked.has(s.sourceId)&&!absorbed.has(s.sourceId)).map(s=>({...s,listed:false,status:s.status==='planned'?'planned':'unknown'}));
  return [...active,...planned,...retained].sort((a,b)=>a.sourceId.localeCompare(b.sourceId));
 }

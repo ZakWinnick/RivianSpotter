@@ -72,8 +72,8 @@ test('a coming-soon RAN shows both explanations without requesting the feed', as
   target.dataset = {ranPerformance: '', ranPerformanceState: 'planned'};
   vm.runInNewContext(code, {module, fetch: () => assert.fail('Unexpected request for a coming-soon station')});
   await module.exports(escapeHtml).mount(container);
-  assert.match(target.innerHTML, /Charger Status.*Coming soon/);
-  assert.match(target.innerHTML, /Charging Curves.*once sessions are reported/);
+  assert.match(target.innerHTML, /Charger status.*Coming soon/);
+  assert.match(target.innerHTML, /Charging curves.*once sessions are reported/);
 });
 
 test('an in-service count stays visible when the station has no observed curves', async () => {
@@ -85,7 +85,7 @@ test('an in-service count stays visible when the station has no observed curves'
   });
   await module.exports(escapeHtml).mount(container);
   assert.match(target.innerHTML, /0 of 6 chargers available/);
-  assert.match(target.innerHTML, /Charging Curves/);
+  assert.match(target.innerHTML, /Charging curves/);
   assert.match(target.innerHTML, /No charging curves have been reported/);
 });
 
@@ -96,8 +96,8 @@ test('a feed failure leaves an explicit status instead of an empty panel', async
     fetch: async () => new Response('', {status: 503}),
   });
   await module.exports(escapeHtml).mount(container);
-  assert.match(target.innerHTML, /Charger Status.*Temporarily unavailable/);
-  assert.match(target.innerHTML, /Charging Curves.*Temporarily unavailable/);
+  assert.match(target.innerHTML, /Charger status.*Temporarily unavailable/);
+  assert.match(target.innerHTML, /Charging curves.*Temporarily unavailable/);
 });
 
 async function mountFixture() {

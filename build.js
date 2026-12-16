@@ -14,7 +14,7 @@ const locations = require('./js/location-model.js').combineLocations(places, cha
 const shellHash = require('node:crypto').createHash('sha256');
 for (const file of ['index.html', 'dynamic.html', 'service-worker.js', 'css/style.css',
   'js/components.js', 'js/ran-performance.js', 'js/app.js', 'js/map.js', 'js/snapshot-store.js', 'js/dynamic-views.js', 'js/location-update-feed.js', 'js/updates.js',
-  'trips.html', 'js/trips.js', 'js/awards.js', 'js/account.js', 'js/posts.js', 'profile.html', 'js/public-page.js', 'auth/apple/index.html', 'auth/email/index.html']) {
+  'trips.html', 'js/trips.js', 'js/storage-import.js']) {
   shellHash.update(file).update(fs.readFileSync(path.join(root, file)));
 }
 const release = require('./package.json').version + '-' + shellHash.digest('hex').slice(0, 12);
@@ -34,7 +34,6 @@ for (const file of [
   "index.html",
   "dynamic.html",
   "trips.html",
-  "profile.html",
   "offline.html",
   "service-worker.js",
   "manifest.json",
@@ -49,12 +48,6 @@ for (const file of [
   "js/location-update-feed.js",
   "js/ran-performance.js",
   "js/trips.js",
-  "js/awards.js",
-  "js/account.js",
-  "js/posts.js",
-  "js/public-page.js",
-  "auth/apple/index.html",
-  "auth/email/index.html",
   "js/config.js",
   "js/updates.js",
   "js/locations.js",
@@ -62,6 +55,9 @@ for (const file of [
   "js/roamer.js",
   "data/roamer.json",
   "js/gallery.js",
+  "js/storage-import.js",
+  "storage-bridge.html",
+  "assets/spotter-mark.svg",
   "assets/spotter-app-mark.png",
   "assets/spotter-social-card.png",
   "assets/spotter-social-card.svg",
@@ -98,7 +94,7 @@ for (const file of ["about.html", "privacy.html", "contact.html", "saved.html", 
   html=html.replace(/(<script defer src="\/js\/app\.js(?:\?[^"]*)?">)/, '<script defer src="/js/snapshot-store.js"></script>$1');
   fs.writeFileSync(path.join(dist,file),html);
 }
-fs.writeFileSync(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://rivspotter.com/sitemap.xml\n");
+fs.writeFileSync(path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://app.rivspotter.com/sitemap.xml\n");
 fs.writeFileSync(path.join(dist, ".nojekyll"), "");
 // Universal links: rivspotter.com location pages open in the iOS app when it's installed.
 fs.mkdirSync(path.join(dist, ".well-known"), { recursive: true });
@@ -124,6 +120,28 @@ function versionAssets(dir) {
       );
   }
 }
+// rivspotter.com landing page (served at / by the production router; the explorer is at app.rivspotter.com).
+fs.cpSync(path.join(root, "landing"), path.join(dist, "landing"), { recursive: true });
+{
+  const landingPath = path.join(dist, "landing/index.html");
+  const listed = locations.filter(p => p.listed !== false).length;
+  const live = require("./js/components.js").appStore.live === true;
+  fs.writeFileSync(landingPath, fs.readFileSync(landingPath, "utf8")
+    .replace(/(<span data-location-count>)[^<]*(<\/span>)/g, `$1${listed}$2`)
+    .replace(/data-app-store="(?:pending|live)"/, `data-app-store="${live ? "live" : "pending"}"`));
+}
+// Explorer pages copy saved places and trips over from rivspotter.com once (see js/storage-import.js).
+(function injectStorageImport(dir) {
+  for (const name of fs.readdirSync(dir)) {
+    const file = path.join(dir, name);
+    if (fs.statSync(file).isDirectory()) { if (file !== path.join(dist, "landing")) injectStorageImport(file); }
+    else if (name.endsWith(".html") && file !== path.join(dist, "storage-bridge.html")) {
+      const html = fs.readFileSync(file, "utf8");
+      if (!html.includes("/js/storage-import.js") && html.includes("</head>"))
+        fs.writeFileSync(file, html.replace("</head>", '<script defer src="/js/storage-import.js"></script></head>'));
+    }
+  }
+})(dist);
 versionAssets(dist);
 const errors = [];
 let htmlCount = 0;

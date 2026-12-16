@@ -217,6 +217,24 @@ public final class TripStore {
             let stop = item.stops.remove(at: from); item.stops.insert(stop, at: to)
         }
     }
+    /// Moves the stops at `offsets` so they land before the stop at `destination`, as a list's
+    /// drag to reorder reports it. `destination` counts positions in the list before the move.
+    public func moveStops(in trip: UUID, fromOffsets offsets: IndexSet, toOffset destination: Int) throws {
+        try change(trip) { item in
+            guard !offsets.isEmpty, offsets.allSatisfy(item.stops.indices.contains),
+                  (0...item.stops.count).contains(destination) else { throw TripError.invalidMove }
+            let moving = offsets.map { item.stops[$0] }
+            let before = offsets.filter { $0 < destination }.count
+            var rest = item.stops.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
+            rest.insert(contentsOf: moving, at: destination - before)
+            item.stops = rest
+        }
+    }
+    public func rename(id: UUID, to name: String) throws {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, clean.count <= 120 else { throw TripError.invalidName }
+        try change(id) { $0.name = clean }
+    }
     public func removeStop(in trip: UUID, place: String) throws {
         try change(trip) { item in
             guard let index = item.stops.firstIndex(where: { $0.id == place }) else { throw TripError.missingStop }

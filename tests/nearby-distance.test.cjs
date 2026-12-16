@@ -28,7 +28,7 @@ test('location pages show site distances nearest first without leaking into regi
       place('unlisted', 0.1, { listed: false }), place('other-region', 0.1, { state: 'NV' })];
     buildPages(dir, records);
     const $ = load(fs.readFileSync(path.join(dir, 'locations/origin/index.html'), 'utf8'));
-    const nearby = $('section').filter((_, el) => $(el).find('h2').text().startsWith('More Places'));
+    const nearby = $('section').filter((_, el) => $(el).find('h2').text().startsWith('More places'));
     assert.deepEqual(nearby.find('.link-row strong').map((_, el) => $(el).text()).get(), ['near', 'far', 'unknown']);
     assert.deepEqual(nearby.find('.place-distance').map((_, el) => $(el).text()).get(), ['69.1 mi', '138.2 mi', 'Distance unavailable']);
     assert.match(nearby.text(), /Straight-line distances from this location/);

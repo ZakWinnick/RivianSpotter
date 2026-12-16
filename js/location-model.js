@@ -29,39 +29,6 @@
   function isCharging(p) { return p?.sourceKind === "charging-map"; }
   function isMapped(p) { return coordinates(p) && (["exact", "map-pin"].includes(p.coordinatePrecision) || (p.status === "planned" && ["city", "permit-address"].includes(p.coordinatePrecision))); }
   // The status line for a planned site with a permit or tracker report.
-  // Title case for headings, buttons, tabs, menu items and labels (not sentences): every word
-  // capitalized except short joining words in the middle; kW, iCloud and the like left alone.
-  const SMALL = new Set(["a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet", "as", "at", "by",
-    "in", "of", "off", "on", "per", "to", "up", "via", "vs"]);
-  // Units stay as written.
-  const KEEP = new Set(["kw", "kwh", "mi", "km", "min", "mph", "hr", "hrs", "am", "pm"]);
-
-  function word(w, edge) {
-    if (!/^[a-z]/.test(w)) return w; // already capitalized, a number or a symbol
-    if (/[A-Z0-9]/.test(w.slice(1))) return w; // iCloud, kWh
-    const lower = w.toLowerCase();
-    if (KEEP.has(lower)) return w;
-    if (!edge && SMALL.has(lower)) return w;
-    return w[0].toUpperCase() + w.slice(1);
-  }
-
-  function titleCase(text) {
-    if (typeof text !== "string" || !text) return text;
-    // Each " · " or ": " part is its own title, so its first and last words are capitalized too.
-    return text.split(/(\s+·\s+|:\s+|\s+—\s+|\s+–\s+)/).map((part, index) => {
-      if (index % 2) return part;
-      const tokens = part.split(/(\s+|-|\/)/);
-      const words = tokens.map((t, i) => (/^(\s+|-|\/)$/.test(t) || !t ? null : i)).filter((i) => i !== null);
-      return tokens.map((t, i) => {
-        if (/^(\s+|-|\/)$/.test(t) || !t) return t;
-        const lead = t.match(/^[("“‘']*/)[0];
-        const core = t.slice(lead.length);
-        return lead + word(core, i === words[0] || i === words[words.length - 1]);
-      }).join("");
-    }).join("");
-  }
-
-
   function permitLabel(p) {
     const permit = p.permit;
     if (!permit) return "Coming Soon";
@@ -93,6 +60,7 @@
   // Who published the record: Rivian, or (for a site Rivian hasn't announced) the tracker.
   function sourceLine(p) {
     if (p.planningSource === "permit-filing" && p.permit) return `Reported by ${p.permit.sourceName} · ${formatDate(p.permit.reportedOn)}`;
+    if (Number.isFinite(Date.parse(p.lastVerifiedAt))) return `Updated from Rivian · ${formatCheckTime(p.lastVerifiedAt)}`;
     return p.lastVerified ? `Updated from Rivian · ${formatDate(p.lastVerified)}` : "";
   }
   function chargingSummary(p) {
@@ -124,9 +92,37 @@
     }
     return chargers.filter(p=>!consumed.has(p.id)).map(p=>groups.get(p.id)||p);
   }
+  // Roamer often lists a new station before Rivian's map does. When Rivian still shows the site as
+  // coming soon under its own placeholder ID, pair the nearest unclaimed Roamer station within half
+  // a mile, so the page shows what's reported there. Each station pairs with one site at most.
+  function roamerNearbyMatches(chargers, observations = [], miles = 0.5) {
+    const claimed = new Set(chargers.map(c => c.sourceId));
+    const free = observations.filter(s => !claimed.has(s.sourceId) && s.networkListed !== false && coordinates(s));
+    const matches = new Map(), taken = new Set();
+    const pairs = [];
+    for (const c of chargers) {
+      if (c.status !== "planned" || c.listed === false || !isMapped(c)) continue;
+      for (const s of free) {
+        const d = distanceMiles(c, s);
+        if (d <= miles) pairs.push([d, c, s]);
+      }
+    }
+    for (const [, c, s] of pairs.sort((a, b) => a[0] - b[0])) {
+      if (matches.has(c.sourceId) || taken.has(s.sourceId)) continue;
+      matches.set(c.sourceId, {...s, matchedBy: "location"});
+      taken.add(s.sourceId);
+    }
+    return matches;
+  }
   function combineLocations(places, chargers, observations = []) {
     const byId = new Map(observations.map(p=>[p.sourceId,p]));
-    chargers = groupChargingSites(chargers.map(p=>({...p,roamer:byId.get(p.sourceId) || null})));
+    const nearby = roamerNearbyMatches(chargers, observations);
+    chargers = groupChargingSites(chargers.map(p=>{
+      const roamer = byId.get(p.sourceId) || nearby.get(p.sourceId) || null;
+      // Rivian's map publishes no hours; use the network report's access hours when it has them.
+      const reportedHours = p.status !== "planned" && !p.chargingHours && /^(?:open )?24\/7$/i.test(String(roamer?.hours || "").trim()) ? "Open 24/7" : null;
+      return {...p, roamer, ...(reportedHours ? {chargingHours: reportedHours} : {})};
+    }));
     const active = chargers.filter(p=>p.listed!==false&&p.status!=="planned");
     return [...places.map(p=>({...p, chargingStations: active.filter(c=>c.state===p.state && isMapped(p) && distanceMiles(p,c)<=0.15)
       .map(c=>({id:c.id,slug:c.slug,name:c.name,type:c.type,chargerCount:c.chargerCount,maxKw:c.maxKw}))})),
@@ -144,6 +140,15 @@
           year: "numeric",
           timeZone: "UTC",
         }).format(d);
+  }
+  // Refresh times read in Pacific Time, where the schedule runs, with the zone named.
+  function formatCheckTime(value) {
+    const d = new Date(value);
+    if (Number.isNaN(+d)) return "Date unavailable";
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit",
+      timeZone: "America/Los_Angeles", timeZoneName: "short",
+    }).format(d);
   }
   function clock(s) {
     const m = s.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
@@ -214,6 +219,8 @@
   }
   function getHoursState(p, now = new Date(), mode = "general") {
     if(mode === "general" && p.type === "Service Center") mode = "service";
+    // A charging station's only schedule is its charging hours.
+    if(mode === "general" && isCharging(p)) mode = "charging";
     const labels = {
       planned: "Coming soon",
       "temporarily-closed": "Temporarily closed",
@@ -226,11 +233,12 @@
         label: "Service " + labels[p.serviceStatus].toLowerCase(),
       };
     const unknown = { state: "unknown", label: mode === "charging" ? "Charging hours not listed" : "Hours not listed" };
-    if (
-      !p.timezone ||
-      p.status !== "open"
-    )
-      return unknown;
+    if (p.status !== "open") return unknown;
+    // Round-the-clock hours do not depend on the local time zone.
+    const hoursText = mode === "service" ? p.serviceHours : mode === "charging" ? p.chargingHours : p.hours;
+    if (!(p.hoursExceptions || []).length && /^(?:open )?24\/7$/i.test(String(hoursText || "").trim()))
+      return { state: "open", label: "Open 24/7" };
+    if (!p.timezone) return unknown;
     let local;
     try {
       local = Object.fromEntries(
@@ -256,7 +264,7 @@
     const exception = (p.hoursExceptions || []).find(
       (e) => e.date === date && (!e.mode || e.mode === mode),
     );
-    if (exception?.closed) return { state: "closed", label: "Closed Today" };
+    if (exception?.closed) return { state: "closed", label: "Closed today" };
     const s = schedule(
       exception?.hours || (mode === "service" ? p.serviceHours : mode === "charging" ? p.chargingHours : p.hours),
     );
@@ -270,13 +278,13 @@
     if (!open && s[d] == null) return unknown;
     return {
       state: open ? "open" : "closed",
-      label: mode === "charging" ? (open ? "Within Charging Hours" : "Outside Charging Hours") : open
+      label: mode === "charging" ? (open ? "Within charging hours" : "Outside charging hours") : open
         ? mode === "service"
-          ? "Service Open Now"
-          : "Open Now"
+          ? "Service open now"
+          : "Open now"
         : mode === "service"
-          ? "Service Closed Now"
-          : "Closed Now",
+          ? "Service closed now"
+          : "Closed now",
     };
   }
   function distanceMiles(a, b) {
@@ -374,11 +382,11 @@
     );
   }
   return {
-    titleCase,
     isCharging,
     isMapped,
     permitLabel,
     nearbyGroups,
+    roamerNearbyMatches,
     reportDetail,
     addressLine,
     sourceLine,
@@ -389,6 +397,7 @@
     safeUrl,
     coordinates,
     formatDate,
+    formatCheckTime,
     schedule,
     getHoursState,
     distanceMiles,
