@@ -556,3 +556,15 @@ test('the browser API allows PUT for profile pictures', () => {
   const template = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'backend', 'template.yaml'), 'utf8');
   assert.match(template, /AllowMethods: \[[^\]]*\bPUT\b[^\]]*\]/);
 });
+
+test('a picture stored by a publish that then fails is deleted, not left behind', async () => {
+  const { call, person, photos } = setup();
+  const a = await person('a');
+  const up = (await call('POST', '/v1/photos/upload', { token: a.accessToken, body: { contentType: 'image/jpeg', bytes: 2048 } })).body;
+  photos.put(up.photoKey, 2048);
+  const publish = photos.publish;
+  photos.publish = async (from, to) => { photos.objects.set(to, 2048); throw new Error('pending delete failed'); };
+  assert.equal((await call('PUT', '/v1/me/avatar', { token: a.accessToken, body: { photoKey: up.photoKey } })).status, 500);
+  photos.publish = publish;
+  assert.equal([...photos.objects.keys()].filter((k) => k.startsWith('avatars/')).length, 0);
+});

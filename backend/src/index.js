@@ -142,6 +142,8 @@ function createApp({ store, apple, secret, photos = null, notify = null, apns = 
       const key = `avatars/${auth.userId}/${crypto.randomUUID()}.jpg`;
       try { await photos.publish(photoKey, key); }
       catch (error) {
+        // Publishing may have stored the picture before failing; make sure nothing is left behind.
+        await discardAvatar(auth.userId, key);
         if (error.code === 'not_jpeg') throw new HttpError(400, 'invalid_photo', 'That photo isn’t a JPEG we can read.');
         throw error;
       }
