@@ -60,7 +60,7 @@ private final class PlaceArtworkCache {
                 #else
                 let image = UIImage(cgImage: cgImage)
                 #endif
-                let artwork = PlaceArtwork(image: image, kind: place.photo?.isCategory == true ? "Category image" : "")
+                let artwork = PlaceArtwork(image: image, kind: place.photo?.isCategory == true ? "Category Image" : "")
                 self.cache.setObject(artwork, forKey: key, cost: cgImage.width * cgImage.height * 4)
                 return artwork
             } catch { return nil }
@@ -85,7 +85,7 @@ extension PlaceArtwork {
 
 /// Loads a place's photo for views that render offline, such as a shared visit receipt.
 @MainActor func loadPlaceImage(_ place: Place) async -> Image? {
-    if let image = place.categoryImage { return image }
+    if place.showsCategoryPhoto { return nil }
     return await PlaceArtworkCache.shared.artwork(for: place)?.swiftUIImage
 }
 
@@ -114,6 +114,8 @@ extension Place {
 /// stand in, so a missing photo never borrows another site's image.
 struct PlaceImageView: View {
     let place: Place
+    /// Cards put the type symbol in the corner, clear of the text along their bottom edge.
+    var cornerSymbol = false
     @State private var artwork: PlaceArtwork?
     private var type: PlaceType { place.browseTypes.first ?? place.types.first ?? .space }
     var body: some View {
@@ -130,8 +132,12 @@ struct PlaceImageView: View {
                     artwork.swiftUIImage.resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
                 } else {
-                    Image(systemName: type.symbol).font(.system(size: min(geometry.size.height * 0.28, 44), weight: .light))
-                        .foregroundStyle(.white.opacity(0.45))
+                    Image(systemName: type.symbol)
+                        .font(.system(size: cornerSymbol ? min(geometry.size.height * 0.2, 28) : min(geometry.size.height * 0.28, 44), weight: .light))
+                        .foregroundStyle(.white.opacity(cornerSymbol ? 0.6 : 0.45))
+                        .padding(cornerSymbol ? 10 : 0)
+                        .frame(width: geometry.size.width, height: geometry.size.height,
+                               alignment: cornerSymbol ? .topTrailing : .center)
                 }
             }.frame(width: geometry.size.width, height: geometry.size.height)
         }.accessibilityHidden(true)
@@ -151,7 +157,7 @@ struct PlaceDetailPhoto: View {
             PlaceImageView(place: place).aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .accessibilityElement().accessibilityLabel(place.showsCategoryPhoto ? "Rivian \(place.typeLabel) charger"
-                                                           : place.photo?.description ?? "No photo")
+                                                           : place.photo?.description ?? "No Photo")
             if place.categoryImage == nil, let photo = place.photo {
                 HStack(spacing: 4) {
                     if let url = photo.safeSourceURL { Link("\(photo.credit) ↗", destination: url) } else { Text(photo.credit) }
@@ -182,7 +188,7 @@ struct PlaceCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }.background(GuidePalette(scheme: scheme).surface)
             } else {
-                PlaceImageView(place: place).aspectRatio(aspect, contentMode: .fit)
+                PlaceImageView(place: place, cornerSymbol: true).aspectRatio(aspect, contentMode: .fit)
                     .overlay {
                         LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: .black.opacity(0.82), location: 1)],
                                        startPoint: .top, endPoint: .bottom)
@@ -199,7 +205,7 @@ struct PlaceCard: View {
             .contentShape(RoundedRectangle(cornerRadius: 10))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([place.name, place.typeLabel, subtitle ?? place.cardSubtitle,
-                                 place.statusGroup == .comingSoon ? "Coming soon" : nil, visited ? "Visited" : nil]
+                                 place.statusGroup == .comingSoon ? "Coming Soon" : nil, visited ? "Visited" : nil]
                 .compactMap { $0 }.joined(separator: ", "))
     }
     private var labels: some View {

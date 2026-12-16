@@ -27,13 +27,30 @@ export function validateSnapshot(places, summary, chargers, priorPlaces, priorCh
   }
   for(const p of chargers) if(p.listed!==false && (!M.isMapped(p)||(p.status!=='planned'&&!M.getDirectionsUrl(p))))throw Error('Unusable charging station map pin');
 }
+// Record when each listing was last confirmed by its source, so pages can show a time as well as a
+// date now that the refresh runs more than once a day. A record kept from an earlier check keeps
+// that check's time; one with no known time shows only its date.
+export function stampCheckTimes(records, prior, {date, checkedAt, fresh=()=>true}) {
+  const old=new Map(prior.map(p=>[p.slug,p]));
+  for(const p of records) {
+    if(p.lastVerified===date&&fresh(p)) {p.lastVerifiedAt=checkedAt;continue;}
+    const o=old.get(p.slug);
+    if(o?.lastVerifiedAt&&o.lastVerified===p.lastVerified)p.lastVerifiedAt=o.lastVerifiedAt;else delete p.lastVerifiedAt;
+  }
+  return records;
+}
 export async function refreshAll({cacheDir}={}) {
   const stage=fs.mkdtempSync(path.join(os.tmpdir(),'spotter-refresh-'));
   try {
     const date=new Date().toISOString().slice(0,10);
     const summary=await refresh({date,outputDir:stage});
-    await refreshCharging({date,outputDir:stage,cacheDir});
-    const places=load(path.join(stage,'data/locations.json')), chargers=load(path.join(stage,'data/charging.json'));
+    const placesCheckedAt=new Date().toISOString();
+    const chargingSummary=await refreshCharging({date,outputDir:stage,cacheDir});
+    const chargersCheckedAt=new Date().toISOString();
+    const places=stampCheckTimes(load(path.join(stage,'data/locations.json')),load(path.join(ROOT,'data/locations.json')),{date,checkedAt:placesCheckedAt,fresh:p=>!p.retainedDetail});
+    // A coming-soon list kept from the last run was not checked again.
+    const chargers=stampCheckTimes(load(path.join(stage,'data/charging.json')),load(path.join(ROOT,'data/charging.json')),{date,checkedAt:chargersCheckedAt,fresh:p=>!(chargingSummary.comingSoon?.retained&&p.planningSource==='rivian-coming-soon')});
+    for(const [file,data] of [['locations.json',places],['charging.json',chargers]]) fs.writeFileSync(path.join(stage,'data',file),JSON.stringify(data,null,2)+'\n');
     validateSnapshot(places,summary,chargers,load(path.join(ROOT,'data/locations.json')),load(path.join(ROOT,'data/charging.json')));
     for(const file of ['locations.json','refresh-summary.json','location-history.json','charging.json','charging-summary.json']) fs.copyFileSync(path.join(stage,'data',file),path.join(ROOT,'data',file));
     require('./generate-data.cjs').generate(ROOT);require('./generate-charging.cjs').generate(ROOT);

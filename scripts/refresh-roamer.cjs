@@ -68,7 +68,7 @@ function mergePartialDetail(previous,update){
  if(next.detailRates)next.detailRates={...previous.detailRates,...next.detailRates};
  return next;
 }
-async function refresh({output='data/roamer.json',cacheDir,cacheOnly=false,maxDetails=Infinity,maxRunMs=60*60*1000,officialStations=[],fetchImpl=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+async function refresh({output='data/roamer.json',cacheDir,cacheOnly=false,missingOnly=false,maxDetails=Infinity,maxRunMs=60*60*1000,officialStations=[],fetchImpl=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  cacheDir ||= fs.mkdtempSync(path.join(require('node:os').tmpdir(),'spotter-roamer-'));
  fs.mkdirSync(cacheDir,{recursive:true});let requests=0,rateLimited=false;
  const started=Date.now(),old=fs.existsSync(output)?JSON.parse(fs.readFileSync(output,'utf8')):null;
@@ -80,7 +80,7 @@ async function refresh({output='data/roamer.json',cacheDir,cacheOnly=false,maxDe
   if(fs.existsSync(file))return {html:fs.readFileSync(file,'utf8'),observedAt:fs.statSync(file).mtime.toISOString()};
   if(cacheOnly)return null;
   if(requests)await pause(15000);
-  const response=await fetchImpl(url,{signal:AbortSignal.timeout(25000),headers:{'User-Agent':'RivSpotter/1.0 (+https://rivspotter.com/about.html)'}});requests++;
+  const response=await fetchImpl(url,{signal:AbortSignal.timeout(25000),headers:{'User-Agent':'RivSpotter/1.0 (+https://app.rivspotter.com/about.html)'}});requests++;
   if(!response.ok){const error=Error(`Source returned ${response.status}; no immediate retry`);error.status=response.status;error.rateLimited=response.status===429;error.retryAfter=response.headers.get('retry-after');throw error;}
   const html=await response.text();if(html.length>5e6)throw Error('Oversized response');fs.writeFileSync(file,html);return {html,observedAt:new Date().toISOString()};
  }
@@ -98,7 +98,7 @@ async function refresh({output='data/roamer.json',cacheDir,cacheOnly=false,maxDe
  for(const s of stations){const prev=previous.get(s.sourceId);if(prev)for(const key of detailKeys)if(key in prev)s[key]=prev[key];if(listedIds.has(s.sourceId)){s.observedAt=observedAt;s.networkListed=true;}}
  // Missing details first, then oldest. Each site is requested at most once per run.
  const complete=s=>Array.isArray(s.chargers)&&s.chargers.length>0;
- const queue=stations.slice().sort((a,b)=>Number(complete(a))-Number(complete(b)) || (a.detailsObservedAt||'').localeCompare(b.detailsObservedAt||''));
+ const queue=stations.filter(s=>!missingOnly||!complete(s)).sort((a,b)=>Number(complete(a))-Number(complete(b)) || (a.detailsObservedAt||'').localeCompare(b.detailsObservedAt||''));
  let fetchedDetails=0,nextRequestAfter=null,parseFailures=0;const detailErrors=[],checkedIds=[];
  const fields=['reportedStatus','detailReportedStatus','reliabilityGrade','access','connectorSummary','chargerCount','rates','maxKw','averagePeakKw','hours','amenities','detailRates','chargers'];
  function checkpoint(){
@@ -132,4 +132,4 @@ function coverage(stations,officialStations,{checkedIds=[],now=Date.now(),maxAge
  return {officialStationCount:targets.length,detailCount:targets.length-missingDetailIds.length,freshDetailCount:targets.length-missingDetailIds.length-staleDetailIds.length,checkedCount:targets.length-notCheckedIds.length,missingDetailIds,staleDetailIds,notCheckedIds,missingFields};
 }
 module.exports={parseNetwork,parseDetail,mergePartialDetail,refresh,coverage};
-if(require.main===module)refresh({officialStations:JSON.parse(fs.readFileSync('data/charging.json','utf8')),cacheDir:process.env.ROAMER_CACHE_DIR,cacheOnly:process.argv.includes('--cache-only')}).catch(e=>{console.error(e.message);process.exitCode=1;});
+if(require.main===module)refresh({officialStations:JSON.parse(fs.readFileSync('data/charging.json','utf8')),cacheDir:process.env.ROAMER_CACHE_DIR,cacheOnly:process.argv.includes('--cache-only'),missingOnly:process.env.ROAMER_DETAILS==='missing'}).catch(e=>{console.error(e.message);process.exitCode=1;});

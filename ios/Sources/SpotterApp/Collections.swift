@@ -18,7 +18,9 @@ struct ReceiptCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack {
-                if let image { image.resizable().scaledToFill() } else { PlaceImageView(place: place) }
+                // A receipt is a record of this place, so a stand-in category photo is never used.
+                if place.showsCategoryPhoto { TypeArtwork(type: visit.type) }
+                else if let image { image.resizable().scaledToFill() } else { PlaceImageView(place: place) }
             }.frame(height: compact ? 64 : 150).frame(maxWidth: .infinity).clipped()
                 .overlay(LinearGradient(colors: [.clear, Self.paper], startPoint: .center, endPoint: .bottom))
             VStack(alignment: .leading, spacing: compact ? 3 : 6) {
@@ -47,6 +49,18 @@ struct ReceiptCard: View {
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Visit receipt: \(place.name), \(place.cardLocality), visited \(visit.visitedAt.formatted(date: .long, time: .omitted))")
+    }
+}
+
+/// The location type's color and symbol, for a place with no photo of its own.
+struct TypeArtwork: View {
+    let type: PlaceType
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(hex: type.mapColorHex), Color(hex: type.mapColorHex).opacity(0.7)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Image(systemName: type.symbol).font(.system(size: 40, weight: .light)).foregroundStyle(.white.opacity(0.5))
+        }
     }
 }
 
@@ -209,7 +223,7 @@ struct LocationDataView: View {
                 chartCard("Locations by Feature") {
                     let features = GlossaryEntry.features(in: places).map { feature in (name: feature, count: places.filter { $0.siteFeatures.contains(feature) }.count) }
                     Chart(features, id: \.name) { item in
-                        BarMark(x: .value("Locations", item.count), y: .value("Feature", item.name))
+                        BarMark(x: .value("Locations", item.count), y: .value("Feature", item.name.titleCased))
                             .foregroundStyle(GlossaryEntry.feature(item.name).color)
                     }.frame(height: CGFloat(features.count) * 26 + 20)
                 }
@@ -253,6 +267,7 @@ struct SettingsView: View {
     }
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             Form {
                 Section {
                     VStack(spacing: 6) {
@@ -281,7 +296,7 @@ struct SettingsView: View {
                 } footer: { Text("The location you think of as home. It syncs privately with iCloud.") }
                 Section {
                     settingLabel("Location Updates", "arrow.triangle.2.circlepath", .blue)
-                    Text(store.catalogCheckedAt.map { "Last checked \($0.formatted(date: .abbreviated, time: .shortened))" }
+                    Text(store.catalogCheckedAt.map { "Last Checked \($0.formatted(date: .abbreviated, time: .shortened))" }
                          ?? "Using the location directory included with this app.").font(.footnote).foregroundStyle(.secondary)
                     if let notice = store.catalogNotice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
                     Button(store.updatingCatalog ? "Checking…" : "Check for Updates") {
@@ -299,6 +314,7 @@ struct SettingsView: View {
                 } footer: { Text("Visits, notes, saved places, and Base Camp are private. Nothing is published when you check in.") }
                 #if os(iOS)
                 ArrivalDetectionSection(monitor: store.arrival)
+                NotificationsSection(push: .shared, account: store.account).id("notifications")
                 #endif
                 Section {
                     settingLabel("Location", "location.fill", .green)
@@ -308,6 +324,15 @@ struct SettingsView: View {
                     if let url = URL(string: UIApplication.openSettingsURLString) { Link("Location Settings", destination: url) }
                     #endif
                 }
+            }
+            #if DEBUG
+            // Screenshots: `-ScreenshotScroll notifications` scrolls to that section.
+            .task {
+                guard let target = UserDefaults.standard.string(forKey: "ScreenshotScroll") else { return }
+                try? await Task.sleep(for: .seconds(2))
+                withAnimation { proxy.scrollTo(target, anchor: .top) }
+            }
+            #endif
             }
             .fixedListTitle("Settings", background: GuidePalette(scheme: scheme).paper)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
@@ -332,7 +357,7 @@ private struct ArrivalDetectionSection: View {
     var body: some View {
         Section {
             Toggle(isOn: Binding(get: { monitor.enabled }, set: { monitor.setEnabled($0) })) {
-                Label { Text("Update widget when I arrive").font(.body.weight(.semibold)) } icon: {
+                Label { Text("Update Widget When I Arrive").font(.body.weight(.semibold)) } icon: {
                     IconTile(symbol: "location.circle.fill", color: .orange, size: 28)
                 }
             }

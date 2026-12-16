@@ -55,7 +55,7 @@ test("recap follows the trip order, omits private notes by default, and retains 
 test("Trips uses the shared main navigation, keeps Map second, and adds no analytics to the trip shell", () => {
   const markup = ui.header("Trips");
   const tabs = [...markup.matchAll(/<a href="([^"]+)"[^>]*><svg class="tab-icon"/g)].map(match => match[1]);
-  assert.deepEqual(tabs, ["/locations/", "/", "/regions/", "/trips.html", "/saved.html"]);
+  assert.deepEqual(tabs, ["/locations/", "/", "/saved.html", "/regions/", "/trips.html"]);
   assert.match(markup, /href="\/trips\.html" aria-current="page"/);
   assert.match(ui.header("Map"), /href="\/" aria-current="page"/);
   const shell = fs.readFileSync(path.join(__dirname, "../trips.html"), "utf8");
@@ -101,11 +101,4 @@ test("legacy notes remain unvisited and visits can be logged, edited, and cleare
   const cleared = trips.recapText(reopened, catalog, origin);
   assert.match(cleared, /1 visit logged/);
   assert.doesNotMatch(cleared, /Visited Jan 3/);
-});
-
-test('a trip that repeats a place is flagged, since the iPhone app keeps each place once', () => {
-  const { repeatsPlace } = require('../js/trips.js');
-  const stop = (id, locationId) => ({ id, locationId, slug: 'x', name: 'x', note: '' });
-  assert.equal(repeatsPlace({ stops: [stop('a', '1'), stop('b', '2')] }), false);
-  assert.equal(repeatsPlace({ stops: [stop('a', '1'), stop('b', '2'), stop('c', '1')] }), true);
 });

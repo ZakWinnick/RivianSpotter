@@ -5,7 +5,7 @@ import SpotterCore
 
 /// Each collection the iPad sidebar and the iPhone Browse tab can open, following Facades.
 enum Destination: Hashable {
-    case trips, all, lists, visited, saved, receipts, regions, data, map, glossary
+    case trips, all, lists, visited, saved, receipts, regions, data, map, glossary, awards, moderation
     /// Base Camp is a sidebar destination; Settings is a sheet action.
     case baseCamp, settings
     case region(String), type(PlaceType), feature(String), status(PlaceStatusGroup)
@@ -34,6 +34,15 @@ extension EnvironmentValues {
     }
 }
 
+private struct ShowAppSettingsKey: EnvironmentKey { static let defaultValue: () -> Void = {} }
+extension EnvironmentValues {
+    /// Opens Settings as the root view's sheet, which incoming links close before navigating.
+    var showAppSettings: () -> Void {
+        get { self[ShowAppSettingsKey.self] }
+        set { self[ShowAppSettingsKey.self] = newValue }
+    }
+}
+
 extension View {
     func routeDestinations() -> some View {
         navigationDestination(for: Route.self) { route in
@@ -53,9 +62,22 @@ struct RootView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection: Destination? = .map
-    @State private var widePath = NavigationPath()
+    #if DEBUG
+    /// A screenshot screen to push once the sidebar has applied its new selection, which clears the path.
+    @State private var pendingScreenshotRoute: Route?
+    #endif
+    @State private var widePath: [Route] = []
     @State private var tab = Tab.map
-    @State private var paths: [Tab: NavigationPath] = [:]
+    @State private var paths: [Tab: [Route]] = [:]
+    /// The layout on screen. It changes only after the navigation state has been handed across,
+    /// so folding or unfolding (iPhone Duo, iPad resizing) keeps the screen you were on.
+    @State private var shownWide: Bool?
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #if DEBUG
+    /// `-ScreenshotUnfold YES` switches to the wide layout 4 seconds after launch, to check the
+    /// fold and unfold hand-off in a simulator that can't be unfolded from the command line.
+    @State private var debugWide: Bool?
+    #endif
     @State private var showSettings = false
     @State private var showBaseCampPicker = false
     @State private var highlightedSidebarAction: Destination?
@@ -65,9 +87,16 @@ struct RootView: View {
     private var palette: GuidePalette { .init(scheme: scheme) }
     var body: some View {
         GeometryReader { geometry in
+            let fits = wantsWide(geometry.size.width)
+            let isWide = shownWide ?? fits
             Group {
-                if geometry.size.width >= 700 { wide } else { compact }
-            }.environment(\.sidebarVisible, geometry.size.width >= 700)
+                if isWide { wide } else { compact }
+            }.environment(\.sidebarVisible, isWide)
+                .environment(\.showAppSettings) { showSettings = true }
+                .onChange(of: fits, initial: true) { _, next in
+                    if let shownWide, shownWide != next { handOff(toWide: next) }
+                    shownWide = next
+                }
         }
         .background(palette.paper).tint(palette.accent)
         .sheet(isPresented: $showSettings, onDismiss: {
@@ -78,50 +107,115 @@ struct RootView: View {
         }) { BaseCampPicker().spotterEnvironment(store) }
         .task { await store.refreshCatalog() }
         .onOpenURL(perform: openLink)
+        .onReceive(PushNotifications.shared.$opened.compactMap { $0 }) { url in
+            PushNotifications.shared.opened = nil
+            // A place that just opened may be newer than this device's directory.
+            if url.host == "place", let id = url.pathComponents.dropFirst().first, store.place(id: id) == nil {
+                Task { await store.refreshCatalog(force: true) }
+            }
+            openLink(url)
+        }
         #if DEBUG
         .onAppear(perform: openScreenshotRoute)
         #endif
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store.refresh(); store.location.refreshAuthorization(); store.sync.refreshAccount()
+                store.account.scheduleSync(after: 0)
                 Task { await store.refreshCatalog() }
             }
         }
-        .alert("Couldn’t complete that", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
+        .alert("Couldn’t Complete That", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
             Button("OK") { store.error = nil }
         } message: { Text(store.error ?? "") }
     }
 
     #if DEBUG
-    /// App Store screenshots: `-ScreenshotTab lists|map|browse` selects a tab or sidebar item, and
-    /// `-ScreenshotOpen place:<id>|data|receipts|regions|glossary` pushes a screen. Debug builds only.
+    /// App Store screenshots: `-ScreenshotTab trips|locations|lists|map|browse` selects a tab or
+    /// sidebar item, `-ScreenshotOpen settings|place:<id>|trip|type:<PlaceType>|data|receipts|regions|glossary|awards|moderation` pushes a
+    /// screen, and `-ScreenshotSample YES` fills an empty journal with sample visits, saves, a Base
+    /// Camp and a trip. See `ios/Tools/capture-screenshots.sh`. Debug builds only.
     private func openScreenshotRoute() {
         let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "ScreenshotUnfold") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { debugWide = true }
+        }
+        if defaults.bool(forKey: "ScreenshotSample") { seedScreenshotJournal() }
+        let initialSelection = selection
         switch defaults.string(forKey: "ScreenshotTab") {
+        case "trips": tab = .trips; selection = .trips
+        case "locations": tab = .locations; selection = .all
         case "lists": tab = .lists; selection = .lists
         case "map": tab = .map; selection = .map
         case "browse": tab = .browse
         default: break
         }
         guard let open = defaults.string(forKey: "ScreenshotOpen") else { return }
+        if open == "settings" { showSettings = true; return }
         let route: Route
         switch open {
         case "data": route = .destination(.data)
         case "receipts": route = .destination(.receipts)
         case "regions": route = .destination(.regions)
         case "glossary": route = .destination(.glossary)
+        case "awards": route = .destination(.awards)
+        case "moderation": route = .destination(.moderation)
+        case "trip":
+            guard let trip = store.trips.first else { return }
+            route = .trip(trip.id)
+        case let value where value.hasPrefix("type:"):
+            guard let type = PlaceType(rawValue: String(value.dropFirst("type:".count))) else { return }
+            route = .destination(.type(type))
         default: route = .place(String(open.dropFirst("place:".count)))
         }
-        widePath.append(route)
-        paths[tab, default: NavigationPath()].append(route)
+        // A new sidebar selection resets the wide path after this runs, so push there afterwards.
+        if selection != initialSelection { pendingScreenshotRoute = route } else { widePath.append(route) }
+        paths[tab, default: []].append(route)
+    }
+
+    /// A believable California journal for screenshots. Runs only on an empty journal with no trips.
+    private func seedScreenshotJournal() {
+        guard store.journal.visits.isEmpty, store.journal.savedPlaces.isEmpty, store.trips.isEmpty else { return }
+        let now = Date(), day: TimeInterval = 86_400
+        let cortemadera = "136055300967291", sanFrancisco = "18", asilomar = "175138114099633",
+            pismo = "180247158082072", ventura = "242062678117749", laguna = "13"
+        let visits: [(String, PlaceType, Double, String)] = [
+            (cortemadera, .ran, 1, "Quick top-up before heading south."),
+            (sanFrancisco, .space, 2, "Coffee and a look at the R2."),
+            (asilomar, .waypoint, 3, "Sunset at the beach while it charged."),
+            ("79", .space, 9, ""),
+            ("12", .outpost, 21, "Stars were unreal."),
+            ("89", .service, 34, ""),
+            (pismo, .ran, 47, ""),
+        ]
+        var logged: [String: UUID] = [:]
+        for (id, type, daysAgo, note) in visits {
+            guard let place = store.place(id: id) else { continue }
+            store.perform { journal in
+                logged[id] = try journal.checkIn(at: place, type: type, date: now - daysAgo * day, note: note).id
+            }
+        }
+        for id in ["90", "7", "193319961661884"] {
+            if let place = store.place(id: id) { store.perform { try $0.toggleSaved(place) } }
+        }
+        if let home = store.place(id: cortemadera) { store.perform { try $0.setBaseCamp(home) } }
+        store.performTrip { trips in
+            let trip = try trips.create(name: "Highway 1 Weekend")
+            for id in [cortemadera, sanFrancisco, asilomar, pismo, ventura, laguna] {
+                guard let place = store.place(id: id) else { continue }
+                try trips.add(place: place, to: trip)
+                if let visit = logged[id], id != pismo { try trips.attach(visit: visit, to: place.id, in: trip) }
+            }
+        }
     }
     #endif
 
-    /// Widget links: `rivspotter://place/<id>` opens a place; `nearby` and `location` show the
+    /// Widget and notification links: `rivspotter://place/<id>` opens a place, `moderation` and
+    /// `awards` open those screens; `nearby` and `location` show the
     /// Map with Near Me on, which asks for location access when it hasn't been decided.
-    /// Universal links: `https://rivspotter.com/locations/<slug>/` opens that place.
+    /// Universal links: `https://app.rivspotter.com/locations/<slug>/` (or the old rivspotter.com address) opens that place.
     private func openLink(_ url: URL) {
-        if ["https", "http"].contains(url.scheme ?? ""), ["rivspotter.com", "www.rivspotter.com"].contains(url.host ?? "") {
+        if ["https", "http"].contains(url.scheme ?? ""), ["rivspotter.com", "www.rivspotter.com", "app.rivspotter.com"].contains(url.host ?? "") {
             let parts = url.pathComponents.filter { $0 != "/" }
             guard parts.count >= 2, parts[0] == "locations",
                   let place = store.places.first(where: { $0.slug == parts[1] }) else { return }
@@ -133,10 +227,16 @@ struct RootView: View {
         case "place":
             guard let id = url.pathComponents.dropFirst().first, !id.isEmpty else { return }
             openPlace(id)
+        case "moderation", "awards":
+            // From a notification: a report to look at, or a newly earned award.
+            let destination: Destination = url.host == "moderation" ? .moderation : .awards
+            showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
+            widePath.append(Route.destination(destination))
+            paths[tab, default: []].append(Route.destination(destination))
         case "nearby", "location":
             showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
             tab = .map; selection = .map
-            widePath = NavigationPath(); paths[.map] = NavigationPath()
+            widePath = []; paths[.map] = []
             mapRequest += 1; nearMeRequest = true
         default: break
         }
@@ -145,7 +245,7 @@ struct RootView: View {
     private func openPlace(_ id: String) {
         showSettings = false; showBaseCampPicker = false; highlightedSidebarAction = nil
         widePath.append(Route.place(id))
-        paths[tab, default: NavigationPath()].append(Route.place(id))
+        paths[tab, default: []].append(Route.place(id))
     }
 
     private var wide: some View {
@@ -167,11 +267,7 @@ struct RootView: View {
                 highlightedSidebarAction = nil
                 selection = destination
             })) {
-                DirectoryRows(wide: true, settings: {
-                    highlightedSidebarAction = .settings; showSettings = true
-                }, baseCamp: {
-                    highlightedSidebarAction = .baseCamp; openBaseCamp(wide: true)
-                })
+                DirectoryRows(wide: true)
             }.listStyle(.sidebar)
                 .navigationTitle("RivSpotter").inlineNavigationTitle()
                 .brandHeader(showsName: true)
@@ -184,15 +280,18 @@ struct RootView: View {
             }.environment(\.navigate) { widePath.append($0) }
         }
         .onChange(of: selection) { _, value in
-            widePath = NavigationPath()
+            widePath = []
             if value == .map { mapRequest += 1 }
+            #if DEBUG
+            if let route = pendingScreenshotRoute { widePath.append(route); pendingScreenshotRoute = nil }
+            #endif
         }
     }
 
     private var compact: some View {
         TabView(selection: Binding(get: { tab }, set: { next in
             // Choosing the current tab again returns to its first screen, as in system apps.
-            if next == tab { paths[next] = NavigationPath(); if next == .map { mapRequest += 1 } }
+            if next == tab { paths[next] = []; if next == .map { mapRequest += 1 } }
             tab = next
         })) {
             stack(.trips) { DestinationView(destination: .trips) }
@@ -201,34 +300,69 @@ struct RootView: View {
                 .tabItem { Label("Locations", systemImage: "square.grid.2x2") }.tag(Tab.locations)
             stack(.map) { DestinationView(destination: .map, mapRequest: mapRequest, nearMeRequest: $nearMeRequest) }
                 .tabItem { Label("Map", systemImage: "map") }.tag(Tab.map)
-            stack(.lists) { DestinationView(destination: .lists) }
-                .tabItem { Label("Lists", systemImage: "list.bullet.rectangle.portrait") }.tag(Tab.lists)
             stack(.browse) {
-                List { DirectoryRows(wide: false, settings: { showSettings = true }, baseCamp: { openBaseCamp(wide: false) }) }
+                List { DirectoryRows(wide: false) }
                     .fixedListTitle("Browse", background: palette.paper)
             }.tabItem { Label("Browse", systemImage: "square.stack") }.tag(Tab.browse)
+            stack(.lists) { DestinationView(destination: .lists) }
+                .tabItem { Label("You", systemImage: "person.crop.circle") }.tag(Tab.lists)
         }
     }
 
     private func stack<Content: View>(_ tab: Tab, @ViewBuilder _ content: () -> Content) -> some View {
-        let path = Binding(get: { paths[tab] ?? NavigationPath() }, set: { paths[tab] = $0 })
+        let path = Binding(get: { paths[tab] ?? [] }, set: { paths[tab] = $0 })
         return NavigationStack(path: path) { content().brandHeader(showsName: false).routeDestinations() }
-            .environment(\.navigate) { route in paths[tab, default: NavigationPath()].append(route) }
+            .environment(\.navigate) { route in paths[tab, default: []].append(route) }
     }
 
-    private func openBaseCamp(wide: Bool) {
-        guard let place = store.baseCamp else { showBaseCampPicker = true; return }
-        if wide { selection = .baseCamp; highlightedSidebarAction = nil }
-        else { paths[.browse, default: NavigationPath()].append(Route.place(place.id)) }
+    /// The sidebar layout on iPad, the iPhone Duo's inner display (a regular width even in
+    /// portrait, at 669 pt) and wide windows; the tab bar everywhere else.
+    private func wantsWide(_ width: CGFloat) -> Bool {
+        #if DEBUG
+        if let debugWide { return debugWide }
+        #endif
+        return width >= 700 || (sizeClass == .regular && width >= 600)
+    }
+
+    /// Carries the screen you're on between the tab bar and the sidebar when the window crosses
+    /// the 700 pt line. Runs before the new layout appears, so the sidebar's selection change
+    /// doesn't clear the path being handed over.
+    private func handOff(toWide: Bool) {
+        if toWide {
+            let path = paths[tab] ?? []
+            switch tab {
+            case .trips: selection = .trips; widePath = path
+            case .locations: selection = .all; widePath = path
+            case .map: selection = .map; widePath = path
+            case .lists: selection = .lists; widePath = path
+            case .browse:
+                // Browse's first screen is the sidebar itself, so its first pushed screen becomes the selection.
+                if case .destination(let destination)? = path.first {
+                    selection = destination; widePath = Array(path.dropFirst())
+                } else {
+                    selection = .all; widePath = path
+                }
+            }
+        } else {
+            let destination = selection ?? .all
+            switch destination {
+            case .trips: tab = .trips; paths[.trips] = widePath
+            case .all: tab = .locations; paths[.locations] = widePath
+            case .map: tab = .map; paths[.map] = widePath
+            case .lists: tab = .lists; paths[.lists] = widePath
+            case .baseCamp, .settings:
+                tab = .lists
+                paths[.lists] = (store.baseCamp.map { [Route.place($0.id)] } ?? []) + widePath
+            default: tab = .browse; paths[.browse] = [.destination(destination)] + widePath
+            }
+        }
     }
 }
 
-/// Facades' sidebar: collections, Browse, Location Type, Site Feature, Status, then Base Camp,
-/// Glossary, and Settings. The iPhone Browse tab shows the same rows.
+/// Facades' sidebar: Trips and All Locations, Browse, Location Type, Status, then You (with
+/// Visited, Saved, Base Camp and Settings). The iPhone Browse tab shows the middle sections.
 private struct DirectoryRows: View {
     let wide: Bool
-    let settings: () -> Void
-    let baseCamp: () -> Void
     @EnvironmentObject private var store: SpotterStore
     @Environment(\.colorScheme) private var scheme
     var body: some View {
@@ -237,9 +371,6 @@ private struct DirectoryRows: View {
             Section("\(places.count) Locations") {
                 row(.trips, "Trips", "point.topleft.down.to.point.bottomright.curvepath")
                 row(.all, "All Locations", "square.grid.2x2")
-                row(.lists, "Lists", "list.bullet.rectangle.portrait")
-                row(.visited, "Visited", "checkmark.seal", count: store.visitedPlaces.count)
-                row(.saved, "Saved", "bookmark", count: store.journal.savedPlaces.count)
             }
         }
         Section("Browse") {
@@ -261,16 +392,17 @@ private struct DirectoryRows: View {
                 if count > 0 { row(.status(status), status.rawValue, status.symbol, count: count) }
             }
         }
-        Section {
-            if wide {
+        // On iPhone, Base Camp and Settings live on the You tab.
+        if wide {
+            Section {
+                row(.lists, "You", "person.crop.circle")
+                row(.visited, "Visited", "checkmark.seal", count: store.visitedPlaces.count)
+                row(.saved, "Saved", "bookmark", count: store.journal.savedPlaces.count)
                 NavigationLink(value: Destination.baseCamp) { baseCampLabel }
                 NavigationLink(value: Destination.settings) { Label("Settings", systemImage: "gearshape") }
-            } else {
-                Button(action: baseCamp) { baseCampLabel }.foregroundStyle(.primary)
-                Button(action: settings) { Label("Settings", systemImage: "gearshape") }.foregroundStyle(.primary)
             }
-        } footer: {
-            if !wide, let notice = store.catalogBanner { Text(notice) }
+        } else if let notice = store.catalogBanner {
+            Section { EmptyView() } footer: { Text(notice) }
         }
     }
     private var baseCampLabel: some View {
@@ -324,6 +456,8 @@ struct DestinationView: View {
         case .regions: RegionsView()
         case .data: LocationDataView()
         case .glossary: GlossaryView()
+        case .awards: AwardsView()
+        case .moderation: ModerationQueueView()
         case .baseCamp:
             if let place = store.baseCamp {
                 PlaceDetail(placeID: place.id)
@@ -340,8 +474,7 @@ struct DestinationView: View {
             }
         case .settings: EmptyView()
         case .map:
-            CategoryBrowseView(kind: nil, open: { navigate(.place($0.id)) }, back: nil, mapRequest: mapRequest,
-                               nearMeRequest: nearMeRequest)
+            MapScreen(open: { navigate(.place($0.id)) }, mapRequest: mapRequest, nearMeRequest: nearMeRequest)
                 .navigationTitle("Map").hiddenNavigationBar()
         default: GalleryView(destination: destination)
         }
@@ -452,11 +585,22 @@ struct GalleryView: View {
         case .visitedType(let type): "Visited \(type == .ran ? "RAN" : type.browseTitle)"
         case .saved: "Saved"
         case .type(let type): type.browseTitle
-        case .feature(let feature): feature
+        case .feature(let feature): feature.titleCased
         case .status(let status): status.rawValue
         case .region(let code): RegionNames.name(code)
         default: "Locations"
         }
+    }
+    /// The title for the segmented control when the full one doesn't fit.
+    private var shortTitle: String {
+        if case .type(let type) = destination { return type.chipTitle }
+        return title
+    }
+    private func showPicker(_ name: String, inside: Int?, outside: Int?) -> some View {
+        Picker("Show", selection: $showOther) {
+            Text(inside.map { "\(name) (\($0))" } ?? name).tag(false)
+            Text(outside.map { "Other (\($0))" } ?? "Other").tag(true)
+        }.pickerStyle(.segmented)
     }
     private var membership: ((Place) -> Bool)? {
         switch destination {
@@ -504,10 +648,14 @@ struct GalleryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 if let membership {
-                    Picker("Show", selection: $showOther) {
-                        Text("\(title) (\(base.filter(membership).count))").tag(false)
-                        Text("Other (\(base.filter { !membership($0) }.count))").tag(true)
-                    }.pickerStyle(.segmented)
+                    let inside = base.filter(membership).count, outside = base.count - inside
+                    // Long type names ("Service Centers (120)") don't fit narrow screens such as the
+                    // iPhone Duo's outer display, so fall back to short names, then to names alone.
+                    ViewThatFits(in: .horizontal) {
+                        showPicker(title, inside: inside, outside: outside)
+                        showPicker(shortTitle, inside: inside, outside: outside)
+                        showPicker(shortTitle, inside: nil, outside: nil)
+                    }
                 }
                 if filter.count > 0 || sort == .nearest {
                     HStack {
@@ -548,7 +696,7 @@ struct GalleryView: View {
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await store.refreshCatalog(force: true) }
         .fixedListTitle(title, background: palette.paper)
-        .searchable(text: $search, prompt: "Find a location")
+        .searchable(text: $search, prompt: "Find a Location")
         .toolbar {
             ToolbarItem(placement: .primaryAction) { optionsMenu }
         }
@@ -684,6 +832,7 @@ struct ListsView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.sidebarVisible) private var wide
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.showAppSettings) private var showSettings
     @State private var showBaseCampPicker = false
     @State private var contentWidth: CGFloat = 0
     private var palette: GuidePalette { .init(scheme: scheme) }
@@ -693,6 +842,7 @@ struct ListsView: View {
         let share = store.places.isEmpty ? 0 : Double(inDirectory) / Double(store.places.count)
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                AccountCard()
                 HStack(spacing: 10) {
                     StatTile(value: "\(visited.count)", label: "Places Visited", symbol: "checkmark.seal.fill")
                     StatTile(value: share.formatted(.percent.precision(.fractionLength(1))), label: "Of All Locations")
@@ -702,6 +852,7 @@ struct ListsView: View {
                     listRow(.receipts, "Visit Receipts", "ticket.fill", .gray, store.visits.count)
                     listRow(.visited, "Visited", "checkmark.seal.fill", .visited, visited.count)
                     listRow(.saved, "Saved", "bookmark.fill", palette.accent, store.journal.savedPlaces.count)
+                    listRow(.awards, "Awards", "rosette", .orange, store.earnedAwards.count)
                     if let camp = store.baseCamp {
                         NavigationLink(value: Route.place(camp.id)) { collectionLabel("Base Camp", "tent.fill", .brown, detail: camp.guideName) }
                             .buttonStyle(.plain)
@@ -709,6 +860,8 @@ struct ListsView: View {
                         Button { showBaseCampPicker = true } label: { collectionLabel("Base Camp", "tent.fill", .brown, detail: "Choose") }
                             .buttonStyle(.plain)
                     }
+                    Button { showSettings() } label: { collectionLabel("Settings", "gearshape.fill", .gray) }
+                        .buttonStyle(.plain)
                 }
                 Text("Visited by Type").font(.headline).padding(.top, 10)
                 VStack(spacing: 0) {
@@ -746,7 +899,7 @@ struct ListsView: View {
                 .frame(maxWidth: .infinity)
         }
         .background(palette.paper)
-        .fixedListTitle("Lists", background: palette.paper)
+        .fixedListTitle("You", background: palette.paper)
         .sheet(isPresented: $showBaseCampPicker) { BaseCampPicker().spotterEnvironment(store) }
     }
     private func listRow(_ destination: Destination, _ title: String, _ symbol: String, _ color: Color, _ count: Int) -> some View {
@@ -900,7 +1053,7 @@ struct GlossaryEntry: Identifiable, Hashable {
         case "Service appointments": ("wrench.and.screwdriver.fill", Color(hex: PlaceType.service.mapColorHex), "Rivian service is listed as available by appointment.")
         default: ("sparkles", .pink, "Listed by Rivian for this location.")
         }
-        return GlossaryEntry(id: "feature:\(feature)", title: feature, kind: "Site Feature", symbol: symbol, color: color,
+        return GlossaryEntry(id: "feature:\(feature)", title: feature.titleCased, kind: "Site Feature", symbol: symbol, color: color,
                              text: text, destination: .feature(feature))
     }
 
@@ -1034,198 +1187,9 @@ struct BaseCampPicker: View {
                     }
                 }
             }
-            .searchable(text: $search, prompt: "Find a location")
+            .searchable(text: $search, prompt: "Find a Location")
             .fixedListTitle("Choose Base Camp", background: GuidePalette(scheme: scheme).paper)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
-    }
-}
-
-// MARK: - Private trips
-
-struct TripsView: View {
-    @EnvironmentObject private var store: SpotterStore
-    @Environment(\.colorScheme) private var scheme
-    @State private var newTrip = false
-    @State private var name = ""
-    @State private var error: String?
-    var body: some View {
-        List {
-            Section {
-                if store.trips.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("Your trips start here", systemImage: "point.topleft.down.to.point.bottomright.curvepath").font(.headline)
-                        Text("Collect Rivian places, record your visits, and keep a recap of the journey.")
-                            .foregroundStyle(.secondary)
-                        Button("Create a Trip") { newTrip = true }.buttonStyle(.borderedProminent)
-                            .disabled(!store.tripsAvailable)
-                    }.padding(.vertical, 16)
-                } else {
-                    ForEach(store.trips.sorted { $0.createdAt > $1.createdAt }) { trip in
-                        NavigationLink(value: Route.trip(trip.id)) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(trip.name).font(.headline)
-                                Text("\(trip.stops.count) \(trip.stops.count == 1 ? "stop" : "stops")")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }.padding(.vertical, 5)
-                        }
-                    }
-                }
-            } footer: {
-                Text("Trips are stored privately on this device and work offline. Visits stay in your private journal.")
-            }
-        }
-        .fixedListTitle("Trips", background: GuidePalette(scheme: scheme).paper)
-        .toolbar { ToolbarItem(placement: .primaryAction) {
-            Button { newTrip = true } label: { Label("New Trip", systemImage: "plus") }
-                .disabled(!store.tripsAvailable)
-        } }
-        .alert("New Trip", isPresented: $newTrip) {
-            TextField("Trip name", text: $name)
-            Button("Cancel", role: .cancel) { name = "" }
-            Button("Create") {
-                if store.performTrip({ _ = try $0.create(name: name) }) { name = "" }
-                else { error = store.takeError() }
-            }
-        } message: { Text("Give your trip a name.") }
-        .actionError($error)
-    }
-}
-
-struct TripDetailView: View {
-    let tripID: UUID
-    @EnvironmentObject private var store: SpotterStore
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
-    @State private var adding = false
-    @State private var checking: TripStop?
-    @State private var editing: Visit?
-    @State private var receipt: Visit?
-    @State private var error: String?
-    @State private var confirmDelete = false
-    private var trip: Trip? { store.trips.first { $0.id == tripID } }
-    private func visit(_ stop: TripStop) -> Visit? { store.visits.first { $0.id == stop.visitID } }
-    var body: some View {
-        Group {
-            if let trip {
-                List {
-                    Section {
-                        if trip.stops.isEmpty {
-                            Text("Add places from the directory to start planning.").foregroundStyle(.secondary)
-                        }
-                        ForEach(Array(trip.stops.enumerated()), id: \.element.id) { index, stop in
-                            let place = store.currentPlace(stop.place)
-                            VStack(alignment: .leading, spacing: 8) {
-                                NavigationLink(value: Route.place(place.id)) {
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(place.guideName).font(.headline)
-                                        Text(place.cardSubtitle).font(.subheadline).foregroundStyle(.secondary)
-                                    }
-                                }
-                                HStack {
-                                    if let visit = visit(stop) {
-                                        Button("Edit Visit") { editing = visit }
-                                        Button("Receipt") { receipt = visit }
-                                    } else {
-                                        Button("Log Visit") { checking = stop }
-                                        let existing = store.visits(to: place)
-                                        if !existing.isEmpty {
-                                            Menu("Link Visit") {
-                                                ForEach(existing) { visit in
-                                                    Button(visit.visitedAt.formatted(date: .abbreviated, time: .omitted)) {
-                                                        run { try $0.attach(visit: visit.id, to: stop.id, in: tripID) }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                    Spacer()
-                                    Button { run { try $0.moveStop(in: tripID, from: index, to: index - 1) } } label: { Image(systemName: "arrow.up").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
-                                        .disabled(index == 0).accessibilityLabel("Move \(place.guideName) up")
-                                    Button { run { try $0.moveStop(in: tripID, from: index, to: index + 1) } } label: { Image(systemName: "arrow.down").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
-                                        .disabled(index == trip.stops.count - 1).accessibilityLabel("Move \(place.guideName) down")
-                                    Button(role: .destructive) { run { try $0.removeStop(in: tripID, place: stop.id) } } label: { Image(systemName: "trash").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
-                                        .accessibilityLabel("Remove \(place.guideName) from trip")
-                                }.buttonStyle(.borderless).font(.subheadline)
-                            }.padding(.vertical, 5)
-                        }
-                        Button { adding = true } label: { Label("Add a Stop", systemImage: "plus") }
-                    } header: { Text("Stops") }
-                    Section("Trip Recap") {
-                        let visitCount = trip.stops.filter { visit($0) != nil }.count
-                        Text("\(trip.stops.count) \(trip.stops.count == 1 ? "stop" : "stops") · \(visitCount) \(visitCount == 1 ? "visit" : "visits") recorded")
-                        if !trip.stops.isEmpty { Text(recapStops(trip)) }
-                        ShareLink(item: recap(trip)) { Label("Share Trip Recap", systemImage: "square.and.arrow.up") }
-                        Text("The recap shares places and visit dates, not your private notes.").font(.caption).foregroundStyle(.secondary)
-                    }
-                    Section {
-                        Button("Delete Trip", role: .destructive) { confirmDelete = true }
-                    }
-                }.fixedListTitle(trip.name, background: GuidePalette(scheme: scheme).paper)
-            } else { ContentUnavailableView("Trip Unavailable", systemImage: "map") }
-        }
-        .sheet(isPresented: $adding) { TripStopPicker(tripID: tripID).spotterEnvironment(store) }
-        .sheet(item: $checking) { stop in
-            CheckInView(place: store.currentPlace(stop.place)) { visit in
-                if !store.performTrip({ try $0.attach(visit: visit.id, to: stop.id, in: tripID) }) {
-                    error = "Your visit was saved in your journal, but couldn’t be linked to this trip. Use Link Visit to try again."
-                    _ = store.takeError()
-                }
-            }.spotterEnvironment(store)
-        }
-        .sheet(item: $editing) { VisitEditor(visit: $0).spotterEnvironment(store) }
-        .sheet(item: $receipt) { ReceiptSheet(visits: [$0], start: $0.id).spotterEnvironment(store) }
-        .confirmationDialog("Delete this trip?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete Trip", role: .destructive) {
-                if store.performTrip({ try $0.delete(id: tripID) }) { dismiss() }
-                else { error = store.takeError() }
-            }
-        } message: {
-            Text("This deletes the trip and its stop links. Your visits and private notes stay in your journal.")
-        }
-        .actionError($error)
-    }
-    private func run(_ action: (TripStore) throws -> Void) {
-        if !store.performTrip(action) { error = store.takeError() }
-    }
-    private func recap(_ trip: Trip) -> String {
-        "\(trip.name)\n\(recapStops(trip))\n\nRivSpotter"
-    }
-    private func recapStops(_ trip: Trip) -> String {
-        trip.stops.map { stop in
-            let suffix = visit(stop).map { " · Visited " + $0.visitedAt.formatted(date: .abbreviated, time: .omitted) } ?? ""
-            return "• " + store.currentPlace(stop.place).guideName + suffix
-        }.joined(separator: "\n")
-    }
-}
-
-private struct TripStopPicker: View {
-    let tripID: UUID
-    @EnvironmentObject private var store: SpotterStore
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
-    @State private var search = ""
-    @State private var error: String?
-    var body: some View {
-        NavigationStack {
-            List(store.places.filter { $0.matches(search) }.sorted { $0.guideName.localizedStandardCompare($1.guideName) == .orderedAscending }) { place in
-                Button {
-                    if store.performTrip({ try $0.add(place: place, to: tripID) }) { dismiss() }
-                    else { error = store.takeError() }
-                } label: {
-                    VStack(alignment: .leading) {
-                        Text(place.guideName)
-                        Text(place.cardSubtitle).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .searchable(text: $search, prompt: "Find a location")
-            .fixedListTitle("Add a Stop", background: GuidePalette(scheme: scheme).paper)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
-            .actionError($error)
-        }
-        #if os(macOS)
-        .frame(width: 440, height: 640)
-        #endif
     }
 }

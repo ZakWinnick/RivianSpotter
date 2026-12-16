@@ -53,7 +53,7 @@ struct WebsiteTags: View {
     var body: some View {
         TagFlow(spacing: 8) {
             ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                Text(value).font(.footnote).padding(.horizontal, 10).padding(.vertical, 5)
+                Text(value.titleCased).font(.footnote).padding(.horizontal, 10).padding(.vertical, 5)
                     .overlay(RoundedRectangle(cornerRadius: 4).stroke(.secondary.opacity(0.25), lineWidth: 1))
             }
         }
@@ -92,19 +92,43 @@ struct PlaceMapMarker: View {
     private var type: PlaceType { places.first?.browseTypes.first ?? .space }
     private var planned: Bool { places.count == 1 && places[0].status == "planned" }
     private var combined: Bool { places.count == 1 && places[0].browseTypes.contains(.ran) && places[0].browseTypes.contains(.waypoint) }
-    private var color: Color {
-        Set(places.flatMap(\.browseTypes)).count > 1 && places.count > 1 ? Color(hex: "#37483d") : Color(hex: type.mapColorHex)
+    /// A cluster's ring shows its mix of location types, in the order the map key lists them.
+    private var shares: [(PlaceType, Double)] {
+        let types = places.compactMap { $0.browseTypes.first }
+        return PlaceType.allCases.compactMap { type in
+            let count = types.filter { $0 == type }.count
+            return count == 0 ? nil : (type, Double(count) / Double(max(types.count, 1)))
+        }
     }
     var body: some View {
         ZStack {
-            Circle().fill(planned ? Color(hex: "#f8f7f3") : color)
-            Circle().stroke(combined ? Color(hex: "#7062a4") : planned ? color : .white, lineWidth: combined || planned ? 3 : 2)
             if places.count > 1 {
+                Circle().fill(Color(hex: "#24302a"))
+                ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                    Circle().trim(from: segment.start, to: segment.end)
+                        .stroke(Color(hex: segment.type.mapColorHex), style: StrokeStyle(lineWidth: 4, lineCap: .butt))
+                        .rotationEffect(.degrees(-90)).padding(2)
+                }
                 Text(String(places.count)).font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                    .minimumScaleFactor(0.7)
             } else {
-                Image(systemName: type.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(planned ? color : .white)
+                Circle().fill(planned ? Color(hex: "#f8f7f3") : Color(hex: type.mapColorHex))
+                Circle().stroke(combined ? Color(hex: "#7062a4") : planned ? Color(hex: type.mapColorHex) : .white,
+                                lineWidth: combined || planned ? 3 : 2)
+                Image(systemName: type.symbol).font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(planned ? Color(hex: type.mapColorHex) : .white)
             }
-        }.frame(width: 34, height: 34)
+        }.frame(width: places.count > 99 ? 40 : 36, height: places.count > 99 ? 40 : 36)
+            .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+    }
+    private var segments: [(type: PlaceType, start: Double, end: Double)] {
+        var start = 0.0
+        return shares.map { type, share in
+            defer { start += share }
+            // A small gap between segments keeps neighbouring colors distinct.
+            let gap = shares.count > 1 ? 0.012 : 0
+            return (type, start + gap / 2, start + share - gap / 2)
+        }
     }
 }
 

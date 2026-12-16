@@ -118,13 +118,23 @@ test('activation removes legacy caches without touching unrelated sites', async 
   assert.ok(w.stores.has(w.value('STATIC_CACHE')));
 });
 
+test('the TestFlight upload uses only its App Store Connect key and never runs for pull requests', () => {
+  const testflight = read('.github/workflows/testflight.yml');
+  assert.doesNotMatch(testflight, /pull_request/);
+  assert.match(testflight, /permissions:\s*\n\s*contents: read/);
+  assert.doesNotMatch(testflight, /contents:\s*write|continue-on-error:\s*true/);
+  const used = [...new Set([...testflight.matchAll(/secrets\.([A-Z0-9_]+)/g)].map(m => m[1]))].sort();
+  assert.deepEqual(used, ['ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_KEY_P8']);
+});
+
 test('retired admin, PHP and Apache files stay removed', () => {
   for (const file of ['admin.html', 'admin-new.html', 'js/admin.js', 'contact-handler.php', '.htaccess', 'api'])
     assert.ok(!fs.existsSync(path.join(root, file)), `${file} is retired`);
 });
 
 test('CI validates releases and the scheduled refresh publishes data only', () => {
-  const workflows = fs.readdirSync(path.join(root,'.github/workflows')).filter(f => /\.ya?ml$/.test(f)).map(f => read(`.github/workflows/${f}`)).join('\n');
+  // TestFlight uploads are the one place that needs secrets; they are checked separately below.
+  const workflows = fs.readdirSync(path.join(root,'.github/workflows')).filter(f => /\.ya?ml$/.test(f) && !['testflight.yml', 'announce.yml', 'backend.yml'].includes(f)).map(f => read(`.github/workflows/${f}`)).join('\n');
   assert.match(workflows, /node --test tests\/\*\.test\.cjs/);
   assert.match(workflows, /npm run build/);
   assert.match(workflows, /node scripts\/audit-dependencies\.cjs/);
@@ -263,3 +273,27 @@ test('popup close restores its originating view, including switching locations a
   vm.runInNewContext('select(1);innerWidth=1280;closeDetail();',ctx);assert.equal(ctx.view,initial);
  }
 });
+
+test('the announce workflow runs only after a successful main refresh and uses only its two keys', () => {
+  const yml = read('.github/workflows/announce.yml');
+  assert.match(yml, /workflows: \['Refresh official location and charging data'\]/);
+  assert.match(yml, /github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.head_branch == 'main'/);
+  assert.doesNotMatch(yml, /pull_request|--force/);
+  assert.deepEqual([...new Set([...yml.matchAll(/secrets\.([A-Z_]+)/g)].map(m => m[1]))].sort(), ['AGENTMAIL_API_KEY', 'BUFFER_API_KEY']);
+  assert.match(yml, /\[skip ci\]/);
+});
+
+test('the community API deploy uses only the Apple sign-in secrets and a role, never AWS keys', () => {
+  const yml = read('.github/workflows/backend.yml');
+  assert.deepEqual([...new Set([...yml.matchAll(/secrets\.([A-Z_]+)/g)].map(m => m[1]))].sort(),
+    ['APPLE_SERVICES_ID', 'APPLE_SIGNIN_KEY_ID', 'APPLE_SIGNIN_PRIVATE_KEY']);
+  assert.match(yml, /id-token: write/);
+  assert.match(yml, /role-to-assume: arn:aws:iam::\d+:role\/RivSpotter-GitHub-Backend/);
+  assert.doesNotMatch(yml, /aws-access-key-id|aws-secret-access-key/);
+  assert.match(yml, /branches: \[main\]/);
+  assert.match(yml, /node --test tests\/backend-\*\.test\.cjs/);
+  // The key goes into Parameter Store from a private file, never as a command-line argument.
+  assert.match(yml, /umask 077/);
+  assert.match(yml, /--value "file:\/\/\$key_file"/);
+});
+

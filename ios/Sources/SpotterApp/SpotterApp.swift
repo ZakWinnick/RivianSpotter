@@ -8,222 +8,6 @@ import WidgetKit
 import SpotterCore
 #endif
 
-@MainActor
-final class SpotterStore: ObservableObject {
-    @Published private(set) var places: [Place] = []
-    @Published private(set) var journal = Journal()
-    @Published private(set) var trips: [Trip] = []
-    @Published private(set) var tripsAvailable = false
-    private var tripStore: TripStore?
-    @Published var error: String?
-    @Published private(set) var ready = false
-    @Published private(set) var unreadableRecordCount = 0
-    private(set) var legacyJournalUnreadable = false
-    private var repository: JournalRepository?
-    private var catalogUpdates: CatalogUpdates?
-    private var catalogCheck: Task<Void, Never>?
-    private var lastCatalogAttempt: Date?
-    @Published private(set) var updatingCatalog = false
-    @Published private(set) var catalogCheckedAt: Date?
-    /// The last failed check, shown in Settings. Automatic checks fail quietly (often just no
-    /// signal); browsing screens show it only after the person asked to refresh.
-    @Published private(set) var catalogNotice: String?
-    @Published private var catalogNoticeRequested = false
-    var catalogBanner: String? { catalogNoticeRequested ? catalogNotice : nil }
-    let location = LocationService()
-    let sync = CloudSyncStatus()
-    #if os(iOS)
-    /// Owned by the app delegate, which creates it at launch so a background relaunch can deliver a region entry.
-    let arrival = ArrivalMonitor.shared
-    #endif
-    /// The App Group folder the widget reads, set only while the app uses the journal there.
-    private var widgetDirectory: URL?
-    private var snapshotWrite: Task<Void, Never>?
-
-    init() {
-        // A damaged bundled directory must not take the journal down with it.
-        let bundled = try? Catalog.bundled()
-        do {
-            #if os(macOS)
-            let storageName = "RivianSpotter-Preview"
-            #else
-            let storageName = "RivianSpotter"
-            #endif
-            var directory = try FileManager.default.url(for: .applicationSupportDirectory,
-                in: .userDomainMask, appropriateFor: nil, create: true)
-                .appendingPathComponent(storageName, isDirectory: true)
-            do {
-                let trips = try TripStore(url: directory.appendingPathComponent("trips.json"))
-                tripStore = trips; self.trips = trips.trips; tripsAvailable = true
-            } catch { self.error = error.localizedDescription }
-            #if os(iOS)
-            // Moved before anything opens the journal. Without a group container the app keeps its
-            // own folder and the widget has nothing to offer.
-            if let group = try? SharedStore.directory() {
-                switch (try? SharedStore.moveJournalIfNeeded(from: directory, to: group)) ?? .keptOld {
-                case .moved, .notNeeded: directory = group; widgetDirectory = group
-                case .keptOld:
-                    // No snapshot, so the widget can't write visits into a journal the app isn't reading.
-                    PlacesSnapshot.remove(from: group)
-                    Self.reloadWidgets()
-                    error = "Your journal couldn’t be moved for the widget yet. Your visits are safe; the app will try again next launch."
-                }
-            }
-            #endif
-            let cacheURL = directory.appendingPathComponent("directory-cache.json")
-            let cached = CatalogSnapshot.cached(at: cacheURL, unlessOlderThan: bundled)
-            places = cached?.catalog.places ?? bundled?.places ?? []
-            catalogCheckedAt = cached?.checkedAt
-            catalogUpdates = CatalogUpdates(cacheURL: cacheURL, snapshot: cached,
-                                            minimumRevision: bundled?.revision ?? 0)
-            #if os(iOS) && !targetEnvironment(simulator)
-            let cloudEnabled = true
-            #else
-            let cloudEnabled = false
-            #endif
-            let storage = try CloudJournalStorage(url: directory.appendingPathComponent("journal.sqlite"), cloudEnabled: cloudEnabled)
-            legacyJournalUnreadable = try storage.migrate(from: directory.appendingPathComponent("journal.json")) == .unreadable
-            let repository = try JournalRepository(storage: storage)
-            self.repository = repository
-            sync.start(storage: storage, enabled: cloudEnabled) { [weak self] in self?.refresh() }
-            apply(repository)
-            ready = true
-            publishPlaces()
-        } catch { self.error = error.localizedDescription }
-        if places.isEmpty, error == nil {
-            error = "The location directory couldn’t be loaded. Your visits and notes are safe. Check for location updates in Settings."
-        }
-    }
-    /// Reloads the widget only when the journal changed: the widget opening the shared store can
-    /// post a remote change that lands here, and an unconditional reload would loop.
-    func refresh() {
-        let before = journal
-        do { try repository?.reload(); if let repository { apply(repository) } }
-        catch { self.error = error.localizedDescription }
-        if journal != before { Self.reloadWidgets() }
-    }
-    /// Writes the checkable places for the widget off the main thread, one write after another so
-    /// an older directory never lands last.
-    private func publishPlaces() {
-        #if os(iOS)
-        arrival.update(places: places)
-        #endif
-        guard let directory = widgetDirectory, repository != nil else { return }
-        let places = places, previous = snapshotWrite
-        snapshotWrite = Task.detached(priority: .utility) {
-            await previous?.value
-            try? PlacesSnapshot.write(places, to: directory)
-            SpotterStore.reloadWidgets()
-        }
-    }
-    nonisolated private static func reloadWidgets() {
-        #if os(iOS)
-        WidgetCenter.shared.reloadAllTimelines()
-        #endif
-    }
-    func refreshCatalog(force: Bool = false) async {
-        if force { catalogNoticeRequested = true }
-        // Pull-to-refresh during the launch check waits for that check instead of ending at once.
-        if let catalogCheck { await catalogCheck.value; return }
-        guard let catalogUpdates else { return }
-        if !force, let lastCatalogAttempt, Date().timeIntervalSince(lastCatalogAttempt) < 15 * 60 { return }
-        lastCatalogAttempt = Date()
-        updatingCatalog = true
-        let check = Task {
-            do {
-                let update = try await catalogUpdates.refresh()
-                // A successful 304 or identical feed should not republish the whole directory
-                // while the person is scrolling through it.
-                if places != update.catalog.places {
-                    places = update.catalog.places
-                    publishPlaces()
-                }
-                catalogCheckedAt = update.checkedAt
-                catalogNotice = nil
-                catalogNoticeRequested = false
-            } catch {
-                catalogNotice = "Couldn’t check for location updates. Showing the directory you already have."
-            }
-        }
-        catalogCheck = check
-        await check.value
-        catalogCheck = nil
-        updatingCatalog = false
-    }
-    func currentPlace(_ saved: Place) -> Place {
-        Catalog(schemaVersion: 1, places: places).resolving(saved)
-    }
-    private func apply(_ repository: JournalRepository) {
-        journal = repository.journal
-        unreadableRecordCount = repository.unreadableRecordCount
-    }
-    /// Data that was kept but could not be shown. Informational: the journal stays usable.
-    var storageNotice: String? {
-        var parts: [String] = []
-        if unreadableRecordCount > 0 {
-            parts.append(unreadableRecordCount == 1
-                ? "1 visit or saved place couldn’t be read, possibly because it was added with a newer version of RivSpotter. It’s kept and will appear after you update."
-                : "\(unreadableRecordCount) visits or saved places couldn’t be read, possibly because they were added with a newer version of RivSpotter. They’re kept and will appear after you update.")
-        }
-        if legacyJournalUnreadable {
-            parts.append("An older visit file on this device couldn’t be read. It was left untouched, and new visits save normally.")
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " ")
-    }
-    var visits: [Visit] { journal.visits.sorted { $0.visitedAt > $1.visitedAt } }
-    func isSaved(_ place: Place) -> Bool {
-        journal.savedPlaces.contains { $0.id == place.id || place.aliases.contains($0.id) }
-    }
-    func visits(to place: Place) -> [Visit] {
-        journal.visits(to: place)
-    }
-    /// A place by ID or alias: the current directory first, then the copy kept with a visit,
-    /// saved place, or Base Camp so journal entries still open after a listing is removed.
-    func place(id: String) -> Place? {
-        if let place = places.first(where: { $0.id == id || $0.aliases.contains(id) }) { return place }
-        let kept = journal.visits.map(\.place) + journal.savedPlaces + [journal.baseCamp].compactMap { $0 }
-            + trips.flatMap { $0.stops.map(\.place) }
-        return kept.first { $0.id == id || $0.aliases.contains(id) }
-    }
-    var baseCamp: Place? { journal.baseCamp.map(currentPlace) }
-    func isBaseCamp(_ place: Place) -> Bool {
-        guard let id = journal.baseCamp?.id else { return false }
-        return place.id == id || place.aliases.contains(id)
-    }
-    /// Directory places with at least one recorded visit, most recent visit first.
-    var visitedPlaces: [Place] {
-        var seen = Set<String>(), result: [Place] = []
-        for visit in visits {
-            let place = currentPlace(visit.place)
-            if seen.insert(place.id).inserted { result.append(place) }
-        }
-        return result
-    }
-    @discardableResult
-    func perform(_ action: (JournalRepository) throws -> Void) -> Bool {
-        guard let repository else { error = JournalError.unreadable.localizedDescription; return false }
-        do {
-            try action(repository)
-            apply(repository)
-            Self.reloadWidgets()
-            return true
-        } catch { self.error = error.localizedDescription; return false }
-    }
-    func export() -> Data? {
-        do { return try repository?.export() }
-        catch { self.error = error.localizedDescription; return nil }
-    }
-    func takeError() -> String? {
-        let message = error
-        error = nil
-        return message
-    }
-    @discardableResult func performTrip(_ action: (TripStore) throws -> Void) -> Bool {
-        guard let tripStore else { error = TripError.unreadable.localizedDescription; return false }
-        do { try action(tripStore); trips = tripStore.trips; return true }
-        catch { self.error = error.localizedDescription; return false }
-    }
-}
 
 // The same composition runs on iPhone and in the phone-sized desktop preview.
 struct GuidePalette {
@@ -266,7 +50,7 @@ extension Place {
     var cardCaption: String {
         let types = shortTypeLabel
         guard statusGroup == .comingSoon else { return types }
-        return permit.map { "\(types) · \($0.label ?? $0.stageLabel)" } ?? "\(types) · Coming Soon"
+        return permit.map { "\(types) · \(($0.label ?? $0.stageLabel).titleCased)" } ?? "\(types) · Coming Soon"
     }
     var cardLocality: String { [city, region].filter { !$0.isEmpty }.joined(separator: ", ") }
     /// The detail line under a card's name. Many charging sites are named for their city, so
@@ -326,6 +110,7 @@ struct RivianSpotterApp: App {
     var body: some Scene {
         WindowGroup {
             RootView().environmentObject(store).environmentObject(store.location).environmentObject(store.sync)
+                .environmentObject(store.account)
             #if os(macOS)
                 .preferredColorScheme((AppAppearance(rawValue: appearance) ?? .system).colorScheme)
                 .frame(width: 440, height: 820)
@@ -407,12 +192,12 @@ extension PlaceType {
     }
     var browseSubtitle: String {
         switch self {
-        case .ran: "DC fast charging"
-        case .waypoint: "Level 2 charging"
+        case .ran: "DC Fast Charging"
+        case .waypoint: "Level 2 Charging"
         case .space: "Meet Rivian"
-        case .demo: "Get behind the wheel"
-        case .service: "Care for your vehicle"
-        case .outpost: "Recharge and explore"
+        case .demo: "Get Behind the Wheel"
+        case .service: "Care for Your Vehicle"
+        case .outpost: "Recharge and Explore"
         }
     }
     func browseColor(in scheme: ColorScheme) -> Color {
@@ -426,336 +211,6 @@ extension PlaceType {
     }
 }
 
-struct CategoryBrowseView: View {
-    let kind: PlaceType?
-    let open: (Place) -> Void
-    let back: (() -> Void)?
-    @EnvironmentObject private var store: SpotterStore
-    @EnvironmentObject private var location: LocationService
-    @Environment(\.colorScheme) private var scheme
-    @State private var search = ""
-    @FocusState private var searchFocused: Bool
-    @State private var showMap: Bool
-    @State private var unmappedOnly = false
-    let mapRequest: Int
-    /// Set from outside (a widget link) to turn Near Me on; cleared once it's on.
-    @Binding var nearMeRequest: Bool
-    @State private var filters = PlaceFilter()
-    @State private var showFilters = false
-    @State private var nearby = false
-    @ScaledMetric(relativeTo: .body) private var cardWidth = 160.0
-    private var palette: GuidePalette { .init(scheme: scheme) }
-    init(kind: PlaceType?, open: @escaping (Place) -> Void, back: (() -> Void)?, mapRequest: Int = 0,
-         nearMeRequest: Binding<Bool> = .constant(false)) {
-        self.kind = kind; self.open = open; self.back = back; self.mapRequest = mapRequest; _nearMeRequest = nearMeRequest
-        _showMap = State(initialValue: kind == nil)
-    }
-    private var places: [Place] {
-        let matches = store.places.filter { (kind == nil || $0.browseTypes.contains(kind!)) && $0.matches(search) && filters.matches($0, saved: store.isSaved($0)) }
-        guard nearby, location.location != nil else { return matches }
-        return matches.sorted {
-            let first = location.distance(to: $0) ?? .greatestFiniteMagnitude
-            let second = location.distance(to: $1) ?? .greatestFiniteMagnitude
-            return first == second ? $0.name < $1.name : first < second
-        }
-    }
-    private var visiblePlaces: [Place] { unmappedOnly ? places.filter { !$0.hasMapCoordinates } : places }
-    private func returnToMap() {
-        searchFocused = false
-        unmappedOnly = false
-        showMap = true
-    }
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    if unmappedOnly {
-                        Button(action: returnToMap) { Label("Back to Map", systemImage: "chevron.left").font(.subheadline.weight(.semibold)).frame(minHeight: 44) }
-                            .buttonStyle(.plain)
-                    } else if let back {
-                        Button(action: back) { Image(systemName: "chevron.left").frame(width: 32, height: 44) }
-                            .buttonStyle(.plain).accessibilityLabel("Back to Browse")
-                    }
-                    if !unmappedOnly { Text(kind?.browseTitle ?? "Map").guideFont(17, .semibold).lineLimit(1) }
-                    Spacer()
-                    Button {
-                        if nearby { nearby = false; location.cancel() } else { nearby = true; location.request() }
-                    } label: {
-                        Image(systemName: nearby ? "location.fill" : "location").frame(width: 44, height: 44)
-                            .foregroundStyle(nearby ? GuidePalette.charcoal : palette.ink)
-                            .background(nearby ? GuidePalette.yellow : .clear, in: Circle())
-                    }.buttonStyle(.plain)
-                        .accessibilityLabel(location.requesting ? "Locating, tap to stop" : "Near me")
-                        .accessibilityAddTraits(nearby ? .isSelected : [])
-                    Button {
-                        if showMap { searchFocused = false; showMap = false } else { returnToMap() }
-                    } label: {
-                        Image(systemName: showMap ? (kind == nil ? "list.bullet" : "square.grid.2x2") : "map").frame(width: 44, height: 44)
-                    }.buttonStyle(.plain).accessibilityLabel(showMap ? (kind == nil ? "Show list" : "Show gallery") : "Show map")
-                }
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(palette.secondary)
-                    TextField("Find a location", text: $search).textFieldStyle(.plain).guideFont(15).submitLabel(.search)
-                        .focused($searchFocused).onSubmit { searchFocused = false }
-                        .accessibilityLabel("Search \(kind?.browseTitle ?? "all locations")")
-                    if !search.isEmpty {
-                        Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }
-                            .buttonStyle(.plain).accessibilityLabel("Clear category search")
-                    }
-                }.padding(.horizontal, 12).frame(minHeight: 46)
-                    .background(palette.surface, in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(palette.line, lineWidth: 1))
-                HStack {
-                    Text(nearby && location.location != nil ? "\(visiblePlaces.count) \(visiblePlaces.count == 1 ? "location" : "locations") · Nearest first" : "\(visiblePlaces.count) \(visiblePlaces.count == 1 ? "location" : "locations")")
-                        .guideFont(13).foregroundStyle(palette.secondary)
-                    Spacer()
-                    Button { searchFocused = false; showFilters = true } label: {
-                        Label(filters.activeCount == 0 ? "Filters" : "Filters (\(filters.activeCount))", systemImage: "line.3.horizontal.decrease")
-                            .font(.subheadline.weight(.semibold)).frame(minHeight: 36)
-                    }.buttonStyle(.plain).accessibilityLabel("Filter locations")
-                }
-                if unmappedOnly {
-                    Text("Locations without map pins").font(.headline)
-                    Text("These listings do not have verified coordinates yet. Published addresses and other details are still available.")
-                        .font(.caption).foregroundStyle(palette.secondary)
-                }
-                if filters.activeCount > 0 {
-                    HStack {
-                        Text([filters.type?.displayName, filters.status == .all ? nil : filters.status.rawValue,
-                              filters.region.isEmpty ? nil : filters.region, filters.savedOnly ? "Saved" : nil].compactMap { $0 }.joined(separator: " · "))
-                            .font(.caption).foregroundStyle(palette.secondary)
-                        Spacer()
-                        Button("Clear") { filters = PlaceFilter() }.font(.caption.weight(.semibold))
-                    }
-                }
-                if let notice = store.catalogBanner { Text(notice).guideFont(13).foregroundStyle(palette.secondary) }
-                if nearby, let message = location.message {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(message).guideFont(12).foregroundStyle(palette.secondary)
-                        HStack {
-                            Button("Try Again") { location.request() }.buttonStyle(.plain)
-                            #if os(iOS)
-                            if location.needsSettings, let url = URL(string: UIApplication.openSettingsURLString) {
-                                Link("Open Settings", destination: url)
-                            }
-                            #endif
-                        }.guideFont(12, .semibold)
-                    }
-                }
-            }.padding(.horizontal, 16).padding(.top, 0).padding(.bottom, 10)
-            if showMap {
-                ZStack {
-                    PlacesMap(places: places, open: open, userLocation: nearby ? location.location : nil)
-                    if places.isEmpty {
-                        ContentUnavailableView("No matching locations", systemImage: "mappin.slash", description: Text("Try another search or clear your filters."))
-                            .background(.regularMaterial)
-                    } else if !places.contains(where: \.hasMapCoordinates) {
-                        ContentUnavailableView("No map pins available", systemImage: "mappin.slash", description: Text("Switch to the list to view these locations."))
-                            .background(.regularMaterial)
-                    }
-                }
-                if places.contains(where: { !$0.hasMapCoordinates }) {
-                    Button { searchFocused = false; unmappedOnly = true; showMap = false } label: {
-                        Text("\(places.filter { !$0.hasMapCoordinates }.count) without a map pin · View list")
-                            .font(.caption).frame(maxWidth: .infinity, minHeight: 36)
-                    }
-                }
-                MapKey().padding(.horizontal, 12).padding(.vertical, 10).background(palette.surface)
-            } else {
-                ScrollView {
-                    if visiblePlaces.isEmpty {
-                        Text("No locations match your search.").guideFont(15).foregroundStyle(palette.secondary)
-                            .frame(maxWidth: .infinity).padding(24)
-                    } else if kind == nil || unmappedOnly {
-                        LazyVStack(spacing: 10) {
-                            ForEach(visiblePlaces) { place in
-                                Button { open(place) } label: {
-                                    PlaceRow(place: place, distance: nearby ? location.distanceLabel(to: place) : nil)
-                                        .padding(.horizontal, 14).background(palette.surface, in: RoundedRectangle(cornerRadius: 12))
-                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.line))
-                                }.buttonStyle(.plain)
-                            }
-                        }.padding(.horizontal, 16).padding(.bottom, 20)
-                    } else {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: cardWidth), spacing: 7)], spacing: 7) {
-                            ForEach(visiblePlaces) { place in
-                                Button { open(place) } label: {
-                                    PlaceCard(place: place, subtitle: nearby ? location.distanceLabel(to: place) : nil)
-                                }.buttonStyle(.plain)
-                            }
-                        }.padding(.horizontal, 16).padding(.bottom, 22)
-                    }
-                }.scrollDismissesKeyboard(.immediately)
-                    .refreshable { await store.refreshCatalog(force: true) }
-            }
-        }.onChange(of: mapRequest) { _, _ in returnToMap() }
-            .onChange(of: nearMeRequest, initial: true) { _, requested in
-                guard requested else { return }
-                nearMeRequest = false
-                nearby = true; location.request()
-            }
-            .sheet(isPresented: $showFilters) { filterSheet.spotterEnvironment(store) }
-    }
-    private var filterSheet: some View {
-        NavigationStack {
-            Form {
-                if kind == nil {
-                    Picker("Category", selection: $filters.type) {
-                        Text("All categories").tag(PlaceType?.none)
-                        ForEach(PlaceType.allCases) { Text($0.displayName).tag(Optional($0)) }
-                    }
-                }
-                Picker("Status", selection: $filters.status) {
-                    ForEach(PlaceFilter.Status.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                Picker("State or province", selection: $filters.region) {
-                    Text("All states and provinces").tag("")
-                    ForEach(Array(Set(store.places.filter { kind == nil || $0.browseTypes.contains(kind!) }.map(\.region))).sorted(), id: \.self) {
-                        Text($0).tag($0)
-                    }
-                }
-                Toggle("Saved places only", isOn: $filters.savedOnly)
-                Section {
-                    Text("\(visiblePlaces.count) matching locations").foregroundStyle(.secondary)
-                    Button("Reset Filters") { filters = PlaceFilter() }
-                }
-            }.fixedListTitle("Filters", background: palette.paper)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showFilters = false } } }
-        }
-    }
-}
-
-struct PlaceRow: View {
-    let place: Place
-    var distance: String? = nil
-    @EnvironmentObject private var store: SpotterStore
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            PlaceMapMarker(places: [place]).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(place.name).font(.headline).fixedSize(horizontal: false, vertical: true)
-                Text(place.locality).font(.subheadline).foregroundStyle(.secondary)
-                PlaceLabels(place: place)
-                if let distance { Text(distance).font(.caption).foregroundStyle(.secondary) }
-                if !store.visits(to: place).isEmpty { Label("Visited", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.secondary) }
-            }
-            Spacer(minLength: 0)
-            if let grade = place.reliability, place.status != "planned" { ReliabilityBadge(value: grade, compact: true) }
-        }.padding(.vertical, 16).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-    }
-}
-
-private struct MapGroup: Identifiable {
-    let places: [Place]
-    var id: String { places[0].id }
-    // Drawn at the cluster anchor so markers keep their spacing; tapping fits every member.
-    var coordinate: CLLocationCoordinate2D {
-        CLLocationCoordinate2D(latitude: places[0].latitude!, longitude: places[0].longitude!)
-    }
-}
-
-private func fittedRegion(_ places: [Place]) -> MKCoordinateRegion? {
-    let mapped = places.filter(\.hasMapCoordinates)
-    let lats = mapped.compactMap(\.latitude), lons = mapped.compactMap(\.longitude)
-    guard let minLat = lats.min(), let maxLat = lats.max(), let minLon = lons.min(), let maxLon = lons.max() else { return nil }
-    return MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2, longitude: (minLon + maxLon) / 2),
-        span: MKCoordinateSpan(latitudeDelta: max((maxLat - minLat) * 1.4, 0.02), longitudeDelta: max((maxLon - minLon) * 1.4, 0.02)))
-}
-
-struct PlacesMap: View {
-    let places: [Place]
-    let open: (Place) -> Void
-    var closeUp = false
-    var userLocation: CLLocation? = nil
-    @EnvironmentObject private var store: SpotterStore
-    @State private var position = MapCameraPosition.automatic
-    @State private var latitudeSpan = 38.0
-    @State private var longitudeSpan = 58.0
-    @State private var selectedGroup: MapGroup?
-    // Markers are selected through the map rather than buttons, so a pinch that starts on a marker
-    // still zooms the map.
-    @State private var selection: String?
-    // Set once, so coming back from a place keeps the map where the person left it.
-    @State private var placed = false
-    private var groups: [MapGroup] {
-        if closeUp { return places.filter(\.hasMapCoordinates).map { MapGroup(places: [$0]) } }
-        return PlaceClustering.clusters(places, latitudeSpan: latitudeSpan, longitudeSpan: longitudeSpan).map(MapGroup.init)
-    }
-    var body: some View {
-        Map(position: $position, selection: $selection) {
-            if let userLocation {
-                Annotation("Your approximate location", coordinate: userLocation.coordinate) {
-                    Circle().fill(.blue).frame(width: 12, height: 12)
-                        .overlay(Circle().stroke(.white, lineWidth: 2)).accessibilityLabel("Your location")
-                }.annotationTitles(.hidden)
-            }
-            ForEach(groups) { group in
-                Annotation(group.places.count == 1 ? group.places[0].guideName : "\(group.places.count) places", coordinate: group.coordinate) {
-                    PlaceMapMarker(places: group.places)
-                        .frame(width: 44, height: 44).contentShape(Circle()).allowsHitTesting(false)
-                        .accessibilityLabel(group.places.count == 1 ? "Open \(group.places[0].name)" : "Zoom into \(group.places.count) places")
-                        .accessibilityAddTraits(.isButton)
-                }.tag(group.id).annotationTitles(.hidden)
-            }
-        }.mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-            .onAppear {
-                guard !placed else { return }
-                placed = true; position = initialPosition
-            }
-            .onChange(of: selection) { _, id in
-                guard let id else { return }
-                selection = nil
-                if let group = groups.first(where: { $0.id == id }) { activate(group) }
-            }
-            .onChange(of: userLocation) { _, _ in position = initialPosition }
-            // Follow search results instead of resetting to the whole map on each keystroke.
-            .onChange(of: places.map(\.id)) { _, _ in
-                guard userLocation == nil, !closeUp, !places.isEmpty else { return }
-                withAnimation { position = initialPosition }
-            }
-            .onMapCameraChange(frequency: .onEnd) { context in
-                latitudeSpan = context.region.span.latitudeDelta
-                longitudeSpan = context.region.span.longitudeDelta
-            }
-            .sheet(item: $selectedGroup) { group in
-                VStack(alignment: .leading, spacing: 16) {
-                    SheetHeader(title: "Places here", close: { selectedGroup = nil })
-                    ScrollView {
-                        ForEach(group.places) { place in
-                            Button { selectedGroup = nil; open(place) } label: { PlaceRow(place: place) }.buttonStyle(.plain)
-                        }
-                    }
-                }.padding(24).spotterEnvironment(store)
-                #if os(macOS)
-                .frame(width: 400, height: 480)
-                #endif
-            }
-    }
-    private func activate(_ group: MapGroup) {
-        if group.places.count == 1 { open(group.places[0]) }
-        else if latitudeSpan < 0.005 || PlaceClustering.isColocated(group.places) {
-            selectedGroup = group
-        } else if let region = fittedRegion(group.places) {
-            withAnimation { position = .region(region) }
-        }
-    }
-    private var initialPosition: MapCameraPosition {
-        if let userLocation {
-            return .region(MKCoordinateRegion(center: userLocation.coordinate,
-                span: MKCoordinateSpan(latitudeDelta: 0.45, longitudeDelta: 0.45)))
-        }
-        if closeUp, let place = places.first, place.hasMapCoordinates {
-            return .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: place.latitude!, longitude: place.longitude!),
-                span: MKCoordinateSpan(latitudeDelta: place.hasPreciseCoordinates ? 0.015 : 0.25, longitudeDelta: place.hasPreciseCoordinates ? 0.015 : 0.25)))
-        }
-        // Narrowed results fit to their pins; a continent-wide set keeps the familiar overview.
-        if let region = fittedRegion(places), region.span.latitudeDelta < 30, region.span.longitudeDelta < 50 {
-            return .region(region)
-        }
-        return .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 40, longitude: -100),
-            span: MKCoordinateSpan(latitudeDelta: 38, longitudeDelta: 58)))
-    }
-}
 
 struct DetailFact: View {
     let title: String
@@ -847,9 +302,9 @@ private struct VisitFields: View {
                     .guideFont(13).foregroundStyle(palette.secondary)
             }
             VStack(spacing: 18) {
-                DatePicker("Visit date", selection: $date, in: ...Date(), displayedComponents: .date)
+                DatePicker("Visit Date", selection: $date, in: ...Date(), displayedComponents: .date)
                 if place.types.count > 1 && allowTypeChange {
-                    Picker("Visited as", selection: $type) {
+                    Picker("Visited As", selection: $type) {
                         ForEach(place.types) { Text($0.rawValue).tag($0) }
                     }
                 }
@@ -866,7 +321,7 @@ private struct VisitFields: View {
                         Text("Optional").guideFont(13).foregroundStyle(palette.secondary)
                     }
                 }.frame(minHeight: 44)
-                TextField("Add a private note", text: $note, axis: .vertical).textFieldStyle(.plain).focused($noteFocused)
+                TextField("Add a Private Note", text: $note, axis: .vertical).textFieldStyle(.plain).focused($noteFocused)
                     .guideFont(17).lineLimit(5...8).padding(18)
                     .background(palette.surface, in: RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(palette.line, lineWidth: 1))
@@ -899,7 +354,7 @@ struct CheckInView: View {
                         VStack(spacing: 22) {
                             Image(systemName: "checkmark.seal").font(.system(size: 64, weight: .ultraLight))
                                 .foregroundStyle(GuidePalette(scheme: scheme).accent).padding(.top, 48)
-                            Text("Visit saved").guideFont(34, .bold).tracking(-1)
+                            Text("Visit Saved").guideFont(34, .bold).tracking(-1)
                             Text(place.guideTitle).guideFont(17, .semibold).multilineTextAlignment(.center)
                             Text(date, format: .dateTime.month(.wide).day().year()).guideFont(15)
                             Text("Added to Visited.").guideFont(15).foregroundStyle(GuidePalette(scheme: scheme).secondary)
@@ -990,10 +445,10 @@ extension View {
     /// them, but the iPad app running on a Mac presents some sheets without them, and reading a
     /// missing environment object crashes.
     func spotterEnvironment(_ store: SpotterStore) -> some View {
-        environmentObject(store).environmentObject(store.location).environmentObject(store.sync)
+        environmentObject(store).environmentObject(store.location).environmentObject(store.sync).environmentObject(store.account)
     }
     func actionError(_ message: Binding<String?>) -> some View {
-        alert("Couldn’t save your change", isPresented: Binding(
+        alert("Couldn’t Save Your Change", isPresented: Binding(
             get: { message.wrappedValue != nil },
             set: { if !$0 { message.wrappedValue = nil } })) {
                 Button("OK") { message.wrappedValue = nil }

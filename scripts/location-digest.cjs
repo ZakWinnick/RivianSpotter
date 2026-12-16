@@ -1,6 +1,6 @@
 // Shared public location-change comparison and reader-facing descriptions.
 const path=require('node:path'),crypto=require('node:crypto');
-const REPO=path.resolve(__dirname,'..'),BASE='https://rivspotter.com';
+const REPO=path.resolve(__dirname,'..'),BASE='https://app.rivspotter.com';
 const M=require('../js/location-model.js');
 const hash=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 function stable(v){
@@ -50,6 +50,8 @@ function normalize(data){
    fields['Pricing']=stable(energy?{Energy:r.detailRates.Energy}:{Rivian:rate(r.detailRates?.Rivian,r.rates?.Rivian),'Other EVs':rate(r.detailRates?.Other,r.rates?.['Other EVs'])});
    fields['Idle fee']=stable(r.detailRates?.Idle);
   }
+  // Snapshots before Dec 13, 2026 recorded live charging stations as 'unknown'; they mean 'open'.
+  if(['RAN','Waypoint'].includes(p.type)&&p.status==='unknown'&&p.listed!==false&&p.chargerCount!=null)fields['Location status']='open';
   return {id:String(p.id),aliases:(p.legacyIds||[]).map(String),name:p.name,type:p.type==='RAN'?'Rivian Adventure Network':p.type,city:p.city,state:p.state,listed:p.listed!==false,url:BASE+M.locationUrl(p),fields};
  });
 }
@@ -165,7 +167,7 @@ function body(report){
    lines.push('',`[View location](${e.url})`,'');
   }
  }
- lines.push('','[Explore the map](https://rivspotter.com)','');
+ lines.push('','[Explore the map](https://app.rivspotter.com)','');
  if(report.events.some(e=>e.changes.some(c=>c.field==='Reported charger condition')))lines.push('Charger reports reflect the latest daily check, not live availability.','');
  lines.push('RivSpotter · An independent guide to Rivian locations and charging.');
  return lines.join('\n');

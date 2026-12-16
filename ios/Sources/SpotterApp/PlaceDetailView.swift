@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import Charts
 #if SWIFT_PACKAGE
 import SpotterCore
 #endif
@@ -17,7 +18,7 @@ struct PlaceDetail: View {
         if let place = store.place(id: placeID) {
             PlaceDetailContent(place: place)
         } else {
-            ContentUnavailableView("Location unavailable", systemImage: "mappin.slash",
+            ContentUnavailableView("Location Unavailable", systemImage: "mappin.slash",
                                    description: Text("This location is no longer in the directory."))
         }
     }
@@ -46,6 +47,7 @@ private struct PlaceDetailContent: View {
     private var palette: GuidePalette { .init(scheme: scheme) }
     private var visits: [Visit] { store.visits(to: place) }
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 PlaceDetailPhoto(place: place)
@@ -59,7 +61,7 @@ private struct PlaceDetailContent: View {
                 if !place.siteFeatures.isEmpty {
                     TagFlow(spacing: 6) {
                         ForEach(place.siteFeatures, id: \.self) { feature in
-                            Button { sheet = .info(.feature(feature)) } label: { Pill(text: feature, style: .chip) }
+                            Button { sheet = .info(.feature(feature)) } label: { Pill(text: feature.titleCased, style: .chip) }
                                 .buttonStyle(.plain).accessibilityHint("Shows what this feature means")
                         }
                     }
@@ -68,17 +70,20 @@ private struct PlaceDetailContent: View {
                 actions
                 if place.hours != nil || place.serviceHours != nil {
                     InfoCard(title: "Hours", symbol: "clock.fill", color: .blue) {
-                        if let hours = place.hours { DetailFact(title: "Visiting hours", value: hours) }
-                        if let hours = place.serviceHours { DetailFact(title: "Service hours", value: hours) }
+                        if let hours = place.hours { DetailFact(title: "Visiting Hours", value: hours) }
+                        if let hours = place.serviceHours { DetailFact(title: "Service Hours", value: hours) }
                     }
                 }
                 recordCard
-                ForEach(Array((place.information ?? []).enumerated()), id: \.offset) { _, section in
+                ForEach(Array((place.information ?? []).enumerated()), id: \.offset) { index, section in
                     informationCard(section)
+                    // Charger status and curves follow the RAN summary, before pricing, as on the website.
+                    if index == ranPerformanceIndex { RanPerformanceCards(place: place).id("ran-performance") }
                 }
+                PlacePostsCard(place: place).id("posts")
                 nearbyCard
                 visitsCard
-                buttonRow {
+                CardButtonRow {
                     if let url = place.websiteURL {
                         Link(destination: url) { Label("Website", systemImage: "link").cardButton() }
                     }
@@ -86,9 +91,18 @@ private struct PlaceDetailContent: View {
                         ShareLink(item: url, subject: Text(place.name)) { Label("Share", systemImage: "square.and.arrow.up").cardButton() }
                     }
                 }.buttonStyle(.plain)
-                morePlacesCard
+                morePlacesCard.id("more-places")
             }.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 28)
                 .frame(maxWidth: 680).frame(maxWidth: .infinity)
+        }
+        #if DEBUG
+        // Screenshots: `-ScreenshotScroll ran-performance|posts|more-places` scrolls to that part of the page.
+        .task {
+            guard let target = UserDefaults.standard.string(forKey: "ScreenshotScroll") else { return }
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation { proxy.scrollTo(target, anchor: .top) }
+        }
+        #endif
         }
         .background(palette.paper)
         .navigationTitle("Location Details").inlineNavigationTitle()
@@ -123,10 +137,14 @@ private struct PlaceDetailContent: View {
         }
         .actionError($actionError)
     }
-    /// Side by side normally; stacked at accessibility text sizes so labels stay readable.
-    private var buttonRow: AnyLayout {
-        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+    /// Where the RAN charger status and curves go: after the network's summary, or after a
+    /// coming-soon site's status. Nil for places without RAN charging.
+    private var ranPerformanceIndex: Int? {
+        guard place.types.contains(.ran), let sections = place.information, !sections.isEmpty else { return nil }
+        if let summary = sections.firstIndex(where: { $0.title == PlaceType.ran.displayName }) { return summary }
+        return place.status == "planned" ? 0 : nil
     }
+    /// Side by side normally; stacked at accessibility text sizes so labels stay readable.
     private func setBaseCamp(_ value: Place?) {
         if !store.perform({ try $0.setBaseCamp(value) }) { actionError = store.takeError() }
     }
@@ -178,7 +196,7 @@ private struct PlaceDetailContent: View {
     @ViewBuilder private var actions: some View {
         let directions = place.directionsURL
         if directions != nil || place.phoneURL != nil || place.safeBookingURL != nil {
-            buttonRow {
+            CardButtonRow {
                 if let directions {
                     Link(destination: directions) { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill").cardButton(prominent: true) }
                 }
@@ -198,12 +216,12 @@ private struct PlaceDetailContent: View {
                 Text("Status: \(place.statusLabel)").font(.subheadline.weight(.semibold))
                 if let checked = place.checkedOn, let date = Self.isoDay.date(from: checked) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Listing checked: \(date.formatted(date: .long, time: .omitted))").font(.subheadline.weight(.semibold))
+                        Text("Listing Checked: \(date.formatted(date: .long, time: .omitted))").font(.subheadline.weight(.semibold))
                         Text(date, format: .relative(presentation: .named)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 if let url = place.safeSourceURL {
-                    Link("Published source ↗", destination: url).font(.caption.weight(.semibold))
+                    Link("Published Source ↗", destination: url).font(.caption.weight(.semibold))
                 }
             }
         }
@@ -220,12 +238,12 @@ private struct PlaceDetailContent: View {
     @ViewBuilder private func informationCard(_ section: PlaceInformation) -> some View {
         let (symbol, color) = sectionStyle(section.title)
         if section.expandable {
-            InfoCard(title: section.title, symbol: symbol, color: color) {
-                DisclosureGroup("Show details") { informationFacts(section).padding(.top, 10) }
+            InfoCard(title: section.title.titleCased, symbol: symbol, color: color) {
+                DisclosureGroup("Show Details") { informationFacts(section).padding(.top, 10) }
                     .font(.subheadline)
             }
         } else {
-            InfoCard(title: section.title, symbol: symbol, color: color,
+            InfoCard(title: section.title.titleCased, symbol: symbol, color: color,
                      reliability: (place.information ?? []).filter { $0.metrics != nil }.count > 1 ? section.reliability : nil) {
                 informationFacts(section)
             }
@@ -258,7 +276,7 @@ private struct PlaceDetailContent: View {
                     ForEach(Array(metrics.enumerated()), id: \.offset) { _, metric in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(metric.value).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
-                            Text(metric.title).font(.caption).foregroundStyle(palette.secondary)
+                            Text(metric.title.titleCased).font(.caption).foregroundStyle(palette.secondary)
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(10)
                             .background(palette.paper, in: RoundedRectangle(cornerRadius: 8))
                     }
@@ -270,7 +288,7 @@ private struct PlaceDetailContent: View {
             }
             ForEach(Array(facts.enumerated()), id: \.offset) { _, fact in
                 if fact.title == "Connectors" { WebsiteTags(values: [fact.value]) }
-                else { DetailFact(title: fact.title, value: fact.value) }
+                else { DetailFact(title: fact.title.titleCased, value: fact.value) }
             }
             if let url = section.safeSourceURL { Link("Source ↗", destination: url).font(.caption.weight(.semibold)) }
         }.textSelection(.enabled)
@@ -295,28 +313,47 @@ private struct PlaceDetailContent: View {
     }
 
     @ViewBuilder private var morePlacesCard: some View {
-        let nearby = place.nearbyPlaces(in: store.places)
-        if !nearby.isEmpty {
+        let groups = place.nearbyGroups(in: store.places)
+        if !groups.places.isEmpty {
             InfoCard(title: "More Places in \(place.region)", symbol: "map.fill", color: .green) {
                 Text("Straight-line distances from this location. Approximate pins are marked “Approx.”")
                     .font(.caption).foregroundStyle(.secondary)
-                ForEach(nearby) { other in
-                    NavigationLink(value: Route.place(other.id)) {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(other.guideName).font(.subheadline.weight(.semibold))
-                                Text(other.cardCaption).font(.caption).foregroundStyle(.secondary)
-                                Text(place.distanceLabel(to: other) ?? "Distance unavailable")
-                                    .font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                            }.fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary).accessibilityHidden(true)
-                        }.padding(.vertical, 8).frame(minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain)
+                ForEach(groups.places) { nearbyRow($0) }
+            }
+        }
+        if !groups.reports.isEmpty || !groups.olderReports.isEmpty {
+            InfoCard(title: "Reported Nearby", symbol: "hammer.fill", color: Color(hex: "#b4621a")) {
+                Text("Charging sites reported from permits and construction, not yet on Rivian’s map.")
+                    .font(.caption).foregroundStyle(.secondary)
+                ForEach(groups.reports) { nearbyRow($0) }
+                if !groups.olderReports.isEmpty {
+                    let count = groups.olderReports.count
+                    DisclosureGroup("\(count) older \(count == 1 ? "report" : "reports") with no recent update") {
+                        ForEach(groups.olderReports) { nearbyRow($0) }
+                    }.font(.subheadline).padding(.top, 4)
                 }
             }
         }
+    }
+    /// Reports in the same city are told apart by site name or street, as on the website.
+    private func nearbyCaption(_ other: Place) -> String {
+        guard other.planningSource == "permit-filing", let permit = other.permit else { return other.cardCaption }
+        return [other.shortTypeLabel, permit.siteName ?? permit.address, (permit.label ?? permit.stageLabel).titleCased].joined(separator: " · ")
+    }
+    private func nearbyRow(_ other: Place) -> some View {
+        NavigationLink(value: Route.place(other.id)) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(other.guideName).font(.subheadline.weight(.semibold))
+                    Text(nearbyCaption(other)).font(.caption).foregroundStyle(.secondary)
+                    Text(place.distanceLabel(to: other) ?? "Distance Unavailable")
+                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                }.fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary).accessibilityHidden(true)
+            }.padding(.vertical, 8).frame(minHeight: 44).contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
 
     private var visitsCard: some View {
@@ -465,12 +502,75 @@ extension View {
         #endif
     }
 }
+/// A row of card buttons that always fits: side by side at equal widths with icon and title,
+/// then with the icon above a smaller title (narrow screens such as the iPhone Duo's outer
+/// display), then one per line. Accessibility text sizes go straight to one per line.
+struct CardButtonRow<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 10) { content }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                EqualWidthRow(spacing: 10) { content }
+                EqualWidthRow(spacing: 8) { content }.environment(\.stackedCardButtons, true)
+                VStack(spacing: 10) { content }
+            }
+        }
+    }
+}
+
+/// Lays its views out side by side at one shared width. Its ideal width is what the widest view
+/// needs times the count, so `ViewThatFits` only picks it when no title would be cut off.
+private struct EqualWidthRow: Layout {
+    var spacing: CGFloat
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+        let gaps = spacing * CGFloat(max(0, subviews.count - 1))
+        let width = proposal.width ?? ((ideal.map(\.width).max() ?? 0) * CGFloat(subviews.count) + gaps)
+        let column = subviews.isEmpty ? 0 : (width - gaps) / CGFloat(subviews.count)
+        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let column = (bounds.width - spacing * CGFloat(subviews.count - 1)) / CGFloat(subviews.count)
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),
+                          proposal: ProposedViewSize(width: column, height: bounds.height))
+        }
+    }
+}
+
+private struct StackedCardButtonsKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// Card buttons show their icon above the title, for rows that are short on width.
+    var stackedCardButtons: Bool {
+        get { self[StackedCardButtonsKey.self] }
+        set { self[StackedCardButtonsKey.self] = newValue }
+    }
+}
+
+private struct StackedCardLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(spacing: 3) {
+            // One icon height, so every title sits on the same line.
+            configuration.icon.font(.body.weight(.semibold)).frame(height: 22)
+            configuration.title.font(.caption.weight(.semibold))
+        }.padding(.vertical, 6).padding(.horizontal, 4)
+    }
+}
+
 private struct CardButton: ViewModifier {
     let prominent: Bool
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.stackedCardButtons) private var stacked
     func body(content: Content) -> some View {
         let palette = GuidePalette(scheme: scheme)
-        content.font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+        Group {
+            if stacked { content.labelStyle(StackedCardLabel()) } else { content.padding(.horizontal, 10) }
+        }.font(.subheadline.weight(.semibold)).lineLimit(1)
             .foregroundStyle(prominent ? palette.onAccent : palette.accent)
             .frame(maxWidth: .infinity, minHeight: 46)
             .background(prominent ? palette.accent : palette.surface, in: RoundedRectangle(cornerRadius: 12))
@@ -521,5 +621,163 @@ struct AddressSheet: View {
         #else
         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
         #endif
+    }
+}
+
+// MARK: - RAN charger status and charging curves
+
+/// Loads the RAN charger status and charging curve feed for place pages. Kept for a minute in
+/// memory, like the website, and on disk so a page opened offline shows the last known numbers.
+@MainActor final class RanPerformanceService: ObservableObject {
+    static let shared = RanPerformanceService()
+    enum State { case idle, loading, loaded, unavailable }
+    @Published private(set) var feed: RanPerformance?
+    @Published private(set) var state = State.idle
+    private var fetchedAt: Date?
+    private let cacheURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("ran-performance.json")
+
+    func refresh() async {
+        if let fetchedAt, Date().timeIntervalSince(fetchedAt) < 60, feed != nil { return }
+        if state == .loading { return }
+        if feed == nil, let data = try? Data(contentsOf: cacheURL) { feed = RanPerformance.decode(data) }
+        state = .loading
+        var request = URLRequest(url: RanPerformance.feedURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let (data, response) = try? await URLSession.shared.data(for: request),
+           (response as? HTTPURLResponse)?.statusCode == 200, let fresh = RanPerformance.decode(data) {
+            feed = fresh; fetchedAt = Date(); state = .loaded
+            try? data.write(to: cacheURL, options: .atomic)
+        } else {
+            state = feed == nil ? .unavailable : .loaded
+        }
+    }
+}
+
+/// Charger Status and Charging Curves on a RAN page, as on the website.
+struct RanPerformanceCards: View {
+    let place: Place
+    @ObservedObject private var service = RanPerformanceService.shared
+    @Environment(\.colorScheme) private var scheme
+    private var palette: GuidePalette { .init(scheme: scheme) }
+    private static let when: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d, h:mm a zzz"
+        return formatter
+    }()
+
+    /// The messages the website shows when there's nothing to chart.
+    private var emptyMessages: (status: String, curves: String) {
+        if place.status == "planned" { return ("Coming soon.", "Charging curves will appear once sessions are reported.") }
+        if !place.listed { return ("This station is no longer listed.", "No current charging curves are available.") }
+        if place.stationID != nil && service.state == .unavailable { return ("Temporarily unavailable.", "Temporarily unavailable.") }
+        return ("No charger status has been reported.", "No charging curves have been reported.")
+    }
+    private var station: RanPerformance.Station? {
+        guard place.status != "planned", place.listed, let id = place.stationID else { return nil }
+        return service.feed?.stations[id]
+    }
+    private var loading: Bool { station == nil && place.stationID != nil && place.status != "planned" && place.listed
+        && (service.state == .idle || service.state == .loading) }
+
+    var body: some View {
+        Group {
+            InfoCard(title: "Charger Status", symbol: "ev.charger.fill", color: Color(hex: PlaceType.ran.mapColorHex)) {
+                if let availability = station?.availability {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(availability.working) of \(availability.total)").font(.title2.bold())
+                        Text("chargers available").font(.subheadline).foregroundStyle(palette.secondary)
+                    }.accessibilityElement(children: .combine)
+                    Text(statusLine(availability)).font(.caption).foregroundStyle(palette.secondary)
+                } else if loading {
+                    ProgressView().frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(emptyMessages.status).font(.subheadline).foregroundStyle(palette.secondary)
+                }
+            }
+            InfoCard(title: "Charging Curves", symbol: "chart.xyaxis.line", color: .teal) {
+                if let curves = station?.curves, !curves.isEmpty {
+                    Text("Observed charging over the last 12 months, by model and battery pack.")
+                        .font(.caption).foregroundStyle(palette.secondary)
+                    ChargingCurveChart(curves: curves)
+                    VStack(spacing: 0) {
+                        HStack {
+                            Text("Vehicle and Pack").frame(maxWidth: .infinity, alignment: .leading)
+                            Text("20–80%").frame(width: 64, alignment: .trailing)
+                            Text("Vehicles").frame(width: 64, alignment: .trailing)
+                        }.font(.caption.weight(.semibold)).foregroundStyle(palette.secondary).padding(.bottom, 6)
+                        ForEach(Array(curves.enumerated()), id: \.offset) { index, curve in
+                            Divider()
+                            HStack {
+                                HStack(spacing: 6) {
+                                    ChargingCurveKey(index: index)
+                                    Text(curve.label).font(.subheadline)
+                                }.frame(maxWidth: .infinity, alignment: .leading)
+                                Text(curve.minutes20To80.map { "\($0) min" } ?? "—").frame(width: 64, alignment: .trailing)
+                                Text(curve.vehicleCount.map(String.init) ?? "—").frame(width: 64, alignment: .trailing)
+                            }.font(.subheadline.monospacedDigit()).padding(.vertical, 8)
+                                .accessibilityElement(children: .combine)
+                        }
+                    }
+                } else if loading {
+                    ProgressView().frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(emptyMessages.curves).font(.subheadline).foregroundStyle(palette.secondary)
+                }
+            }
+        }
+        .task(id: place.stationID) { if place.stationID != nil { await service.refresh() } }
+    }
+    private func statusLine(_ availability: RanPerformance.Availability) -> String {
+        if let reported = availability.reportedAt { return "Equipment in service · Reported \(Self.when.string(from: reported))" }
+        if let checked = availability.checkedAt { return "Equipment in service · Checked \(Self.when.string(from: checked))" }
+        return "Equipment in service"
+    }
+}
+
+/// Lines are told apart by color and dash pattern, so the chart reads without color too.
+private let curveColors: [Color] = [.teal, .orange, .indigo, .pink, .green, .brown]
+private let curveDashes: [[CGFloat]] = [[], [9, 4], [3, 4], [12, 4, 3, 4]]
+
+private struct ChargingCurveKey: View {
+    let index: Int
+    var body: some View {
+        Canvas { context, size in
+            var path = Path(); path.move(to: CGPoint(x: 0, y: size.height / 2)); path.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+            context.stroke(path, with: .color(curveColors[index % curveColors.count]),
+                           style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: curveDashes[index % curveDashes.count]))
+        }.frame(width: 22, height: 10).accessibilityHidden(true)
+    }
+}
+
+private struct ChargingCurveChart: View {
+    let curves: [RanPerformance.Curve]
+    var body: some View {
+        Chart {
+            ForEach(Array(curves.enumerated()), id: \.offset) { index, curve in
+                ForEach(Array(curve.points.enumerated()), id: \.offset) { _, point in
+                    LineMark(x: .value("Battery charge", point.percent), y: .value("Power", point.kw),
+                             series: .value("Vehicle", "\(index)"))
+                        .foregroundStyle(curveColors[index % curveColors.count])
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: curveDashes[index % curveDashes.count]))
+                        .interpolationMethod(.monotone)
+                }
+            }
+        }
+        .chartXScale(domain: 0...100)
+        .chartXAxis { AxisMarks(values: [0, 20, 40, 60, 80, 100]) { value in
+            AxisGridLine(); AxisValueLabel { if let v = value.as(Double.self) { Text("\(Int(v))%") } }
+        } }
+        .chartYAxis { AxisMarks(position: .leading) { value in
+            AxisGridLine(); AxisValueLabel { if let v = value.as(Double.self) { Text("\(Int(v))") } }
+        } }
+        .chartXAxisLabel("Battery Charge", alignment: .center)
+        .chartYAxisLabel("kW")
+        .frame(height: 200)
+        .accessibilityLabel("Charging power in kilowatts by battery percentage")
+        .accessibilityValue(curves.map { curve in
+            let peak = curve.points.map(\.kw).max() ?? 0
+            return "\(curve.label): peak \(Int(peak)) kilowatts" + (curve.minutes20To80.map { ", 20 to 80 percent in \($0) minutes" } ?? "")
+        }.joined(separator: "; "))
     }
 }
