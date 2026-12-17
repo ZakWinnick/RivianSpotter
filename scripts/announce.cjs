@@ -139,9 +139,61 @@ function digestEntries(feed, {since, through, sent}) {
     .map(d => ({date: d.date, entries: d.entries.filter(e => !(sent?.[d.date] || []).includes(e.id))}))
     .filter(d => d.entries.length);
 }
+/** The part of an update line that names what changed ("Charger update", "Charging prices: Charging"). */
+const topic = line => (line.match(/^(Charging prices: [^:]+|[^:]+):/) || [null, line])[1];
+/** "Charger update: Offline (previously operational)." -> {value: 'Offline', previous: 'operational'} */
+function values(line) {
+  const m = line.match(/^(?:Charging prices: [^:]+|[^:]+): (.*) \(previously (.*)\)\.$/);
+  return m ? {value: m[1].toLowerCase(), previous: m[2].toLowerCase()} : {};
+}
+/** A feed day lists its entries by name, not by time. When one topic changed more than once that
+ *  day, put the changes in order by following each one's "previously" back to the one before. */
+function chain(group, known) {
+  const left = [...group], ordered = [];
+  while (left.length) {
+    const last = ordered.length ? ordered[ordered.length - 1].value : known;
+    let i = last === undefined ? -1 : left.findIndex(o => o.previous === last);
+    if (i < 0) i = left.findIndex(o => !left.some(p => p !== o && p.value !== undefined && p.value === o.previous));
+    ordered.push(...left.splice(Math.max(i, 0), 1));
+  }
+  return ordered;
+}
+/** One entry per location and kind: a digest covering several days would otherwise list a place
+ *  once per day. Each topic keeps its latest line (and a price keeps its own schedule), noting
+ *  when it changed more than once. */
+function mergeEntries(days) {
+  const merged = new Map();
+  for (const day of [...days].sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const e of day.entries) {
+      const key = `${e.kind}:${e.locationId}`;
+      const m = merged.get(key) || {...e, topics: new Map()};
+      Object.assign(m, {name: e.name, type: e.type, city: e.city, region: e.region, url: e.url});
+      let parent = null;
+      for (const line of e.lines) {
+        // A pricing schedule belongs to the price line just before it.
+        if (/^Current schedule/.test(line) && parent) { parent.schedule = line; continue; }
+        const t = topic(line);
+        if (!m.topics.has(t)) m.topics.set(t, []);
+        parent = {date: day.date, line, schedule: null, ...values(line)};
+        m.topics.get(t).push(parent);
+      }
+      merged.set(key, m);
+    }
+  }
+  return [...merged.values()].map(({topics, ...e}) => ({...e, lines: [...topics.values()].flatMap(all => {
+    let known, ordered = [];
+    for (const date of [...new Set(all.map(o => o.date))]) {
+      ordered.push(...chain(all.filter(o => o.date === date), known));
+      known = ordered[ordered.length - 1].value;
+    }
+    const latest = ordered[ordered.length - 1], times = ordered.length;
+    const line = times > 1 ? `${latest.line} Changed ${times === 2 ? 'twice' : `${times} times`} since ${dateLabel(ordered[0].date)}.` : latest.line;
+    return latest.schedule ? [line, latest.schedule] : [line];
+  })})).sort((a, b) => a.name.localeCompare(b.name));
+}
 function emailBody(feed, {since, through, sent}) {
   const days = digestEntries(feed, {since, through, sent});
-  const entries = days.flatMap(d => d.entries);
+  const entries = mergeEntries(days);
   const lines = ['# RivSpotter', `**Your location update · ${dateLabel(through)}**`, ''];
   const gap = days.length && days.some(d => d.date < through) ? `Changes since ${dateLabel(since)}.` : null;
   if (!entries.length) {
@@ -274,7 +326,7 @@ async function run({dryRun, now = new Date(), env = process.env, log = console.l
   }
 }
 
-module.exports = {candidates, postText, single, emailBody, digestEntries, emailSubject, weight, pacificDate, pacificHour, run, BUFFER_CHANNEL, SENDER, RECIPIENT};
+module.exports = {candidates, postText, single, emailBody, digestEntries, mergeEntries, emailSubject, weight, pacificDate, pacificHour, run, BUFFER_CHANNEL, SENDER, RECIPIENT};
 if (require.main === module) run({dryRun: process.argv.includes('--dry-run')}).catch(error => {
   console.error(error.message);
   process.exitCode = 1;
