@@ -72,6 +72,8 @@ test('both renderers filter cached history and distinguish an empty latest day f
 test('daily public feed deduplicates events without discarding history',()=>{
  const one=append(empty(),[event([{field:'Charger count',before:4,after:8}])],options);
  assert.deepEqual(append(one,[event([{field:'Charger count',before:4,after:8}])],options),one);
+ const back=append(append(one,[event([{field:'Charger count',before:8,after:4}])].map(e=>({...e,eventId:'b'.repeat(64)})),options),[event([{field:'Charger count',before:4,after:8}])],options);
+ assert.deepEqual(back.days[0].entries.map(e=>e.id),['a'.repeat(64),'b'.repeat(64),'a'.repeat(64)],'the same change after another one is recorded again, in order');
  const two=append(one,[],{...options,date:'2026-10-22'});assert.equal(two.days.length,1);assert.equal(two.latestCheck.date,'2026-10-22');
  assert.throws(()=>append(two,[],options),/backward/);
 });
@@ -102,28 +104,27 @@ test('the Updates page shows each location once a day with its latest change, li
   const {renderFeed} = require('../js/location-update-feed.js');
   const base = {locationId: '9', name: 'Corte Madera, CA', type: 'Rivian Adventure Network', city: 'Corte Madera', region: 'CA', url: '/locations/corte-madera/', kind: 'changed'};
   const feed = {schemaVersion: 1, latestCheck: {date: '2026-12-16', sourceDates: {places: '2026-12-16', charging: '2026-12-16'}}, days: [{date: '2026-12-16', entries: [
-    {...base, id: 'b'.repeat(64), lines: ['Charger count: 8 (previously 10).']},
-    {...base, id: 'a'.repeat(64), lines: ['Charger count: 10 (previously 8).', 'Rating: A (previously B).']}]}]};
+    {...base, id: 'a'.repeat(64), lines: ['Charger count: 10 (previously 8).', 'Rating: A (previously B).']},
+    {...base, id: 'b'.repeat(64), lines: ['Charger count: 8 (previously 10).']}]}]};
   const M = {escapeHtml: s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), formatDate: d => d};
   const html = renderFeed(M, feed);
   assert.equal(html.match(/data-update-card/g).length, 1);
   assert.match(html, /1 location in the latest report/);
-  assert.match(html, /Charger count: went back and forth between (8 and 10|10 and 8)\. Changed twice\./);
+  assert.match(html, /Charger count: 8 \(previously 10\)\. Changed twice\./);
   assert.match(html, /Rating: A \(previously B\)\./);
 });
 
-test('merged update cards order first-published values, keep shared labels, and keep the charger-report notice', () => {
+test('merged update cards follow recorded order, keep shared labels and lists, and keep the charger-report notice', () => {
   const {mergeEntries} = require('../js/location-update-feed.js');
   const base = {locationId: '5', name: 'X', type: 'Rivian Adventure Network', url: '/locations/x/', kind: 'changed'};
   const day = entries => [{date: '2026-12-16', entries: entries.map((lines, i) => ({...base, id: String(i).repeat(64), lines}))}];
-  // A newly published rating that then changed: the change comes first in feed order.
-  assert.deepEqual(mergeEntries(day([['Rating: B (previously A).'], ['Rating: A — details added.']]))[0].lines, ['Rating: B (previously A). Changed twice.']);
-  // "Reported as working again" is the same status as "operational", so this round trip can't be ordered.
-  assert.match(mergeEntries(day([['Charger update: Reported as working again (previously offline).'], ['Charger update: Offline (previously operational).']]))[0].lines[0], /went back and forth/);
-  // Two fields share the Special hours label: both lines stay.
-  const hours = mergeEntries(day([['Special hours: Closed Dec 25 (previously open).', 'Special hours: Holiday hours apply (previously none).']]))[0].lines;
-  assert.equal(hours.length, 2);
+  assert.deepEqual(mergeEntries(day([['Rating: A — details added.'], ['Rating: No longer published (previously A).'], ['Rating: B — details added.']]))[0].lines, ['Rating: B — details added. Changed 3 times.']);
+  // Two fields share the Special hours label, and list changes add up: every line stays.
+  assert.equal(mergeEntries(day([['Special hours: Closed Dec 25 (previously open).', 'Special hours: Holiday hours apply (previously none).']]))[0].lines.length, 2);
+  assert.equal(mergeEntries(day([['Services: Added Tire service.'], ['Services: no longer lists Car wash.']]))[0].lines.length, 2);
+  // The latest entry names the card, so a rename shows the new name.
+  const renamed = mergeEntries([{date: '2026-12-16', entries: [{...base, id: 'a'.repeat(64), name: 'Zeta', lines: ['Rating: A (previously B).']}, {...base, id: 'b'.repeat(64), name: 'Alpha', lines: ['Name: Alpha (previously Zeta).']}]}])[0];
+  assert.equal(renamed.name, 'Alpha');
   // A charger report merged into an entry that had none still carries the availability notice.
-  const merged = mergeEntries(day([['Rating: A (previously B).'], ['Charger update: Offline (previously operational).']]))[0];
-  assert.equal(merged.chargerReport, true);
+  assert.equal(mergeEntries(day([['Rating: A (previously B).'], ['Charger update: Offline (previously operational).']]))[0].chargerReport, true);
 });

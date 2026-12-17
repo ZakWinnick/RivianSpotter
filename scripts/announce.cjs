@@ -132,13 +132,19 @@ function postText(items) {
 
 const SECTIONS = [['added', 'Added to the map'], ['coming-soon', 'Coming soon'], ['now-active', 'Now active'],
   ['relisted', 'Back on the map'], ['changed', 'Location updates'], ['no-longer-listed', 'No longer on the map']];
-/** Entries from `since` through `through`, less any already emailed. `sent` maps a feed day to
- *  the ids emailed from that day: an id names a change, not when it happened, so the same change
- *  on another day still counts. Without `sent` (older ledgers), the `since` day counts as emailed. */
+/** Entries from `since` through `through` not yet emailed. `sent` maps a feed day to the ids
+ *  emailed from it; a day's entries are in the order they were recorded, so everything after the
+ *  last one emailed is new (the same change can happen again later that day). Without `sent`
+ *  (older ledgers), the `since` day counts as emailed. */
 function digestEntries(feed, {since, through, sent}) {
   return feed.days.filter(d => (sent ? d.date >= since : d.date > since) && d.date <= through)
-    .map(d => ({date: d.date, entries: d.entries.filter(e => !(sent?.[d.date] || []).includes(e.id))}))
-    .filter(d => d.entries.length);
+    .map(d => {
+      const done = sent?.[d.date] || [];
+      // The ids emailed are the day's entries at that time, so they lead the day's list.
+      const last = done.every((id, i) => d.entries[i]?.id === id) ? done.length - 1
+        : d.entries.reduce((at, e, i) => done.includes(e.id) ? i : at, -1);
+      return {date: d.date, entries: d.entries.slice(last + 1)};
+    }).filter(d => d.entries.length);
 }
 /** One entry per location and kind across the digest's days (shared with the Updates page). */
 const mergeEntries = days => mergeFeedEntries(days, (times, from) => `Changed ${times === 2 ? 'twice' : `${times} times`} since ${dateLabel(from)}.`);

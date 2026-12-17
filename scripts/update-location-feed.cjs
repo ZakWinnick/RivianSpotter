@@ -55,11 +55,14 @@ function append(feed, events, {date,sourceDates,partialDetails = false}) {
   if (next.latestCheck?.date > date) throw Error('Cannot move the feed backward');
   next.latestCheck = {date,sourceDates,partialDetails};
   let day = next.days.find(day=>day.date===date);
-  const entries = events.map(publicEntry).filter(Boolean).filter(e=>!day?.entries.some(old=>old.id===e.id));
+  // A day's entries stay in the order they were recorded, so a later change to a location can
+  // replace an earlier one. Skip only an exact repeat of the location's most recent entry (the
+  // same check recorded twice); the same change happening again after something else is kept.
+  const latest = id => [...(day?.entries || [])].reverse().find(old=>old.locationId===id);
+  const entries = events.map(publicEntry).filter(Boolean).filter(e=>latest(e.locationId)?.id!==e.id);
   if (entries.length) {
     if (!day) {day={date,entries:[]};next.days.push(day);}
-    day.entries.push(...entries);
-    day.entries.sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+    day.entries.push(...entries.sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id)));
   }
   next.days.sort((a,b)=>b.date.localeCompare(a.date));
   return next;

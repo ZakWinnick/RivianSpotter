@@ -51,37 +51,14 @@ function cleanFeed(feed) {
 
 /** The part of an update line that names what changed ("Charger update", "Charging prices: Charging"). */
 const topic = line => (line.match(/^(Charging prices: [^:]+|[^:]+):/) || [null, line])[1];
-/** "Charger update: Offline (previously operational)." -> {value: 'offline', previous: 'operational'};
- *  "Rating: A — details added." -> {value: 'a', previous: null}. Anything else has no value. */
-const status = v => /^reported (?:as working again|operational)$/.test(v) ? 'operational' : v;
-function values(line) {
-  const m = line.match(/^(?:Charging prices: [^:]+|[^:]+): (.*?)(?: \(previously (.*)\)| — (details added))?\.$/);
-  if (!m || (!m[2] && !m[3] && !/^Charger update:/.test(line))) return {};
-  return {value: status(m[1].toLowerCase()), previous: m[2] ? status(m[2].toLowerCase()) : null};
-}
-/** Labels shared by more than one field ("Special hours" covers two), so their lines aren't
- *  successive values of one thing. */
+/** Labels shared by more than one field ("Special hours" covers two), and list changes ("Added
+ *  …; no longer lists …"), aren't successive values of one thing, so every such line is kept. */
 const SHARED = new Set(['Special hours']);
-/** A feed day lists its entries by name, not by time. When one topic changed more than once that
- *  day, put the changes in order by following each one's "previously" back to the one before. */
-function chain(group, known) {
-  const left = [...group], ordered = [];
-  let ambiguous = false;
-  while (left.length) {
-    const last = ordered.length ? ordered[ordered.length - 1].value : known;
-    let i = last === undefined ? -1 : left.findIndex(o => o.previous === last);
-    if (i < 0) i = left.findIndex(o => !left.some(p => p !== o && p.value !== undefined && p.value === o.previous));
-    // Changes that undo each other (8 to 10, 10 to 8) with nothing before them can't be put in order.
-    if (i < 0 && !ordered.length && left.length > 1) ambiguous = true;
-    ordered.push(...left.splice(Math.max(i, 0), 1));
-  }
-  ordered.ambiguous = ambiguous;
-  return ordered;
-}
-/** One entry per location and kind: a digest covering several days would otherwise list a place
- *  once per day. Each topic keeps its latest line (and a price keeps its own schedule), noting
- *  when it changed more than once. */
-function mergeEntries(days, note = (times, from) => `Changed ${times === 2 ? 'twice' : `${times} times`}.`) {
+const listChange = line => /^[^:]+: (?:Added |no longer lists )/.test(line);
+/** One entry per location and kind, from days oldest first whose entries are in the order they were
+ *  recorded. Each topic keeps its latest line (a price keeps its own schedule), noting when it
+ *  changed more than once; the latest entry supplies the name and link. */
+function mergeEntries(days, note = times => `Changed ${times === 2 ? 'twice' : `${times} times`}.`) {
   const merged = new Map();
   for (const day of [...days].sort((a, b) => a.date.localeCompare(b.date))) {
     for (const e of day.entries) {
@@ -95,35 +72,20 @@ function mergeEntries(days, note = (times, from) => `Changed ${times === 2 ? 'tw
         if (/^Current schedule/.test(line) && parent) { parent.schedule = line; continue; }
         const t = topic(line);
         if (!m.topics.has(t)) m.topics.set(t, []);
-        parent = {date: day.date, line, schedule: null, ...values(line)};
+        const all = m.topics.get(t);
         // Two lines with one label in one entry are different fields: keep every line of that label.
-        if (seen.has(t) || SHARED.has(t)) m.topics.get(t).separate = true;
+        if (seen.has(t) || SHARED.has(t) || listChange(line)) all.separate = true;
         seen.add(t);
-        m.topics.get(t).push(parent);
+        parent = {date: day.date, line, schedule: null};
+        all.push(parent);
       }
       merged.set(key, m);
     }
   }
   return [...merged.values()].map(({topics, ...e}) => ({...e, lines: [...topics.values()].flatMap(all => {
-    // Lines that aren't one value replacing another (lists, shared labels) are all kept.
-    if (all.separate || all.some(o => o.value === undefined)) {
-      return [...new Set(all.flatMap(o => o.schedule ? [o.line, o.schedule] : [o.line]))];
-    }
-    let known, ordered = [], unsure = false;
-    for (const date of [...new Set(all.map(o => o.date))]) {
-      const day = chain(all.filter(o => o.date === date), known);
-      unsure = day.ambiguous;
-      ordered.push(...day);
-      known = ordered[ordered.length - 1].value;
-    }
-    const latest = ordered[ordered.length - 1], times = ordered.length;
-    if (unsure) {
-      // Say what moved without claiming where it ended.
-      const shown = [...new Set(ordered.map(o => /^Charger update:/.test(o.line) ? o.value
-        : o.line.match(/^(?:Charging prices: [^:]+|[^:]+): (.*) \(previously /)?.[1]).filter(Boolean))];
-      return [`${topic(latest.line)}: went back and forth between ${shown.join(' and ')}. ${note(times, ordered[0].date)}`];
-    }
-    const line = times > 1 ? `${latest.line} ${note(times, ordered[0].date)}` : latest.line;
+    if (all.separate) return [...new Set(all.flatMap(o => o.schedule ? [o.line, o.schedule] : [o.line]))];
+    const latest = all[all.length - 1];
+    const line = all.length > 1 ? `${latest.line} ${note(all.length, all[0].date)}` : latest.line;
     return latest.schedule ? [line, latest.schedule] : [line];
   })})).map(e => ({...e, chargerReport: e.lines.some(line => line.startsWith('Charger update:'))}))
     .sort((a, b) => a.name.localeCompare(b.name));
