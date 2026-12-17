@@ -2,6 +2,54 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-17",
+      "entries": [
+        {
+          "id": "6fc50689c6179e4ecf3c3aed52f929a61071981a320fa389f367ae0d1285e044",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Offline (previously operational)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "80ac4eb758daf3ae59628c5e7dca528c494565e6e3cc23e07522f69212ec429e",
+          "locationId": "166229043927307",
+          "name": "Quartzsite, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Quartzsite",
+          "region": "AZ",
+          "url": "/locations/ran-quartzsite-az-972f370e16/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "74cc09bd534040337075205996c26a397d9adbfd5fe35ceafe11f36bef534bb6",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Rivian vehicles: not published (previously $0.45/kWh).",
+            "Charging prices: Charging: $0.43/kWh (previously not published)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-16",
       "entries": [
         {
@@ -14483,12 +14531,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "sourceDates": {
       "places": "2026-12-17",
       "charging": "2026-12-17",
       "chargingDetails": "2026-12-17"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
