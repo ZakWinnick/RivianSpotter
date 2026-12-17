@@ -139,9 +139,31 @@ function digestEntries(feed, {since, through, sent}) {
     .map(d => ({date: d.date, entries: d.entries.filter(e => !(sent?.[d.date] || []).includes(e.id))}))
     .filter(d => d.entries.length);
 }
+/** The part of an update line that names what changed ("Charger update", "Charging prices: Charging"). */
+const topic = line => (line.match(/^(Charging prices: [^:]+|[^:]+):/) || [null, line])[1];
+/** One entry per location and kind: a digest covering several days would otherwise list a place
+ *  once per day. Each topic keeps its latest line, noting when it changed more than once. */
+function mergeEntries(days) {
+  const merged = new Map();
+  for (const day of [...days].sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const e of day.entries) {
+      const key = `${e.kind}:${e.locationId}`;
+      const m = merged.get(key) || {...e, topics: new Map()};
+      Object.assign(m, {name: e.name, type: e.type, city: e.city, region: e.region, url: e.url});
+      for (const line of e.lines) {
+        const t = m.topics.get(topic(line));
+        m.topics.set(topic(line), {line, times: (t?.times || 0) + 1, from: t?.from || day.date});
+      }
+      merged.set(key, m);
+    }
+  }
+  return [...merged.values()].map(({topics, ...e}) => ({...e, lines: [...topics.values()].map(t =>
+    t.times > 1 ? `${t.line} Changed ${t.times === 2 ? "twice" : `${t.times} times`} since ${dateLabel(t.from)}.` : t.line)}))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
 function emailBody(feed, {since, through, sent}) {
   const days = digestEntries(feed, {since, through, sent});
-  const entries = days.flatMap(d => d.entries);
+  const entries = mergeEntries(days);
   const lines = ['# RivSpotter', `**Your location update · ${dateLabel(through)}**`, ''];
   const gap = days.length && days.some(d => d.date < through) ? `Changes since ${dateLabel(since)}.` : null;
   if (!entries.length) {
@@ -274,7 +296,7 @@ async function run({dryRun, now = new Date(), env = process.env, log = console.l
   }
 }
 
-module.exports = {candidates, postText, single, emailBody, digestEntries, emailSubject, weight, pacificDate, pacificHour, run, BUFFER_CHANNEL, SENDER, RECIPIENT};
+module.exports = {candidates, postText, single, emailBody, digestEntries, mergeEntries, emailSubject, weight, pacificDate, pacificHour, run, BUFFER_CHANNEL, SENDER, RECIPIENT};
 if (require.main === module) run({dryRun: process.argv.includes('--dry-run')}).catch(error => {
   console.error(error.message);
   process.exitCode = 1;

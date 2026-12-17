@@ -88,3 +88,18 @@ test('the ledger records which digest entries were already emailed', () => {
     assert.ok(ids.every(id => /^[a-f0-9]{64}$/.test(id)));
   }
 });
+
+test('a digest spanning several days lists each location once, with its latest change', () => {
+  const f = feed([
+    {date: '2026-12-16', entries: [entry(1, 'changed', {id: 'a3', lines: ['Charger update: Offline (previously operational).']})]},
+    {date: '2026-12-15', entries: [entry(1, 'changed', {id: 'a2', lines: ['Charger update: Reported as working again (previously offline).']}), entry(2, 'changed', {lines: ['Rating: A (previously B).']})]},
+    {date: '2026-12-14', entries: [entry(1, 'changed', {id: 'a1', lines: ['Charger update: Reported as working again (previously offline).', 'Charging prices: Charging: $0.43/kWh (previously not published).']})]}]);
+  const merged = A.mergeEntries(A.digestEntries(f, {since: '2026-12-14', through: '2026-12-16', sent: {}}));
+  assert.deepEqual(merged.map(e => e.locationId), ['1', '2']);
+  assert.deepEqual(merged[0].lines, ['Charger update: Offline (previously operational). Changed 3 times since December 14.',
+    'Charging prices: Charging: $0.43/kWh (previously not published).']);
+  assert.deepEqual(merged[1].lines, ['Rating: A (previously B).']);
+  const body = A.emailBody(f, {since: '2026-12-14', through: '2026-12-16', sent: {}});
+  assert.equal(body.match(/### Town 1, CA/g).length, 1);
+  assert.match(body, /^2 updated$/m);
+});
