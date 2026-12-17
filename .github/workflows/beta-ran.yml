@@ -3,6 +3,11 @@ name: RivSpotter beta web and RAN data
 on:
   schedule:
     - cron: '17 */6 * * *'
+  # Copy each production refresh to beta as soon as it's published, so beta's Updates page and
+  # catalog don't trail production by up to six hours.
+  workflow_run:
+    workflows: [Refresh official location and charging data]
+    types: [completed]
   workflow_dispatch:
     inputs:
       operation:
@@ -87,7 +92,7 @@ jobs:
           git push origin HEAD:refs/heads/beta-ran-data
 
   sync_catalog:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.operation == 'sync-catalog')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.operation == 'sync-catalog' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
