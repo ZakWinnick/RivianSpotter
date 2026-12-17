@@ -128,3 +128,18 @@ test('merged update cards follow recorded order, keep shared labels and lists, a
   // A charger report merged into an entry that had none still carries the availability notice.
   assert.equal(mergeEntries(day([['Rating: A (previously B).'], ['Charger update: Offline (previously operational).']]))[0].chargerReport, true);
 });
+
+test('the checked-in feed lists repeated same-day changes in the order they happened', () => {
+  // Each repeat's "previously" must match the location's line before it, so last-entry-wins is right.
+  const feed = require('../data/location-updates.json');
+  for (const day of feed.days) {
+    const byLocation = new Map();
+    for (const entry of day.entries) for (const line of entry.lines) {
+      const m = line.match(/^((?:Charging prices: [^:]+|Charger count|Rating)): (.*) \(previously (.*)\)\.$/);
+      if (!m) continue;
+      const key = `${entry.kind}:${entry.locationId}:${m[1]}`;
+      if (byLocation.has(key)) assert.equal(m[3], byLocation.get(key), `${day.date} ${entry.name} ${m[1]}`);
+      byLocation.set(key, m[2]);
+    }
+  }
+});
