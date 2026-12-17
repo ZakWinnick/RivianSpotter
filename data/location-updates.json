@@ -46,6 +46,49 @@
             "Charging prices: Charging: $0.43/kWh (previously not published)."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "c55eb6dcaec4fcac605207a3cdbebfd8bd8176eba84b82d611e1efeb3e516762",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Reported as working again (previously offline)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "ce3a28034d579490ec0a0419b66326382b8eb70fec8eb69f4f6cf782132e3773",
+          "locationId": "94",
+          "name": "Shelton - Service Center",
+          "type": "Service Center",
+          "city": "Shelton",
+          "region": "CT",
+          "url": "/locations/shelton-ct-2-mountain-view-drive-service-center/",
+          "kind": "changed",
+          "lines": [
+            "Service hours: Monday: 9:00am-5:00pm Tuesday: 9:00am-5:00pm Wednesday: 9:00am-5:00pm Thursday: 9:00am-5:00pm Friday: 9:00am-5:00pm Saturday: closed Sunday: closed (previously Monday: 9:00am-6:00pm Tuesday: 9:00am-6:00pm Wednesday: 9:00am-6:00pm Thursday: 9:00am-6:00pm Friday: 9:00am-6:00pm Saturday: 9:00am-6:00pm Sunday: 9:00am-6:00pm)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "e8c1db5cb703a976d45b2500db3d0fecdad154f97a21ad0d20e85dfc360815c4",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Charging: not published (previously $0.43/kWh).",
+            "Charging prices: Rivian vehicles: $0.45/kWh (previously not published)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -14537,6 +14580,6 @@
       "charging": "2026-12-17",
       "chargingDetails": "2026-12-17"
     },
-    "partialDetails": false
+    "partialDetails": true
   }
 }
