@@ -110,3 +110,18 @@ test('the Updates page shows each location once a day with its latest change, li
   assert.match(html, /Charger count: went back and forth between (8 and 10|10 and 8)\. Changed twice\./);
   assert.match(html, /Rating: A \(previously B\)\./);
 });
+test('merged update cards order first-published values, keep shared labels, and keep the charger-report notice', () => {
+  const {mergeEntries} = require('../js/location-update-feed.js');
+  const base = {locationId: '5', name: 'X', type: 'Rivian Adventure Network', url: '/locations/x/', kind: 'changed'};
+  const day = entries => [{date: '2026-12-16', entries: entries.map((lines, i) => ({...base, id: String(i).repeat(64), lines}))}];
+  // A newly published rating that then changed: the change comes first in feed order.
+  assert.deepEqual(mergeEntries(day([['Rating: B (previously A).'], ['Rating: A — details added.']]))[0].lines, ['Rating: B (previously A). Changed twice.']);
+  // "Reported as working again" is the same status as "operational", so this round trip can't be ordered.
+  assert.match(mergeEntries(day([['Charger update: Reported as working again (previously offline).'], ['Charger update: Offline (previously operational).']]))[0].lines[0], /went back and forth/);
+  // Two fields share the Special hours label: both lines stay.
+  const hours = mergeEntries(day([['Special hours: Closed Dec 25 (previously open).', 'Special hours: Holiday hours apply (previously none).']]))[0].lines;
+  assert.equal(hours.length, 2);
+  // A charger report merged into an entry that had none still carries the availability notice.
+  const merged = mergeEntries(day([['Rating: A (previously B).'], ['Charger update: Offline (previously operational).']]))[0];
+  assert.equal(merged.chargerReport, true);
+});
