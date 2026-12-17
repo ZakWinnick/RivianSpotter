@@ -103,3 +103,17 @@ test('a digest spanning several days lists each location once, with its latest c
   assert.equal(body.match(/### Town 1, CA/g).length, 1);
   assert.match(body, /^2 updated$/m);
 });
+
+test('same-day changes are ordered by what each replaced, and schedules stay with their price', () => {
+  // A feed day is sorted by name, so the later change can come first.
+  const day = {date: '2026-12-16', entries: [
+    entry(1, 'changed', {id: 'b', lines: ['Rating: A (previously B).']}),
+    entry(1, 'changed', {id: 'a', lines: ['Rating: B (previously C).']})]};
+  assert.deepEqual(A.mergeEntries([day])[0].lines, ['Rating: A (previously B). Changed twice since December 16.']);
+  const prices = {date: '2026-12-16', entries: [entry(2, 'changed', {lines: [
+    'Charging prices: Charging: $0.50/kWh (previously $0.45/kWh).', 'Current schedule (local time): all day $0.50.',
+    'Charging prices: Rivian vehicles: $0.40/kWh (previously $0.38/kWh).', 'Current schedule (local time): all day $0.40.']})]};
+  assert.deepEqual(A.mergeEntries([prices])[0].lines, [
+    'Charging prices: Charging: $0.50/kWh (previously $0.45/kWh).', 'Current schedule (local time): all day $0.50.',
+    'Charging prices: Rivian vehicles: $0.40/kWh (previously $0.38/kWh).', 'Current schedule (local time): all day $0.40.']);
+});
