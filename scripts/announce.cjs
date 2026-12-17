@@ -8,6 +8,7 @@
 // announced twice. It holds no message bodies or private delivery evidence.
 const fs = require('node:fs');
 const path = require('node:path');
+const {mergeEntries: mergeFeedEntries} = require('../js/location-update-feed.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const LEDGER = path.join(ROOT, 'ops/announcements.json');
@@ -131,66 +132,22 @@ function postText(items) {
 
 const SECTIONS = [['added', 'Added to the map'], ['coming-soon', 'Coming soon'], ['now-active', 'Now active'],
   ['relisted', 'Back on the map'], ['changed', 'Location updates'], ['no-longer-listed', 'No longer on the map']];
-/** Entries from `since` through `through`, less any already emailed. `sent` maps a feed day to
- *  the ids emailed from that day: an id names a change, not when it happened, so the same change
- *  on another day still counts. Without `sent` (older ledgers), the `since` day counts as emailed. */
+/** Entries from `since` through `through` not yet emailed. `sent` maps a feed day to the ids
+ *  emailed from it; a day's entries are in the order they were recorded, so everything after the
+ *  last one emailed is new (the same change can happen again later that day). Without `sent`
+ *  (older ledgers), the `since` day counts as emailed. */
 function digestEntries(feed, {since, through, sent}) {
   return feed.days.filter(d => (sent ? d.date >= since : d.date > since) && d.date <= through)
-    .map(d => ({date: d.date, entries: d.entries.filter(e => !(sent?.[d.date] || []).includes(e.id))}))
-    .filter(d => d.entries.length);
+    .map(d => {
+      const done = sent?.[d.date] || [];
+      // The ids emailed are the day's entries at that time, so they lead the day's list.
+      const last = done.every((id, i) => d.entries[i]?.id === id) ? done.length - 1
+        : d.entries.reduce((at, e, i) => done.includes(e.id) ? i : at, -1);
+      return {date: d.date, entries: d.entries.slice(last + 1)};
+    }).filter(d => d.entries.length);
 }
-/** The part of an update line that names what changed ("Charger update", "Charging prices: Charging"). */
-const topic = line => (line.match(/^(Charging prices: [^:]+|[^:]+):/) || [null, line])[1];
-/** "Charger update: Offline (previously operational)." -> {value: 'Offline', previous: 'operational'} */
-function values(line) {
-  const m = line.match(/^(?:Charging prices: [^:]+|[^:]+): (.*) \(previously (.*)\)\.$/);
-  return m ? {value: m[1].toLowerCase(), previous: m[2].toLowerCase()} : {};
-}
-/** A feed day lists its entries by name, not by time. When one topic changed more than once that
- *  day, put the changes in order by following each one's "previously" back to the one before. */
-function chain(group, known) {
-  const left = [...group], ordered = [];
-  while (left.length) {
-    const last = ordered.length ? ordered[ordered.length - 1].value : known;
-    let i = last === undefined ? -1 : left.findIndex(o => o.previous === last);
-    if (i < 0) i = left.findIndex(o => !left.some(p => p !== o && p.value !== undefined && p.value === o.previous));
-    ordered.push(...left.splice(Math.max(i, 0), 1));
-  }
-  return ordered;
-}
-/** One entry per location and kind: a digest covering several days would otherwise list a place
- *  once per day. Each topic keeps its latest line (and a price keeps its own schedule), noting
- *  when it changed more than once. */
-function mergeEntries(days) {
-  const merged = new Map();
-  for (const day of [...days].sort((a, b) => a.date.localeCompare(b.date))) {
-    for (const e of day.entries) {
-      const key = `${e.kind}:${e.locationId}`;
-      const m = merged.get(key) || {...e, topics: new Map()};
-      Object.assign(m, {name: e.name, type: e.type, city: e.city, region: e.region, url: e.url});
-      let parent = null;
-      for (const line of e.lines) {
-        // A pricing schedule belongs to the price line just before it.
-        if (/^Current schedule/.test(line) && parent) { parent.schedule = line; continue; }
-        const t = topic(line);
-        if (!m.topics.has(t)) m.topics.set(t, []);
-        parent = {date: day.date, line, schedule: null, ...values(line)};
-        m.topics.get(t).push(parent);
-      }
-      merged.set(key, m);
-    }
-  }
-  return [...merged.values()].map(({topics, ...e}) => ({...e, lines: [...topics.values()].flatMap(all => {
-    let known, ordered = [];
-    for (const date of [...new Set(all.map(o => o.date))]) {
-      ordered.push(...chain(all.filter(o => o.date === date), known));
-      known = ordered[ordered.length - 1].value;
-    }
-    const latest = ordered[ordered.length - 1], times = ordered.length;
-    const line = times > 1 ? `${latest.line} Changed ${times === 2 ? 'twice' : `${times} times`} since ${dateLabel(ordered[0].date)}.` : latest.line;
-    return latest.schedule ? [line, latest.schedule] : [line];
-  })})).sort((a, b) => a.name.localeCompare(b.name));
-}
+/** One entry per location and kind across the digest's days (shared with the Updates page). */
+const mergeEntries = days => mergeFeedEntries(days, (times, from) => `Changed ${times === 2 ? 'twice' : `${times} times`} since ${dateLabel(from)}.`);
 function emailBody(feed, {since, through, sent}) {
   const days = digestEntries(feed, {since, through, sent});
   const entries = mergeEntries(days);

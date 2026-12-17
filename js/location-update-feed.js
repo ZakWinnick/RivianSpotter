@@ -49,6 +49,48 @@ function cleanFeed(feed) {
     .filter(day => day.entries.length)};
 }
 
+/** The part of an update line that names what changed ("Charger update", "Charging prices: Charging"). */
+const topic = line => (line.match(/^(Charging prices: [^:]+|[^:]+):/) || [null, line])[1];
+/** Labels shared by more than one field ("Special hours" covers two), and list changes ("Added
+ *  …; no longer lists …"), aren't successive values of one thing, so every such line is kept. */
+const SHARED = new Set(['Special hours']);
+const listChange = line => /^[^:]+: (?:Added |no longer lists )/.test(line);
+/** One entry per location and kind, from days oldest first whose entries are in the order they were
+ *  recorded. Each topic keeps its latest line (a price keeps its own schedule), noting when it
+ *  changed more than once; the latest entry supplies the name and link. */
+function mergeEntries(days, note = times => `Changed ${times === 2 ? 'twice' : `${times} times`}.`) {
+  const merged = new Map();
+  for (const day of [...days].sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const e of day.entries) {
+      const key = `${e.kind}:${e.locationId}`;
+      const m = merged.get(key) || {...e, topics: new Map()};
+      Object.assign(m, {name: e.name, type: e.type, city: e.city, region: e.region, url: e.url});
+      let parent = null;
+      const seen = new Set();
+      for (const line of e.lines) {
+        // A pricing schedule belongs to the price line just before it.
+        if (/^Current schedule/.test(line) && parent) { parent.schedule = line; continue; }
+        const t = topic(line);
+        if (!m.topics.has(t)) m.topics.set(t, []);
+        const all = m.topics.get(t);
+        // Two lines with one label in one entry are different fields: keep every line of that label.
+        if (seen.has(t) || SHARED.has(t) || listChange(line)) all.separate = true;
+        seen.add(t);
+        parent = {date: day.date, line, schedule: null};
+        all.push(parent);
+      }
+      merged.set(key, m);
+    }
+  }
+  return [...merged.values()].map(({topics, ...e}) => ({...e, lines: [...topics.values()].flatMap(all => {
+    if (all.separate) return [...new Set(all.flatMap(o => o.schedule ? [o.line, o.schedule] : [o.line]))];
+    const latest = all[all.length - 1];
+    const line = all.length > 1 ? `${latest.line} ${note(all.length, all[0].date)}` : latest.line;
+    return latest.schedule ? [line, latest.schedule] : [line];
+  })})).map(e => ({...e, chargerReport: e.lines.some(line => line.startsWith('Charger update:'))}))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 const labels = {
   added: 'Added to the map', 'coming-soon': 'Coming soon', 'now-active': 'Now active',
   changed: 'Details updated', relisted: 'Back on the map', 'no-longer-listed': 'No longer listed'
@@ -57,6 +99,8 @@ const labels = {
 function renderFeed(M, feed) {
   const e=M.escapeHtml;
   feed=cleanFeed(feed);
+  // One card per location and kind each day, as in the email digest.
+  feed={...feed,days:feed.days.map(day=>({...day,entries:mergeEntries([day])}))};
   const entries=feed.days.flatMap(d=>d.entries),types=[...new Set(entries.map(x=>x.type))].sort();
   const latest=feed.latestCheck;
   const locationDate=latest && [latest.sourceDates.places,latest.sourceDates.charging].filter(Boolean).sort()[0];
@@ -81,5 +125,5 @@ function renderFeed(M, feed) {
   return `<header class="page-header updates-header"><h1>Location Updates</h1><p>New places, coming-soon announcements, and changes to the stops you know.</p></header><div class="updates-intro"><p>${freshness}${detailDate&&detailDate!==locationDate?` Charging details: ${M.formatDate(detailDate)}.`:''}${coverage} Checked daily.</p><a href="/">Open the Map</a></div><div class="updates-toolbar" data-update-controls hidden><div class="form-field"><label for="update-search">Find a Location</label><input id="update-search" type="search" placeholder="City, state, or location" autocomplete="off"></div><div class="form-field"><label for="update-type">Location Type</label><select id="update-type"><option value="">All location types</option>${types.map(type=>`<option value="${e(type)}">${e(type)}</option>`).join('')}</select></div><div class="form-field"><label for="update-kind">Show</label><select id="update-kind"><option value="">All changes</option>${Object.entries(labels).map(([kind,label])=>`<option value="${kind}">${label}</option>`).join('')}</select></div><button type="button" class="button" id="update-reset">Reset</button></div><p class="updates-result" id="update-results" role="status" aria-live="polite" data-default-result="${e(defaultResult)}">${e(defaultResult)}</p><div class="updates-timeline">${feed.days.map(day=>`<section class="updates-day" data-update-day id="day-${e(day.date)}"><div class="updates-date"><h2><time datetime="${e(day.date)}">${M.formatDate(day.date)}</time></h2><span>${new Set(day.entries.map(x=>x.locationId)).size} locations</span><a href="#day-${e(day.date)}" aria-label="Link to ${M.formatDate(day.date)} report">#</a></div><div class="updates-grid">${day.entries.map(card).join('')}</div></section>`).join('')}</div><p class="notice" id="updates-empty" hidden>No updates match these filters. Try another location or reset your filters.</p><p class="updates-note">Dates show when changes were recorded on RivSpotter. A newly listed location may already be open. Looking for website improvements? <a href="/changelog.html">Read the Changelog.</a></p>`;
 }
 
-return {cleanEntry, cleanFeed, meaningfulChange, renderFeed};
+return {cleanEntry, cleanFeed, meaningfulChange, mergeEntries, renderFeed};
 });
