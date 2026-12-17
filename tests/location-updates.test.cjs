@@ -97,3 +97,17 @@ test('seeded public feed has no suppressed updates, empty days, or private deliv
  assert(feed.days.some(day=>day.entries.some(entry=>entry.lines.length===1&&entry.lines[0].startsWith('Rating: '))));
  assert.ok(!/zak@|submissionId|alreadySent|send-response/.test(JSON.stringify(feed)));
 });
+
+test('the Updates page shows each location once a day with its latest change, like the digest', () => {
+  const {renderFeed} = require('../js/location-update-feed.js');
+  const base = {locationId: '9', name: 'Corte Madera, CA', type: 'Rivian Adventure Network', city: 'Corte Madera', region: 'CA', url: '/locations/corte-madera/', kind: 'changed'};
+  const feed = {schemaVersion: 1, latestCheck: {date: '2026-12-16', sourceDates: {places: '2026-12-16', charging: '2026-12-16'}}, days: [{date: '2026-12-16', entries: [
+    {...base, id: 'b'.repeat(64), lines: ['Charger count: 8 (previously 10).']},
+    {...base, id: 'a'.repeat(64), lines: ['Charger count: 10 (previously 8).', 'Rating: A (previously B).']}]}]};
+  const M = {escapeHtml: s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), formatDate: d => d};
+  const html = renderFeed(M, feed);
+  assert.equal(html.match(/data-update-card/g).length, 1);
+  assert.match(html, /1 location in the latest report/);
+  assert.match(html, /Charger count: went back and forth between (8 and 10|10 and 8)\. Changed twice\./);
+  assert.match(html, /Rating: A \(previously B\)\./);
+});
