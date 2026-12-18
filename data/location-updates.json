@@ -2,6 +2,96 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-18",
+      "entries": [
+        {
+          "id": "493bc4728a6b6a0d1b1b408a986c4529ceece3fe27ee30d3c498b84f44b060b8",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 8 (previously 10)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "adbe6b74091a5ec6849f9100188c2137b149ce46503a70a5763f33721c3708ad",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 4 (previously 3)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "6fc50689c6179e4ecf3c3aed52f929a61071981a320fa389f367ae0d1285e044",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Offline (previously operational)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "8e649cf0e37dbf771334557090f33374537dd63c60f035a4e88c818ed01061e5",
+          "locationId": "66760459609391",
+          "name": "Maple Grove, MN",
+          "type": "Rivian Adventure Network",
+          "city": "Maple Grove",
+          "region": "MN",
+          "url": "/locations/ran-maple-grove-mn-3cb7e16ba2/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "16af16a8fc2048db48e741aa68b2ce4ef1ee937ba8e65013be0c96e10482ba2a",
+          "locationId": "159778910286754",
+          "name": "Oak Brook, IL",
+          "type": "Rivian Adventure Network",
+          "city": "Oak Brook",
+          "region": "IL",
+          "url": "/locations/ran-coming-soon-il-oak-brook-91516d2171/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "74cc09bd534040337075205996c26a397d9adbfd5fe35ceafe11f36bef534bb6",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Rivian vehicles: not published (previously $0.45/kWh).",
+            "Charging prices: Charging: $0.43/kWh (previously not published)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-17",
       "entries": [
         {
@@ -14588,12 +14678,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "sourceDates": {
       "places": "2026-12-18",
       "charging": "2026-12-18",
       "chargingDetails": "2026-12-18"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
