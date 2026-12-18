@@ -89,6 +89,20 @@
             "Charging prices: Rivian vehicles: $0.45/kWh (previously not published)."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "031b257bfda1ba0c0145f5bf27e7d168780b7c6933d99c443d580c6303b1c730",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -14576,9 +14590,9 @@
   "latestCheck": {
     "date": "2026-12-17",
     "sourceDates": {
-      "places": "2026-12-17",
-      "charging": "2026-12-17",
-      "chargingDetails": "2026-12-17"
+      "places": "2026-12-18",
+      "charging": "2026-12-18",
+      "chargingDetails": "2026-12-18"
     },
     "partialDetails": true
   }
