@@ -32,10 +32,10 @@
   "pinZoom": 12,
   "tilesScanned": 544,
   "splitTiles": 0,
-  "requests": 921,
+  "requests": 936,
   "comingSoon": {
     "count": 36,
-    "observedAt": "2026-12-18T14:11:12.162Z",
+    "observedAt": "2026-12-18T22:27:10.207Z",
     "sourceUrl": "https://rivian.com/experience/charging#map",
     "assetUrl": "https://rivian.com/root/_next/static/chunks/0y9mp2cfmcznv.js",
     "sha256": "7af635488b04fa91538a1aa20509a4cee4b17d1efffd92ee060a996a1e09bf99"
@@ -50,10 +50,20 @@
     "Waypoint": 208
   },
   "promotions": {
-    "promoted": [],
+    "promoted": [
+      {
+        "plannedSourceId": "RIVIAN-PLANNED-AZ-scottsdale",
+        "activeSourceId": "US-RIV-L17890032858359586154",
+        "matchedAt": "2026-12-18",
+        "activeFirstSeen": "2026-12-18",
+        "method": "announced-city-new-local-station",
+        "distanceKm": 0.02,
+        "permitSourceId": "PERMIT-AZ-scottsdale-3433c256"
+      }
+    ],
     "unresolved": []
   },
   "added": [],
   "removed": [],
-  "sha256": "a4f926414bd7e73e466d6f9521bd124483b3c14433f4049e6ac142966a3a4185"
+  "sha256": "daa55824db299e8793452e813909d69e241c64b3ad98da4e0214a94b05145b93"
 }

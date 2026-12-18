@@ -88,6 +88,69 @@
             "Charging prices: Charging: $0.43/kWh (previously not published)."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "396793d766364c807b4dbcd7b7c6ceabfd301049a44d54b1907593b2780b78f3",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Reported as working again (previously offline)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "07413bc1bcc17407c6b90945da62dc3e4cf707c717ede4d4edd554faec045d1e",
+          "locationId": "129560118243712",
+          "name": "Scottsdale, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Scottsdale",
+          "region": "AZ",
+          "url": "/locations/ran-coming-soon-az-scottsdale-75d590c3ef/",
+          "kind": "now-active",
+          "lines": [
+            "Previously marked coming soon; the location is now listed as open.",
+            "Address: 7030 East Greenway Parkway, Scottsdale, AZ 85254, USA — details added.",
+            "Services: Added DC Fast Charging.",
+            "Location status: Open (previously Coming soon).",
+            "Charger count: 8 — details added.",
+            "Maximum power (kW): 300 — details added.",
+            "Vehicle access: Open to other EVs.",
+            "Connector types: 8 NACS — details added.",
+            "Site features: Added Coffee, Food, Lodging, Open to All, Plug & Charge, Trailer OK.",
+            "Charger 1B: NACS, 300 kW — details added.",
+            "Charger 2A: NACS, 300 kW — details added.",
+            "Charger 2B: NACS, 300 kW — details added.",
+            "Charger 3A: NACS, 300 kW — details added.",
+            "Charger 3B: NACS, 300 kW — details added.",
+            "Charger 4A: NACS, 300 kW — details added.",
+            "Charger 4B: NACS, 300 kW — details added.",
+            "Charger 1A: NACS, 300 kW, trailer friendly — details added.",
+            "Reported vehicle access: All EVs — details added.",
+            "Charging prices: Other EVs: $0.49-0.65/kWh (previously not published).",
+            "Charging prices: Rivian vehicles: $0.45-0.58/kWh (previously not published).",
+            "Idle fee: $0.50/min (after 10m) — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d5b3c6038494a4fe481d5bfa1b6c34daacce8d61e37b710d6ecb7b8fbc35b66d",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Charging: not published (previously $0.43/kWh).",
+            "Charging prices: Rivian vehicles: $0.45/kWh (previously not published)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -14684,6 +14747,6 @@
       "charging": "2026-12-18",
       "chargingDetails": "2026-12-18"
     },
-    "partialDetails": false
+    "partialDetails": true
   }
 }
