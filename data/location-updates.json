@@ -151,6 +151,48 @@
             "Charging prices: Rivian vehicles: $0.45/kWh (previously not published)."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "def415e0ab585f62d572185d80cb636c46443d4da5bf9552ad157a8148ce020e",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 10 (previously 8)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "666955467d59e5b36a29afa374b66a1864d123dfd4ebfdf0bc47973a5807454e",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 3 (previously 4)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "1200d2f435f62a4affc89e74f97d029aace013a694e0221ffc033772da436379",
+          "locationId": "96",
+          "name": "Normal - Service Center",
+          "type": "Service Center",
+          "city": "Normal",
+          "region": "IL",
+          "url": "/locations/normal-il-100-n-rivian-mtwy-service-center/",
+          "kind": "changed",
+          "lines": [
+            "Service hours: Monday: 8:00am-6:00pm Tuesday: 8:00am-6:00pm Wednesday: 8:00am-6:00pm Thursday: 8:00am-6:00pm Friday: 8:00am-6:00pm Saturday: closed Sunday: closed (previously Monday: 8:00am-6:00pm Tuesday: 8:00am-6:00pm Wednesday: 8:00am-6:00pm Thursday: 8:00am-6:00pm Friday: 8:00am-6:00pm Saturday: 9:00am-4:00pm Sunday: closed)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -14743,9 +14785,9 @@
   "latestCheck": {
     "date": "2026-12-18",
     "sourceDates": {
-      "places": "2026-12-18",
-      "charging": "2026-12-18",
-      "chargingDetails": "2026-12-18"
+      "places": "2026-12-19",
+      "charging": "2026-12-19",
+      "chargingDetails": "2026-12-19"
     },
     "partialDetails": true
   }
