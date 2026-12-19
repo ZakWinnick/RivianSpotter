@@ -2,6 +2,82 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-19",
+      "entries": [
+        {
+          "id": "3f9a4eadd278827c927217ce2c1960ee0deb936bdcd1835366fa33b653963c23",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "6fc50689c6179e4ecf3c3aed52f929a61071981a320fa389f367ae0d1285e044",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Offline (previously operational)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "2d823f3ecafa91da9b5bd27f040b4887e50b6db3733e5a1c9576d86e271052c7",
+          "locationId": "66760459609391",
+          "name": "Maple Grove, MN",
+          "type": "Rivian Adventure Network",
+          "city": "Maple Grove",
+          "region": "MN",
+          "url": "/locations/ran-maple-grove-mn-3cb7e16ba2/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "56e7fe0ad32dc196d36886069f7a62a0d495c621bb6c041fc98eda1eac3593c3",
+          "locationId": "166229043927307",
+          "name": "Quartzsite, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Quartzsite",
+          "region": "AZ",
+          "url": "/locations/ran-quartzsite-az-972f370e16/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "74cc09bd534040337075205996c26a397d9adbfd5fe35ceafe11f36bef534bb6",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Rivian vehicles: not published (previously $0.45/kWh).",
+            "Charging prices: Charging: $0.43/kWh (previously not published)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-18",
       "entries": [
         {
@@ -14783,12 +14859,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "sourceDates": {
       "places": "2026-12-19",
       "charging": "2026-12-19",
       "chargingDetails": "2026-12-19"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
