@@ -34,6 +34,10 @@ export function validatePermitSites(data){
   if(typeof s.coordinateSource!=='string'||!s.coordinateSource)throw Error(`Permit site needs coordinateSource: ${where}`);
   if(s.firstReported!=null&&!/^\d{4}-\d{2}-\d{2}$/.test(s.firstReported))throw Error(`firstReported must be YYYY-MM-DD: ${where}`);
   if(s.addressNote!=null&&typeof s.addressNote!=='string')throw Error(`addressNote must be text: ${where}`);
+  // A report from someone other than the tracker credits them instead.
+  if(s.sourceName!=null&&(typeof s.sourceName!=='string'||!s.sourceName.trim()))throw Error(`sourceName must be text: ${where}`);
+  if(s.sourceProfile!=null){const p=new URL(s.sourceProfile);if(p.protocol!=='https:'||!['x.com','twitter.com'].includes(p.hostname))throw Error(`sourceProfile must be an X profile URL: ${where}`);}
+  if((s.sourceName==null)!==(s.sourceProfile==null))throw Error(`sourceName and sourceProfile go together: ${where}`);
   const key=`${s.state}:${s.city.trim().toLowerCase()}:${s.address.trim().toLowerCase()}`;
   if(keys.has(key))throw Error(`Duplicate permit site: ${s.address}, ${where}`);keys.add(key);
  }
@@ -43,7 +47,7 @@ export function validatePermitSites(data){
 export function loadPermitSites(file=PERMIT_FILE){
  if(!fs.existsSync(file))return {source:null,sites:[]};
  const data=validatePermitSites(JSON.parse(fs.readFileSync(file,'utf8')));
- return {source:data.source,sites:data.sites.map(s=>({...s,city:s.city.trim(),address:s.address.trim(),sourceName:data.source.name,sourceProfile:data.source.url,...(data.source.mapUrl&&s.sourceUrl===data.source.mapUrl?{fromMap:true}:{})}))};
+ return {source:data.source,sites:data.sites.map(s=>({...s,city:s.city.trim(),address:s.address.trim(),sourceName:s.sourceName||data.source.name,sourceProfile:s.sourceProfile||data.source.url,...(data.source.mapUrl&&s.sourceUrl===data.source.mapUrl?{fromMap:true}:{})}))};
 }
 
 // The permit facts shown with a coming-soon site.
