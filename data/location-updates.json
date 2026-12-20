@@ -2,6 +2,68 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-20",
+      "entries": [
+        {
+          "id": "6fc50689c6179e4ecf3c3aed52f929a61071981a320fa389f367ae0d1285e044",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Offline (previously operational)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "ee22ed7fc83610912380b6d934870834b4f19f40555138e6b9a1cdfc45db9114",
+          "locationId": "36004817709429",
+          "name": "Jackson, WY",
+          "type": "Rivian Adventure Network",
+          "city": "Jackson",
+          "region": "WY",
+          "url": "/locations/ran-coming-soon-wy-jackson-20bf064f67/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "74cc09bd534040337075205996c26a397d9adbfd5fe35ceafe11f36bef534bb6",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Rivian vehicles: not published (previously $0.45/kWh).",
+            "Charging prices: Charging: $0.43/kWh (previously not published)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "f3134fccbc7a66cb04a33efb2b1f5c7784b7ff5ee424dc652dcf8751b057de2b",
+          "locationId": "178258361445921",
+          "name": "Tallahassee, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Tallahassee",
+          "region": "FL",
+          "url": "/locations/ran-tallahassee-fl-a2200240ab/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-19",
       "entries": [
         {
@@ -14930,12 +14992,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "sourceDates": {
       "places": "2026-12-20",
       "charging": "2026-12-20",
       "chargingDetails": "2026-12-20"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
