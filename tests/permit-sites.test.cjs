@@ -194,3 +194,20 @@ test('applying permit sites leaves operating stations and announcement dates alo
   for (const p of applied.filter(p => p.planningSource === 'rivian-coming-soon'))
     assert.equal(p.lastVerified, published.find(o => o.sourceId === p.sourceId).lastVerified);
 });
+
+test('a report from someone other than the tracker credits them', async () => {
+  const { loadPermitSites, validatePermitSites } = await permits();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'permits-'));
+  const file = path.join(dir, 'permit-sites.json');
+  const source = { name: 'RAN Tracker', url: 'https://x.com/rantracker' };
+  const own = { city: 'Las Vegas', state: 'NV', address: '5990 Centennial Center Blvd', stage: 'under-construction', reportedOn: '2026-12-19',
+    sourceUrl: 'https://x.com/Scott_Allison/status/2134316596617425224', lat: 36.27, lng: -115.26, coordinateSource: 'test geocode',
+    sourceName: 'Scott Allison', sourceProfile: 'https://x.com/Scott_Allison' };
+  const { sourceName, sourceProfile, ...tracker } = { ...own, city: 'Henderson', address: '1 Main St', sourceUrl: 'https://x.com/rantracker/status/2' };
+  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, source, sites: [own, tracker] }));
+  const loaded = loadPermitSites(file).sites;
+  assert.deepEqual(loaded.map(s => [s.city, s.sourceName, s.sourceProfile]), [
+    ['Las Vegas', 'Scott Allison', 'https://x.com/Scott_Allison'], ['Henderson', 'RAN Tracker', 'https://x.com/rantracker']]);
+  assert.throws(() => validatePermitSites({ schemaVersion: 1, source, sites: [{ ...own, sourceProfile: undefined }] }), /go together/);
+  assert.throws(() => validatePermitSites({ schemaVersion: 1, source, sites: [{ ...own, sourceProfile: 'https://example.com/x' }] }), /X profile/);
+});

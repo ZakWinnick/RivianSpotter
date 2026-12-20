@@ -107,7 +107,7 @@
   function permitDate(value) {
     return new Intl.DateTimeFormat("en-US", {month: "long", day: "numeric", year: "numeric", timeZone: "UTC"}).format(new Date(value + "T12:00:00Z"));
   }
-  // Coming-soon sites: Rivian's announcement, a site reported by RAN Tracker, or both.
+  // Coming-soon sites: Rivian’s announcement, a site reported publicly (RAN Tracker or another source), or both.
   function plannedDetails(p) {
     const M = typeof LocationModel !== "undefined" ? LocationModel : require("./location-model.js");
     const gone = p.listed === false, permit = p.permit;
