@@ -60,6 +60,48 @@
             "Rating: A (previously B)."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "def415e0ab585f62d572185d80cb636c46443d4da5bf9552ad157a8148ce020e",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 10 (previously 8)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "666955467d59e5b36a29afa374b66a1864d123dfd4ebfdf0bc47973a5807454e",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 3 (previously 4)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "5d11fa71d942939166949897ed65a38e10be6dbf4287bc1cd89d2ddb67109b3c",
+          "locationId": "58",
+          "name": "Tigard, OR Bridgeport Village",
+          "type": "Space",
+          "city": "Tigard",
+          "region": "OR",
+          "url": "/locations/tigard/",
+          "kind": "changed",
+          "lines": [
+            "Visiting hours: Mon–Sat: 10:00am–8:00pm Sun: 11:00am–6:00pm (previously Mon–Sat: 10:00am–9:00pm Sun: 11:00am–7:00pm)."
+          ],
+          "chargerReport": false
         }
       ]
     },
