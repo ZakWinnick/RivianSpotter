@@ -25,7 +25,10 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 // pass through unchanged; announcements keep their verification dates.
 export function applyPermitSites(prior,permits,date,stations=[]){
  const active=withReportedOpen(prior.filter(p=>p.status!=='planned'),stations,date,prior);
- const records=mergePlanned(active,retainedComingSoonRows(prior),date,prior,{},{retained:true,permits});
+ // Nothing is re-read here, so every page keeps the time its source was last checked.
+ const checkedAt=new Map(prior.filter(p=>p.lastVerifiedAt).map(p=>[p.id,p.lastVerifiedAt]));
+ const records=mergePlanned(active,retainedComingSoonRows(prior),date,prior,{},{retained:true,permits})
+  .map(p=>p.lastVerifiedAt||!checkedAt.has(p.id)?p:{...p,lastVerifiedAt:checkedAt.get(p.id)});
  validateRefresh(records,prior);
  return records;
 }

@@ -25,3 +25,10 @@ test('only operational, listed stations with full details open a site',async()=>
  assert.equal(opens({}),1);
  for(const s of [{reportedStatus:'Inoperable'},{reportedStatus:null},{networkListed:false},{address:null},{address:'San Jose, CA'},{chargerCount:null}])assert.equal(opens(s),0,JSON.stringify(s));
 });
+test('re-applying the inventory keeps every page\u2019s last-checked time',async()=>{
+ const {applyPermitSites}=await import('../scripts/apply-permit-sites.mjs'),{loadPermitSites}=await import('../scripts/permit-sites.mjs');
+ const at='2026-12-22T19:59:33.420Z',prior=require('../data/charging.json').map(p=>({...p,lastVerifiedAt:at}));
+ const records=applyPermitSites(prior,loadPermitSites().sites,'2026-12-22',require('../data/roamer.json').stations);
+ const known=new Set(prior.map(p=>p.id));
+ assert.deepEqual(records.filter(p=>known.has(p.id)&&p.lastVerifiedAt!==at).map(p=>p.slug),[]);
+});
