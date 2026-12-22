@@ -1,16 +1,27 @@
 'use strict';
 
 const BETA_HOST = 'beta.rivspotter.com';
-const DATA_ORIGIN = 'https://beta-data.d3qy7654vf25z2.amplifyapp.com';
+// Beta reads production's published data directly, so both sites always show the same places.
+const DATA_ORIGIN = 'https://production-data.d3qy7654vf25z2.amplifyapp.com';
 const SHELL_ORIGIN = 'https://beta.d3qy7654vf25z2.amplifyapp.com';
 const ROUTE_INDEX = 'data/beta-routes.json';
 const SHARED_PAGE = 'dynamic.html';
+// Member pages (/u/<handle>) share one shell too; the page asks the API for the member.
+const MEMBER_PAGE = 'profile.html';
+const MEMBER_PATH = /^\/u\/[a-z0-9-]{1,48}\/?$/;
 const ROUTE_INDEX_TTL_MS = 30_000;
 const BETA_DATA_PATHS = new Set([
   '/api/v1/catalog.json',
   '/data/beta-bundle.json',
   '/data/beta-routes.json',
   '/sitemap.xml',
+  '/data/locations.json',
+  '/data/charging.json',
+  '/data/roamer.json',
+  '/data/charging-summary.json',
+  '/data/refresh-summary.json',
+  '/data/location-history.json',
+  '/data/location-updates.json',
 ]);
 
 function routePath(path) {
@@ -63,7 +74,7 @@ function contentType(target) {
   return 'text/html; charset=utf-8';
 }
 
-async function proxy(request, origin, target, fetcher, { sharedPage = false } = {}) {
+async function proxy(request, origin, target, fetcher, { sharedPage = false, noindex = false } = {}) {
   const headers = new Headers();
   for (const name of ['if-none-match', 'if-modified-since']) {
     if (request.headers.has(name)) headers.set(name, request.headers.get(name));
@@ -82,6 +93,8 @@ async function proxy(request, origin, target, fetcher, { sharedPage = false } = 
   for (const name of ['etag', 'last-modified']) {
     if (response.headers.has(name)) out.set(name, response.headers.get(name));
   }
+  // Shared by link, kept out of search.
+  if (noindex) out.set('X-Robots-Tag', 'noindex, nofollow');
   return new Response(request.method === 'HEAD' ? null : response.body, { status: response.status, headers: out });
 }
 
@@ -116,6 +129,10 @@ async function handleRequest(request, {
       return await proxy(request, origin, url.pathname.slice(1), fetcher);
     }
 
+    if (MEMBER_PATH.test(url.pathname)) {
+      if (shellOrigin !== SHELL_ORIGIN) throw new Error('Invalid beta origins');
+      return await proxy(request, shellOrigin, MEMBER_PAGE, fetcher, { sharedPage: true, noindex: true });
+    }
     const page = dynamicPage(url.pathname);
     if (!page) return null;
     if (origin !== DATA_ORIGIN || shellOrigin !== SHELL_ORIGIN) throw new Error('Invalid beta origins');

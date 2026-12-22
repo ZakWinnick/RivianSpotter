@@ -4,6 +4,10 @@ The beta directory reads its public location facts from one validated JSON snaps
 
 The web snapshot has its own SHA-256 identity covering all public fields, including updates and changelog. This identity can change when the iOS catalog revision does not. The browser verifies the identity, keeps the last valid snapshot in IndexedDB, and checks again on focus and every five minutes while visible. It delays a page update while someone is interacting with that view. An unavailable or invalid update does not overwrite the last good snapshot. Data is not live charger availability.
 
+## Data source
+
+Beta has no data of its own. Its Worker (`rivspotter-beta-data`, source `scripts/beta-data-router.cjs`) reads the same published files as production, so a production publish appears on beta right away. Only the design is separate. Sections below that describe a separate beta data origin are historical.
+
 ## Daily publishing
 
 The existing refresh collects and validates source data once. With both `BETA_DATA_PUBLISH_ENABLED` and `BETA_DYNAMIC_RENDER_ENABLED` set to `true`, the beta publisher uses that validated data and production catalog to build an archive containing only:
