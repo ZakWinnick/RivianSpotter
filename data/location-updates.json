@@ -2,6 +2,124 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-22",
+      "entries": [
+        {
+          "id": "031b257bfda1ba0c0145f5bf27e7d168780b7c6933d99c443d580c6303b1c730",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "3300fe5e16187dee157b1afee47b043406fbd7b0324aa3c62fc5ba5d94f7cf3a",
+          "locationId": "136055300967291",
+          "name": "Corte Madera, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/ran-corte-madera-ca-7bbdd7d309/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 8 (previously 10)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "adbe6b74091a5ec6849f9100188c2137b149ce46503a70a5763f33721c3708ad",
+          "locationId": "76093292580340",
+          "name": "Corte Madera, CA - Town Center",
+          "type": "Waypoint",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/waypoint-corte-madera-ca-town-center-4534d99d4b/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 4 (previously 3)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "0a75e67818a83077b2378ba5b9da781ec946b65cf020412d360ae765a5beba90",
+          "locationId": "66019383404162",
+          "name": "Crescent City, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Crescent City",
+          "region": "CA",
+          "url": "/locations/ran-crescent-city-ca-3c0b55d624/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Reported as working again (previously inoperable)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "d2329fe79c76e2742899c034e6b53a88f3c185334a868b37f838ca5c05ae5f17",
+          "locationId": "114613134048542",
+          "name": "Daytona Beach, FL",
+          "type": "Rivian Adventure Network",
+          "city": "Daytona Beach",
+          "region": "FL",
+          "url": "/locations/ran-daytona-beach-fl-683d7314fa/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Reported as working again (previously offline)."
+          ],
+          "chargerReport": true
+        },
+        {
+          "id": "1683402d49ef6729dc42813d6664fc05ced94e35a0cd8b45af2f0b1c478227b9",
+          "locationId": "228222902815394",
+          "name": "Shoshone, CA",
+          "type": "Rivian Adventure Network",
+          "city": "Shoshone",
+          "region": "CA",
+          "url": "/locations/ran-shoshone-ca-cf9148fe08/",
+          "kind": "changed",
+          "lines": [
+            "Connector types: 3 NACS, 3 CCS (previously 4 CCS, 2 NACS).",
+            "Charger 2A: NACS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app (previously CCS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "dbe0218a501cf9575482ca613f30d3ead0dc62a6bbc6e630f2c7c621637bfca2",
+          "locationId": "43316260826867",
+          "name": "Slidell, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Slidell",
+          "region": "LA",
+          "url": "/locations/ran-slidell-la-27655a47ac/",
+          "kind": "changed",
+          "lines": [
+            "Charging prices: Charging: $0.45/kWh (previously $0.43/kWh)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "9f9914590ef952fe6c6bd13764ef87421381e295c996a832678d13d406d20a6b",
+          "locationId": "227950270792277",
+          "name": "St. Regis, MT",
+          "type": "Rivian Adventure Network",
+          "city": "St. Regis",
+          "region": "MT",
+          "url": "/locations/ran-st-regis-mt-cf51cedb80/",
+          "kind": "changed",
+          "lines": [
+            "Charger update: Inoperable (previously operational)."
+          ],
+          "chargerReport": true
+        }
+      ]
+    },
+    {
       "date": "2026-12-21",
       "entries": [
         {
@@ -15293,12 +15411,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "sourceDates": {
       "places": "2026-12-22",
       "charging": "2026-12-22",
-      "chargingDetails": "2026-12-21"
+      "chargingDetails": "2026-12-22"
     },
-    "partialDetails": false
+    "partialDetails": true
   }
 }
