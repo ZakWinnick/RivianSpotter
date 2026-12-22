@@ -41,7 +41,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialDirectionsUrl": "https://maps.app.goo.gl/G4AUa5uEzudwhCSz8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 2,
@@ -85,7 +85,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/9DPGFP9qNBmubS8R6",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 3,
@@ -129,7 +129,7 @@ const rivianLocations = [
     "officialServiceId": "8ffbf50e-75ee-41af-b6af-b9a977d292bd",
     "officialDirectionsUrl": "https://maps.app.goo.gl/tjCnmwooifCkAuRh6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 4,
@@ -171,7 +171,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/UWmZgyMmZQAXB3cVA",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 5,
@@ -215,7 +215,7 @@ const rivianLocations = [
     "officialServiceId": "37793cc3-e8f2-4984-9ddd-ad2e035cbfbb",
     "officialDirectionsUrl": "https://maps.app.goo.gl/AEofH9YC5C1BbCH49",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 6,
@@ -259,7 +259,7 @@ const rivianLocations = [
     "officialServiceId": "91a37253-f1f0-4c86-bcc6-90b78204a605",
     "officialDirectionsUrl": "https://maps.app.goo.gl/mkxrjwQ1y73urELu9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 7,
@@ -303,7 +303,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/QKBpvrRR9sLkwJia6",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 8,
@@ -347,7 +347,7 @@ const rivianLocations = [
     "officialServiceId": "44367a06-8a01-4805-b58d-6708e44894bc",
     "officialDirectionsUrl": "https://maps.app.goo.gl/JcxgKC3bgpVNqJdB8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 9,
@@ -391,7 +391,7 @@ const rivianLocations = [
     "officialServiceId": "60f2b4da-7f1e-4da8-8295-cdf07b25275c",
     "officialDirectionsUrl": "https://maps.app.goo.gl/SxXoZ78qDXCkW38n8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 10,
@@ -435,7 +435,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/TvLn3sBzYiUdz3Cc8",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 11,
@@ -476,7 +476,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/eZhRMx4K5HMZGjjp6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 12,
@@ -519,7 +519,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/dvkAangwEn3PMTFT9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 13,
@@ -562,7 +562,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/VVwa5iMrQ6WjxVy96",
     "verificationNote": "Published location facts were checked against official sources; a matching coordinate point is not available.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 14,
@@ -606,7 +606,7 @@ const rivianLocations = [
     "officialServiceId": "feab6950-df02-460f-826a-ab15e86cc4a1",
     "officialDirectionsUrl": "https://maps.app.goo.gl/14tnVUQCBKre11iy6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 15,
@@ -647,7 +647,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/8AhJrF36twZbJLuZ7",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 16,
@@ -691,7 +691,7 @@ const rivianLocations = [
     "officialServiceId": "b32b465f-cd9c-43aa-b1b1-185044138aa3",
     "officialDirectionsUrl": "https://maps.app.goo.gl/ZDA4SpNcvKpKgJkZ8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 17,
@@ -732,7 +732,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/JAeVfFCDwr9sTza89",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 18,
@@ -776,7 +776,7 @@ const rivianLocations = [
     "officialServiceId": "a2c1cb9a-adf5-4a5a-a51e-d5d6e9230e41",
     "officialDirectionsUrl": "https://maps.app.goo.gl/k4pohnAt79nvsKC88",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 19,
@@ -820,7 +820,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/y6krdNzUwtnqDYNaA",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 20,
@@ -864,7 +864,7 @@ const rivianLocations = [
     "officialServiceId": "186ed540-ae89-45a8-9196-a7ff8d75a112",
     "officialDirectionsUrl": "https://maps.app.goo.gl/TJPJ8yxK3689Xcn26",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 21,
@@ -908,7 +908,7 @@ const rivianLocations = [
     "officialServiceId": "f0fa6deb-120f-4ac3-9f0d-73116f4ddaca",
     "officialDirectionsUrl": "https://maps.app.goo.gl/eJFfkQaADJaj2XbU9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 22,
@@ -949,7 +949,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/ADtZTzZfXEg9pJ8s5",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 23,
@@ -990,7 +990,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/taMd9aMhWPVQVJTN6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 24,
@@ -1034,7 +1034,7 @@ const rivianLocations = [
     "officialServiceId": "1357ffdc-3315-44d2-bda3-f9b0c9de9056",
     "officialDirectionsUrl": "https://maps.app.goo.gl/EHyPBp922BFMXTv2A",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 25,
@@ -1077,7 +1077,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/j7niKFV2eSFJARwg6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 26,
@@ -1121,7 +1121,7 @@ const rivianLocations = [
     "officialServiceId": "089c6588-a8d3-4833-b411-4ff8635a0b0b",
     "officialDirectionsUrl": "https://maps.app.goo.gl/NofLMBDFFbTKsnBFA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 27,
@@ -1162,7 +1162,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/rHdwpUxZ95DkxrH58",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 28,
@@ -1202,7 +1202,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "af7944c2-d524-4626-a345-a1de761dac8b",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 29,
@@ -1243,7 +1243,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/7MgLDm7UVAEjPyrc9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 30,
@@ -1287,7 +1287,7 @@ const rivianLocations = [
     "officialServiceId": "dd8a2c35-d026-4028-adb9-bd7901897d73",
     "officialDirectionsUrl": "https://maps.app.goo.gl/2pVVzo83TozWgzgP6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 31,
@@ -1376,7 +1376,7 @@ const rivianLocations = [
     "officialServiceId": "94c00ac2-4e68-4427-a289-fba029dc2fcb",
     "officialDirectionsUrl": "https://maps.app.goo.gl/HnyDHTc9AKN1h2Nv6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 33,
@@ -1417,7 +1417,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/zbXmbHa2eCLA1hnv8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 34,
@@ -1458,7 +1458,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/JPnEkbQ9WtZjMZEh6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 35,
@@ -1502,7 +1502,7 @@ const rivianLocations = [
     "officialServiceId": "a581941e-17cf-405c-97ce-87beb80814fa",
     "officialDirectionsUrl": "https://maps.app.goo.gl/Zb4W6Q2NZeVfiQdt9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 36,
@@ -1546,7 +1546,7 @@ const rivianLocations = [
     "officialServiceId": "da04b28e-d0ad-4d74-9416-28f54ec69e24",
     "officialDirectionsUrl": "https://maps.app.goo.gl/mg2TSdatr3ijqs1a6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 37,
@@ -1589,7 +1589,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/ui5P1oMDJyRwqXxg6",
     "verificationNote": "Published location facts were checked against official sources; a matching coordinate point is not available.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 38,
@@ -1633,7 +1633,7 @@ const rivianLocations = [
     "officialServiceId": "b4a10628-673a-4e22-9c0a-37f497141666",
     "officialDirectionsUrl": "https://maps.app.goo.gl/jmybW3ARskptUGXp6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 39,
@@ -1677,7 +1677,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/qSFmFLVK7Yz9tunw5",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 40,
@@ -1721,7 +1721,7 @@ const rivianLocations = [
     "officialServiceId": "554e79c0-629f-46d4-b324-c9627ec6c1e3",
     "officialDirectionsUrl": "https://maps.app.goo.gl/rKfrWDJTVPqrXcZF6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 41,
@@ -1765,7 +1765,7 @@ const rivianLocations = [
     "officialServiceId": "af4423f8-eaa3-4fa4-bb1c-01af043749d7",
     "officialDirectionsUrl": "https://maps.app.goo.gl/hKTPyJT5n83WC9uU8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 42,
@@ -1809,7 +1809,7 @@ const rivianLocations = [
     "officialServiceId": "d5b983f6-4e4d-48d5-909b-bbcbc26fefaf",
     "officialDirectionsUrl": "https://maps.app.goo.gl/S2Vadd9S4oYu7X358",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 43,
@@ -1851,7 +1851,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/T4e9NsicyBM3aEPCA",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 44,
@@ -1891,7 +1891,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "ff734f4a-1da5-4a67-bef7-c1540d9cfec7",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 45,
@@ -1937,7 +1937,7 @@ const rivianLocations = [
     "officialServiceId": "5b95d821-e4f9-49ab-9cd2-5ba814e93d47",
     "officialDirectionsUrl": "https://maps.app.goo.gl/SQTwRCE8q1Ymkjto6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 46,
@@ -1981,7 +1981,7 @@ const rivianLocations = [
     "officialServiceId": "9da9811a-6e2a-4007-9f38-3507db516d8e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/3TepK15YDscP3j1J9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 47,
@@ -2025,7 +2025,7 @@ const rivianLocations = [
     "officialServiceId": "60710eb9-7781-4bf8-b643-f6d6c5a6a708",
     "officialDirectionsUrl": "https://maps.app.goo.gl/5RYrtef2euxiZ6aF6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 48,
@@ -2069,7 +2069,7 @@ const rivianLocations = [
     "officialServiceId": "6d5218d1-a351-4406-927c-fead78e0b7ca",
     "officialDirectionsUrl": "https://maps.app.goo.gl/eTZyNd3gz8McafeQ9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 49,
@@ -2113,7 +2113,7 @@ const rivianLocations = [
     "officialServiceId": "f688af8a-b6e2-4ae3-b7f5-9d1ceb743181",
     "officialDirectionsUrl": "https://maps.app.goo.gl/U8rNNG7UAXjsEDHp9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 50,
@@ -2157,7 +2157,7 @@ const rivianLocations = [
     "officialServiceId": "5292d526-d2e3-4743-b281-f50804e9f015",
     "officialDirectionsUrl": "https://maps.app.goo.gl/YcY5xFaPxgYMKZ5U9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 51,
@@ -2201,7 +2201,7 @@ const rivianLocations = [
     "officialServiceId": "30d402e7-dee9-4a0d-847b-f627c4b49c66",
     "officialDirectionsUrl": "https://maps.app.goo.gl/NMpZtjHpFKNdZ7aD7",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 52,
@@ -2244,7 +2244,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 53,
@@ -2285,7 +2285,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/EWxWqkNxgVGGusP67",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 54,
@@ -2325,7 +2325,7 @@ const rivianLocations = [
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 55,
@@ -2368,7 +2368,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/yQktme6dzNngpvNg7",
     "verificationNote": "Published location facts were checked against official sources; a matching coordinate point is not available.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 56,
@@ -2412,7 +2412,7 @@ const rivianLocations = [
     "officialServiceId": "79ab86a1-a7ba-4e18-9e3d-d3c4031e67ae",
     "officialDirectionsUrl": "https://maps.app.goo.gl/5P7QgL7yLxzhXVHu8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 57,
@@ -2456,7 +2456,7 @@ const rivianLocations = [
     "officialServiceId": "e5f241ad-72bc-45c1-b2f4-725af2864972",
     "officialDirectionsUrl": "https://maps.app.goo.gl/EjRGRKVwgTqM5gyX9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 58,
@@ -2497,7 +2497,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/YWGc6hJ42rus6Py19",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 59,
@@ -2590,7 +2590,7 @@ const rivianLocations = [
     "officialServiceId": "cec62a8a-ba88-4908-955c-ca95feca7e45",
     "officialDirectionsUrl": "https://maps.app.goo.gl/ihqjHe42idWjA7ZEA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 61,
@@ -2634,7 +2634,7 @@ const rivianLocations = [
     "officialServiceId": "1cdef96c-9b79-48bc-93e0-7b921ff8ab37",
     "officialDirectionsUrl": "https://maps.app.goo.gl/5omiYDLgtfJgp68Y7",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 62,
@@ -2678,7 +2678,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/PyTbnx36fAxXQXem7",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 63,
@@ -2721,7 +2721,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/WBCV4tcjGF18eggBA",
     "verificationNote": "Published location facts were checked against official sources; a matching coordinate point is not available.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 64,
@@ -2765,7 +2765,7 @@ const rivianLocations = [
     "officialServiceId": "86f1c2de-f79d-4442-8d2b-3416a0fd235b",
     "officialDirectionsUrl": "https://maps.app.goo.gl/DrdFRpKqYrqJiFdv8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 65,
@@ -2809,7 +2809,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/doNyP97q6Yxt6vNA7",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 66,
@@ -2859,7 +2859,7 @@ const rivianLocations = [
     "legacySlugs": [
       "dallas-tx-2512-hawes-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 67,
@@ -2899,7 +2899,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "3c2b578b-090b-4d0a-9cb9-3904e2023a46",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 68,
@@ -2943,7 +2943,7 @@ const rivianLocations = [
     "officialServiceId": "ae02e4f5-aecb-4187-b540-7ae0fef5a01e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/GXcgHbpYMDnDH76EA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 69,
@@ -2987,7 +2987,7 @@ const rivianLocations = [
     "officialServiceId": "157c1f14-2d0d-47e8-abab-82b2163e45a5",
     "officialDirectionsUrl": "https://maps.app.goo.gl/jUDnqJf7wpKxGSpFA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 70,
@@ -3031,7 +3031,7 @@ const rivianLocations = [
     "officialServiceId": "cdaf3463-f9d2-46e5-8892-e5fc46d8371f",
     "officialDirectionsUrl": "https://maps.app.goo.gl/wFb5TBjwnisAY4Nc8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 71,
@@ -3075,7 +3075,7 @@ const rivianLocations = [
     "officialServiceId": "504ab3e3-287f-49ab-b057-6f908815ce5b",
     "officialDirectionsUrl": "https://maps.app.goo.gl/1qcjixRuALJ2yJFc9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 72,
@@ -3119,7 +3119,7 @@ const rivianLocations = [
     "officialServiceId": "2389fe11-095b-4acc-9adc-2a61f36721ef",
     "officialDirectionsUrl": "https://maps.app.goo.gl/8u7c3TYigMzzKjx9A",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 73,
@@ -3163,7 +3163,7 @@ const rivianLocations = [
     "legacyIds": [
       86
     ],
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 74,
@@ -3207,7 +3207,7 @@ const rivianLocations = [
     "officialServiceId": "16eb2159-eaf2-4e40-8e1d-c9ac24631a3e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/SyYTWeLuAe2Kuk1c6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 75,
@@ -3252,7 +3252,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/14FApiGJGjnd98LSA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 76,
@@ -3296,7 +3296,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/kMynQJTs22zJgAxR7",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 77,
@@ -3337,7 +3337,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/J4rVBvoFXjzJvdpa8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 78,
@@ -3429,7 +3429,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/73nSZrrZeHahQVkp6",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 80,
@@ -3473,7 +3473,7 @@ const rivianLocations = [
     "officialServiceId": "38e4ede1-b9ba-4fd6-9e06-6adfa466cd9e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/rttXnPaLFDtkRaU76",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 81,
@@ -3517,7 +3517,7 @@ const rivianLocations = [
     "officialServiceId": "65bb434d-38ed-4efc-b97e-4750e6114789",
     "officialDirectionsUrl": "https://maps.app.goo.gl/K6uHrsAXmKtAEhTP6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 82,
@@ -3561,7 +3561,7 @@ const rivianLocations = [
     "officialServiceId": "6af77c64-8819-4f9c-a6ca-e9621766465a",
     "officialDirectionsUrl": "https://maps.app.goo.gl/ftx4JgQNvfiSKiuu6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 83,
@@ -3605,7 +3605,7 @@ const rivianLocations = [
     "officialServiceId": "28e64725-fc04-4aa5-95ec-b25dd6bf6788",
     "officialDirectionsUrl": "https://maps.app.goo.gl/Bfsb4wmXU6R1GVh4A",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 84,
@@ -3646,7 +3646,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/AUUw1ezv6h8rudzG9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 85,
@@ -3690,7 +3690,7 @@ const rivianLocations = [
     "officialServiceId": "07091438-aec7-4770-8eec-a39cd8517411",
     "officialDirectionsUrl": "https://maps.app.goo.gl/Veoh2wVuFyXqJu8D6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 87,
@@ -3730,7 +3730,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "d82a596c-0b14-4d91-a5a6-adf6a0ac9d01",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 88,
@@ -3774,7 +3774,7 @@ const rivianLocations = [
     "officialServiceId": "1acba010-21ad-46e5-a740-077a53edbb19",
     "officialDirectionsUrl": "https://maps.app.goo.gl/X8rrzhUQcg3yLkoV8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 89,
@@ -3814,7 +3814,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "3b889e6f-e4ab-4d6f-9348-580e15a4dc5c",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 90,
@@ -3855,7 +3855,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/zymFm6oEaT73kpfW6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 91,
@@ -3898,7 +3898,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "c639d6f5-4571-41a9-b209-56de0cf3e18a",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 92,
@@ -3938,7 +3938,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "e320e1b9-1d89-47ad-bedb-f4d900de2980",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 93,
@@ -3978,7 +3978,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "fd79b8c2-d6c1-41ae-afcf-2d626a554fd4",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 94,
@@ -4018,7 +4018,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "cc2c9713-6bfb-4ebb-9ca0-615c5ff1c1f1",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 95,
@@ -4058,7 +4058,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "6aadcc20-9a61-4059-bc64-2ce565447515",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 96,
@@ -4098,7 +4098,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "d99d857d-38a4-4906-aa1c-2314993da38e",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 97,
@@ -4138,7 +4138,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "a7b5b151-a366-455c-a200-098695882f37",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 98,
@@ -4178,7 +4178,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "d9b89f30-df4c-46a7-b657-3c0431fed3a3",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 99,
@@ -4224,7 +4224,7 @@ const rivianLocations = [
     "legacySlugs": [
       "council-bluffs-ia-13524-south-193rd-circle-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 100,
@@ -4264,7 +4264,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "b17b4d1e-dec8-4361-b028-6661320e5f3d",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 101,
@@ -4304,7 +4304,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "10108c54-d887-4185-8a35-39445229fce2",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 102,
@@ -4348,7 +4348,7 @@ const rivianLocations = [
     "officialServiceId": "26bdaba1-adac-4c54-b08d-54593e1018ce",
     "officialDirectionsUrl": "https://maps.app.goo.gl/t6XeqXhpEGeAiT3Y9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 103,
@@ -4392,7 +4392,7 @@ const rivianLocations = [
     "officialServiceId": "78033edb-dea1-4704-9c00-3bcbc71446ca",
     "officialDirectionsUrl": "https://maps.app.goo.gl/qZBX1ZHpBC8S2bZs9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 104,
@@ -4435,7 +4435,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "f0407bd4-9d70-438a-91d5-1d950a4e2fa8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 105,
@@ -4475,7 +4475,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "9899be62-6819-4c26-a804-9eae5e96fdeb",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 106,
@@ -4518,7 +4518,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "22109295-5169-400c-8322-98cd5bc84bdb",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 107,
@@ -4561,7 +4561,7 @@ const rivianLocations = [
     "legacyIds": [
       123
     ],
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 108,
@@ -4605,7 +4605,7 @@ const rivianLocations = [
     "officialServiceId": "2396c45e-d985-4052-9be5-c35d19539c71",
     "officialDirectionsUrl": "https://maps.app.goo.gl/wRQcFScAQ352vpja8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 109,
@@ -4649,7 +4649,7 @@ const rivianLocations = [
     "officialServiceId": "fd9f0a83-ff37-4150-9bfc-9195de543e1e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/LKh5iUPqjFKCroym6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 110,
@@ -4689,7 +4689,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "7dcc4b22-8ae3-4bff-9719-1b995e26f8e8",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 111,
@@ -4729,7 +4729,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "7730f552-5b02-4c2f-94e0-414381a86761",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 112,
@@ -4769,7 +4769,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "3348eea8-c47c-4522-a007-2d2731cb1f8c",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 113,
@@ -4812,7 +4812,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "92ec57a2-8c14-458f-8f87-85487bde6c9f",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 114,
@@ -4852,7 +4852,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "51f8d55e-7414-4f63-8469-a7647c878afd",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 115,
@@ -4892,7 +4892,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "2b758754-64f4-4618-bc64-3c3fc85669f4",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 116,
@@ -4932,7 +4932,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "6ec348d1-71b5-4703-9d1e-63c860b72559",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 117,
@@ -4972,7 +4972,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "9a321298-cd91-4d2a-9578-a897cba86db9",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 118,
@@ -5015,7 +5015,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "667814c8-1bc3-49c2-9509-020b18ea46b9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 119,
@@ -5055,7 +5055,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "6a83ed76-f365-47b4-ab63-afb9aed8b1fb",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 120,
@@ -5095,7 +5095,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "f7da6469-7fd7-4596-a10a-8ca49c6f8e98",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 121,
@@ -5135,7 +5135,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "f00caa31-8090-4996-a50b-1a90ea564572",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 122,
@@ -5176,7 +5176,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/GRiuAcbRvBsirndL8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 124,
@@ -5356,7 +5356,7 @@ const rivianLocations = [
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 128,
@@ -5399,7 +5399,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 129,
@@ -5442,7 +5442,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "741464ee-02c5-4583-8dc7-25cee961eb66",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 130,
@@ -5486,7 +5486,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/LiCkxjxUjukZhBzM9",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 131,
@@ -5526,7 +5526,7 @@ const rivianLocations = [
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 132,
@@ -5569,7 +5569,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 133,
@@ -5612,7 +5612,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "0a749c54-5a85-435b-8019-4d3c2aad36db",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 134,
@@ -5652,7 +5652,7 @@ const rivianLocations = [
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 135,
@@ -5695,7 +5695,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "f17ee7d3-5062-470d-bd28-ca22b4910a5e",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 136,
@@ -5738,7 +5738,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "46a8b7d3-4713-44cd-a744-fae12db50ca8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 137,
@@ -5781,7 +5781,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "84b2c09d-bbe7-41ff-b3d0-f049cf0470ee",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 138,
@@ -5824,7 +5824,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "311ee1e6-ac68-4d35-a8cd-5f651be6b583",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 139,
@@ -5864,7 +5864,7 @@ const rivianLocations = [
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 140,
@@ -5911,7 +5911,7 @@ const rivianLocations = [
     "chargingPhone": "(833) 748-4267",
     "officialServiceId": "c13570ea-ae09-4268-bd71-8e196c663ecf",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 141,
@@ -5957,7 +5957,7 @@ const rivianLocations = [
     "legacySlugs": [
       "ventura-ca-6404-auto-center-drive-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 142,
@@ -6000,7 +6000,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "16420ca8-be91-4a46-8aba-04b7b8d0a459",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 143,
@@ -6040,7 +6040,7 @@ const rivianLocations = [
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 144,
@@ -6083,7 +6083,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "49fc0422-fa8c-421f-b132-64bd7a2ce30d",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 145,
@@ -6126,7 +6126,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "79e0e37a-37a7-4563-9b1e-ff64a7028cab",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 146,
@@ -6169,7 +6169,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "a5cac113-7cda-448f-8555-206f940242c2",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 147,
@@ -6212,7 +6212,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 148,
@@ -6253,7 +6253,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 149,
@@ -6296,7 +6296,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 150,
@@ -6346,7 +6346,7 @@ const rivianLocations = [
     "legacySlugs": [
       "houston-tx-14820-north-fwy-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 151,
@@ -6389,7 +6389,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "92d5d430-d373-4b46-8b44-30702167ad1f",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 152,
@@ -6438,7 +6438,7 @@ const rivianLocations = [
     "legacySlugs": [
       "charlotte-nc-9309-monroe-road-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 153,
@@ -6479,7 +6479,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "planned",
     "officialServiceId": "46c7a479-4156-496e-872d-70a60a847cf2",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 154,
@@ -6519,7 +6519,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "198c6b9c-6ece-4fff-bff2-0cc963595705",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 155,
@@ -6559,7 +6559,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "1fed0ef6-1021-4e72-9d78-2df883dc86c2",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 156,
@@ -6599,7 +6599,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "e0691ada-1899-4df8-b5db-1b2f9f2cd44f",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 157,
@@ -6639,7 +6639,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "44963cd7-7812-4276-99b0-d81fd9b3c245",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 159,
@@ -6679,7 +6679,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "5ad2f011-6bef-42d8-bd2e-516ef547a43a",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 160,
@@ -6720,7 +6720,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "planned",
     "officialServiceId": "835655e8-0dbb-4852-890a-dcfa46e027cb",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 162,
@@ -6760,7 +6760,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "7ed51822-0a90-41a7-94ab-88c955ba5d5b",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 164,
@@ -6800,7 +6800,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "3124b871-06cd-4072-9695-02b9f983164e",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 165,
@@ -6843,7 +6843,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "5a6ce6aa-131e-4211-a759-59dd6fb15679",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 166,
@@ -6887,7 +6887,7 @@ const rivianLocations = [
     "serviceStatus": "planned",
     "officialServiceId": "99217c42-0e69-46b2-bb66-ccd2ff62a546",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   },
   {
     "id": 167,
@@ -6927,7 +6927,7 @@ const rivianLocations = [
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T13:04:04.521Z"
+    "lastVerifiedAt": "2026-12-22T18:38:32.368Z"
   }
 ];
 if (typeof module !== "undefined" && module.exports) module.exports = rivianLocations;
