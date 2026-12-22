@@ -3,11 +3,12 @@ name: RivSpotter beta web and RAN data
 on:
   schedule:
     - cron: '17 */6 * * *'
-  # Copy each production refresh to beta as soon as it's published, so beta's Updates page and
-  # catalog don't trail production by up to six hours.
+  # Copy production to beta as soon as it's published, by a refresh or by a merge to main, so both
+  # sites show the same places.
   workflow_run:
-    workflows: [Refresh official location and charging data]
+    workflows: [Refresh official location and charging data, Validate and publish static site]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       operation:
