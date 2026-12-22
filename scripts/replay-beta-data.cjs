@@ -2,7 +2,7 @@
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
 const {performance}=require('node:perf_hooks');
 const {handleRequest}=require('./beta-data-router.cjs');
-const origin='https://beta-data.d3qy7654vf25z2.amplifyapp.com';
+const origin='https://production-data.d3qy7654vf25z2.amplifyapp.com';
 async function verify(dir) {
   const start=performance.now(), manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));
   const fetcher=async req=>{

@@ -37,7 +37,7 @@ test('builds a content-addressed data snapshot without shell or vendor files', (
 
 test('proxy passes conditional validators without forwarding private headers', async () => {
   let sent;
-  const result=await handleRequest(new Request('https://beta.rivspotter.com/api/v1/catalog.json',{headers:{'If-None-Match':'"v1"','Cookie':'private'}}), {origin:'https://beta-data.d3qy7654vf25z2.amplifyapp.com',fetcher:async req=>{sent=req;return new Response(null,{status:304,headers:{ETag:'"v1"'}});}});
+  const result=await handleRequest(new Request('https://beta.rivspotter.com/api/v1/catalog.json',{headers:{'If-None-Match':'"v1"','Cookie':'private'}}), {origin:'https://production-data.d3qy7654vf25z2.amplifyapp.com',fetcher:async req=>{sent=req;return new Response(null,{status:304,headers:{ETag:'"v1"'}});}});
   assert.equal(result.status,304); assert.equal(result.headers.get('etag'),'"v1"');
   assert.equal(sent.headers.get('if-none-match'),'"v1"'); assert.equal(sent.headers.has('cookie'),false);
 });
@@ -63,15 +63,15 @@ test('beta proxy never falls through for missing new or removed locations', asyn
     requests.push(req.url);
     return new Response('missing', {status:404});
   };
-  const result = await handleRequest(new Request('https://beta.rivspotter.com/locations/new-place/'), {origin:'https://beta-data.d3qy7654vf25z2.amplifyapp.com',fetcher});
+  const result = await handleRequest(new Request('https://beta.rivspotter.com/locations/new-place/'), {origin:'https://production-data.d3qy7654vf25z2.amplifyapp.com',fetcher});
   assert.equal(result.status,404);
-  assert.deepEqual(requests,['https://beta-data.d3qy7654vf25z2.amplifyapp.com/locations/new-place/index.html']);
-  const production = await handleRequest(new Request('https://rivspotter.com/locations/new-place/'), {origin:'https://beta-data.d3qy7654vf25z2.amplifyapp.com',fetcher});
+  assert.deepEqual(requests,['https://production-data.d3qy7654vf25z2.amplifyapp.com/locations/new-place/index.html']);
+  const production = await handleRequest(new Request('https://rivspotter.com/locations/new-place/'), {origin:'https://production-data.d3qy7654vf25z2.amplifyapp.com',fetcher});
   assert.equal(production, null);
 });
 
 test('proxy returns unavailable instead of serving stale data when the data origin fails', async () => {
-  const result = await handleRequest(new Request('https://beta.rivspotter.com/api/v1/catalog.json'), {origin:'https://beta-data.d3qy7654vf25z2.amplifyapp.com',fetcher:async()=>new Response('failure',{status:500})});
+  const result = await handleRequest(new Request('https://beta.rivspotter.com/api/v1/catalog.json'), {origin:'https://production-data.d3qy7654vf25z2.amplifyapp.com',fetcher:async()=>new Response('failure',{status:500})});
   assert.equal(result.status,503);
 });
 
@@ -133,7 +133,7 @@ test('dynamic mode keeps assets on the shell and proxies only the public feed', 
   assert.equal(await handleRequest(new Request('https://rivspotter.com/locations/new-place/'), options), null);
   const feed = await handleRequest(new Request('https://beta.rivspotter.com/data/beta-bundle.json'), options);
   assert.equal(feed.status, 200);
-  assert.deepEqual(requests, ['https://beta-data.d3qy7654vf25z2.amplifyapp.com/data/beta-bundle.json']);
+  assert.deepEqual(requests, ['https://production-data.d3qy7654vf25z2.amplifyapp.com/data/beta-bundle.json']);
 });
 
 test('dynamic missing routes require a valid route index and a deployed shell', async () => {
@@ -149,4 +149,15 @@ test('dynamic missing routes require a valid route index and a deployed shell', 
     assert.equal(result.status, 503);
     assert.equal(result.headers.get('cache-control'), 'no-store');
   }
+});
+
+test('beta serves production data files and keeps member pages out of search', async () => {
+  const requests=[], fetcher=async req=>{requests.push(req.url);return new Response('{}');};
+  for (const file of ['locations','charging','roamer','charging-summary','refresh-summary','location-history','location-updates']) {
+    await handleRequest(new Request(`https://beta.rivspotter.com/data/${file}.json`), {mode:'dynamic',fetcher});
+    assert.equal(requests.at(-1), `https://production-data.d3qy7654vf25z2.amplifyapp.com/data/${file}.json`);
+  }
+  const member=await handleRequest(new Request('https://beta.rivspotter.com/u/zak-winnick'), {mode:'dynamic',fetcher});
+  assert.equal(requests.at(-1), 'https://beta.d3qy7654vf25z2.amplifyapp.com/profile.html');
+  assert.equal(member.headers.get('X-Robots-Tag'), 'noindex, nofollow');
 });
