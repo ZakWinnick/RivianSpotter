@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Publish changes to data/permit-sites.json without a full refresh.
+/* Publish changes to data/permit-sites.json, and open newly reported stations, without a full
+   refresh. The scheduled refresh runs this with --no-feed because it records the feed itself.
 
    npm run refresh:permits && npm run build && npm test
 
@@ -15,14 +16,15 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {mergePlanned,retainedComingSoonRows} from './refresh-coming-soon.mjs';
 import {loadPermitSites} from './permit-sites.mjs';
+import {withReportedOpen} from './reported-open.mjs';
 import {validateRefresh} from './refresh-charging.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 
 // The published inventory with today's permit sites applied. Operating stations and promotions
 // pass through unchanged; announcements keep their verification dates.
-export function applyPermitSites(prior,permits,date){
- const active=prior.filter(p=>p.status!=='planned');
+export function applyPermitSites(prior,permits,date,stations=[]){
+ const active=withReportedOpen(prior.filter(p=>p.status!=='planned'),stations,date,prior);
  const records=mergePlanned(active,retainedComingSoonRows(prior),date,prior,{},{retained:true,permits});
  validateRefresh(records,prior);
  return records;
@@ -34,14 +36,15 @@ function main(){
  const date=new Date().toISOString().slice(0,10),prior=read('charging.json'),permits=loadPermitSites();
  const before=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'spotter-permits-')),'before.json');
  const feed=command=>execFileSync(process.execPath,[path.join(ROOT,'scripts/update-location-feed.cjs'),command,before],{cwd:ROOT,stdio:'inherit'});
- feed('snapshot');
- const records=applyPermitSites(prior,permits.sites,date);
+ const recordFeed=!process.argv.includes('--no-feed');
+ if(recordFeed)feed('snapshot');
+ const records=applyPermitSites(prior,permits.sites,date,read('roamer.json').stations);
  const summary=read('charging-summary.json');
  write('charging.json',records);
  write('charging-summary.json',{...summary,permitSites:{count:permits.sites.length,sourceUrl:permits.source?.url||null},
   counts:Object.fromEntries(['RAN','Waypoint'].map(t=>[t,records.filter(p=>p.type===t&&p.listed!==false).length])),
   sha256:createHash('sha256').update(JSON.stringify(records)).digest('hex')});
- feed('record');
+ if(recordFeed)feed('record');
  const planned=list=>new Set(list.filter(p=>p.status==='planned').map(p=>p.sourceId));
  const was=planned(prior),now=planned(records);
  console.log(`Applied ${permits.sites.length} permit sites: ${[...now].filter(id=>!was.has(id)).length} added, ${[...was].filter(id=>!now.has(id)).length} removed. Run npm run build && npm test, then commit the data files.`);
