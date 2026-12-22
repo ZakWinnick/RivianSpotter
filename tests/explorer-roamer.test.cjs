@@ -259,3 +259,45 @@ test('a city-center coming-soon pin pairs with the one station named for that ci
   const place = M.combineLocations([], [planned], [station]).find(p => p.id === 1);
   assert.match(U.chargingDetails(place), /A station here is reported as operational, with 16 chargers/);
 });
+
+const listRow=(id,name,{status='Operational',note='',chargers='6 chargers',types='3 NACS, 3 CCS',peak='<span>Avg peak power</span> 169 kW'}={})=>`<tr><th scope="row"><a href="/charging/sites/${id}">${name}</a></th><td><span>${status}</span>${note?`<div><span>${note}</span></div>`:''}</td><td>All EVs</td><td>${chargers.replace(' chargers','<span> chargers</span>')} <span>${types}</span></td><td>${peak}</td><td><span>Rate / kWh</span><dl><dt>Rivian</dt><dd>$0.35-0.47</dd><dt>Other EVs</dt><dd>$0.37-0.55</dd></dl></td><td><span>First tracked</span> <time>Dec 22, 2026</time></td><td></td></tr>`;
+const listPage=(rows,ids,heads=['Location','Status','Access','Chargers','Avg peak power','Rate / kWh','First tracked'])=>`<div data-cluster-map-markers-value='${JSON.stringify(ids.map(id=>({url:'/charging/sites/'+id,coordinates:[40.7,-73.5]})))}'></div><table><thead><tr>${heads.map(h=>`<th>${h}<span>${h}</span></th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+test('the station list reads from a table, keeping the main status apart from its note',()=>{
+ const ids=['US-RIV-L1','US-RIV-L2'];
+ const html=listPage([listRow(ids[0],'Astoria, OR',{note:'1 out of service'}),listRow(ids[1],'Westbury, NY',{status:'Inoperable',chargers:'16 chargers',types:'16 NACS',peak:'<span>Unavailable</span>'})],ids);
+ const [a,w]=api.parseNetwork(html,{minimum:2});
+ assert.deepEqual({...a},{sourceId:'US-RIV-L1',name:'Astoria, OR',sourceUrl:'https://evroamer.com/charging/sites/US-RIV-L1',lat:40.7,lng:-73.5,reportedStatus:'Operational',access:'All EVs',reliabilityGrade:null,chargerCount:6,connectorSummary:'3 NACS, 3 CCS',averagePeakKw:169,rates:{Rivian:'$0.35-0.47','Other EVs':'$0.37-0.55'},firstTracked:'Dec 22, 2026',reliabilityTone:null});
+ assert.equal(w.reportedStatus,'Inoperable');assert.equal(w.chargerCount,16);assert.equal(w.averagePeakKw,null);
+ assert.throws(()=>api.parseNetwork(html),/Incomplete/);
+ assert.throws(()=>api.parseNetwork(listPage([listRow(ids[0],'A, OR'),listRow(ids[0],'A, OR')],ids),{minimum:1}),/duplicate/);
+ assert.throws(()=>api.parseNetwork(html.replace(/<th>Status.*?<\/th>/,''),{minimum:1}),/missing a column/);
+});
+
+const tile=(name,condition,...notes)=>`<li><div><span>${name}</span><span>${condition}</span></div>${notes.length?`<p>${notes.map((n,i)=>`<span><span>·</span><span>${i?'<span>, </span>':''}${n}</span></span>`).join('')}</p>`:''}</li>`;
+const stationPage=(tiles,summary,prices,grade='A')=>`<body data-navigation-page="charging_sites:show:US-RIV-L1"><main><div><h1>Astoria, OR</h1><p><span></span><span> Open to all EVs <span>at 55 Basin St, Astoria , OR 97103, USA</span></span></p></div><div>${prices}<p>Idle fee $0.50 a minute after 10 minutes</p></div><div><div><h2>Chargers</h2><p>${summary}</p></div><ul>${tiles.join('')}</ul></div><div><h2>Details</h2><dl><dt>Paying</dt><dd>Plug &amp; Charge or a card at the charger</dd></dl><dl><dt>Amenities</dt><dd>Coffee and food</dd></dl><dl><dt>Reliability</dt><dd>${grade}</dd></dl></div></main></body>`;
+const popover=(id,range,label,periods)=>`<div><button popovertarget="${id}"><span><span>${range}</span><span>${label}</span></span></button><div popover aria-labelledby="${id}_title"><div><h3>Rates</h3><div>${periods.map(([when,rate])=>`<div><span>${when}</span><span>${rate}</span></div>`).join('')}</div></div></div></div>`;
+test('station pages read charger lists, time-of-day prices, address and grade',()=>{
+ const tiles=[tile('1A','Working','NACS'),tile('1B','Out of service','CCS','trailer friendly')],id={sourceId:'US-RIV-L1'};
+ const prices=popover('rivian_rates','$0.35–0.47','per kWh for a Rivian',[['Mon-Fri 9:00am-4:00pm','$0.47'],['Sat-Sun 10:00pm-9:00am','$0.35']]);
+ const d=api.parseDetail(stationPage(tiles,'1 NACS and 1 CCS, each rated to 300 kW',prices),id);
+ assert.equal(d.detailRates.Rivian,'$0.35–0.47 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.47 Sat-Sun 10:00pm-9:00am$0.35');
+ assert.equal(U.parseRate(d.detailRates.Rivian).periods.length,2);assert.equal(d.detailRates.Idle,'$0.50/min (after 10m)');
+ assert.equal(d.address,'55 Basin St, Astoria, OR 97103, USA');assert.equal(d.reliabilityGrade,'A');assert.equal(d.detailReportedStatus,null);
+ assert.deepEqual(d.chargers.map(c=>[c.name,c.connector,c.features.length]),[['1A','NACS',0],['1B','CCS',1]]);assert(d.amenities.includes('Trailer OK'));
+ const out=api.parseDetail(stationPage([tile('1A','Out of service')],'1 NACS, each rated to 300 kW','<div><div>$0.44</div><p>per kWh</p></div>'),id);
+ assert.equal(out.detailReportedStatus,'Inoperable');assert.equal(out.detailRates.Energy,'$0.44/kWh');
+ assert.throws(()=>api.parseDetail(stationPage(tiles.slice(1),'1 NACS and 1 CCS, each rated to 300 kW',prices),id),/Incomplete/);
+});
+test('a grade survives a list that no longer shows one',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'roamer-grade-')),output=path.join(dir,'snapshot.json'),cacheDir=path.join(dir,'cache');fs.mkdirSync(cacheDir);
+ const ids=Array.from({length:100},(_,i)=>`US-RIV-L${i}`),html=listPage(ids.map(id=>listRow(id,'A, OR')),ids);fs.writeFileSync(path.join(cacheDir,'network.html'),html);
+ const stations=api.parseNetwork(html);Object.assign(stations[0],{reliabilityGrade:'B',reliabilityTone:'lime'});fs.writeFileSync(output,JSON.stringify({stations}));
+ try{const r=await api.refresh({output,cacheDir,cacheOnly:true});assert.equal(r.stations[0].reliabilityGrade,'B');assert.equal(r.stations[0].reliabilityTone,'lime');assert.deepEqual(r.changes,[]);}finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test('a failed station-details step is reported with the age of the kept snapshot',()=>{
+ const {collectWarnings}=require('../scripts/report-refresh-warnings.cjs'),before=process.env.STATION_DETAILS_OUTCOME;
+ try{
+  process.env.STATION_DETAILS_OUTCOME='failure';assert(collectWarnings().some(w=>/station list could not be read.*from 20\d\d-/.test(w)));
+  process.env.STATION_DETAILS_OUTCOME='success';assert(!collectWarnings().some(w=>/station list could not be read/.test(w)));
+ }finally{if(before===undefined)delete process.env.STATION_DETAILS_OUTCOME;else process.env.STATION_DETAILS_OUTCOME=before;}
+});

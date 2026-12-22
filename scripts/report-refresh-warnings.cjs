@@ -24,9 +24,16 @@ function unmatchedRoamerStations(root = ROOT) {
     .map(s => `Roamer reports ${s.name} (${s.sourceId}) as ${(s.reportedStatus || 'listed').toLowerCase()}, but Rivian’s official charging map doesn’t list it yet, so it has no page.`);
 }
 
+// The station-details step may fail without failing the run, so say how old the kept snapshot is.
+function stationDetailsWarning(root) {
+  const { observedAt } = JSON.parse(fs.readFileSync(path.join(root, 'data', 'roamer.json'), 'utf8'));
+  return `Roamer’s station list could not be read, so charger status, prices and new stations are from ${observedAt}.`;
+}
+
 function collectWarnings(root = ROOT) {
   const read = name => JSON.parse(fs.readFileSync(path.join(root, 'data', name), 'utf8'));
   return [...(read('refresh-summary.json').warnings || []), ...(read('charging-summary.json').warnings || []),
+    ...(process.env.STATION_DETAILS_OUTCOME === 'failure' ? [stationDetailsWarning(root)] : []),
     ...unmatchedRoamerStations(root)];
 }
 
