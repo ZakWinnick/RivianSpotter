@@ -129,6 +129,7 @@ jobs:
         # The release still publishes; an open issue flags any fallback until a clean run closes it.
         env:
           GH_TOKEN: ${{ github.token }}
+          STATION_DETAILS_OUTCOME: ${{ steps.roamer.outcome }}
         run: node scripts/report-refresh-warnings.cjs
       - name: Preserve validated catalog
         if: ${{ vars.AMPLIFY_DEPLOY_ENABLED == 'true' }}

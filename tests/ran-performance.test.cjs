@@ -127,3 +127,15 @@ test('rate limiting stops the sweep and preserves the prior station snapshot', a
   const blocked = await refresh({...options, fetchPage: () => assert.fail('Cooldown must skip requests')});
   assert.deepEqual(blocked, {checked: 0, failed: 0, coolingDown: true});
 });
+
+test('reads the redesigned station page: figure caption counts and label-aligned curves', () => {
+  const config = { labels: ['0%', '5%', '10%', '15%'], series: [{ name: 'R2 Large', data: [null, 184.3, null, 163.1] }],
+    summary: { slots: [{ label: '20 to 80%, R2 Large', value: '36m', series: 'R2 Large' }] } };
+  const page = (chart, labels = chart.labels) => `<body data-navigation-page="charging_sites:show:US-RIV-L1"><main><h1>Astoria, OR</h1>
+    <figure><figcaption><span>5 of 6</span><span>chargers working as of about 3 hours ago</span></figcaption></figure>
+    <div><div><h2>Charging power here, kW</h2><p>7 R2 Large cars charged here in the last year.</p></div><div><div data-chart-config-value='${JSON.stringify({ ...chart, labels })}'></div></div></div></main></body>`;
+  const station = parseStation(page(config), 'US-RIV-L1', '2026-12-22T07:00:00.000Z');
+  assert.deepEqual(station.availability, { working: 5, total: 6, reportedAt: null });
+  assert.deepEqual(station.curves, [{ label: 'R2 Large', points: [[5, 184.3], [15, 163.1]], minutes20To80: 36, vehicleCount: 7 }]);
+  assert.deepEqual(parseStation(page(config, ['0%']), 'US-RIV-L1', 'x').curves, [], 'values that do not line up with the axis are not guessed');
+});

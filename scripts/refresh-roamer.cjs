@@ -8,11 +8,22 @@ function parseNetwork(html,{minimum=100}={}){
  const $=load(html),markers=JSON.parse($('[data-cluster-map-markers-value]').attr('data-cluster-map-markers-value')||'[]');
  const gradeTones={};$('span').each((i,el)=>{const grade=clean($(el).text()).match(/^([A-F][+-]?):[\d.]+%$/)?.[1],tone=($(el).attr('class')||'').match(/(?:^|\s)text-(emerald|lime|yellow|amber|orange|red|rose)-500(?:\s|$)/)?.[1];if(grade&&tone)gradeTones[grade]=tone;});
  const byId=new Map(markers.map(m=>[m.url.split('/').pop(),m]));
- const rows=$('article').toArray().map(el=>{const a=$(el).find('a[href^="/charging/sites/"]').first(),sourceId=(a.attr('href')||'').split('/').pop();if(!/^US-RIV-L\d+$/.test(sourceId))return null;
+ const position=sourceId=>{const c=byId.get(sourceId)?.coordinates;if(!Array.isArray(c)||!Number.isFinite(c[0])||!Number.isFinite(c[1])||Math.abs(c[0])>90||Math.abs(c[1])>180)throw Error('Invalid station marker '+sourceId);return {lat:c[0],lng:c[1]};};
+ // Since Dec 21, 2026 the list is a table; columns are found by heading, not position.
+ const table=$('table').filter((i,t)=>$(t).find('tbody a[href^="/charging/sites/"]').length>0).first();
+ const heads=table.find('thead th').toArray().map(h=>clean($(h).text()));
+ const column=label=>heads.findIndex(h=>h.startsWith(label));
+ const [statusAt,accessAt,chargersAt,peakAt,rateAt,trackedAt]=['Status','Access','Chargers','Avg peak power','Rate','First tracked'].map(column);
+ if(table.length&&[statusAt,accessAt,chargersAt,rateAt].some(i=>i<0))throw Error('Station table is missing a column');
+ const tableRows=table.find('tbody tr').toArray().map(el=>{const cells=$(el).children('th,td'),a=$(el).find('a[href^="/charging/sites/"]').first(),sourceId=(a.attr('href')||'').split('/').pop();if(!/^US-RIV-L\d+$/.test(sourceId))return null;
+ const text=i=>i<0?'':clean(cells.eq(i).text()),rates={};cells.eq(rateAt).find('dt').each((i,x)=>{rates[clean($(x).text())]=clean($(x).next('dd').text());});
+ // A second line such as "1 out of service" qualifies the status; the first line is the status.
+ return {sourceId,name:clean(a.text()),sourceUrl:new URL(a.attr('href'),NETWORK).href,...position(sourceId),reportedStatus:clean(cells.eq(statusAt).children('span').first().text())||null,access:text(accessAt)||null,reliabilityGrade:null,chargerCount:Number(text(chargersAt).match(/^(\d+) chargers?\b/)?.[1])||null,connectorSummary:text(chargersAt).match(/\d+ (?:NACS|CCS|J1772|CHAdeMO)(?:, \d+ (?:NACS|CCS|J1772|CHAdeMO))*$/)?.[0]||null,averagePeakKw:Number(text(peakAt).match(/([\d.]+) kW/)?.[1])||null,rates,firstTracked:trackedAt<0?null:clean(cells.eq(trackedAt).find('time').text())||null};
+ }).filter(Boolean);
+ const rows=tableRows.length?tableRows:$('article').toArray().map(el=>{const a=$(el).find('a[href^="/charging/sites/"]').first(),sourceId=(a.attr('href')||'').split('/').pop();if(!/^US-RIV-L\d+$/.test(sourceId))return null;
  const card=$(el),paragraphs=card.find('p').toArray().map(x=>clean($(x).text())),badges=card.children('div').first().children('span').toArray().map(x=>clean($(x).text()));
  const rates={};card.find('dt').each((i,x)=>{rates[clean($(x).text())]=clean($(x).next('dd').text());});
- const marker=byId.get(sourceId);if(!marker || !Array.isArray(marker.coordinates) || !Number.isFinite(marker.coordinates[0]) || !Number.isFinite(marker.coordinates[1]) || Math.abs(marker.coordinates[0])>90 || Math.abs(marker.coordinates[1])>180)throw Error('Invalid station marker '+sourceId);
- return {sourceId,name:clean(a.text()),sourceUrl:new URL(a.attr('href'),NETWORK).href,lat:marker.coordinates[0],lng:marker.coordinates[1],reportedStatus:badges[1]||null,access:badges[0]||null,reliabilityGrade:(badges.find(x=>x.startsWith('Reliability '))||'').replace('Reliability ','')||null,chargerCount:Number((paragraphs.find(x=>/^\d+ chargers?$/.test(x))||'').match(/^\d+/)?.[0])||null,connectorSummary:paragraphs.find(x=>/\d+ (?:NACS|CCS|J1772)/.test(x))||null,averagePeakKw:Number((paragraphs.find(x=>/kW avg peak/.test(x))||'').match(/[\d.]+/)?.[0])||null,rates,firstTracked:paragraphs.find(x=>x.startsWith('First tracked '))?.replace('First tracked ','')||null};
+ return {sourceId,name:clean(a.text()),sourceUrl:new URL(a.attr('href'),NETWORK).href,...position(sourceId),reportedStatus:badges[1]||null,access:badges[0]||null,reliabilityGrade:(badges.find(x=>x.startsWith('Reliability '))||'').replace('Reliability ','')||null,chargerCount:Number((paragraphs.find(x=>/^\d+ chargers?$/.test(x))||'').match(/^\d+/)?.[0])||null,connectorSummary:paragraphs.find(x=>/\d+ (?:NACS|CCS|J1772)/.test(x))||null,averagePeakKw:Number((paragraphs.find(x=>/kW avg peak/.test(x))||'').match(/[\d.]+/)?.[0])||null,rates,firstTracked:paragraphs.find(x=>x.startsWith('First tracked '))?.replace('First tracked ','')||null};
  }).filter(Boolean);
  if(rows.length<minimum||new Set(rows.map(x=>x.sourceId)).size!==rows.length)throw Error('Incomplete or duplicate Roamer inventory');
  for(const s of rows)s.reliabilityTone=gradeTones[s.reliabilityGrade] || null;
@@ -32,15 +43,31 @@ function parseDetail(html,{sourceId}={}){
   const parts=match[1].split(/\s*(?:,|\band\b)\s*/i),counts={};
   for(const part of parts){const item=part.match(/^(\d+)\s+(NACS|CCS|J1772|CHAdeMO)$/i);if(!item||!Number(item[1]))throw Error('Incomplete station detail');const key=item[2].toUpperCase();if(counts[key])throw Error('Incomplete station detail');counts[key]=Number(item[1]);}
   const types=Object.keys(counts),count=Object.values(counts).reduce((a,b)=>a+b,0),powerKw=Number(match[2]);
-  const tiles=card.find('[title]').toArray().map(el=>clean($(el).attr('title')).split(',').map(clean));
+  // Each charger is a list item: its name, its condition, then any connector and features.
+  const items=card.parent().children('ul').children('li').toArray().map(el=>{const head=$(el).children('div').first().children('span'),notes=$(el).children('p').first().children('span').toArray().map(x=>clean($(x).text()).replace(/^[·,\s]+/,''));return [clean(head.eq(0).text()),clean(head.eq(1).text()),...notes];});
+  const tiles=items.length?items:card.find('[title]').toArray().map(el=>clean($(el).attr('title')).split(',').map(clean));
   const chargers=tiles.map(([name,...labels])=>{const detail=labels.join(', '),explicit=detail.match(/(?:^|[,\s])(NACS|CCS|J1772|CHAdeMO)(?=\s|[·,]|$)/i)?.[1]?.toUpperCase();return {name,connector:explicit||(types.length===1?types[0]:null),powerKw,features:/trailer friendly/i.test(detail)?[{label:'trailer friendly',description:'trailer friendly'}]:[]};});
   const observed={};for(const c of chargers)observed[c.connector]=(observed[c.connector]||0)+1;
   if(!count||powerKw<=0||powerKw>2000||chargers.length!==count||chargers.some(c=>!c.name||!counts[c.connector])||new Set(chargers.map(c=>c.name)).size!==count||types.some(t=>observed[t]!==counts[t]))throw Error('Incomplete station detail');
   const result={chargerCount:count,connectorSummary:types.map(t=>`${counts[t]} ${t}`).join(', '),maxKw:powerKw,chargers,partialChargerFeatures:true};
+  // Named as the station list names it, so the two never read as a change from one to the other.
+  if(items.length)result.detailReportedStatus=items.every(([,condition])=>/^out of service$/i.test(condition))?'Inoperable':null;
+  const address=clean(main.find('h1').first().parent().find('p span span').filter((i,e)=>/^at\s+\S/.test(clean($(e).text()))).first().text()).replace(/^at\s+/,'').replace(/\s+,/g,',');
+  if(address)result.address=address;
   const details=main.find('h2').filter((i,e)=>clean($(e).text())==='Details').first().parent();
+  const grade=clean(details.find('dt').filter((i,e)=>clean($(e).text())==='Reliability').first().next('dd').text());
+  if(/^[A-F][+-]?$/.test(grade))result.reliabilityGrade=grade;
   const amenity=details.find('dt').filter((i,e)=>clean($(e).text())==='Amenities').first().next('dd');
   if(amenity.length){const text=clean(amenity.text());if(text){const amenities=text.replace(/,?\s+and\s+/i,', ').split(/,\s*/).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));const page=clean(main.text());result.amenities=[...(/Open to all EVs/i.test(page)?['Open to All']:[]),...(/Plug\s*&\s*Charge/i.test(page)?['Plug & Charge']:[]),...amenities,...(chargers.some(c=>c.features.some(f=>/trailer friendly/i.test(f.label||'')))?['Trailer OK']:[])];}}
-  const rates={};main.find('p').each((i,e)=>{const label=clean($(e).text());const key=/^per kWh for a Rivian$/i.test(label)?'Rivian':/^per kWh for other EVs$/i.test(label)?'Other':null;if(!key)return;const value=clean($(e).parent().clone().find('p').remove().end().text());if(/^\$\d/.test(value))rates[key]=value;});
+  const rates={};
+  // Time-of-day prices open in a popover: a price range, then one line per period.
+  for(const [id,key] of [['rivian_rates','Rivian'],['other_rates','Other']]){
+   const label=main.find(`button[popovertarget="${id}"]`).first().find('span > span'),range=clean(label.eq(0).text());
+   if(!/^\$\d/.test(range))continue;
+   const periods=main.find(`[popover][aria-labelledby="${id}_title"] div`).toArray().map(e=>$(e).children('span').toArray().map(x=>clean($(x).text()))).filter(x=>x.length===2&&/^\$\d/.test(x[1])).map(x=>x.join(''));
+   rates[key]=periods.length?`${range} Time-of-Use Rates ${periods.join(' ')}`:range;
+  }
+  main.find('p').each((i,e)=>{const label=clean($(e).text());const key=/^per kWh for a Rivian$/i.test(label)?'Rivian':/^per kWh for other EVs$/i.test(label)?'Other':/^per kWh$/i.test(label)?'Energy':null;if(!key)return;const value=clean($(e).parent().clone().find('p').remove().end().text());if(/^\$\d/.test(value))rates[key]=key==='Energy'?value+'/kWh':value;});
   const idle=main.find('p').toArray().map(e=>clean($(e).text())).find(x=>/^Idle fee /i.test(x))?.match(/^Idle fee\s+(\$\d+(?:\.\d+)?)\s+a minute after\s+(\d+)\s+minutes?/i);
   if(idle)rates.Idle=`${idle[1]}/min (after ${idle[2]}m)`;
   if(Object.keys(rates).length)result.detailRates=rates;
@@ -65,7 +92,8 @@ function mergePartialDetail(previous,update){
   const features=[...(old.get(c.name)?.features||[]),...c.features],seen=new Set();
   return {...c,features:features.filter(f=>{const k=JSON.stringify(f);if(seen.has(k))return false;seen.add(k);return true;})};
  });
- if(next.detailRates)next.detailRates={...previous.detailRates,...next.detailRates};
+ // Prices replace the old set, so a station that moves to one price for everyone drops the old pair.
+ if(next.detailRates){const priced=['Rivian','Other','Energy'].some(k=>k in next.detailRates),{Idle}=previous.detailRates||{};next.detailRates={...(priced?(Idle?{Idle}:{}):previous.detailRates),...next.detailRates};}
  return next;
 }
 async function refresh({output='data/roamer.json',cacheDir,cacheOnly=false,missingOnly=false,maxDetails=Infinity,maxRunMs=60*60*1000,officialStations=[],fetchImpl=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
@@ -95,7 +123,7 @@ async function refresh({output='data/roamer.json',cacheDir,cacheOnly=false,missi
   if(!listedIds.has(p.sourceId))stations.push({...previous.get(p.sourceId),sourceId:p.sourceId,name:p.name,lat:p.lat,lng:p.lng,sourceUrl:`${SOURCE_ORIGIN}/charging/sites/${p.sourceId}`,networkListed:false});
  }
  const detailKeys=['detailReportedStatus','address','amenities','maxKw','averageKw','hours','detailRates','chargers','sourceUpdatedText','detailsObservedAt'];
- for(const s of stations){const prev=previous.get(s.sourceId);if(prev)for(const key of detailKeys)if(key in prev)s[key]=prev[key];if(listedIds.has(s.sourceId)){s.observedAt=observedAt;s.networkListed=true;}}
+ for(const s of stations){const prev=previous.get(s.sourceId);if(prev){for(const key of detailKeys)if(key in prev)s[key]=prev[key];if(!s.reliabilityGrade&&prev.reliabilityGrade){s.reliabilityGrade=prev.reliabilityGrade;s.reliabilityTone=prev.reliabilityTone??null;}}if(listedIds.has(s.sourceId)){s.observedAt=observedAt;s.networkListed=true;}}
  // Missing details first, then oldest. Each site is requested at most once per run.
  const complete=s=>Array.isArray(s.chargers)&&s.chargers.length>0;
  const queue=stations.filter(s=>!missingOnly||!complete(s)).sort((a,b)=>Number(complete(a))-Number(complete(b)) || (a.detailsObservedAt||'').localeCompare(b.detailsObservedAt||''));
@@ -110,7 +138,7 @@ async function refresh({output='data/roamer.json',cacheDir,cacheOnly=false,missi
  for(const s of queue){
   if(Date.now()-started>=maxRunMs)break;
   const cached=fs.existsSync(path.join(cacheDir,s.sourceId+'.html'));if(!cached && (cacheOnly||fetchedDetails>=maxDetails))continue;
-  try{if(!cached)fetchedDetails++;const result=await get(s.sourceUrl,s.sourceId);if(!result)continue;Object.assign(s,mergePartialDetail(s,parseDetail(result.html,{sourceId:s.sourceId})),{detailsObservedAt:result.observedAt});parseFailures=0;if(!s.networkListed)s.observedAt=result.observedAt;checkedIds.push(s.sourceId);checkpoint();}
+  try{if(!cached)fetchedDetails++;const result=await get(s.sourceUrl,s.sourceId);if(!result)continue;const priorGrade=s.reliabilityGrade;Object.assign(s,mergePartialDetail(s,parseDetail(result.html,{sourceId:s.sourceId})),{detailsObservedAt:result.observedAt});if(s.reliabilityGrade!==priorGrade)s.reliabilityTone=null;parseFailures=0;if(!s.networkListed)s.observedAt=result.observedAt;checkedIds.push(s.sourceId);checkpoint();}
   catch(error){detailErrors.push({sourceId:s.sourceId,message:error.message});console.warn(error.message);if(error.rateLimited){rateLimited=true;nextRequestAfter=retryAt(error);}parseFailures=/^(Incomplete station detail|Missing station detail|Station detail identity mismatch)$/.test(error.message)?parseFailures+1:0;checkpoint();if(parseFailures>=3||error.rateLimited||!error.status&&/fetch|timeout|abort/i.test(error.message)||error.status>=500)break;}
  }
  const result=checkpoint();console.log(`Saved ${stations.length} stations, ${result.detailCount} detail snapshots; ${requests} requests.`);return result;
