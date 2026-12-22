@@ -238,3 +238,21 @@ test('the extra daily runs fetch only stations that have no details yet',async()
   assert.equal(midday.detailCount,8);assert.deepEqual(calls.map(u=>u.split('/').pop()),['US-RIV-L5','US-RIV-L6','US-RIV-L7']);
  }finally{fs.rmSync(f.dir,{recursive:true,force:true});}
 });
+
+test('a city-center coming-soon pin pairs with the one station named for that city, within 10 km', () => {
+  const planned = {id: 1, sourceId: 'RIVIAN-PLANNED-NY-westbury', name: 'Westbury, NY', type: 'RAN', city: 'Westbury', state: 'NY', country: 'US', status: 'planned', lat: 40.7557, lng: -73.5876, coordinatePrecision: 'city', sourceKind: 'charging-map'};
+  const station = {sourceId: 'US-RIV-L15767573888211721570', name: 'Westbury, NY', lat: 40.741139, lng: -73.5909544, reportedStatus: 'Operational', chargerCount: 16, connectorSummary: '16 NACS'};
+  const elsewhere = {sourceId: 'US-RIV-L2', name: 'Valley Stream, NY', lat: 40.66, lng: -73.70, reportedStatus: 'Operational'};
+  assert.ok(M.distanceMiles ? M.distanceMiles(planned, station) > 0.5 : true);
+  assert.equal(M.roamerNearbyMatches([planned], [station, elsewhere]).get(planned.sourceId).sourceId, station.sourceId);
+  // A second station named for the city makes it ambiguous, so neither pairs.
+  assert.equal(M.roamerNearbyMatches([planned], [station, {...station, sourceId: 'US-RIV-L3', lat: 40.72}]).size, 0);
+  // A station already on Rivian's map is never borrowed.
+  const listed = {id: 2, sourceId: station.sourceId, name: 'Westbury, NY', type: 'RAN', city: 'Westbury', state: 'NY', status: 'open', lat: station.lat, lng: station.lng, coordinatePrecision: 'map-pin'};
+  assert.equal(M.roamerNearbyMatches([planned, listed], [station]).size, 0);
+  // A same-named station more than 10 km away stays unmatched, and an exact pin still needs half a mile.
+  assert.equal(M.roamerNearbyMatches([planned], [{...station, lat: 40.9}]).size, 0);
+  assert.equal(M.roamerNearbyMatches([{...planned, coordinatePrecision: 'permit-address'}], [station]).size, 0);
+  const place = M.combineLocations([], [planned], [station]).find(p => p.id === 1);
+  assert.match(U.chargingDetails(place), /A station here is reported as operational, with 16 chargers/);
+});
