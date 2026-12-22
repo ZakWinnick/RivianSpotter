@@ -117,9 +117,11 @@
     // the station. Pair those by name instead: the one station named for that city, within 10 km,
     // when the city has one announcement and one such station.
     const cityKey = p => `${String(p.city || "").trim().toLowerCase()}|${String(p.state || "").trim().toUpperCase()}`;
-    const pending = chargers.filter(c => c.status === "planned" && c.listed !== false && c.coordinatePrecision === "city" && isMapped(c) && !matches.has(c.sourceId));
-    for (const c of pending) {
-      if (pending.filter(o => cityKey(o) === cityKey(c)).length !== 1) continue;
+    const planned = chargers.filter(c => c.status === "planned" && c.listed !== false && isMapped(c));
+    for (const c of planned) {
+      if (c.coordinatePrecision !== "city" || matches.has(c.sourceId)) continue;
+      // Any other planned site in the city, such as a separate permit filing, makes it ambiguous.
+      if (planned.filter(o => cityKey(o) === cityKey(c)).length !== 1) continue;
       const named = free.filter(s => {
         const m = String(s.name || "").match(/^(.+?),\s*([A-Z]{2})$/);
         return m && cityKey({city: m[1], state: m[2]}) === cityKey(c);

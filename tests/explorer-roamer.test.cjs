@@ -247,6 +247,9 @@ test('a city-center coming-soon pin pairs with the one station named for that ci
   assert.equal(M.roamerNearbyMatches([planned], [station, elsewhere]).get(planned.sourceId).sourceId, station.sourceId);
   // A second station named for the city makes it ambiguous, so neither pairs.
   assert.equal(M.roamerNearbyMatches([planned], [station, {...station, sourceId: 'US-RIV-L3', lat: 40.72}]).size, 0);
+  // A separate permit site in the same city makes it ambiguous too, even when neither pin is near.
+  const permitSite = {...planned, id: 3, sourceId: 'PERMIT-NY-westbury-1', coordinatePrecision: 'permit-address', lat: 40.78, lng: -73.55};
+  assert.equal(M.roamerNearbyMatches([planned, permitSite], [station]).size, 0);
   // A station already on Rivian's map is never borrowed.
   const listed = {id: 2, sourceId: station.sourceId, name: 'Westbury, NY', type: 'RAN', city: 'Westbury', state: 'NY', status: 'open', lat: station.lat, lng: station.lng, coordinatePrecision: 'map-pin'};
   assert.equal(M.roamerNearbyMatches([planned, listed], [station]).size, 0);
