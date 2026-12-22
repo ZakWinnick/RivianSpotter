@@ -2448,58 +2448,6 @@
     "lastVerifiedAt": "2026-12-22T19:59:33.420Z"
   },
   {
-    "id": 260580433185245,
-    "slug": "ran-coming-soon-ca-san-jose-ecff1c1887",
-    "name": "San Jose, CA",
-    "type": "RAN",
-    "network": "Rivian Adventure Network",
-    "sourceId": "RIVIAN-PLANNED-CA-san-jose",
-    "sourceKind": "charging-map",
-    "sourceUrl": "https://rivian.com/experience/charging#map",
-    "planningSource": "rivian-coming-soon",
-    "address": null,
-    "displayAddress": null,
-    "city": "San Jose",
-    "state": "CA",
-    "country": "US",
-    "lat": 37.341337,
-    "lng": -121.910441,
-    "coordinatePrecision": "permit-address",
-    "coordinateSource": "RAN Tracker’s map pin",
-    "chargerCount": null,
-    "maxKw": null,
-    "maxPowerLabel": null,
-    "reliabilityGrade": null,
-    "rivianOnly": null,
-    "capabilities": [
-      "charging"
-    ],
-    "services": [],
-    "status": "planned",
-    "listed": true,
-    "hours": null,
-    "chargingHours": null,
-    "timezone": null,
-    "phone": null,
-    "rivianUrl": null,
-    "bookingUrl": null,
-    "lastVerified": "2026-12-22",
-    "firstSeen": "2026-10-16",
-    "permit": {
-      "stage": "under-construction",
-      "stageLabel": "Under construction",
-      "address": "673 Coleman Ave",
-      "reportedOn": "2026-09-08",
-      "sourceUrl": "https://x.com/RANtracker/status/2097432920588013975",
-      "sourceName": "RAN Tracker",
-      "sourceProfile": "https://x.com/rantracker",
-      "siteName": "San Jose Market Center (near El Pollo Loco)",
-      "addressNote": "from RAN Tracker’s map",
-      "firstReported": "2026-09-08"
-    },
-    "lastVerifiedAt": "2026-12-22T19:59:33.420Z"
-  },
-  {
     "id": 64175313886703,
     "slug": "ran-coming-soon-ca-valencia-3a5dfaba5b",
     "name": "Valencia, CA",
@@ -13658,6 +13606,63 @@
     "bookingUrl": null,
     "lastVerified": "2026-12-22",
     "firstSeen": "2026-10-14",
+    "lastVerifiedAt": "2026-12-22T19:59:33.420Z"
+  },
+  {
+    "id": 260580433185245,
+    "slug": "ran-coming-soon-ca-san-jose-ecff1c1887",
+    "name": "San Jose, CA",
+    "type": "RAN",
+    "network": "Rivian Adventure Network",
+    "sourceId": "US-RIV-L4160793304306121383",
+    "sourceKind": "charging-map",
+    "sourceUrl": "https://rivian.com/experience/charging#map",
+    "address": "675 Coleman Avenue, San Jose, CA 95110, USA",
+    "displayAddress": "675 Coleman Avenue",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "lat": 37.3414596,
+    "lng": -121.9108126,
+    "coordinatePrecision": "map-pin",
+    "coordinateSource": "Station network list",
+    "chargerCount": 15,
+    "maxKw": 300,
+    "maxPowerLabel": "Up to 300 kW",
+    "reliabilityGrade": null,
+    "rivianOnly": false,
+    "capabilities": [
+      "charging"
+    ],
+    "services": [
+      "DC Fast Charging"
+    ],
+    "status": "open",
+    "listed": true,
+    "hours": null,
+    "chargingHours": null,
+    "timezone": null,
+    "phone": null,
+    "rivianUrl": null,
+    "bookingUrl": null,
+    "lastVerified": "2026-12-22",
+    "firstSeen": "2026-10-16",
+    "reportedOpen": "2026-12-22",
+    "legacyIds": [
+      112301068011409
+    ],
+    "legacySlugs": [
+      "ran-san-jose-ca-6623213505"
+    ],
+    "promotion": {
+      "plannedSourceId": "RIVIAN-PLANNED-CA-san-jose",
+      "activeSourceId": "US-RIV-L4160793304306121383",
+      "matchedAt": "2026-12-22",
+      "activeFirstSeen": "2026-12-22",
+      "method": "announced-city-new-local-station",
+      "distanceKm": 0.04,
+      "permitSourceId": "PERMIT-CA-san-jose-2f4dfab0"
+    },
     "lastVerifiedAt": "2026-12-22T19:59:33.420Z"
   },
   {

@@ -90,6 +90,9 @@ jobs:
       - name: Report a retained Roamer snapshot
         if: steps.roamer.outcome == 'failure'
         run: echo 'Roamer could not be refreshed; the previous snapshot is retained.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Open stations reported operational before Rivian's map lists them
+        if: steps.roamer.outcome == 'success'
+        run: node scripts/apply-permit-sites.mjs --no-feed
       - name: Record public location updates
         run: node scripts/update-location-feed.cjs record "$RUNNER_TEMP/location-before.json"
       - name: Build and test the refreshed release
