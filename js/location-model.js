@@ -94,7 +94,8 @@
   }
   // Roamer often lists a new station before Rivian's map does. When Rivian still shows the site as
   // coming soon under its own placeholder ID, pair the nearest unclaimed Roamer station within half
-  // a mile, so the page shows what's reported there. Each station pairs with one site at most.
+  // a mile (or, for a city-center pin, the one station named for that city), so the page shows
+  // what's reported there. Each station pairs with one site at most.
   function roamerNearbyMatches(chargers, observations = [], miles = 0.5) {
     const claimed = new Set(chargers.map(c => c.sourceId));
     const free = observations.filter(s => !claimed.has(s.sourceId) && s.networkListed !== false && coordinates(s));
@@ -109,6 +110,24 @@
     }
     for (const [, c, s] of pairs.sort((a, b) => a[0] - b[0])) {
       if (matches.has(c.sourceId) || taken.has(s.sourceId)) continue;
+      matches.set(c.sourceId, {...s, matchedBy: "location"});
+      taken.add(s.sourceId);
+    }
+    // Rivian announces most sites with only a city-center pin, which can sit a mile or more from
+    // the station. Pair those by name instead: the one station named for that city, within 10 km,
+    // when the city has one announcement and one such station.
+    const cityKey = p => `${String(p.city || "").trim().toLowerCase()}|${String(p.state || "").trim().toUpperCase()}`;
+    const planned = chargers.filter(c => c.status === "planned" && c.listed !== false && isMapped(c));
+    for (const c of planned) {
+      if (c.coordinatePrecision !== "city" || matches.has(c.sourceId)) continue;
+      // Any other planned site in the city, such as a separate permit filing, makes it ambiguous.
+      if (planned.filter(o => cityKey(o) === cityKey(c)).length !== 1) continue;
+      const named = free.filter(s => {
+        const m = String(s.name || "").match(/^(.+?),\s*([A-Z]{2})$/);
+        return m && cityKey({city: m[1], state: m[2]}) === cityKey(c);
+      });
+      const s = named.length === 1 ? named[0] : null;
+      if (!s || taken.has(s.sourceId) || distanceMiles(c, s) > 6.2) continue;
       matches.set(c.sourceId, {...s, matchedBy: "location"});
       taken.add(s.sourceId);
     }
