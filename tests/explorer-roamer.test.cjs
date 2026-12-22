@@ -301,3 +301,8 @@ test('a failed station-details step is reported with the age of the kept snapsho
   process.env.STATION_DETAILS_OUTCOME='success';assert(!collectWarnings().some(w=>/station list could not be read/.test(w)));
  }finally{if(before===undefined)delete process.env.STATION_DETAILS_OUTCOME;else process.env.STATION_DETAILS_OUTCOME=before;}
 });
+test('a station that moves to one price drops its old Rivian and other-EV prices but keeps its idle fee',()=>{
+ const previous={chargers:[],detailRates:{Rivian:'$0.50',Other:'$0.55',Idle:'$0.50/min (after 10m)'}},update={partialChargerFeatures:true,chargers:[]};
+ assert.deepEqual(api.mergePartialDetail(previous,{...update,detailRates:{Energy:'$0.44/kWh'}}).detailRates,{Idle:'$0.50/min (after 10m)',Energy:'$0.44/kWh'});
+ assert.deepEqual(api.mergePartialDetail(previous,{...update,detailRates:{Idle:'$1/min (after 5m)'}}).detailRates,{Rivian:'$0.50',Other:'$0.55',Idle:'$1/min (after 5m)'});
+});

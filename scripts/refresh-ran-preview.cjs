@@ -17,6 +17,13 @@ function parseMinutes(value) {
   return minutes > 0 && minutes <= 1440 ? minutes : null;
 }
 
+// Since Dec 21, 2026 a series lists one value per axis label, with null where nothing was measured.
+function pairPoints(data, labels) {
+  if (!Array.isArray(data) || data.some(Array.isArray)) return data;
+  if (!Array.isArray(labels) || labels.length !== data.length) return null;
+  return data.flatMap((kw, index) => kw === null ? [] : [[labels[index], kw]]);
+}
+
 function parsePoints(data) {
   if (!Array.isArray(data) || data.length < 2 || data.length > 101) return null;
   let previous = -1;
@@ -35,7 +42,8 @@ function parsePoints(data) {
 function parseCurves($, main) {
   const section = main.find('h2').filter((_, heading) => /^Charging power here, kW$/i.test(clean($(heading).text()))).first().parent();
   if (!section.length) return [];
-  const raw = section.find('[data-chart-config-value]').first().attr('data-chart-config-value');
+  const chart = [section, section.parent()].map(el => el.find('[data-chart-config-value]').first()).find(el => el.length);
+  const raw = chart?.attr('data-chart-config-value');
   if (!raw || raw.length > 200_000) throw new Error('Invalid charging chart');
   const config = JSON.parse(raw);
   if (!Array.isArray(config.series) || config.series.length > 30) throw new Error('Invalid charging series');
@@ -46,7 +54,7 @@ function parseCurves($, main) {
   const labels = new Set();
   return config.series.flatMap(series => {
     const label = clean(series?.name);
-    const points = parsePoints(series?.data);
+    const points = parsePoints(pairPoints(series?.data, config.labels));
     if (!label || label.length > 100 || labels.has(label) || !points) return [];
     labels.add(label);
     const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -61,7 +69,7 @@ function parseCurves($, main) {
 }
 
 function parseAvailability($, main) {
-  const note = main.find('p').filter((_, paragraph) => /^chargers? working(?:\s|$)/i.test(clean($(paragraph).text()))).first();
+  const note = main.find('p, figcaption > span').filter((_, paragraph) => /^chargers? working(?:\s|$)/i.test(clean($(paragraph).text()))).first();
   const counts = /^(\d+) of (\d+)$/.exec(clean(note.prev().text()));
   if (!counts) return null;
   const [working, total] = counts.slice(1).map(Number);

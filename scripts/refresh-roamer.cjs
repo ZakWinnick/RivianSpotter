@@ -92,7 +92,8 @@ function mergePartialDetail(previous,update){
   const features=[...(old.get(c.name)?.features||[]),...c.features],seen=new Set();
   return {...c,features:features.filter(f=>{const k=JSON.stringify(f);if(seen.has(k))return false;seen.add(k);return true;})};
  });
- if(next.detailRates)next.detailRates={...previous.detailRates,...next.detailRates};
+ // Prices replace the old set, so a station that moves to one price for everyone drops the old pair.
+ if(next.detailRates){const priced=['Rivian','Other','Energy'].some(k=>k in next.detailRates),{Idle}=previous.detailRates||{};next.detailRates={...(priced?(Idle?{Idle}:{}):previous.detailRates),...next.detailRates};}
  return next;
 }
 async function refresh({output='data/roamer.json',cacheDir,cacheOnly=false,missingOnly=false,maxDetails=Infinity,maxRunMs=60*60*1000,officialStations=[],fetchImpl=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
