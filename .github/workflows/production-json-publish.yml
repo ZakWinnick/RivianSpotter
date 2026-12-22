@@ -12,9 +12,10 @@ permissions:
   contents: read
 
 # A standalone recovery shares the production lock. Reusable calls are already
-# protected by their caller and must never acquire its lock a second time.
+# protected by their caller and must never acquire its lock a second time; in those,
+# github.workflow is the caller's name.
 concurrency:
-  group: ${{ inputs.use_refresh_artifact != true && github.event_name == 'workflow_dispatch' && 'pages-refs/heads/main' || format('production-json-{0}', github.run_id) }}
+  group: ${{ github.workflow == 'Publish production JSON snapshot' && 'pages-refs/heads/main' || format('production-json-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:

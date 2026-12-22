@@ -92,3 +92,7 @@ jobs:
       contents: read
       id-token: write
     uses: ./.github/workflows/production-json-publish.yml
+    with:
+      # A push can wait behind a two-hour refresh. Publish the data on main now, not the data at the
+      # pushed commit, so it never puts older data back over what the refresh published.
+      use_refresh_artifact: false
