@@ -32,10 +32,10 @@
   "pinZoom": 12,
   "tilesScanned": 544,
   "splitTiles": 0,
-  "requests": 913,
+  "requests": 947,
   "comingSoon": {
     "count": 36,
-    "observedAt": "2026-12-22T08:14:12.180Z",
+    "observedAt": "2026-12-22T14:36:05.202Z",
     "sourceUrl": "https://rivian.com/experience/charging#map",
     "assetUrl": "https://rivian.com/root/_next/static/chunks/1c-kfyhege70m.js",
     "sha256": "3c91c503bcf495afebeeec168c83c57c938199157c2732ba96635a588f177b3f"
@@ -50,10 +50,19 @@
     "Waypoint": 208
   },
   "promotions": {
-    "promoted": [],
+    "promoted": [
+      {
+        "plannedSourceId": "RIVIAN-PLANNED-NY-westbury",
+        "activeSourceId": "US-RIV-L15767573888211721570",
+        "matchedAt": "2026-12-22",
+        "activeFirstSeen": "2026-12-22",
+        "method": "announced-city-new-local-station",
+        "distanceKm": 1.64
+      }
+    ],
     "unresolved": []
   },
   "added": [],
   "removed": [],
-  "sha256": "7e1acbe5de17a9dffd0d855b000a1f49f82ff9aaa1394cf633e52d62f067fbaa"
+  "sha256": "7dcc0a32275093a888cd9a480c4b9ba5f95f2f48de8f8811ff7e9b8d1ebdc1d0"
 }
