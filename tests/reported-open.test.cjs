@@ -32,3 +32,9 @@ test('re-applying the inventory keeps every page\u2019s last-checked time',async
  const known=new Set(prior.map(p=>p.id));
  assert.deepEqual(records.filter(p=>known.has(p.id)&&p.lastVerifiedAt!==at).map(p=>p.slug),[]);
 });
+
+test('a station opened before Rivian lists it is not credited to Rivian',()=>{
+ const M=require('../js/location-model.js');
+ assert.match(M.sourceLine({lastVerified:'2026-12-22',reportedOpen:'2026-12-22'}),/^Updated · /);
+ assert.match(M.sourceLine({lastVerified:'2026-12-22'}),/^Updated from Rivian · /);
+});

@@ -77,6 +77,14 @@ test('daily public feed deduplicates events without discarding history',()=>{
  const two=append(one,[],{...options,date:'2026-10-22'});assert.equal(two.days.length,1);assert.equal(two.latestCheck.date,'2026-10-22');
  assert.throws(()=>append(two,[],options),/backward/);
 });
+test('a charger count that keeps alternating stops being posted',()=>{
+ const flip=(before,after,id)=>({...event([{field:'Charger count',before,after}]),eventId:id.repeat(64)});
+ let feed=empty();
+ for(const [day,e] of [['20',flip(10,8,'a')],['21',flip(8,10,'b')],['22',flip(10,8,'a')],['23',flip(8,10,'b')],['24',flip(10,8,'a')],['25',flip(8,10,'b')]])feed=append(feed,[e],{...options,date:'2026-10-'+day});
+ assert.equal(feed.days.flatMap(d=>d.entries).length,4);
+ const other=append(feed,[flip(10,12,'c')],{...options,date:'2026-10-26'});
+ assert.equal(other.days.flatMap(d=>d.entries).length,5,'a new count is still posted');
+});
 test('coming soon and opening events survive pin exclusion',()=>{
  const added={...event([],'added'),details:{'Location status':'planned'}};
  assert.equal(publicEntry(added).kind,'coming-soon');

@@ -109,7 +109,7 @@ export function mergePlanned(active,rows,date,prior=[],report={},{retained: keep
  // Preserve established identities even if a source temporarily removes a station.
  active=active.map(p=>{
   const old=oldBySource.get(p.sourceId);
-  return old?.promotion?{...p,id:old.id,slug:old.slug,firstSeen:old.firstSeen,legacyIds:old.legacyIds,legacySlugs:old.legacySlugs,promotion:old.promotion}:p;
+  return old?.promotion||old?.mergedSourceIds?{...p,id:old.id,slug:old.slug,firstSeen:old.firstSeen,legacyIds:old.legacyIds,legacySlugs:old.legacySlugs,...(old.promotion?{promotion:old.promotion}:{}),...(old.mergedSourceIds?{mergedSourceIds:old.mergedSourceIds}:{})}:p;
  });
  const linked=new Set([...oldBySource.values()].filter(p=>p.promotion)
   .flatMap(p=>[p.promotion.plannedSourceId,p.promotion.permitSourceId].filter(Boolean)));

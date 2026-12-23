@@ -8,6 +8,7 @@ import {PbfReader} from 'pbf';
 import {fetchComingSoon,mergePlanned,retainedComingSoonRows} from './refresh-coming-soon.mjs';
 import {loadPermitSites} from './permit-sites.mjs';
 import {withReportedOpen} from './reported-open.mjs';
+import {mergeRelisted} from './merge-relisted.mjs';
 
 export const SOURCE = 'https://rivian.com/experience/charging#map';
 export const TILES = 'https://api.rivianservices.com/map-chargers/tiles/chrg2';
@@ -177,7 +178,7 @@ export async function refreshCharging({outputDir=ROOT,date=new Date().toISOStrin
   const permits=loadPermitSites();
   // Stations already opened from the network list stay open until the map lists them.
   const stationsPath=path.join(ROOT,'data/roamer.json'), stations=fs.existsSync(stationsPath)?JSON.parse(fs.readFileSync(stationsPath,'utf8')).stations:[];
-  const records=mergePlanned(withReportedOpen(active,stations,date,prior),comingSoon.rows,date,prior,promotionReport,{retained:!!comingSoon.retained,permits:permits.sites});
+  const records=mergeRelisted(mergePlanned(withReportedOpen(active,stations,date,prior),comingSoon.rows,date,prior,promotionReport,{retained:!!comingSoon.retained,permits:permits.sites}),stations,prior);
   const ids=new Set(records.filter(p=>p.listed!==false).map(p=>p.sourceId));
   validateRefresh(records,prior);
   const summary={date,sourceUrl:SOURCE,tileSource:TILES,coverage:COVERAGE,discoveryZoom:6,pinZoom:12,tilesScanned:coverage.length,splitTiles,requests,
