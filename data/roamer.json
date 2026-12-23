@@ -1,16 +1,16 @@
 {
   "refreshMode": "daily",
-  "startedAt": "2026-12-22T19:59:33.646Z",
+  "startedAt": "2026-12-22T23:20:14.798Z",
   "sourceUrl": "https://evroamer.com/charging/networks/rivian-adventure-network",
-  "observedAt": "2026-12-22T19:59:34.290Z",
-  "completedAt": "2026-12-22T20:43:45.007Z",
-  "sourceHash": "037225a356ac9a66f0826071ba3e27b00e01d5871e93054322ba6fda0086a875",
+  "observedAt": "2026-12-22T23:20:15.051Z",
+  "completedAt": "2026-12-23T00:04:22.635Z",
+  "sourceHash": "0cf14da9e70ac722e239e1c74129f53cc1a7d3c4ca943fffbb6ba92c297fd8b3",
   "networkCount": 174,
   "coverage": {
-    "officialStationCount": 174,
-    "detailCount": 174,
-    "freshDetailCount": 174,
-    "checkedCount": 173,
+    "officialStationCount": 175,
+    "detailCount": 175,
+    "freshDetailCount": 175,
+    "checkedCount": 174,
     "missingDetailIds": [],
     "staleDetailIds": [],
     "notCheckedIds": [
@@ -37,6 +37,12 @@
       },
       {
         "sourceId": "US-RIV-L17890032858359586154",
+        "fields": [
+          "hours"
+        ]
+      },
+      {
+        "sourceId": "US-RIV-L4160793304306121383",
         "fields": [
           "hours"
         ]
@@ -81,23 +87,6 @@
     }
   ],
   "changes": [
-    {
-      "sourceId": "US-RIV-L15997862222607707429",
-      "name": "Roanoke, VA",
-      "kind": "changed",
-      "field": "detailRates",
-      "before": {
-        "Rivian": "$0.37–0.48 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.48 Mon-Fri 4:00pm-10:00pm$0.47 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.48 Sat-Sun 4:00pm-10:00pm$0.47 Sat-Sun 10:00pm-9:00am$0.37",
-        "Other": "$0.47–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.47",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "after": {
-        "Idle": "$0.50/min (after 10m)",
-        "Rivian": "$0.37–0.48 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.48 Mon-Fri 4:00pm-10:00pm$0.47 Mon-Fri 10:00pm-9:00am$0.37 Sat-Sun 9:00am-4:00pm$0.48 Sat-Sun 4:00pm-10:00pm$0.47 Sat-Sun 10:00pm-9:00am$0.37",
-        "Other": "$0.47–0.57 Time-of-Use Rates Mon-Fri 9:00am-4:00pm$0.57 Mon-Fri 4:00pm-10:00pm$0.53 Mon-Fri 10:00pm-9:00am$0.47 Sat-Sun 9:00am-4:00pm$0.57 Sat-Sun 4:00pm-10:00pm$0.53 Sat-Sun 10:00pm-9:00am$0.47"
-      },
-      "observedAt": "2026-12-22T08:14:13.179Z"
-    },
     {
       "sourceId": "US-RIV-L11436858880889328402",
       "name": "Meadows of Dan, VA",
@@ -2387,6 +2376,23 @@
       "before": 180,
       "after": 178,
       "observedAt": "2026-12-22T19:59:34.290Z"
+    },
+    {
+      "sourceId": "US-RIV-L4160793304306121383",
+      "name": "San Jose, CA",
+      "kind": "changed",
+      "field": "detailRates",
+      "before": {
+        "Rivian": "$0.54",
+        "Other": "$0.59",
+        "Idle": "$0.50/min (after 10m)"
+      },
+      "after": {
+        "Idle": "$0.50/min (after 10m)",
+        "Rivian": "$0.54",
+        "Other": "$0.59"
+      },
+      "observedAt": "2026-12-22T23:20:15.051Z"
     }
   ],
   "stations": [
@@ -2408,9 +2414,20 @@
       },
       "firstTracked": "Dec 22, 2026",
       "reliabilityTone": null,
-      "observedAt": "2026-12-22T19:59:34.290Z",
-      "networkListed": true,
+      "detailReportedStatus": null,
+      "address": "675 Coleman Avenue, San Jose, CA 95110, USA",
+      "amenities": [
+        "Open to All",
+        "Plug & Charge",
+        "Coffee",
+        "Food"
+      ],
       "maxKw": 300,
+      "detailRates": {
+        "Idle": "$0.50/min (after 10m)",
+        "Rivian": "$0.54",
+        "Other": "$0.59"
+      },
       "chargers": [
         {
           "name": "4A",
@@ -2503,20 +2520,9 @@
           "features": []
         }
       ],
-      "detailReportedStatus": null,
-      "address": "675 Coleman Avenue, San Jose, CA 95110, USA",
-      "amenities": [
-        "Open to All",
-        "Plug & Charge",
-        "Coffee",
-        "Food"
-      ],
-      "detailRates": {
-        "Rivian": "$0.54",
-        "Other": "$0.59",
-        "Idle": "$0.50/min (after 10m)"
-      },
-      "detailsObservedAt": "2026-12-22T19:59:49.514Z"
+      "detailsObservedAt": "2026-12-22T23:20:45.403Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
+      "networkListed": true
     },
     {
       "sourceId": "US-RIV-L15767573888211721570",
@@ -2658,8 +2664,8 @@
           "features": []
         }
       ],
-      "detailsObservedAt": "2026-12-22T20:00:19.801Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:21:00.478Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -2751,8 +2757,8 @@
           "features": []
         }
       ],
-      "detailsObservedAt": "2026-12-22T20:43:44.991Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:04:22.624Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -2849,8 +2855,8 @@
           "features": []
         }
       ],
-      "detailsObservedAt": "2026-12-22T20:00:34.974Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:21:15.619Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -2970,8 +2976,8 @@
           "features": []
         }
       ],
-      "detailsObservedAt": "2026-12-22T20:00:50.091Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:21:30.689Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -3075,8 +3081,8 @@
           ]
         }
       ],
-      "detailsObservedAt": "2026-12-22T20:01:05.204Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:21:45.816Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -3167,8 +3173,8 @@
           "features": []
         }
       ],
-      "detailsObservedAt": "2026-12-22T20:01:20.328Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:22:00.882Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -3254,8 +3260,8 @@
           "features": []
         }
       ],
-      "detailsObservedAt": "2026-12-22T20:41:58.916Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:02:36.967Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -3451,8 +3457,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:42:29.284Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:03:07.151Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -3678,8 +3684,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:42:44.427Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:03:22.283Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -3840,8 +3846,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:42:59.542Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:03:37.352Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -4012,8 +4018,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:43:14.714Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:03:52.461Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -4180,8 +4186,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:41:28.635Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:02:06.755Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -4412,8 +4418,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:37:11.180Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:57:50.017Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -4637,8 +4643,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:37:26.410Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:58:05.150Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -4866,8 +4872,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:37:41.560Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:58:20.223Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -5098,8 +5104,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:37:56.712Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:58:35.295Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -5240,8 +5246,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:38:11.880Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:58:50.419Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -5377,8 +5383,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:38:26.991Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:59:05.541Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -5545,8 +5551,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:38:42.031Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:59:20.634Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -5715,8 +5721,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:38:57.185Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:59:35.696Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -5857,8 +5863,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:39:12.305Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:59:50.837Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -6078,8 +6084,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:39:27.413Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:00:05.915Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -6217,8 +6223,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:39:42.525Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:00:21.056Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -6383,8 +6389,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:39:57.722Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:00:36.121Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -6605,8 +6611,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:40:12.850Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:00:51.233Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -6797,8 +6803,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:40:27.964Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:01:06.300Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -6994,8 +7000,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:40:43.265Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:01:21.461Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -7221,8 +7227,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:40:58.393Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:01:36.540Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -7442,8 +7448,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:41:13.517Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:01:51.664Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -7642,8 +7648,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:43:29.828Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:04:07.528Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -7784,8 +7790,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:01:35.687Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:22:16.032Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -7955,8 +7961,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:01:50.802Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:22:31.176Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -8187,8 +8193,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:02:05.927Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:22:46.251Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -8349,8 +8355,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:02:21.049Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:23:01.328Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -8580,8 +8586,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:02:36.239Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:23:16.427Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -8807,8 +8813,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:02:51.353Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:23:31.556Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -9000,8 +9006,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:03:06.473Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:23:46.642Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -9201,8 +9207,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:03:21.583Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:24:01.784Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -9397,8 +9403,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:03:36.830Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:24:16.915Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -9504,8 +9510,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:03:51.985Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:24:32.048Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -9701,8 +9707,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:04:07.108Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:24:47.119Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -9838,8 +9844,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:04:22.251Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:25:02.195Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -9971,8 +9977,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:04:37.368Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:25:17.267Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -10108,8 +10114,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:04:52.488Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:25:32.395Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -10366,8 +10372,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:05:07.604Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:25:47.488Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -10534,8 +10540,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:05:22.774Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:26:02.578Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -10829,8 +10835,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:05:37.940Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:26:17.659Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -10966,8 +10972,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:05:53.050Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:26:32.796Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -11102,8 +11108,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:06:08.159Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:26:47.864Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -11235,8 +11241,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:06:23.327Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:27:02.995Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -11381,8 +11387,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:06:38.433Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:27:18.065Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -11512,8 +11518,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:06:53.550Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:27:33.202Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -11650,8 +11656,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:41:43.801Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:02:21.897Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -11787,8 +11793,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:07:08.662Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:27:48.286Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -11920,8 +11926,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:07:23.968Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:28:03.420Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -12086,8 +12092,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:07:39.081Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:28:18.498Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -12313,8 +12319,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:07:54.198Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:28:33.638Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -12449,8 +12455,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:08:09.305Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:28:48.708Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -12590,8 +12596,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:08:24.471Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:29:03.804Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -12722,8 +12728,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:08:39.584Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:29:18.890Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -12860,8 +12866,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:08:54.696Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:29:34.005Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -12996,8 +13002,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:09:09.862Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:29:49.194Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -13134,8 +13140,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:09:25.001Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:30:04.321Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -13297,8 +13303,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:09:40.112Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:30:19.391Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -13459,8 +13465,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:09:55.342Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:30:34.461Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -13605,8 +13611,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:10:10.472Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:30:49.583Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -13736,8 +13742,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:10:25.631Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:31:04.696Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -13868,8 +13874,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:42:14.170Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-23T00:02:52.080Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -14006,8 +14012,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:10:40.747Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:31:19.765Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -14175,8 +14181,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:10:55.863Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:31:34.934Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -14313,8 +14319,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:11:11.018Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:31:50.014Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -14448,8 +14454,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:11:26.173Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:32:05.152Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -14590,8 +14596,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:11:41.288Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:32:20.221Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -14756,8 +14762,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:11:56.658Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:32:35.336Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -14927,8 +14933,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:12:11.770Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:32:50.407Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -15030,8 +15036,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:12:26.913Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:33:05.548Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -15166,8 +15172,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:12:42.016Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:33:20.619Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -15333,8 +15339,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:12:57.174Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:33:35.768Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -15531,8 +15537,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:13:12.298Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:33:50.844Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -15663,8 +15669,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:13:27.435Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:34:05.916Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -15801,8 +15807,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:13:42.545Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:34:20.981Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -15937,8 +15943,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:13:57.741Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:34:36.111Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -16083,8 +16089,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:14:12.862Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:34:51.178Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -16308,8 +16314,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:14:28.001Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:35:06.272Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -16484,8 +16490,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 10 hours ago",
-      "detailsObservedAt": "2026-12-22T20:14:43.175Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:35:21.399Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -16666,8 +16672,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:14:58.351Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:35:36.560Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -16801,8 +16807,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:15:13.620Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:35:51.647Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -16938,8 +16944,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:15:28.722Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:36:06.713Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -17076,8 +17082,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:15:43.885Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:36:21.869Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -17193,8 +17199,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:15:59.032Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:36:37.017Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -17325,8 +17331,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:16:14.180Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:36:52.094Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -17462,8 +17468,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:16:29.328Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:37:07.163Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -17612,8 +17618,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:16:44.442Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:37:22.261Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -17743,8 +17749,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:16:59.565Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:37:37.356Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -17876,8 +17882,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:17:14.725Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:37:52.453Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -18012,8 +18018,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:17:44.987Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:38:22.594Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -18180,8 +18186,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:17:29.881Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:38:07.521Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -18363,8 +18369,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:18:00.201Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:38:37.726Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -18561,8 +18567,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:18:15.324Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:38:52.794Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -18739,8 +18745,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:18:30.438Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:39:07.866Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -18871,8 +18877,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:18:45.561Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:39:22.937Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -19002,8 +19008,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:19:00.732Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:39:38.047Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -19174,8 +19180,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:19:15.847Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:39:53.117Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -19307,8 +19313,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:19:30.971Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:40:08.189Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -19444,8 +19450,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:19:46.087Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:40:23.258Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -19576,8 +19582,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:20:01.266Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:40:38.354Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -19732,8 +19738,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:20:16.383Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:40:53.426Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -19870,8 +19876,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:20:31.554Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:41:08.505Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -20007,8 +20013,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:20:46.670Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:41:23.592Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -20143,8 +20149,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:21:01.834Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:41:38.708Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -20280,8 +20286,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:21:16.955Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:41:53.775Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -20417,8 +20423,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:21:32.140Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:42:08.845Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -20548,8 +20554,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:21:47.257Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:42:23.958Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -20681,8 +20687,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:22:02.392Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:42:39.119Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -20819,8 +20825,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:22:17.520Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:42:54.192Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -20956,8 +20962,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:22:32.856Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:43:09.259Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -21094,8 +21100,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:22:47.980Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:43:24.349Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -21227,8 +21233,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:23:03.133Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:43:39.495Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -21362,8 +21368,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:23:18.245Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:43:54.626Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -21500,8 +21506,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:23:33.384Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:44:09.695Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -21637,8 +21643,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:23:48.550Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:44:24.826Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -21774,8 +21780,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:24:03.672Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:44:39.928Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -21912,8 +21918,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:24:18.935Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:44:55.067Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -22050,8 +22056,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:24:34.092Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:45:10.150Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -22177,8 +22183,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:24:49.221Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:45:25.281Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -22313,8 +22319,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:25:04.331Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:45:40.350Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -22490,8 +22496,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:25:19.453Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:45:55.487Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -22628,8 +22634,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:25:34.605Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:46:10.554Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -22760,8 +22766,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:25:49.766Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:46:25.670Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -22873,8 +22879,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:26:04.898Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:46:40.744Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -23011,8 +23017,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:26:20.005Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:46:55.834Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -23148,8 +23154,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:26:35.152Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:47:10.906Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -23285,8 +23291,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:26:50.275Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:47:26.000Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -23421,8 +23427,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:27:05.400Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:47:41.075Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -23558,8 +23564,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:27:20.511Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:47:56.209Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -23689,8 +23695,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:27:35.679Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:48:11.275Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -23825,8 +23831,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:27:50.798Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:48:26.412Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -23933,8 +23939,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:28:05.951Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:48:41.477Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -24069,8 +24075,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:28:21.062Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:48:56.604Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -24206,8 +24212,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:28:36.218Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:49:11.677Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -24337,8 +24343,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:28:51.324Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:49:26.843Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -24474,8 +24480,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:29:06.578Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:49:41.912Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -24612,8 +24618,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:29:21.728Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:49:57.079Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -24744,8 +24750,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:29:37.074Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:50:12.151Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -24881,8 +24887,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:29:52.183Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:50:27.284Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -25018,8 +25024,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:30:07.311Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:50:42.351Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -25156,8 +25162,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:30:22.415Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:50:57.478Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -25293,8 +25299,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:30:37.539Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:51:12.541Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -25430,8 +25436,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:30:52.666Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:51:27.664Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -25568,8 +25574,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:31:07.805Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:51:42.734Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -25706,8 +25712,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:31:22.938Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:51:57.858Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -25844,8 +25850,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:31:38.077Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:52:12.920Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -25930,8 +25936,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:31:53.195Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:52:28.036Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -26067,8 +26073,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:32:08.351Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:52:43.105Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -26209,8 +26215,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:32:23.487Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:52:58.231Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -26345,8 +26351,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:32:38.604Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:53:13.313Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -26528,8 +26534,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:32:53.714Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:53:28.382Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -26665,8 +26671,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:33:08.900Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:53:43.457Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -26802,8 +26808,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:33:24.068Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:53:58.613Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -26940,8 +26946,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:33:39.188Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:54:13.690Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -27168,8 +27174,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:33:54.298Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:54:28.757Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -27400,8 +27406,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:34:09.410Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:54:43.824Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -27566,8 +27572,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:34:24.560Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:54:58.954Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -27699,8 +27705,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:34:39.779Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:55:14.024Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -27836,8 +27842,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:34:54.902Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:55:29.108Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -27974,8 +27980,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:35:10.017Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:55:44.174Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -28111,8 +28117,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:35:25.194Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:55:59.317Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -28304,8 +28310,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:35:40.370Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:56:14.399Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -28441,8 +28447,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:35:55.494Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:56:29.505Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -28578,8 +28584,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:36:10.667Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:56:49.653Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -28715,8 +28721,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:36:25.806Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:57:04.745Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -28853,8 +28859,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:36:40.942Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:57:19.815Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
@@ -28991,8 +28997,8 @@
         }
       ],
       "sourceUpdatedText": "Updated about 11 hours ago",
-      "detailsObservedAt": "2026-12-22T20:36:56.053Z",
-      "observedAt": "2026-12-22T19:59:34.290Z",
+      "detailsObservedAt": "2026-12-22T23:57:34.892Z",
+      "observedAt": "2026-12-22T23:20:15.051Z",
       "networkListed": true
     },
     {
