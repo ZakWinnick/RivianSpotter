@@ -9384,8 +9384,8 @@
     "lastVerifiedAt": "2026-12-22T23:20:14.585Z"
   },
   {
-    "id": 250914427379211,
-    "slug": "ran-port-angeles-wa-e4349140db",
+    "id": 151518460561244,
+    "slug": "ran-coming-soon-wa-port-angeles-89ce23f585",
     "name": "Port Angeles, WA",
     "type": "RAN",
     "network": "Rivian Adventure Network",
@@ -9421,8 +9421,25 @@
     "rivianUrl": null,
     "bookingUrl": null,
     "lastVerified": "2026-12-22",
-    "firstSeen": "2026-12-14",
-    "lastVerifiedAt": "2026-12-22T23:20:14.585Z"
+    "firstSeen": "2026-10-16",
+    "lastVerifiedAt": "2026-12-22T23:20:14.585Z",
+    "legacyIds": [
+      250914427379211
+    ],
+    "legacySlugs": [
+      "ran-port-angeles-wa-e4349140db"
+    ],
+    "promotion": {
+      "plannedSourceId": "RIVIAN-PLANNED-WA-port-angeles",
+      "activeSourceId": "US-RIV-L4502638854880079123",
+      "matchedAt": "2026-12-12",
+      "activeFirstSeen": "2026-12-12",
+      "method": "announced-city-new-local-station",
+      "distanceKm": 0.14
+    },
+    "mergedSourceIds": [
+      "US-RIV-L4502638854880079123"
+    ]
   },
   {
     "id": 12844609242887,
@@ -13950,57 +13967,6 @@
     "bookingUrl": null,
     "lastVerified": "2026-12-22",
     "firstSeen": "2026-10-14",
-    "lastVerifiedAt": "2026-12-22T23:20:14.585Z"
-  },
-  {
-    "id": 151518460561244,
-    "slug": "ran-coming-soon-wa-port-angeles-89ce23f585",
-    "name": "Port Angeles, WA",
-    "type": "RAN",
-    "network": "Rivian Adventure Network",
-    "sourceId": "US-RIV-L4502638854880079123",
-    "sourceKind": "charging-map",
-    "sourceUrl": "https://rivian.com/experience/charging#map",
-    "address": "2737 E HWY 101, SUITE EV, Port Angeles, WA 98362, USA",
-    "displayAddress": "2737 E HWY 101",
-    "city": "Port Angeles",
-    "state": "WA",
-    "country": "US",
-    "lat": 48.10535357772494,
-    "lng": -123.37880373001099,
-    "coordinatePrecision": "map-pin",
-    "coordinateSource": "https://api.rivianservices.com/map-chargers/tiles/chrg2",
-    "chargerCount": 8,
-    "maxKw": 300,
-    "maxPowerLabel": "Up to 300 kW",
-    "reliabilityGrade": null,
-    "rivianOnly": false,
-    "capabilities": [
-      "charging"
-    ],
-    "services": [
-      "DC Fast Charging"
-    ],
-    "status": "open",
-    "listed": true,
-    "hours": null,
-    "chargingHours": null,
-    "timezone": null,
-    "phone": null,
-    "rivianUrl": null,
-    "bookingUrl": null,
-    "lastVerified": "2026-12-22",
-    "firstSeen": "2026-10-16",
-    "legacyIds": [],
-    "legacySlugs": [],
-    "promotion": {
-      "plannedSourceId": "RIVIAN-PLANNED-WA-port-angeles",
-      "activeSourceId": "US-RIV-L4502638854880079123",
-      "matchedAt": "2026-12-12",
-      "activeFirstSeen": "2026-12-12",
-      "method": "announced-city-new-local-station",
-      "distanceKm": 0.14
-    },
     "lastVerifiedAt": "2026-12-22T23:20:14.585Z"
   },
   {

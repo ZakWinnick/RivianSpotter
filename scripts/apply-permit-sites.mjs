@@ -17,6 +17,7 @@ import {createHash} from 'node:crypto';
 import {mergePlanned,retainedComingSoonRows} from './refresh-coming-soon.mjs';
 import {loadPermitSites} from './permit-sites.mjs';
 import {withReportedOpen} from './reported-open.mjs';
+import {mergeRelisted} from './merge-relisted.mjs';
 import {validateRefresh} from './refresh-charging.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -27,7 +28,7 @@ export function applyPermitSites(prior,permits,date,stations=[]){
  const active=withReportedOpen(prior.filter(p=>p.status!=='planned'),stations,date,prior);
  // Nothing is re-read here, so every page keeps the time its source was last checked.
  const checkedAt=new Map(prior.filter(p=>p.lastVerifiedAt).map(p=>[p.id,p.lastVerifiedAt]));
- const records=mergePlanned(active,retainedComingSoonRows(prior),date,prior,{},{retained:true,permits})
+ const records=mergeRelisted(mergePlanned(active,retainedComingSoonRows(prior),date,prior,{},{retained:true,permits}),stations,prior)
   .map(p=>p.lastVerifiedAt||!checkedAt.has(p.id)?p:{...p,lastVerifiedAt:checkedAt.get(p.id)});
  validateRefresh(records,prior);
  return records;
