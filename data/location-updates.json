@@ -2,6 +2,44 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-23",
+      "entries": [
+        {
+          "id": "a419dcc13d8694dd6134c58830b6feb20c9d562558c9e2658e977ec8828074a6",
+          "locationId": "168",
+          "name": "Corte Madera, CA The Village",
+          "type": "Space",
+          "city": "Corte Madera",
+          "region": "CA",
+          "url": "/locations/corte-madera/",
+          "kind": "coming-soon",
+          "lines": [
+            "Coming soon. An opening date has not been announced.",
+            "1700 Redwood Hwy Suite A043",
+            "Visiting hours: Mon - Fri: 10:00am – 8:00pm Sat: 10:00am – 7:00pm Sun: 11:00am – 6:00pm"
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "cda6739fd5000983a84cc47b35b0788420ea7410e4e4a6ea12827d5482f44610",
+          "locationId": "169",
+          "name": "Northbrook, IL - Service + Demo Center",
+          "type": "Demo Center",
+          "city": "Northbrook",
+          "region": "IL",
+          "url": "/locations/northbrook-service-demo-center/",
+          "kind": "coming-soon",
+          "lines": [
+            "Coming soon. An opening date has not been announced.",
+            "1810 Skokie Blvd",
+            "Visiting hours: Mon–Sat: 9:00am-5:00pm Sun: Closed",
+            "Service hours: Mon–Fri: 8:00am–5:00pm Sat–Sun: Closed"
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-22",
       "entries": [
         {
@@ -15584,6 +15622,6 @@
       "charging": "2026-12-23",
       "chargingDetails": "2026-12-23"
     },
-    "partialDetails": false
+    "partialDetails": true
   }
 }
