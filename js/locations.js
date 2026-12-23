@@ -33,7 +33,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/calgary-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b1b4560d-d68d-4d05-a8cb-9fb4c1c098a4",
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -41,7 +41,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialDirectionsUrl": "https://maps.app.goo.gl/G4AUa5uEzudwhCSz8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 2,
@@ -74,7 +74,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/scottsdale",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=3545c563-7c79-4506-8cb8-a882c59f2def",
     "sourceUrl": "https://rivian.com/spaces/scottsdale",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (15051 N Kierland Blvd); its coordinates were withheld. The directory address is used."
@@ -85,7 +85,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/9DPGFP9qNBmubS8R6",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 3,
@@ -120,7 +120,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/tempe-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a6be7260-ea96-4e6d-aa7d-38e5d7ff58cb",
     "sourceUrl": "https://rivian.com/spaces/tempe-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -129,7 +129,7 @@ const rivianLocations = [
     "officialServiceId": "8ffbf50e-75ee-41af-b6af-b9a977d292bd",
     "officialDirectionsUrl": "https://maps.app.goo.gl/tjCnmwooifCkAuRh6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 4,
@@ -162,7 +162,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/vancouver",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=7714dfe5-4504-4047-9037-a253ccb932b8",
     "sourceUrl": "https://rivian.com/spaces/vancouver",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -171,7 +171,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/UWmZgyMmZQAXB3cVA",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 5,
@@ -206,7 +206,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/burbank-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=2824221f-aa30-4ee6-a1ec-a1a1ee42dfb2",
     "sourceUrl": "https://rivian.com/spaces/burbank-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -215,7 +215,7 @@ const rivianLocations = [
     "officialServiceId": "37793cc3-e8f2-4984-9ddd-ad2e035cbfbb",
     "officialDirectionsUrl": "https://maps.app.goo.gl/AEofH9YC5C1BbCH49",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 6,
@@ -250,7 +250,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/costa-mesa-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6de5e866-cf1f-452b-8a01-f35f6fdab810",
     "sourceUrl": "https://rivian.com/spaces/costa-mesa-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -259,7 +259,7 @@ const rivianLocations = [
     "officialServiceId": "91a37253-f1f0-4c86-bcc6-90b78204a605",
     "officialDirectionsUrl": "https://maps.app.goo.gl/mkxrjwQ1y73urELu9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 7,
@@ -292,7 +292,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/del-mar",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=35ab765a-1e45-4daa-bafc-ccd2a2e3e641",
     "sourceUrl": "https://rivian.com/spaces/del-mar",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (5300 Grand Del Mar Court); its coordinates were withheld. The directory address is used."
@@ -303,7 +303,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/QKBpvrRR9sLkwJia6",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 8,
@@ -338,7 +338,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/eastvale-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=c29030de-3799-46bc-bc01-44c461ee1b10",
     "sourceUrl": "https://rivian.com/spaces/eastvale-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -347,7 +347,7 @@ const rivianLocations = [
     "officialServiceId": "44367a06-8a01-4805-b58d-6708e44894bc",
     "officialDirectionsUrl": "https://maps.app.goo.gl/JcxgKC3bgpVNqJdB8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 9,
@@ -382,7 +382,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/el-segundo-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b5c66426-0fb0-4ac5-9637-24517d1d28cd",
     "sourceUrl": "https://rivian.com/spaces/el-segundo-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -391,7 +391,7 @@ const rivianLocations = [
     "officialServiceId": "60f2b4da-7f1e-4da8-8295-cdf07b25275c",
     "officialDirectionsUrl": "https://maps.app.goo.gl/SxXoZ78qDXCkW38n8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 10,
@@ -424,7 +424,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/el-segundo",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=747041e5-5864-4cce-aa1b-ad773b2a816c",
     "sourceUrl": "https://rivian.com/spaces/el-segundo",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (401 Coral Circle); its coordinates were withheld. The directory address is used."
@@ -435,7 +435,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/TvLn3sBzYiUdz3Cc8",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 11,
@@ -468,7 +468,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/irvine",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=d0333eb8-9279-4d0c-b4d2-21107e3bd18a",
     "sourceUrl": "https://rivian.com/spaces/irvine",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -476,7 +476,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/eZhRMx4K5HMZGjjp6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 12,
@@ -511,7 +511,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/joshua-tree",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f6d05b6d-0291-4d56-b0a4-b84443c91719",
     "sourceUrl": "https://rivian.com/spaces/joshua-tree",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -519,7 +519,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/dvkAangwEn3PMTFT9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 13,
@@ -552,7 +552,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/laguna-beach",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=7335d20e-40d5-414a-9559-b4af1d34cb66",
     "sourceUrl": "https://rivian.com/spaces/laguna-beach",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (Coast Film and Music Festival , 650 Laguna Canyon Rd); its coordinates were withheld. The directory address is used."
@@ -562,7 +562,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/VVwa5iMrQ6WjxVy96",
     "verificationNote": "Published location facts were checked against official sources; a matching coordinate point is not available.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 14,
@@ -597,7 +597,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/lake-forest-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=aaa3ab5f-9423-4221-9cbd-b7078b2e03af",
     "sourceUrl": "https://rivian.com/spaces/lake-forest-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -606,7 +606,7 @@ const rivianLocations = [
     "officialServiceId": "feab6950-df02-460f-826a-ab15e86cc4a1",
     "officialDirectionsUrl": "https://maps.app.goo.gl/14tnVUQCBKre11iy6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 15,
@@ -639,7 +639,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/pasadena",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=ba482649-b217-4040-8910-95dfb23b2e56",
     "sourceUrl": "https://rivian.com/spaces/pasadena",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -647,7 +647,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/8AhJrF36twZbJLuZ7",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 16,
@@ -682,7 +682,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/san-diego-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=ebc7995a-8858-421a-b9fb-e9f1035258be",
     "sourceUrl": "https://rivian.com/spaces/san-diego-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -691,7 +691,7 @@ const rivianLocations = [
     "officialServiceId": "b32b465f-cd9c-43aa-b1b1-185044138aa3",
     "officialDirectionsUrl": "https://maps.app.goo.gl/ZDA4SpNcvKpKgJkZ8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 17,
@@ -724,7 +724,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/san-diego",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6d39b5dd-13bc-43b7-a24a-6b7ac496e61b",
     "sourceUrl": "https://rivian.com/spaces/san-diego",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -732,7 +732,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/JAeVfFCDwr9sTza89",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 18,
@@ -767,7 +767,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/san-francisco",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=9e337dc3-2ca1-4605-b08f-30db507ff451",
     "sourceUrl": "https://rivian.com/spaces/san-francisco",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -776,7 +776,7 @@ const rivianLocations = [
     "officialServiceId": "a2c1cb9a-adf5-4a5a-a51e-d5d6e9230e41",
     "officialDirectionsUrl": "https://maps.app.goo.gl/k4pohnAt79nvsKC88",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 19,
@@ -809,7 +809,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/san-jose",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=21914a30-f9ab-433f-a8d7-e6975680232c",
     "sourceUrl": "https://rivian.com/spaces/san-jose",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (300 Santana Row , #105); its coordinates were withheld. The directory address is used."
@@ -820,7 +820,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/y6krdNzUwtnqDYNaA",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 20,
@@ -855,7 +855,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/south-san-francisco-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a42468b7-77f7-4f75-89a4-ce899310b276",
     "sourceUrl": "https://rivian.com/spaces/south-san-francisco-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -864,7 +864,7 @@ const rivianLocations = [
     "officialServiceId": "186ed540-ae89-45a8-9196-a7ff8d75a112",
     "officialDirectionsUrl": "https://maps.app.goo.gl/TJPJ8yxK3689Xcn26",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 21,
@@ -899,7 +899,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/van-nuys-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=84fb3e58-f8df-4112-a088-b5796e902d8f",
     "sourceUrl": "https://rivian.com/spaces/van-nuys-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -908,7 +908,7 @@ const rivianLocations = [
     "officialServiceId": "f0fa6deb-120f-4ac3-9f0d-73116f4ddaca",
     "officialDirectionsUrl": "https://maps.app.goo.gl/eJFfkQaADJaj2XbU9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 22,
@@ -941,7 +941,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/venice",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a214969c-563b-446c-90a1-ed472ced8b85",
     "sourceUrl": "https://rivian.com/spaces/venice",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -949,7 +949,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/ADtZTzZfXEg9pJ8s5",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 23,
@@ -982,7 +982,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/walnut-creek",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=df5dc0c5-8b55-44b5-af8b-800d6edfef3d",
     "sourceUrl": "https://rivian.com/spaces/walnut-creek",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -990,7 +990,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/taMd9aMhWPVQVJTN6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 24,
@@ -1025,7 +1025,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/west-sacramento-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=e2841a5a-ab6e-4c94-8576-8767733a9003",
     "sourceUrl": "https://rivian.com/spaces/west-sacramento-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1034,7 +1034,7 @@ const rivianLocations = [
     "officialServiceId": "1357ffdc-3315-44d2-bda3-f9b0c9de9056",
     "officialDirectionsUrl": "https://maps.app.goo.gl/EHyPBp922BFMXTv2A",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 25,
@@ -1067,7 +1067,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/yosemite",
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/yosemite",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail FAQ says demo drives are not offered here; the directory also displays a booking link. Confirm with Rivian."
@@ -1077,7 +1077,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/j7niKFV2eSFJARwg6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 26,
@@ -1112,7 +1112,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/colorado-springs-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=3b82132d-0d7c-449e-aa26-aaba568cf7ac",
     "sourceUrl": "https://rivian.com/spaces/colorado-springs-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1121,7 +1121,7 @@ const rivianLocations = [
     "officialServiceId": "089c6588-a8d3-4833-b411-4ff8635a0b0b",
     "officialDirectionsUrl": "https://maps.app.goo.gl/NofLMBDFFbTKsnBFA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 27,
@@ -1154,7 +1154,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/denver",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=1e87c177-efa8-4868-8b56-5a1b8f6c064d",
     "sourceUrl": "https://rivian.com/spaces/denver",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1162,7 +1162,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/rHdwpUxZ95DkxrH58",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 28,
@@ -1193,7 +1193,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -1202,7 +1202,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "af7944c2-d524-4626-a345-a1de761dac8b",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 29,
@@ -1235,7 +1235,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/miami-aventura",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=23e75023-d5b3-4607-ae86-11d178662ef3",
     "sourceUrl": "https://rivian.com/spaces/miami-aventura",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1243,7 +1243,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/7MgLDm7UVAEjPyrc9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 30,
@@ -1278,7 +1278,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/orlando-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=217dccea-19bc-43d4-8eaa-bb96b90959c6",
     "sourceUrl": "https://rivian.com/spaces/orlando-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1287,7 +1287,7 @@ const rivianLocations = [
     "officialServiceId": "dd8a2c35-d026-4028-adb9-bd7901897d73",
     "officialDirectionsUrl": "https://maps.app.goo.gl/2pVVzo83TozWgzgP6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 31,
@@ -1367,7 +1367,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/tampa-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=aac0dc75-b4d6-4468-818c-b31b5dd839a8",
     "sourceUrl": "https://rivian.com/spaces/tampa-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1376,7 +1376,7 @@ const rivianLocations = [
     "officialServiceId": "94c00ac2-4e68-4427-a289-fba029dc2fcb",
     "officialDirectionsUrl": "https://maps.app.goo.gl/HnyDHTc9AKN1h2Nv6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 33,
@@ -1409,7 +1409,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/alpharetta",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b78aa51d-1a04-4fec-bad9-b64a7893cb69",
     "sourceUrl": "https://rivian.com/spaces/alpharetta",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1417,7 +1417,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/zbXmbHa2eCLA1hnv8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 34,
@@ -1450,7 +1450,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/atlanta",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=c56b86a1-07bc-4112-b00f-cb1af018811f",
     "sourceUrl": "https://rivian.com/spaces/atlanta",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1458,7 +1458,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/JPnEkbQ9WtZjMZEh6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 35,
@@ -1493,7 +1493,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/honolulu-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=abfe973d-6af9-4603-8c87-f6ce23b88829",
     "sourceUrl": "https://rivian.com/spaces/honolulu-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1502,7 +1502,7 @@ const rivianLocations = [
     "officialServiceId": "a581941e-17cf-405c-97ce-87beb80814fa",
     "officialDirectionsUrl": "https://maps.app.goo.gl/Zb4W6Q2NZeVfiQdt9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 36,
@@ -1537,7 +1537,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/boise-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=c5ed91b1-bb9a-4bec-9161-1d084eac5a75",
     "sourceUrl": "https://rivian.com/spaces/boise-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1546,7 +1546,7 @@ const rivianLocations = [
     "officialServiceId": "da04b28e-d0ad-4d74-9416-28f54ec69e24",
     "officialDirectionsUrl": "https://maps.app.goo.gl/mg2TSdatr3ijqs1a6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 37,
@@ -1579,7 +1579,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/chicago",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=e9350c8f-dc21-4cd8-8d76-f91fa0329374",
     "sourceUrl": "https://rivian.com/spaces/chicago",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (420 E Ohio St); its coordinates were withheld. The directory address is used."
@@ -1589,7 +1589,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/ui5P1oMDJyRwqXxg6",
     "verificationNote": "Published location facts were checked against official sources; a matching coordinate point is not available.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 38,
@@ -1624,7 +1624,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/melrose-park-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b944c73a-dd40-4e4e-9bf6-b38886d370be",
     "sourceUrl": "https://rivian.com/spaces/melrose-park-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1633,7 +1633,7 @@ const rivianLocations = [
     "officialServiceId": "b4a10628-673a-4e22-9c0a-37f497141666",
     "officialDirectionsUrl": "https://maps.app.goo.gl/jmybW3ARskptUGXp6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 39,
@@ -1666,7 +1666,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/skokie",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=54566955-0dcf-4347-8e0c-ec9d63de0909",
     "sourceUrl": "https://rivian.com/spaces/skokie",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (4999 Old Orchard Road, Suite M36); its coordinates were withheld. The directory address is used."
@@ -1677,7 +1677,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/qSFmFLVK7Yz9tunw5",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 40,
@@ -1712,7 +1712,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/kansas-city-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a5f7ad03-d6b6-4b9f-8d4a-66856692abdc",
     "sourceUrl": "https://rivian.com/spaces/kansas-city-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1721,7 +1721,7 @@ const rivianLocations = [
     "officialServiceId": "554e79c0-629f-46d4-b324-c9627ec6c1e3",
     "officialDirectionsUrl": "https://maps.app.goo.gl/rKfrWDJTVPqrXcZF6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 41,
@@ -1756,7 +1756,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/gaithersburg-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f49021bb-58e2-4008-ad99-727bc2ffbb33",
     "sourceUrl": "https://rivian.com/spaces/gaithersburg-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1765,7 +1765,7 @@ const rivianLocations = [
     "officialServiceId": "af4423f8-eaa3-4fa4-bb1c-01af043749d7",
     "officialDirectionsUrl": "https://maps.app.goo.gl/hKTPyJT5n83WC9uU8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 42,
@@ -1800,7 +1800,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/glen-burnie-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f21e514f-044d-4e71-96f9-a6064aa0f35a",
     "sourceUrl": "https://rivian.com/spaces/glen-burnie-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1809,7 +1809,7 @@ const rivianLocations = [
     "officialServiceId": "d5b983f6-4e4d-48d5-909b-bbcbc26fefaf",
     "officialDirectionsUrl": "https://maps.app.goo.gl/S2Vadd9S4oYu7X358",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 43,
@@ -1842,7 +1842,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/boston",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f0a50f3e-433f-4a22-b4f7-376ee134c884",
     "sourceUrl": "https://rivian.com/spaces/boston",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1851,7 +1851,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/T4e9NsicyBM3aEPCA",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 44,
@@ -1882,7 +1882,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -1891,7 +1891,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "ff734f4a-1da5-4a67-bef7-c1540d9cfec7",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 45,
@@ -1926,7 +1926,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/caledonia-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=98caf26d-2321-403f-8b42-2023d2f7bab5",
     "sourceUrl": "https://rivian.com/spaces/caledonia-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Published service hours contain “Sat–Sat”; Sunday service hours are unclear."
@@ -1937,7 +1937,7 @@ const rivianLocations = [
     "officialServiceId": "5b95d821-e4f9-49ab-9cd2-5ba814e93d47",
     "officialDirectionsUrl": "https://maps.app.goo.gl/SQTwRCE8q1Ymkjto6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 46,
@@ -1972,7 +1972,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/madison-heights-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=17881fd1-4881-490f-bb81-33762763c79f",
     "sourceUrl": "https://rivian.com/spaces/madison-heights-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -1981,7 +1981,7 @@ const rivianLocations = [
     "officialServiceId": "9da9811a-6e2a-4007-9f38-3507db516d8e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/3TepK15YDscP3j1J9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 47,
@@ -2016,7 +2016,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/st-louis-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b84f5b17-c15d-46cc-a27f-065b58d43c86",
     "sourceUrl": "https://rivian.com/spaces/st-louis-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2025,7 +2025,7 @@ const rivianLocations = [
     "officialServiceId": "60710eb9-7781-4bf8-b643-f6d6c5a6a708",
     "officialDirectionsUrl": "https://maps.app.goo.gl/5RYrtef2euxiZ6aF6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 48,
@@ -2060,7 +2060,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/north-las-vegas-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=da8ae78c-80f7-4710-b4a9-593d057bb08d",
     "sourceUrl": "https://rivian.com/spaces/north-las-vegas-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2069,7 +2069,7 @@ const rivianLocations = [
     "officialServiceId": "6d5218d1-a351-4406-927c-fead78e0b7ca",
     "officialDirectionsUrl": "https://maps.app.goo.gl/eTZyNd3gz8McafeQ9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 49,
@@ -2104,7 +2104,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/sparks-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=5098536a-10d4-4b09-a91b-a2e180337468",
     "sourceUrl": "https://rivian.com/spaces/sparks-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2113,7 +2113,7 @@ const rivianLocations = [
     "officialServiceId": "f688af8a-b6e2-4ae3-b7f5-9d1ceb743181",
     "officialDirectionsUrl": "https://maps.app.goo.gl/U8rNNG7UAXjsEDHp9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 50,
@@ -2148,7 +2148,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/woodbridge-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=28a98e1d-a921-41ec-9727-dc200eca919f",
     "sourceUrl": "https://rivian.com/spaces/woodbridge-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2157,7 +2157,7 @@ const rivianLocations = [
     "officialServiceId": "5292d526-d2e3-4743-b281-f50804e9f015",
     "officialDirectionsUrl": "https://maps.app.goo.gl/YcY5xFaPxgYMKZ5U9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 51,
@@ -2192,7 +2192,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/blauvelt-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=cef2c86d-ce43-4c14-afca-d500ad0701c8",
     "sourceUrl": "https://rivian.com/spaces/blauvelt-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2201,7 +2201,7 @@ const rivianLocations = [
     "officialServiceId": "30d402e7-dee9-4a0d-847b-f627c4b49c66",
     "officialDirectionsUrl": "https://maps.app.goo.gl/NMpZtjHpFKNdZ7aD7",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 52,
@@ -2234,7 +2234,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/brooklyn",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=330e2374-b804-449d-b89f-8a991ef3c55f",
     "sourceUrl": "https://rivian.com/spaces/brooklyn",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (366 Wyth Ave.); its coordinates were withheld. The directory address is used."
@@ -2244,7 +2244,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 53,
@@ -2277,7 +2277,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/new-york",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=49c745a1-7fe5-4eda-a878-9f7a0f56d206",
     "sourceUrl": "https://rivian.com/spaces/new-york",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2285,7 +2285,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/EWxWqkNxgVGGusP67",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 54,
@@ -2318,14 +2318,14 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/roslyn",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=64e0fdf1-52b4-4551-9010-85f181a4eff2",
     "sourceUrl": "https://rivian.com/spaces/roslyn",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 55,
@@ -2358,7 +2358,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/white-plains",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=826c83eb-e6f8-4920-a636-66575328a2c2",
     "sourceUrl": "https://rivian.com/spaces/white-plains",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (66 Hale Ave); its coordinates were withheld. The directory address is used."
@@ -2368,7 +2368,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/yQktme6dzNngpvNg7",
     "verificationNote": "Published location facts were checked against official sources; a matching coordinate point is not available.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 56,
@@ -2403,7 +2403,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/toronto-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=93219af1-4a7f-403d-893f-45bd00a83f4e",
     "sourceUrl": "https://rivian.com/spaces/toronto-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2412,7 +2412,7 @@ const rivianLocations = [
     "officialServiceId": "79ab86a1-a7ba-4e18-9e3d-d3c4031e67ae",
     "officialDirectionsUrl": "https://maps.app.goo.gl/5P7QgL7yLxzhXVHu8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 57,
@@ -2447,7 +2447,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/portland-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=c00d0fa1-4ab9-4899-9680-ea9bd560129f",
     "sourceUrl": "https://rivian.com/spaces/portland-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2456,7 +2456,7 @@ const rivianLocations = [
     "officialServiceId": "e5f241ad-72bc-45c1-b2f4-725af2864972",
     "officialDirectionsUrl": "https://maps.app.goo.gl/EjRGRKVwgTqM5gyX9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 58,
@@ -2489,7 +2489,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/tigard",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=759e9ef2-2a05-488e-8faf-a33bc2baea5f",
     "sourceUrl": "https://rivian.com/spaces/tigard",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2497,7 +2497,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/YWGc6hJ42rus6Py19",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 59,
@@ -2581,7 +2581,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/franklin-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a186be51-fe56-40ea-94f5-e5be1b37414f",
     "sourceUrl": "https://rivian.com/spaces/franklin-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2590,7 +2590,7 @@ const rivianLocations = [
     "officialServiceId": "cec62a8a-ba88-4908-955c-ca95feca7e45",
     "officialDirectionsUrl": "https://maps.app.goo.gl/ihqjHe42idWjA7ZEA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 61,
@@ -2625,7 +2625,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/memphis-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=49697e80-9605-486a-a1af-9364cf143394",
     "sourceUrl": "https://rivian.com/spaces/memphis-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2634,7 +2634,7 @@ const rivianLocations = [
     "officialServiceId": "1cdef96c-9b79-48bc-93e0-7b921ff8ab37",
     "officialDirectionsUrl": "https://maps.app.goo.gl/5omiYDLgtfJgp68Y7",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 62,
@@ -2667,7 +2667,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/nashville",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=bf38e811-ddf7-4aaa-bcac-41038d4c9ad2",
     "sourceUrl": "https://rivian.com/spaces/nashville",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (1808 West End Ave); its coordinates were withheld. The directory address is used."
@@ -2678,7 +2678,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/PyTbnx36fAxXQXem7",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 63,
@@ -2711,7 +2711,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/austin",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=ff396917-81cf-4a57-877b-60494a64d5b7",
     "sourceUrl": "https://rivian.com/spaces/austin",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (Umlauf Sculpture Garden + Museum, 605 Azie Morton Road); its coordinates were withheld. The directory address is used."
@@ -2721,7 +2721,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/WBCV4tcjGF18eggBA",
     "verificationNote": "Published location facts were checked against official sources; a matching coordinate point is not available.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 64,
@@ -2756,7 +2756,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/austin-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=482f6fe7-fd28-4593-b60c-2f1aed6a5c43",
     "sourceUrl": "https://rivian.com/spaces/austin-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2765,7 +2765,7 @@ const rivianLocations = [
     "officialServiceId": "86f1c2de-f79d-4442-8d2b-3416a0fd235b",
     "officialDirectionsUrl": "https://maps.app.goo.gl/DrdFRpKqYrqJiFdv8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 65,
@@ -2798,7 +2798,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/dallas",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=8c67f509-ccfe-478b-80dc-1511e2ba89b9",
     "sourceUrl": "https://rivian.com/spaces/dallas",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (310 Knox Street); its coordinates were withheld. The directory address is used."
@@ -2809,7 +2809,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/doNyP97q6Yxt6vNA7",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 66,
@@ -2844,7 +2844,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/dallas-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f47dcd2c-0edf-42ca-a847-6c760ef4da38",
     "sourceUrl": "https://rivian.com/spaces/dallas-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2859,7 +2859,7 @@ const rivianLocations = [
     "legacySlugs": [
       "dallas-tx-2512-hawes-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 67,
@@ -2890,7 +2890,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -2899,7 +2899,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "3c2b578b-090b-4d0a-9cb9-3904e2023a46",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 68,
@@ -2934,7 +2934,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/san-antonio-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=8a4bf08f-e265-41b4-b68b-59c7df6700ae",
     "sourceUrl": "https://rivian.com/spaces/san-antonio-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2943,7 +2943,7 @@ const rivianLocations = [
     "officialServiceId": "ae02e4f5-aecb-4187-b540-7ae0fef5a01e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/GXcgHbpYMDnDH76EA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 69,
@@ -2978,7 +2978,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/salt-lake-city-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b472fc1d-9626-4dd9-9665-302fddae6833",
     "sourceUrl": "https://rivian.com/spaces/salt-lake-city-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -2987,7 +2987,7 @@ const rivianLocations = [
     "officialServiceId": "157c1f14-2d0d-47e8-abab-82b2163e45a5",
     "officialDirectionsUrl": "https://maps.app.goo.gl/jUDnqJf7wpKxGSpFA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 70,
@@ -3022,7 +3022,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/richmond-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f11e8813-47dc-4546-b22a-d6f7a674fb2d",
     "sourceUrl": "https://rivian.com/spaces/richmond-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3031,7 +3031,7 @@ const rivianLocations = [
     "officialServiceId": "cdaf3463-f9d2-46e5-8892-e5fc46d8371f",
     "officialDirectionsUrl": "https://maps.app.goo.gl/wFb5TBjwnisAY4Nc8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 71,
@@ -3066,7 +3066,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/bellevue-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=ebe365b8-bcd8-4b66-9020-16a8b1dcb794",
     "sourceUrl": "https://rivian.com/spaces/bellevue-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3075,7 +3075,7 @@ const rivianLocations = [
     "officialServiceId": "504ab3e3-287f-49ab-b057-6f908815ce5b",
     "officialDirectionsUrl": "https://maps.app.goo.gl/1qcjixRuALJ2yJFc9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 72,
@@ -3110,7 +3110,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/fife-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=2bd59faa-a51c-4ec3-98de-22d39af7ef19",
     "sourceUrl": "https://rivian.com/spaces/fife-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3119,7 +3119,7 @@ const rivianLocations = [
     "officialServiceId": "2389fe11-095b-4acc-9adc-2a61f36721ef",
     "officialDirectionsUrl": "https://maps.app.goo.gl/8u7c3TYigMzzKjx9A",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 73,
@@ -3152,7 +3152,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/seattle",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b5858376-310c-4342-a6e0-f6c50838bbd8",
     "sourceUrl": "https://rivian.com/spaces/seattle",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3163,7 +3163,7 @@ const rivianLocations = [
     "legacyIds": [
       86
     ],
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 74,
@@ -3198,7 +3198,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/menomonee-falls-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=9bdd5aad-9ad0-4923-834a-1826410bb646",
     "sourceUrl": "https://rivian.com/spaces/menomonee-falls-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3207,7 +3207,7 @@ const rivianLocations = [
     "officialServiceId": "16eb2159-eaf2-4e40-8e1d-c9ac24631a3e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/SyYTWeLuAe2Kuk1c6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 75,
@@ -3242,7 +3242,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/hamptons",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=37835df7-2820-4c2c-883c-a0de2ab203c4",
     "sourceUrl": "https://rivian.com/spaces/hamptons",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (605 County Road 39); its coordinates were withheld. The directory address is used."
@@ -3252,7 +3252,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/14FApiGJGjnd98LSA",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 76,
@@ -3285,7 +3285,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/miami-brickell",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f0515906-838f-4551-a824-5d6654e80dea",
     "sourceUrl": "https://rivian.com/spaces/miami-brickell",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (901 S Miami Ave); its coordinates were withheld. The directory address is used."
@@ -3296,7 +3296,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/kMynQJTs22zJgAxR7",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 77,
@@ -3329,7 +3329,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/brea",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=3b97044a-35de-43b7-bda0-b877fd89f167",
     "sourceUrl": "https://rivian.com/spaces/brea",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3337,7 +3337,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/J4rVBvoFXjzJvdpa8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 78,
@@ -3418,7 +3418,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/palo-alto",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=62c92c63-b1a3-4cb1-b0be-88aa9c2dd919",
     "sourceUrl": "https://rivian.com/spaces/palo-alto",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (3215 Porter Dr); its coordinates were withheld. The directory address is used."
@@ -3429,7 +3429,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/73nSZrrZeHahQVkp6",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 80,
@@ -3464,7 +3464,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/fort-myers-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=bd1b3f58-64c8-4c7f-9dc9-1b8ca662818a",
     "sourceUrl": "https://rivian.com/spaces/fort-myers-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3473,7 +3473,7 @@ const rivianLocations = [
     "officialServiceId": "38e4ede1-b9ba-4fd6-9e06-6adfa466cd9e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/rttXnPaLFDtkRaU76",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 81,
@@ -3508,7 +3508,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/buffalo-grove-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=aef19ca5-2f78-49c7-8e38-21d898c6ef5c",
     "sourceUrl": "https://rivian.com/spaces/buffalo-grove-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3517,7 +3517,7 @@ const rivianLocations = [
     "officialServiceId": "65bb434d-38ed-4efc-b97e-4750e6114789",
     "officialDirectionsUrl": "https://maps.app.goo.gl/K6uHrsAXmKtAEhTP6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 82,
@@ -3552,7 +3552,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/belgrade-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a99816c1-751d-41af-80da-1f272ff9bec3",
     "sourceUrl": "https://rivian.com/spaces/belgrade-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3561,7 +3561,7 @@ const rivianLocations = [
     "officialServiceId": "6af77c64-8819-4f9c-a6ca-e9621766465a",
     "officialDirectionsUrl": "https://maps.app.goo.gl/ftx4JgQNvfiSKiuu6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 83,
@@ -3596,7 +3596,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/ladson-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a8d1e931-c0ba-4d20-bb91-edb3b587beb8",
     "sourceUrl": "https://rivian.com/spaces/ladson-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3605,7 +3605,7 @@ const rivianLocations = [
     "officialServiceId": "28e64725-fc04-4aa5-95ec-b25dd6bf6788",
     "officialDirectionsUrl": "https://maps.app.goo.gl/Bfsb4wmXU6R1GVh4A",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 84,
@@ -3638,7 +3638,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/mclean",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=88dd024e-de29-40e5-a381-d6e5bc934695",
     "sourceUrl": "https://rivian.com/spaces/mclean",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3646,7 +3646,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/AUUw1ezv6h8rudzG9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 85,
@@ -3681,7 +3681,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/bothell-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f25e1fc6-40b0-419d-99b4-55db7d631e4a",
     "sourceUrl": "https://rivian.com/spaces/bothell-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3690,7 +3690,7 @@ const rivianLocations = [
     "officialServiceId": "07091438-aec7-4770-8eec-a39cd8517411",
     "officialDirectionsUrl": "https://maps.app.goo.gl/Veoh2wVuFyXqJu8D6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 87,
@@ -3721,7 +3721,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -3730,7 +3730,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "d82a596c-0b14-4d91-a5a6-adf6a0ac9d01",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 88,
@@ -3765,7 +3765,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/fresno-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f348a709-626c-4be6-81cd-15b21536819c",
     "sourceUrl": "https://rivian.com/spaces/fresno-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3774,7 +3774,7 @@ const rivianLocations = [
     "officialServiceId": "1acba010-21ad-46e5-a740-077a53edbb19",
     "officialDirectionsUrl": "https://maps.app.goo.gl/X8rrzhUQcg3yLkoV8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 89,
@@ -3805,7 +3805,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -3814,7 +3814,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "3b889e6f-e4ab-4d6f-9348-580e15a4dc5c",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 90,
@@ -3847,7 +3847,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/la-jolla",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6bc700a6-01ea-4d10-bb00-33f375959935",
     "sourceUrl": "https://rivian.com/spaces/la-jolla",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3855,7 +3855,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/zymFm6oEaT73kpfW6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 91,
@@ -3890,7 +3890,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/milpitas-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=08bdc52c-38b4-443f-8f9e-6b8da8ae59d3",
     "sourceUrl": "https://rivian.com/spaces/milpitas-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -3898,7 +3898,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "c639d6f5-4571-41a9-b209-56de0cf3e18a",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 92,
@@ -3929,7 +3929,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -3938,7 +3938,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "e320e1b9-1d89-47ad-bedb-f4d900de2980",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 93,
@@ -3969,7 +3969,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -3978,7 +3978,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "fd79b8c2-d6c1-41ae-afcf-2d626a554fd4",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 94,
@@ -4009,7 +4009,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4018,7 +4018,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "cc2c9713-6bfb-4ebb-9ca0-615c5ff1c1f1",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 95,
@@ -4049,7 +4049,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4058,7 +4058,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "6aadcc20-9a61-4059-bc64-2ce565447515",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 96,
@@ -4089,7 +4089,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4098,7 +4098,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "d99d857d-38a4-4906-aa1c-2314993da38e",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 97,
@@ -4129,7 +4129,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4138,7 +4138,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "a7b5b151-a366-455c-a200-098695882f37",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 98,
@@ -4169,7 +4169,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4178,7 +4178,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "d9b89f30-df4c-46a7-b657-3c0431fed3a3",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 99,
@@ -4213,7 +4213,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/council-bluffs-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=0fc46848-3552-4893-bf35-1bd4a0ea7081",
     "sourceUrl": "https://rivian.com/spaces/council-bluffs-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -4224,7 +4224,7 @@ const rivianLocations = [
     "legacySlugs": [
       "council-bluffs-ia-13524-south-193rd-circle-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 100,
@@ -4255,7 +4255,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4264,7 +4264,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "b17b4d1e-dec8-4361-b028-6661320e5f3d",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 101,
@@ -4295,7 +4295,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4304,7 +4304,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "10108c54-d887-4185-8a35-39445229fce2",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 102,
@@ -4339,7 +4339,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/canton-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=e6c3df55-fdeb-46b9-b41c-883f40e5f20a",
     "sourceUrl": "https://rivian.com/spaces/canton-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -4348,7 +4348,7 @@ const rivianLocations = [
     "officialServiceId": "26bdaba1-adac-4c54-b08d-54593e1018ce",
     "officialDirectionsUrl": "https://maps.app.goo.gl/t6XeqXhpEGeAiT3Y9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 103,
@@ -4383,7 +4383,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/hudson-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=84931d3f-761b-4fcd-b699-5adc08f0db82",
     "sourceUrl": "https://rivian.com/spaces/hudson-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -4392,7 +4392,7 @@ const rivianLocations = [
     "officialServiceId": "78033edb-dea1-4704-9c00-3bcbc71446ca",
     "officialDirectionsUrl": "https://maps.app.goo.gl/qZBX1ZHpBC8S2bZs9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 104,
@@ -4427,7 +4427,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/trenton-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=80a3e634-a394-478c-a9c8-d96efe8723b1",
     "sourceUrl": "https://rivian.com/spaces/trenton-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -4435,7 +4435,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "f0407bd4-9d70-438a-91d5-1d950a4e2fa8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 105,
@@ -4466,7 +4466,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4475,7 +4475,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "9899be62-6819-4c26-a804-9eae5e96fdeb",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 106,
@@ -4510,7 +4510,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/west-henrietta-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=daf60b62-647e-4403-8e4b-4265ed169f8a",
     "sourceUrl": "https://rivian.com/spaces/west-henrietta-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -4518,7 +4518,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "22109295-5169-400c-8322-98cd5bc84bdb",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 107,
@@ -4549,7 +4549,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4561,7 +4561,7 @@ const rivianLocations = [
     "legacyIds": [
       123
     ],
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 108,
@@ -4596,7 +4596,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/woodbury-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=0eecd9ff-151e-4dcc-8d1c-e4fa72526ebd",
     "sourceUrl": "https://rivian.com/spaces/woodbury-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -4605,7 +4605,7 @@ const rivianLocations = [
     "officialServiceId": "2396c45e-d985-4052-9be5-c35d19539c71",
     "officialDirectionsUrl": "https://maps.app.goo.gl/wRQcFScAQ352vpja8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 109,
@@ -4640,7 +4640,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/knightdale-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=4ef4063f-3ee1-43b5-9051-4c3359b10446",
     "sourceUrl": "https://rivian.com/spaces/knightdale-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -4649,7 +4649,7 @@ const rivianLocations = [
     "officialServiceId": "fd9f0a83-ff37-4150-9bfc-9195de543e1e",
     "officialDirectionsUrl": "https://maps.app.goo.gl/LKh5iUPqjFKCroym6",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 110,
@@ -4680,7 +4680,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4689,7 +4689,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "7dcc4b22-8ae3-4bff-9719-1b995e26f8e8",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 111,
@@ -4720,7 +4720,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4729,7 +4729,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "7730f552-5b02-4c2f-94e0-414381a86761",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 112,
@@ -4760,7 +4760,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4769,7 +4769,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "3348eea8-c47c-4522-a007-2d2731cb1f8c",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 113,
@@ -4804,7 +4804,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/oklahoma-city-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=938cfaf8-df74-4dc6-9a00-71ba0a1ddeee",
     "sourceUrl": "https://rivian.com/spaces/oklahoma-city-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -4812,7 +4812,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "92ec57a2-8c14-458f-8f87-85487bde6c9f",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 114,
@@ -4843,7 +4843,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4852,7 +4852,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "51f8d55e-7414-4f63-8469-a7647c878afd",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 115,
@@ -4883,7 +4883,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4892,7 +4892,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "2b758754-64f4-4618-bc64-3c3fc85669f4",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 116,
@@ -4923,7 +4923,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4932,7 +4932,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "6ec348d1-71b5-4703-9d1e-63c860b72559",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 117,
@@ -4963,7 +4963,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -4972,7 +4972,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "9a321298-cd91-4d2a-9578-a897cba86db9",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 118,
@@ -5007,7 +5007,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/katy-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6076a80c-c0ab-46d0-ae59-f70386944edf",
     "sourceUrl": "https://rivian.com/spaces/katy-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5015,7 +5015,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "667814c8-1bc3-49c2-9509-020b18ea46b9",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 119,
@@ -5046,7 +5046,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -5055,7 +5055,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "6a83ed76-f365-47b4-ab63-afb9aed8b1fb",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 120,
@@ -5086,7 +5086,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -5095,7 +5095,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "f7da6469-7fd7-4596-a10a-8ca49c6f8e98",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 121,
@@ -5126,7 +5126,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -5135,7 +5135,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "f00caa31-8090-4996-a50b-1a90ea564572",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 122,
@@ -5168,7 +5168,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/king-of-prussia",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a3048d7a-c06c-4414-92f0-627be8459acf",
     "sourceUrl": "https://rivian.com/spaces/king-of-prussia",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5176,7 +5176,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "officialDirectionsUrl": "https://maps.app.goo.gl/GRiuAcbRvBsirndL8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 124,
@@ -5349,14 +5349,14 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/calabasas",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=0f204427-2aa8-4e46-a9ec-9bcfa30888d9",
     "sourceUrl": "https://rivian.com/spaces/calabasas",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 128,
@@ -5389,7 +5389,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/boulder",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=4e5b8352-54c2-429b-b72f-91b31f4d0cbf",
     "sourceUrl": "https://rivian.com/spaces/boulder",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (2516 49th St #2); its coordinates were withheld. The directory address is used."
@@ -5399,7 +5399,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 129,
@@ -5434,7 +5434,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/fishers-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a2f1b795-9e2b-4688-bb54-4414d5dc00d9",
     "sourceUrl": "https://rivian.com/spaces/fishers-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5442,7 +5442,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "741464ee-02c5-4583-8dc7-25cee961eb66",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 130,
@@ -5475,7 +5475,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/dedham",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=01644360-e53b-4d82-b3ed-6e279b2105e1",
     "sourceUrl": "https://rivian.com/spaces/dedham",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (480 Legacy Place); its coordinates were withheld. The directory address is used."
@@ -5486,7 +5486,7 @@ const rivianLocations = [
     "officialDirectionsUrl": "https://maps.app.goo.gl/LiCkxjxUjukZhBzM9",
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 131,
@@ -5519,14 +5519,14 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/minneapolis",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=7a3c8d81-779e-444d-aac7-5c6ca637d66c",
     "sourceUrl": "https://rivian.com/spaces/minneapolis",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 132,
@@ -5559,7 +5559,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/east-rutherford",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=dc170a8b-37ba-423e-a11c-5665f2df44e7",
     "sourceUrl": "https://rivian.com/spaces/east-rutherford",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (1 American Dream Way, Space D240); its coordinates were withheld. The directory address is used."
@@ -5569,7 +5569,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 133,
@@ -5604,7 +5604,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/clifton-park-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=4c85cf0d-8829-4eff-bbcf-9d432cdf670b",
     "sourceUrl": "https://rivian.com/spaces/clifton-park-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5612,7 +5612,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "0a749c54-5a85-435b-8019-4d3c2aad36db",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 134,
@@ -5645,14 +5645,14 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/toronto",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=38e968e0-3c95-40db-80a8-949055a134bf",
     "sourceUrl": "https://rivian.com/spaces/toronto",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 135,
@@ -5687,7 +5687,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/bethel-park-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a34bea94-8a8f-4408-8c84-67b269331645",
     "sourceUrl": "https://rivian.com/spaces/bethel-park-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5695,7 +5695,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "f17ee7d3-5062-470d-bd28-ca22b4910a5e",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 136,
@@ -5730,7 +5730,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/laval-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=407ac8a8-adb6-41bc-a180-d56f786590ad",
     "sourceUrl": "https://rivian.com/spaces/laval-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5738,7 +5738,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "46a8b7d3-4713-44cd-a744-fae12db50ca8",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 137,
@@ -5773,7 +5773,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/appleton-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=cbd15326-ab17-4aa8-913e-21b1b7632b50",
     "sourceUrl": "https://rivian.com/spaces/appleton-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5781,7 +5781,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "84b2c09d-bbe7-41ff-b3d0-f049cf0470ee",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 138,
@@ -5816,7 +5816,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/colma-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=a05c5ff7-835b-4b48-91b2-25dc0f062be1",
     "sourceUrl": "https://rivian.com/spaces/colma-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5824,7 +5824,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "311ee1e6-ac68-4d35-a8cd-5f651be6b583",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 139,
@@ -5857,14 +5857,14 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/glendale",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=6d66d03f-2de8-4397-9734-26aca7623f58",
     "sourceUrl": "https://rivian.com/spaces/glendale",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 140,
@@ -5901,7 +5901,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/rocklin-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=9bdd5aad-9ad0-4923-834a-1826410bb646",
     "sourceUrl": "https://rivian.com/spaces/rocklin-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5911,7 +5911,7 @@ const rivianLocations = [
     "chargingPhone": "(833) 748-4267",
     "officialServiceId": "c13570ea-ae09-4268-bd71-8e196c663ecf",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 141,
@@ -5946,7 +5946,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/ventura-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=01dc7dea-9fc1-4bd5-8531-194baea7edc8",
     "sourceUrl": "https://rivian.com/spaces/ventura-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -5957,7 +5957,7 @@ const rivianLocations = [
     "legacySlugs": [
       "ventura-ca-6404-auto-center-drive-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 142,
@@ -5992,7 +5992,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/vista-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f2d42823-3e0c-46a4-8c60-9a564f214a8a",
     "sourceUrl": "https://rivian.com/spaces/vista-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6000,7 +6000,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "16420ca8-be91-4a46-8aba-04b7b8d0a459",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 143,
@@ -6033,14 +6033,14 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/lone-tree",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=3af2d888-f0ff-478a-9eeb-583b2a6f3f1f",
     "sourceUrl": "https://rivian.com/spaces/lone-tree",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 144,
@@ -6075,7 +6075,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/louisville-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=f2d1e245-cd02-4265-9cd6-1f8fa6f294ec",
     "sourceUrl": "https://rivian.com/spaces/louisville-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6083,7 +6083,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "49fc0422-fa8c-421f-b132-64bd7a2ce30d",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 145,
@@ -6118,7 +6118,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/miramar-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=b085d7f8-7974-45ae-bac2-f57d0151a09f",
     "sourceUrl": "https://rivian.com/spaces/miramar-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6126,7 +6126,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "79e0e37a-37a7-4563-9b1e-ff64a7028cab",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 146,
@@ -6161,7 +6161,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/st-augustine-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=66f8b7d0-a9a6-476f-abaa-3d82266539b3",
     "sourceUrl": "https://rivian.com/spaces/st-augustine-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6169,7 +6169,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "a5cac113-7cda-448f-8555-206f940242c2",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 147,
@@ -6202,7 +6202,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/west-palm-beach",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=628dc90a-bbbe-4b12-851e-6de72f54c708",
     "sourceUrl": "https://rivian.com/spaces/west-palm-beach",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (713 S Rosemary Ave); its coordinates were withheld. The directory address is used."
@@ -6212,7 +6212,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 148,
@@ -6245,7 +6245,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/oakbrook",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=395c1f79-be43-4d32-843a-b29564b6aca5",
     "sourceUrl": "https://rivian.com/spaces/oakbrook",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6253,7 +6253,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 149,
@@ -6286,7 +6286,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/lynnfield",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=30270b8b-5176-4a6a-853a-7fbad555c280",
     "sourceUrl": "https://rivian.com/spaces/lynnfield",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "needs-review",
     "notes": [
       "Official detail structured data lists a different address (600 Market Street); its coordinates were withheld. The directory address is used."
@@ -6296,7 +6296,7 @@ const rivianLocations = [
     "serviceStatus": null,
     "verificationNote": "Map pin located from the listed street address. Operating details retain their existing verification status.",
     "coordinateMethod": "listed-address",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 150,
@@ -6331,7 +6331,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/houston-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=7f3b0c71-84e3-44ef-b05a-ef13317bbeae",
     "sourceUrl": "https://rivian.com/spaces/houston-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6346,7 +6346,7 @@ const rivianLocations = [
     "legacySlugs": [
       "houston-tx-14820-north-fwy-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 151,
@@ -6381,7 +6381,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/seattle-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=94da48e8-4d7a-434e-9067-15e91b777efe",
     "sourceUrl": "https://rivian.com/spaces/seattle-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6389,7 +6389,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "92d5d430-d373-4b46-8b44-30702167ad1f",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 152,
@@ -6424,7 +6424,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/charlotte-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=339d0581-2473-49e5-8dd2-e9f03a0169ae",
     "sourceUrl": "https://rivian.com/spaces/charlotte-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6438,7 +6438,7 @@ const rivianLocations = [
     "legacySlugs": [
       "charlotte-nc-9309-monroe-road-service-center"
     ],
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 153,
@@ -6469,7 +6469,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling.",
@@ -6479,7 +6479,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "planned",
     "officialServiceId": "46c7a479-4156-496e-872d-70a60a847cf2",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 154,
@@ -6510,7 +6510,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -6519,7 +6519,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "198c6b9c-6ece-4fff-bff2-0cc963595705",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 155,
@@ -6550,7 +6550,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -6559,7 +6559,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "1fed0ef6-1021-4e72-9d78-2df883dc86c2",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 156,
@@ -6590,7 +6590,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -6599,7 +6599,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "e0691ada-1899-4df8-b5db-1b2f9f2cd44f",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 157,
@@ -6630,7 +6630,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -6639,7 +6639,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "44963cd7-7812-4276-99b0-d81fd9b3c245",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 159,
@@ -6670,7 +6670,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -6679,7 +6679,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "5ad2f011-6bef-42d8-bd2e-516ef547a43a",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 160,
@@ -6710,7 +6710,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling.",
@@ -6720,7 +6720,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "planned",
     "officialServiceId": "835655e8-0dbb-4852-890a-dcfa46e027cb",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 162,
@@ -6751,7 +6751,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -6760,7 +6760,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "7ed51822-0a90-41a7-94ab-88c955ba5d5b",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 164,
@@ -6791,7 +6791,7 @@ const rivianLocations = [
     "rivianUrl": null,
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/calgary-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Published in the service map embedded on Rivian’s official detail pages; not listed in the Spaces directory. Service visits require official scheduling."
@@ -6800,7 +6800,7 @@ const rivianLocations = [
     "sourceKind": "service-map",
     "serviceStatus": "open",
     "officialServiceId": "3124b871-06cd-4072-9695-02b9f983164e",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 165,
@@ -6835,7 +6835,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/eagan-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=96264519-27f0-4ba7-8ed2-50b3a6e0f55e",
     "sourceUrl": "https://rivian.com/spaces/eagan-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [],
     "hoursExceptions": [],
@@ -6843,7 +6843,7 @@ const rivianLocations = [
     "serviceStatus": "open",
     "officialServiceId": "5a6ce6aa-131e-4211-a759-59dd6fb15679",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 166,
@@ -6877,7 +6877,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/pompano-beach-service-demo-center",
     "bookingUrl": "https://rivian.com/demo-drive/book?locationId=32bc556f-4779-4c08-91c1-15730a40c00c",
     "sourceUrl": "https://rivian.com/spaces/pompano-beach-service-demo-center",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "Service coming soon; the published general/demo hours apply to the currently operating visitor location."
@@ -6887,7 +6887,7 @@ const rivianLocations = [
     "serviceStatus": "planned",
     "officialServiceId": "99217c42-0e69-46b2-bb66-ccd2ff62a546",
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   },
   {
     "id": 167,
@@ -6918,7 +6918,7 @@ const rivianLocations = [
     "rivianUrl": "https://rivian.com/spaces/washington-dc",
     "bookingUrl": null,
     "sourceUrl": "https://rivian.com/spaces/washington-dc",
-    "lastVerified": "2026-12-22",
+    "lastVerified": "2026-12-23",
     "verificationStatus": "verified",
     "notes": [
       "The official location page lists this location as coming soon."
@@ -6927,7 +6927,7 @@ const rivianLocations = [
     "sourceKind": "directory",
     "serviceStatus": null,
     "verificationNote": "Published location facts and a matching coordinate point were checked against official sources; this was not an on-site visit.",
-    "lastVerifiedAt": "2026-12-22T22:17:14.652Z"
+    "lastVerifiedAt": "2026-12-23T03:04:03.084Z"
   }
 ];
 if (typeof module !== "undefined" && module.exports) module.exports = rivianLocations;

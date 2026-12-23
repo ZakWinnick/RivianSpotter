@@ -269,6 +269,20 @@
             "Address: 2737 E Hwy 101, Port Angeles, WA 98362, USA (previously 2737 E HWY 101, SUITE EV, Port Angeles, WA 98362, USA)."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "031b257bfda1ba0c0145f5bf27e7d168780b7c6933d99c443d580c6303b1c730",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -15566,8 +15580,8 @@
   "latestCheck": {
     "date": "2026-12-22",
     "sourceDates": {
-      "places": "2026-12-22",
-      "charging": "2026-12-22",
+      "places": "2026-12-23",
+      "charging": "2026-12-23",
       "chargingDetails": "2026-12-23"
     },
     "partialDetails": true
