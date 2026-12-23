@@ -93,7 +93,8 @@
   // Who published the record: Rivian, or (for a site Rivian hasn't announced) the tracker.
   function sourceLine(p) {
     if (p.planningSource === "permit-filing" && p.permit) return `Reported by ${p.permit.sourceName} · ${formatDate(p.permit.reportedOn)}`;
-    return p.lastVerified ? `Updated from Rivian · ${formatDate(p.lastVerified)}` : "";
+    // A station opened before Rivian's map lists it isn't Rivian's record yet.
+    return p.lastVerified ? `${p.reportedOpen ? "Updated" : "Updated from Rivian"} · ${formatDate(p.lastVerified)}` : "";
   }
   function chargingSummary(p) {
     if(p.chargingNetworks) return p.chargingNetworks.map(c=>`${c.chargerCount ?? "—"} ${c.type === "RAN" ? "fast" : "Level 2"} ${c.chargerCount===1?"charger":"chargers"}`).join(" · ");
