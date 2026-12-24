@@ -2,6 +2,41 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-24",
+      "entries": [
+        {
+          "id": "3f9a4eadd278827c927217ce2c1960ee0deb936bdcd1835366fa33b653963c23",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d3ad0eb641a51d26c9eba48ebb2565ae406efae9dd5fbf020501010eb7ed3064",
+          "locationId": "53687897613114",
+          "name": "Columbus, TX",
+          "type": "Rivian Adventure Network",
+          "city": "Columbus",
+          "region": "TX",
+          "url": "/locations/ran-columbus-tx-30d43001a0/",
+          "kind": "changed",
+          "lines": [
+            "Charger 1A: NACS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app, trailer friendly (previously CCS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app, trailer friendly).",
+            "Charger 1B: NACS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app, trailer friendly (previously CCS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app, trailer friendly).",
+            "Charger 2C: NACS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app, trailer friendly (previously CCS, 300 kW, Pay with credit card at charger, Start and stop charging remotely via app, trailer friendly)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-23",
       "entries": [
         {
@@ -15630,12 +15665,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "sourceDates": {
       "places": "2026-12-24",
       "charging": "2026-12-24",
       "chargingDetails": "2026-12-24"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
