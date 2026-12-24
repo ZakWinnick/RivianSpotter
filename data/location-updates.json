@@ -36,6 +36,20 @@
             "Service hours: Mon–Fri: 8:00am–5:00pm Sat–Sun: Closed"
           ],
           "chargerReport": false
+        },
+        {
+          "id": "a65d6b7be7ccd6c8391b9ce2e93c00faf6a635466cdb80b9cff9c7d0c632e807",
+          "locationId": "53687897613114",
+          "name": "Columbus, TX",
+          "type": "Rivian Adventure Network",
+          "city": "Columbus",
+          "region": "TX",
+          "url": "/locations/ran-columbus-tx-30d43001a0/",
+          "kind": "changed",
+          "lines": [
+            "Connector types: 3 NACS, 3 CCS (previously 6 CCS)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -15618,9 +15632,9 @@
   "latestCheck": {
     "date": "2026-12-23",
     "sourceDates": {
-      "places": "2026-12-23",
-      "charging": "2026-12-23",
-      "chargingDetails": "2026-12-23"
+      "places": "2026-12-24",
+      "charging": "2026-12-24",
+      "chargingDetails": "2026-12-24"
     },
     "partialDetails": true
   }
