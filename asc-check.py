@@ -38,6 +38,17 @@ for a in app:
         x = g["attributes"]
         print("   group:", x["name"], "internal" if x["isInternalGroup"] else "external", "all builds" if x.get("hasAccessToAllBuilds") else "chosen builds", len(n), "testers")
     if not app: print("no listing")
+for a in app:
+    for kind in ("betaFeedbackCrashSubmissions", "betaFeedbackScreenshotSubmissions"):
+        r = call("GET", f"apps/{a['id']}/{kind}?limit=10&sort=-createdDate") or {"data": []}
+        print(kind, len(r["data"]))
+        for f in r["data"]:
+            x = f["attributes"]
+            print("  ", x.get("createdDate"), x.get("deviceModel"), x.get("osVersion"), x.get("appPlatform"))
+            if kind.startswith("betaFeedbackCrash"):
+                log = call("GET", f"betaFeedbackCrashSubmissions/{f['id']}/crashLog")
+                t = ((log or {}).get("data") or {}).get("attributes", {}).get("logText") or ""
+                print("CRASHLOG", len(t)); print("\n".join(l[:220] for l in t.splitlines()[:140]))
 certs = [c for c in call("GET", "certificates?limit=200&fields[certificates]=certificateType,name")["data"] if c["attributes"]["certificateType"] in ("DISTRIBUTION", "IOS_DISTRIBUTION")]
 print(len(certs), "distribution certificates")
 for b in call("GET", "bundleIds?filter[identifier]=io.winnick.app&limit=50")["data"]:
