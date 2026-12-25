@@ -25,6 +25,7 @@ jobs:
         with: { persist-credentials: false, path: tools }
       - name: Read what to run
         run: |
+          echo "RUN=$(head -1 tools/run.txt | tr -cd 'a-zA-Z0-9 .-')" >> "$GITHUB_ENV"
           case "$(head -1 tools/run.txt | cut -d' ' -f1)" in
             setup) echo "SETUP_ONLY=1" >> "$GITHUB_ENV" ;;
             upload) ;;
@@ -51,6 +52,9 @@ jobs:
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           PLIST
+      - name: Leave out the app group for this check
+        if: env.SETUP_ONLY == '1' && contains(env.RUN, 'no-group')
+        run: /usr/libexec/PlistBuddy -c 'Delete :com.apple.security.application-groups' site/app/iOS.entitlements
       - name: Write the API key and note the development certificates
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
