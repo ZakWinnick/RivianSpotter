@@ -25,6 +25,19 @@ def entitlements(profile):
     raw = base64.b64decode(profile["attributes"]["profileContent"])
     return plistlib.loads(re.search(rb"<\?xml.*?</plist>", raw, re.S).group(0))["Entitlements"]
 
+app = call("GET", "apps?filter[bundleId]=io.winnick.app&fields[apps]=name,bundleId")["data"]
+for a in app:
+    print(a["attributes"]["name"], a["attributes"]["bundleId"])
+    r = call("GET", f"builds?filter[app]={a['id']}&include=preReleaseVersion,buildBetaDetail&limit=20&sort=-uploadedDate") or {"data": []}
+    inc = {(x["type"], x["id"]): x["attributes"] for x in r.get("included", [])}
+    for b in r["data"]:
+        rel = lambda k: inc.get((lambda d: (d["type"], d["id"]) if d else None)(b["relationships"][k].get("data")), {})
+        print("   build", b["attributes"]["version"], rel("preReleaseVersion").get("platform"), b["attributes"]["processingState"], rel("buildBetaDetail").get("internalBuildState"))
+    for g in (call("GET", f"apps/{a['id']}/betaGroups") or {"data": []})["data"]:
+        n = (call("GET", f"betaGroups/{g['id']}/betaTesters?limit=200&fields[betaTesters]=state") or {"data": []})["data"]
+        x = g["attributes"]
+        print("   group:", x["name"], "internal" if x["isInternalGroup"] else "external", "all builds" if x.get("hasAccessToAllBuilds") else "chosen builds", len(n), "testers")
+    if not app: print("no listing")
 certs = [c for c in call("GET", "certificates?limit=200&fields[certificates]=certificateType,name")["data"] if c["attributes"]["certificateType"] in ("DISTRIBUTION", "IOS_DISTRIBUTION")]
 print(len(certs), "distribution certificates")
 for b in call("GET", "bundleIds?filter[identifier]=io.winnick.app&limit=50")["data"]:
