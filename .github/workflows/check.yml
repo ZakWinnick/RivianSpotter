@@ -1,0 +1,28 @@
+name: winnick.io App Check
+on:
+  push:
+    branches: [winnickio-app]
+    paths: [check.txt]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_PATH: ${{ github.workspace }}/../key.p8
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Ask Apple
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          python3 -m venv ../env && ../env/bin/pip install --quiet pyjwt cryptography
+          ../env/bin/python asc-check.py
+      - if: always()
+        run: rm -f "$ASC_KEY_PATH"
