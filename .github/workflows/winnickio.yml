@@ -2,7 +2,8 @@ name: winnick.io App to TestFlight
 
 on:
   push:
-    tags: ['winnickio/*']
+    branches: [winnickio-app]
+    paths: [run.txt]
 
 permissions:
   contents: read
@@ -19,10 +20,16 @@ jobs:
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      SETUP_ONLY: ${{ startsWith(github.ref_name, 'winnickio/setup') && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false, path: tools }
+      - name: Read what to run
+        run: |
+          case "$(head -1 tools/run.txt | cut -d' ' -f1)" in
+            setup) echo "SETUP_ONLY=1" >> "$GITHUB_ENV" ;;
+            upload) ;;
+            *) echo "::error::run.txt must start with setup or upload"; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
         with: { repository: ZakWinnick/WinnickIO, ref: main, persist-credentials: false, path: site }
       - name: Set up
