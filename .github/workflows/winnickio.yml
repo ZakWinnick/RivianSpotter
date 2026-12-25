@@ -1,0 +1,79 @@
+name: winnick.io App to TestFlight
+
+on:
+  push:
+    tags: ['winnickio/*']
+
+permissions:
+  contents: read
+
+# Shares RivSpotter's group so the two never sign at the same time.
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      SETUP_ONLY: ${{ startsWith(github.ref_name, 'winnickio/setup') && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false, path: tools }
+      - uses: actions/checkout@v4
+        with: { repository: ZakWinnick/WinnickIO, ref: main, persist-credentials: false, path: site }
+      - name: Set up
+        working-directory: site/app
+        run: |
+          newest="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)"
+          [ -n "$newest" ] && sudo xcode-select -s "$newest"
+          xcodebuild -version
+          brew install xcodegen >/dev/null
+          xcodegen
+          cat > "$RUNNER_TEMP/export.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>9KV4L2R733</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+      - name: Write the API key and note the development certificates
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for n in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!n}" ] || { echo "::error::Missing repository secret: $n"; exit 1; }; done
+          umask 077
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          python3 -m venv "$RUNNER_TEMP/ascenv"
+          "$RUNNER_TEMP/ascenv/bin/pip" install --quiet pyjwt cryptography
+          ASC_KEY_PATH="$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" "$RUNNER_TEMP/ascenv/bin/python" tools/asc-dev-certs.py snapshot "$RUNNER_TEMP/dev-certs.json"
+      - name: iPhone and iPad
+        id: ios
+        working-directory: site/app
+        run: bash testflight.sh iOS ios "$GITHUB_RUN_NUMBER"
+      - name: Mac
+        if: '!cancelled() && steps.ios.outcome != ''skipped'''
+        working-directory: site/app
+        run: bash testflight.sh macOS macos "$GITHUB_RUN_NUMBER"
+      - name: Revoke this run's development certificate
+        if: always()
+        run: |
+          key="$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          [ -x "$RUNNER_TEMP/ascenv/bin/python" ] && [ -f "$key" ] || { echo "Nothing to clean up."; exit 0; }
+          security find-identity -p codesigning | awk '$1 ~ /^[0-9]+\)$/ {print $2}' | sort -u > "$RUNNER_TEMP/identities.txt"
+          ASC_KEY_PATH="$key" "$RUNNER_TEMP/ascenv/bin/python" tools/asc-dev-certs.py revoke-new "$RUNNER_TEMP/dev-certs.json" "$RUNNER_TEMP/identities.txt"
+      - name: Remove the API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: testflight-logs, path: '${{ runner.temp }}/*.log', if-no-files-found: ignore, retention-days: 7 }
