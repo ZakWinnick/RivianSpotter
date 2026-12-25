@@ -2,6 +2,53 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-25",
+      "entries": [
+        {
+          "id": "a3e981a47a3f593ca19e8a9c53eebaee0d2831a272a7c1b32b4994ea5f79658f",
+          "locationId": "59983626444287",
+          "name": "Meridian, ID",
+          "type": "Rivian Adventure Network",
+          "city": "Meridian",
+          "region": "ID",
+          "url": "/locations/ran-coming-soon-id-meridian-368e06afdb/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "50ab916c2dc3b3561a1809d5e8496375a87b67bbdae4948180de8700425ad88b",
+          "locationId": "129560118243712",
+          "name": "Scottsdale, AZ",
+          "type": "Rivian Adventure Network",
+          "city": "Scottsdale",
+          "region": "AZ",
+          "url": "/locations/ran-coming-soon-az-scottsdale-75d590c3ef/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "2e97de07e5eb0f6588af66cbb6d41f48f4383473f05a2ab7a2547331eabc47f5",
+          "locationId": "185517926350534",
+          "name": "Town of Mt Crested Butte, TC-1 Lot",
+          "type": "Waypoint",
+          "city": "Crested Butte",
+          "region": "CO",
+          "url": "/locations/waypoint-town-of-mt-crested-butte-tc-1-lot-a8ba420a3c/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 4 (previously 3)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-24",
       "entries": [
         {
@@ -15693,12 +15740,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "sourceDates": {
       "places": "2026-12-25",
       "charging": "2026-12-25",
       "chargingDetails": "2026-12-25"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
