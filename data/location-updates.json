@@ -31,6 +31,20 @@
             "Rating: A — details added."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "ae1ff7c3b640f06a471d40c756b54c8ca726d2fee28845de612808d2e4882c04",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -15807,6 +15821,6 @@
       "charging": "2026-12-27",
       "chargingDetails": "2026-12-27"
     },
-    "partialDetails": false
+    "partialDetails": true
   }
 }
