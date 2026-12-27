@@ -2,6 +2,39 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-27",
+      "entries": [
+        {
+          "id": "031b257bfda1ba0c0145f5bf27e7d168780b7c6933d99c443d580c6303b1c730",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "0ac5827089f6e57404328cd1e75b50ecec45e4a129e294ac03188d57c0fec042",
+          "locationId": "264124141669556",
+          "name": "Metairie, LA",
+          "type": "Rivian Adventure Network",
+          "city": "Metairie",
+          "region": "LA",
+          "url": "/locations/ran-coming-soon-la-metairie-f0383194ca/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A — details added."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-25",
       "entries": [
         {
@@ -15768,12 +15801,12 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "sourceDates": {
       "places": "2026-12-27",
       "charging": "2026-12-27",
       "chargingDetails": "2026-12-27"
     },
-    "partialDetails": true
+    "partialDetails": false
   }
 }
