@@ -2,6 +2,39 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-30",
+      "entries": [
+        {
+          "id": "c9a29c33d29272dc91b9708096fb0f1487ef659d2af321fe16a20a4b93defded",
+          "locationId": "151518460561244",
+          "name": "Port Angeles, WA",
+          "type": "Rivian Adventure Network",
+          "city": "Port Angeles",
+          "region": "WA",
+          "url": "/locations/ran-coming-soon-wa-port-angeles-89ce23f585/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A — details added."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "77eff0bbaf390d73334c7a53a4981ae178a522e5aaf0f47edf6484bdb428863d",
+          "locationId": "260580433185245",
+          "name": "San Jose, CA",
+          "type": "Rivian Adventure Network",
+          "city": "San Jose",
+          "region": "CA",
+          "url": "/locations/ran-coming-soon-ca-san-jose-ecff1c1887/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A — details added."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-29",
       "entries": [
         {
@@ -15867,7 +15900,7 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "sourceDates": {
       "places": "2026-12-30",
       "charging": "2026-12-30",
