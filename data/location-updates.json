@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-29",
+      "entries": [
+        {
+          "id": "5351a06c1295d92a7ad00ce080d49c07ad8f02e32cefc24f135e6ef888c4a3d5",
+          "locationId": "131",
+          "name": "Edina, MN",
+          "type": "Space",
+          "city": "Edina",
+          "region": "MN",
+          "url": "/locations/minneapolis/",
+          "kind": "changed",
+          "lines": [
+            "Visiting hours: Mon-Sat: 10:00am-7:00pm Sun: Closed (previously 12/25: Closed Mon-Sat: 10:00am-8:00pm Sun: Closed)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-28",
       "entries": [
         {
@@ -15850,8 +15869,8 @@
   "latestCheck": {
     "date": "2026-12-29",
     "sourceDates": {
-      "places": "2026-12-29",
-      "charging": "2026-12-29",
+      "places": "2026-12-30",
+      "charging": "2026-12-30",
       "chargingDetails": "2026-12-28"
     },
     "partialDetails": true
