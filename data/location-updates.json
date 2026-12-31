@@ -2,6 +2,71 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2026-12-31",
+      "entries": [
+        {
+          "id": "96466dcc80a471d05e69b3d585a5b35cf6c08b5d4eef698b793fe0cd5f714e99",
+          "locationId": "147848053298584",
+          "name": "Beaver, UT",
+          "type": "Rivian Adventure Network",
+          "city": "Beaver",
+          "region": "UT",
+          "url": "/locations/ran-beaver-ut-86778ea353/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "1d4efb47915542c9fce5c7616e0d61fb58c2848573e23cf6894cbc5c75f7a28e",
+          "locationId": "96922781711411",
+          "name": "Price, UT",
+          "type": "Rivian Adventure Network",
+          "city": "Price",
+          "region": "UT",
+          "url": "/locations/ran-price-ut-582697ea39/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "3b26e1e8d2d9f81fa37921b6885933c272a3642e708fd43440d3ee60459a316e",
+          "locationId": "260580433185245",
+          "name": "San Jose, CA",
+          "type": "Rivian Adventure Network",
+          "city": "San Jose",
+          "region": "CA",
+          "url": "/locations/ran-coming-soon-ca-san-jose-ecff1c1887/",
+          "kind": "changed",
+          "lines": [
+            "Charger count: 16 (previously 15)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "c2c7680fb988214a35015a5364834064f9d6ef4f60f8e71154e63799a6d9900d",
+          "locationId": "167",
+          "name": "Washington, DC",
+          "type": "Space",
+          "city": "Washington",
+          "region": "DC",
+          "url": "/locations/washington-dc/",
+          "kind": "now-active",
+          "lines": [
+            "Previously marked coming soon; the location is now listed as open.",
+            "Services: Added Demo drives.",
+            "Visit options: Added Demo drives.",
+            "Location status: Open (previously Coming soon).",
+            "Booking link: Updated link."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-30",
       "entries": [
         {
@@ -15914,7 +15979,7 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "sourceDates": {
       "places": "2026-12-31",
       "charging": "2026-12-31",
