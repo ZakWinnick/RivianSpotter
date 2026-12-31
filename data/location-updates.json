@@ -31,6 +31,20 @@
             "Rating: A — details added."
           ],
           "chargerReport": false
+        },
+        {
+          "id": "c6860ca21affd9d337ec3c08ff0f930789a1c35aeb908e7c12087065e3d2bdeb",
+          "locationId": "133",
+          "name": "Clifton Park, NY - Service + Demo Center",
+          "type": "Demo Center",
+          "city": "Clifton Park",
+          "region": "NY",
+          "url": "/locations/clifton-park-service-demo-center/",
+          "kind": "changed",
+          "lines": [
+            "Visiting hours: 1/1: Closed General Hours: Tue–Sat: 8:00am - 5:00pm Sun–Mon: Closed (previously 12/24: 8am-3pm 12/25: Closed 1/1: Closed General Hours: Tue–Sat: 10:00am - 5:00pm Sun–Mon: Closed)."
+          ],
+          "chargerReport": false
         }
       ]
     },
@@ -15902,8 +15916,8 @@
   "latestCheck": {
     "date": "2026-12-30",
     "sourceDates": {
-      "places": "2026-12-30",
-      "charging": "2026-12-30",
+      "places": "2026-12-31",
+      "charging": "2026-12-31",
       "chargingDetails": "2026-12-28"
     },
     "partialDetails": true
