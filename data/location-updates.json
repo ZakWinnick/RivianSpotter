@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2027-01-01",
+      "entries": [
+        {
+          "id": "6a1262742c68354ebaaca4d265b75d4668c3bcedd64669db7d41c4f9365b380b",
+          "locationId": "147848053298584",
+          "name": "Beaver, UT",
+          "type": "Rivian Adventure Network",
+          "city": "Beaver",
+          "region": "UT",
+          "url": "/locations/ran-beaver-ut-86778ea353/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2026-12-31",
       "entries": [
         {
@@ -15979,7 +15998,7 @@
     }
   ],
   "latestCheck": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "sourceDates": {
       "places": "2027-01-01",
       "charging": "2027-01-01",
