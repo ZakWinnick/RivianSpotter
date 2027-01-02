@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "sourceUrl": "https://rivian.com/spaces/locations",
   "directorySha256": "f39793601b2af2ae134576229784ac06c21407b0403165aa657724deddc33dd9",
   "directoryCount": 123,
@@ -132,7 +132,7 @@
   "supplementalMapPage": "calgary-service-demo-center",
   "warnings": [],
   "detailFailures": [],
-  "supplementalMapSha256": "53f8523ae5145c4729304662066841f0dcfc7e2a070333ac5e43c482ccb141cc",
+  "supplementalMapSha256": "4264eff65f0096a8852ae9b145fd7efad9d3cfa5cde002f9714b15f50762ca89",
   "supplementalMapFeatureCount": 107,
   "supplementalAddedCount": 35,
   "legacyCanonicalCount": 164,
@@ -140,7 +140,1114 @@
   "legacyUnionCount": 164,
   "totalCount": 164,
   "added": [],
-  "changed": [],
+  "changed": [
+    {
+      "id": 1,
+      "name": "Calgary, AB - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Scottsdale, AZ",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Tempe, AZ - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Vancouver, BC",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Burbank, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Costa Mesa, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Del Mar, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Eastvale, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "El Segundo, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "El Segundo, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Irvine, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Joshua Tree, CA Charging Outpost",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Laguna Beach, CA South Coast Theater",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Lake Forest, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Pasadena, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "San Diego, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "San Diego, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "San Francisco, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "San Jose, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "South San Francisco, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Van Nuys, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Venice, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Walnut Creek, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "West Sacramento, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Yosemite, CA Charging Outpost",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Colorado Springs, CO - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Denver, CO",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Miami - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Aventura, FL Aventura Mall",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Orlando, FL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Tampa, FL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Alpharetta, GA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Atlanta, GA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Honolulu, HI - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Boise, ID - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Chicago, IL",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Melrose Park, IL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Skokie, IL Old Orchard",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Kansas City, KS - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Gaithersburg, MD - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Glen Burnie, MD - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Boston, MA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Chelsea - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Caledonia, MI - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Madison Heights, MI - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 47,
+      "name": "St. Louis, MO - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 48,
+      "name": "North Las Vegas, NV - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Sparks, NV - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Woodbridge, NJ - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "Blauvelt, NY - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Brooklyn, NY",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "New York, NY Meatpacking District",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 54,
+      "name": "Roslyn, NY",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "White Plains, NY The Westchester",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 56,
+      "name": "Toronto, ON - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "Portland, OR - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Tigard, OR Bridgeport Village",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Franklin, TN - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "Memphis, TN - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 62,
+      "name": "Nashville, TN",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 63,
+      "name": "Austin, TX",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 64,
+      "name": "Austin, TX - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 65,
+      "name": "Dallas, TX",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 66,
+      "name": "Dallas, TX - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 67,
+      "name": "Houston - Carriagepoint - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 68,
+      "name": "San Antonio, TX - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 69,
+      "name": "Salt Lake City, UT - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 70,
+      "name": "Richmond, VA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 71,
+      "name": "Bellevue, WA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 72,
+      "name": "Fife, WA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 73,
+      "name": "Seattle, WA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 74,
+      "name": "Menomonee Falls, WI - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 75,
+      "name": "The Hamptons, NY Charging Outpost",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 76,
+      "name": "Miami, FL Brickell",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 77,
+      "name": "Brea, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 79,
+      "name": "Palo Alto, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 80,
+      "name": "Fort Myers, FL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 81,
+      "name": "Buffalo Grove, IL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 82,
+      "name": "Belgrade, MT - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 83,
+      "name": "Ladson, SC - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 84,
+      "name": "McLean, VA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 85,
+      "name": "Bothell, WA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 87,
+      "name": "Phoenix - East Salter - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 88,
+      "name": "Fresno, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 89,
+      "name": "Hayward - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 90,
+      "name": "La Jolla, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 91,
+      "name": "Milpitas, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 92,
+      "name": "Rohnert Park - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 93,
+      "name": "Sunnyvale - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 94,
+      "name": "Shelton - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 95,
+      "name": "Roswell - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 96,
+      "name": "Normal - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 97,
+      "name": "Chicago - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 98,
+      "name": "Fort Wayne - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 99,
+      "name": "Council Bluffs, IA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 100,
+      "name": "Shepherdsville - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 101,
+      "name": "Minneapolis - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 102,
+      "name": "Canton, MA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 103,
+      "name": "Hudson, NH - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 104,
+      "name": "Trenton, NJ - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 105,
+      "name": "East Syracuse - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 106,
+      "name": "West Henrietta, NY - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 107,
+      "name": "Queens - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 108,
+      "name": "Woodbury, NY - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 109,
+      "name": "Knightdale, NC - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 110,
+      "name": "Cleveland - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 111,
+      "name": "Columbus - Groveport - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 112,
+      "name": "Cincinnati - Sharonville - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 113,
+      "name": "Oklahoma City, OK - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 114,
+      "name": "Tualatin - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 115,
+      "name": "Malvern - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 116,
+      "name": "Duncan - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 117,
+      "name": "Fort Worth - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 118,
+      "name": "Katy, TX - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 119,
+      "name": "Sterling - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 120,
+      "name": "Vancouver - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 121,
+      "name": "San Jose - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 122,
+      "name": "King of Prussia, PA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 127,
+      "name": "Calabasas, CA The Commons",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 128,
+      "name": "Boulder, CO",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 129,
+      "name": "Fishers, IN",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 130,
+      "name": "Dedham, MA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 131,
+      "name": "Edina, MN",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 132,
+      "name": "East Rutherford, NJ American Dream",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 133,
+      "name": "Clifton Park, NY - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 134,
+      "name": "Toronto, ON",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 135,
+      "name": "Bethel Park, PA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 136,
+      "name": "Laval, QC - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 137,
+      "name": "Appleton, WI - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 138,
+      "name": "Colma, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 139,
+      "name": "Glendale, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 140,
+      "name": "Rocklin, CA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 141,
+      "name": "Ventura, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 142,
+      "name": "Vista, CA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 143,
+      "name": "Lone Tree, CO",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 144,
+      "name": "Louisville, CO - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 145,
+      "name": "Miramar, FL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 146,
+      "name": "St. Augustine, FL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 147,
+      "name": "West Palm Beach, FL",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 148,
+      "name": "Oak Brook, IL",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 149,
+      "name": "Lynnfield, MA",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 150,
+      "name": "Houston, TX - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 151,
+      "name": "Seattle, WA - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 152,
+      "name": "Charlotte, NC - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 153,
+      "name": "Plymouth - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 154,
+      "name": "Emeryville - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 155,
+      "name": "Atlanta - Defoor Hills - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 156,
+      "name": "Denver - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 157,
+      "name": "Redwood City - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 159,
+      "name": "Brooklyn - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 160,
+      "name": "San Jose - Dobbin - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 162,
+      "name": "Englewood - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 164,
+      "name": "Nashville - Service Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 165,
+      "name": "Eagan, MN - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 166,
+      "name": "Pompano Beach, FL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 167,
+      "name": "Washington, DC",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 168,
+      "name": "Corte Madera, CA The Village",
+      "fields": [
+        "lastVerified"
+      ]
+    },
+    {
+      "id": 169,
+      "name": "Northbrook, IL - Service + Demo Center",
+      "fields": [
+        "lastVerified"
+      ]
+    }
+  ],
   "mergedLegacyIds": [
     {
       "id": 152,
@@ -1522,75 +2629,75 @@
   "detailSources": [
     {
       "url": "https://rivian.com/spaces/calgary-service-demo-center",
-      "sha256": "53f8523ae5145c4729304662066841f0dcfc7e2a070333ac5e43c482ccb141cc"
+      "sha256": "4264eff65f0096a8852ae9b145fd7efad9d3cfa5cde002f9714b15f50762ca89"
     },
     {
       "url": "https://rivian.com/spaces/scottsdale",
-      "sha256": "2d17b7a31c6b053a6ca12c6e94d5a0454e8a8560b7664f1fba5bad79cd61e9e2"
+      "sha256": "b7f8bf2875ed14c088151f145a5f3bd1213d40225201562319ee757b692d5f73"
     },
     {
       "url": "https://rivian.com/spaces/tempe-service-demo-center",
-      "sha256": "03cf8d3b190128a61d2d86493978adcbb4295f42dc8b164c0c2de289778b0fa7"
+      "sha256": "f2a395366e496ed000a0a0788e9d29b8a657a2496d63cf47a943bafaf710d0b1"
     },
     {
       "url": "https://rivian.com/spaces/vancouver",
-      "sha256": "6c4977a5d5bfdd95008f8f113cc6c0faf4a1ac64954704abb5523ff6bd9e1821"
+      "sha256": "23358891871780eb41844b5721f7e92b534ccf67d0abf536f21d62e68cfc5842"
     },
     {
       "url": "https://rivian.com/spaces/brea",
-      "sha256": "92a75ea2e7d79c3c20084ca4d2215c1e61ab2a1d9806f730f3f08a3da77cb633"
+      "sha256": "d94bf78193dd503aa8a0990abdae2636da31c2f1cca274ad466b01cb1767a230"
     },
     {
       "url": "https://rivian.com/spaces/burbank-service-demo-center",
-      "sha256": "12c858a9ca6843507f9a46f56085f7285e4d604d5f23ab8cd16017e2740457b1"
+      "sha256": "75b737d4201478a2d21f5b17bfcaa7af0d5a85ccdd09e1e80b96a65d6e33155a"
     },
     {
       "url": "https://rivian.com/spaces/calabasas",
-      "sha256": "fa5f651f39495272849d38911307c17465fda6c70ecb47a078e1ee98d86bd18f"
+      "sha256": "4cad21e7ce48dfa599f9f17a919e97285f72144f1dadf36c5b4ad40114230982"
     },
     {
       "url": "https://rivian.com/spaces/boulder",
-      "sha256": "1152d2db27297419e8236d24abc1fa85661b1e0666e66aca7b4e696e07207b69"
+      "sha256": "a06c53f23eb37ab71cd4cb87edd7bf04216446ab2dc4408dabb61d701acb2045"
     },
     {
       "url": "https://rivian.com/spaces/colorado-springs-service-demo-center",
-      "sha256": "912b96960a87e85640440b7b5d034203497189065defa5729f20157a4810e863"
+      "sha256": "8c8efc39c47038adad1bd551608687fe6df86a262949ed88a0b9d2e0a4732817"
     },
     {
       "url": "https://rivian.com/spaces/denver",
-      "sha256": "e5d70147d65698084b862a6f1b4d3d684f05c58feae90e8f4133b61841ed250b"
+      "sha256": "5d27069374f9bc856372613f81ee36fe908d3d6e2812638a7f3acf2d5a5752f6"
     },
     {
       "url": "https://rivian.com/spaces/washington-dc",
-      "sha256": "749452a89af4df2fd93b7271c6a9e8271c29f9e81cf622f908dbf544e056f0a1"
+      "sha256": "b5d5f68db3c084103bc93326b06d7f9bf6f018367aefd643ea10cd3fdf89e5a4"
     },
     {
       "url": "https://rivian.com/spaces/miami-aventura",
-      "sha256": "5ea44954070ab7e0f05bc8c34fb75669f3eaf56c24e592e03d273d5f408ba934"
+      "sha256": "47b181bbeb38b84b0371366875e201e6883f9eb98dd6a587191bf48d0e88906f"
     },
     {
       "url": "https://rivian.com/spaces/fort-myers-service-demo-center",
-      "sha256": "5a2e8648f07eb1668c2a4d5b9061e79f5031b99ccc42f0fa0ba9fc65158f6abb"
+      "sha256": "4fc7f4ddc7b56402262abbc10f73f8b13951c35d10eda64ca7e85a88f26af5ff"
     },
     {
       "url": "https://rivian.com/spaces/miami-brickell",
-      "sha256": "311cdacbeceb102af35813a695a561ca6747824a1bf199b4e65ddc9da61a7d31"
+      "sha256": "dcc85cb39fa2c6976fca6b871cf2899c4aa55bcd032bfa43f82b8fb2f7c766a7"
     },
     {
       "url": "https://rivian.com/spaces/alpharetta",
-      "sha256": "2ecece24391f34cf5e23ade4901c9807482ca260a8c54632a2daf41f4f6f41c8"
+      "sha256": "faece8a847c46c0fca8877e389aada5e43dbcc0de0e391599e48d172b202ef90"
     },
     {
       "url": "https://rivian.com/spaces/atlanta",
-      "sha256": "17c67a5b539672935a61176c601f5d4c0e3b4f524e0269f33cdec5009b15ea20"
+      "sha256": "2be3c8cb69df0b763ffaa8eaee62df5008af7b897b694a12287a4a6becc90e9d"
     },
     {
       "url": "https://rivian.com/spaces/honolulu-service-demo-center",
-      "sha256": "e3a0df38b633a442e583566be35416d9b77a82ebe56641051b14c53959ed75a7"
+      "sha256": "27f860600fbdf08607a85c57bff2022cc23401de2a0e5fdea1ec01ec52896ab4"
     },
     {
       "url": "https://rivian.com/spaces/council-bluffs-service-demo-center",
-      "sha256": "110831b5e7ee2983024bc9081b46faa396d08fc3f2319c3a42f7dbf9a70858b3"
+      "sha256": "b6139da78a7403af3168cb2847bf5b41ceb29b951bf766300b889546109a612c"
     },
     {
       "url": "https://rivian.com/spaces/boise-service-demo-center",
@@ -1598,419 +2705,419 @@
     },
     {
       "url": "https://rivian.com/spaces/buffalo-grove-service-demo-center",
-      "sha256": "0619c4e0ea051223a22a1ffe62bf3dafa7b344d6081f58a08c16c057818c21e2"
+      "sha256": "d0a627971718211f72f482035e89ac716f061e02e62af457ecf0a75aa4b8406e"
     },
     {
       "url": "https://rivian.com/spaces/chicago",
-      "sha256": "2e5ad250a7ccd1419b958ddf719e453bca7ae530a60f1a95d23dc4f2c10a5f12"
+      "sha256": "85ae51f51820411cc3e4920b0ce5256a164ae9c1599ca31c2e47a0e6e9b64b00"
     },
     {
       "url": "https://rivian.com/spaces/melrose-park-service-demo-center",
-      "sha256": "62223f82afcbac383b30a1aa7398ed95247aa8e5ed1e42b480e07578b68be5a5"
+      "sha256": "1392c175029308928cd13453e6b408aad894829a9dfe2e7862297e41460fc04e"
     },
     {
       "url": "https://rivian.com/spaces/fishers-service-demo-center",
-      "sha256": "f7e8bf91de47bf321018463659db30e62ac93c7969c06eb8b4221d820e6caeb0"
+      "sha256": "360b4bc5a97208422a496b1af216f3d419944dcf02e397bfb1e23864b0d0ba63"
     },
     {
       "url": "https://rivian.com/spaces/kansas-city-service-demo-center",
-      "sha256": "e8f510a226c45a47d4c6be5db914c58baf585120ab8bdc82408154e2b074d5d6"
+      "sha256": "f90e06b60632be5c9fb4a9d69d5c34d550bdb95282b2bee09fe65701c21429d2"
     },
     {
       "url": "https://rivian.com/spaces/boston",
-      "sha256": "874ad3e4b12813ad3a521823849abdafa7950516c30be243e80f0b4e5372ba75"
+      "sha256": "f2b53b4b416a3158615fbafd11f43936658ca3f66d4f604c2df93b7d7d02a5bf"
     },
     {
       "url": "https://rivian.com/spaces/canton-service-demo-center",
-      "sha256": "c5b312e0e0dd88b650af7a2465a6c55b330fb6ff62f71eaf537b25e63852abcd"
+      "sha256": "44d39bdf035a730daa1ad042bfe78ee48fac33759982cfba7494732218d1ac17"
     },
     {
       "url": "https://rivian.com/spaces/dedham",
-      "sha256": "b1ade005835ff8bacdbe6c3caa8cf636b8eda80f0137675ba6ba8c3699bf2984"
+      "sha256": "c166d9ef8486477dcdf108cc09a94afa3cc04feb6e175666cd51dc480e9697e7"
     },
     {
       "url": "https://rivian.com/spaces/gaithersburg-service-demo-center",
-      "sha256": "51c0ca432abf6bc5af289804b9ec4efdaec0cb16e5c8dc47d676f0c3afed444e"
+      "sha256": "9055b4b98b63d8f96a9c78a36034a1dcf2bba4da88087d390437fce47b66201c"
     },
     {
       "url": "https://rivian.com/spaces/glen-burnie-service-demo-center",
-      "sha256": "defbc1a2cf098a70ed703c4e77ab924780da5aeed6d7e4e65d70c4f5681edd27"
+      "sha256": "9d933bbc46fbe5b961f1ed062e093d3582057d0ed7a76587a0a21ec16f2ea8ec"
     },
     {
       "url": "https://rivian.com/spaces/caledonia-service-demo-center",
-      "sha256": "4bb58e219cb2d84dfb48bced7f54c993669fb48b22f0f589b9197bf8ffe11ddb"
+      "sha256": "6d363bf31e221d115249c0feb6f1efd2ebe703824d91289e023c2d2d0025018a"
     },
     {
       "url": "https://rivian.com/spaces/madison-heights-service-demo-center",
-      "sha256": "9686c34078191b32988388a678e3203f005584a4b7b05a44487675dbd40a22c9"
+      "sha256": "200cd2843fbeaeb5f8343de2d90f6f9eada2f021fd47f228f91798db47af1533"
     },
     {
       "url": "https://rivian.com/spaces/eagan-service-demo-center",
-      "sha256": "1d2bc6c4d6f564c479769dc8df69cc27976cca117bb4b15da45b3fb8d06c4823"
+      "sha256": "237895ea513122983e94929ef34815f583708c737727813d5c0142d08bfe7f1f"
     },
     {
       "url": "https://rivian.com/spaces/minneapolis",
-      "sha256": "30bdda1408989a83cd67081963befdba106bb21b3f059c615d7647f87ed92260"
+      "sha256": "6dac69c2da972170db2922cdae283b6e5d1c759e7f923b952535cfa58ecd1edb"
     },
     {
       "url": "https://rivian.com/spaces/st-louis-service-demo-center",
-      "sha256": "f2aaf1e57d2e855c947e49c6c94558ee2589679b62282ffcb5de0b56bd48de37"
+      "sha256": "bb7dfd4817fa2da07cb7f54d1c2c8725bce6d6f2369dab3d5bddb70e1dd7b3c4"
     },
     {
       "url": "https://rivian.com/spaces/belgrade-service-demo-center",
-      "sha256": "9dd3cb0da9723a3e732eab7edd6d24f75cb6776d8c07930ae3a651ad91abbd32"
+      "sha256": "4db70553f53e33bb45876b706ce796b5dcec7c0ba61b7063668b0cdeccdd9188"
     },
     {
       "url": "https://rivian.com/spaces/charlotte-service-demo-center",
-      "sha256": "c2fcd4d62fcf75c6ffa2f3acd795c70bd5128ab27c213fb38c85ea6abdda3f86"
+      "sha256": "0089d147f9fa1c23d41bd1dc4023ac8e034f1e9cb85676d76b44d014e3261ead"
     },
     {
       "url": "https://rivian.com/spaces/knightdale-service-demo-center",
-      "sha256": "b25dff25c8d9ae0a9dec0e340e809bf07062c75a043f86aca5d771a97c6bc984"
+      "sha256": "d6035c13b001b8d25d78b24e1673252111316aef801b5a52597bf60a9f8cc0bf"
     },
     {
       "url": "https://rivian.com/spaces/hudson-service-demo-center",
-      "sha256": "d931db661edd68e4f5f23a86c9ac72980eceb1627f622baf6510b8e51e84d06e"
+      "sha256": "81893a7762bc8ee5a51e03a4c6e2ad05dfae16d119a9431bcb2f91261ac344f9"
     },
     {
       "url": "https://rivian.com/spaces/east-rutherford",
-      "sha256": "94c2e1fdf9e32f691b2a0d873b23311da1556bcb0f4b47236ae9e769b93f5263"
+      "sha256": "ca8299cce78803312df2f2bb279aaf86b086009201efebec8d66b0772c5d1525"
     },
     {
       "url": "https://rivian.com/spaces/trenton-service-demo-center",
-      "sha256": "725fc539cc9e9e9fb9440630cdef0c83ae8b5f24e3238a103b7c5c7097c46344"
+      "sha256": "bae1bf73fdc536f0a2dc6fe69444cc278883313da61f7c294f052f7862a992c4"
     },
     {
       "url": "https://rivian.com/spaces/woodbridge-service-demo-center",
-      "sha256": "be4f74d3d1755548804fd1e3127e3894c483d384f0f4274a1476a89cd4464c0d"
+      "sha256": "1cdc32a8665940724b2fca0556f5509d31877ac2289f98b23593dc0a0aed5c3d"
     },
     {
       "url": "https://rivian.com/spaces/north-las-vegas-service-demo-center",
-      "sha256": "e6c7cba96af6e889c628eaee47e28195efb86c4b7a1cbde240ec63ba03dff7f5"
+      "sha256": "2975ff689d685c989357743b0239ac5de0fa72034bc2e79f8c3a867e5e463b58"
     },
     {
       "url": "https://rivian.com/spaces/sparks-service-demo-center",
-      "sha256": "b3c03cbe4a8c99cf71fe965bd8062b72a7f5b16ba8fe26b68e4c7024fbea26d4"
+      "sha256": "ecdd65272760d6fe0c63d3d44c451410df9c6ec284b5f63522720a359cc12156"
     },
     {
       "url": "https://rivian.com/spaces/blauvelt-service-demo-center",
-      "sha256": "569567a2cf7124ec7a55b832e6826a1f30a8d29f3305b90f02d5972c237e170c"
+      "sha256": "c41eb53705a528f5d1ac9ef1977ef9cc8d29b5e38acc2b755d0b39714b0f28de"
     },
     {
       "url": "https://rivian.com/spaces/brooklyn",
-      "sha256": "d3cc676963b86ce41ef415ca4540d88e1eb1e3e541a5679d3ebc295fc996a68c"
+      "sha256": "332a5553d071cbe3eb87d31d88303060b0c0429e40e49b19c9091a9c61ccd383"
     },
     {
       "url": "https://rivian.com/spaces/clifton-park-service-demo-center",
-      "sha256": "053e20fbb591508a2aaeb15773fdc32ec5e785f424a64a04c6694cdf8f9ed6c1"
+      "sha256": "4b12be30084213ce2d883f28c778082e19af51d704e59a2ddb32e4374575a49d"
     },
     {
       "url": "https://rivian.com/spaces/oklahoma-city-service-demo-center",
-      "sha256": "c9d8a86580ca5cecf7a7b005fa309708571f9fb1fa8174aa7b2d3cdbeb34be32"
+      "sha256": "43d921d7c0da242b1a4695fe24b3043481042626e2811c1a93625f3dc271383e"
     },
     {
       "url": "https://rivian.com/spaces/toronto",
-      "sha256": "54b308624321ae95f0e2d7d62c6b04cc3746dfb2fd710496f5b8a56121ee0981"
+      "sha256": "a3cd9e879450e4a4c6cf068a8c42f9755033859c5ff956cf23a2d6dc8f4c6caa"
     },
     {
       "url": "https://rivian.com/spaces/toronto-service-demo-center",
-      "sha256": "559edb9c67e4685b58375bc3990b36e15b8fedf1239f47006bf2b55daf80ca51"
+      "sha256": "a3e98f35ae0de941d7eea10b3b2432db345ba1fc25d4d04c92d1739421c9e5d6"
     },
     {
       "url": "https://rivian.com/spaces/portland-service-demo-center",
-      "sha256": "dfb26479394569a6abda44ec77d1bfd5a9725b570059595a8629da9cc633796c"
+      "sha256": "94d417545a0b85775a84bbd231ed1696afa8a6a335707211b5e2b1ccd70d11d2"
     },
     {
       "url": "https://rivian.com/spaces/tigard",
-      "sha256": "840d432e3e80b0c305d70cb488cb07b13593b2670270886f2918295f8ee16787"
+      "sha256": "2bcdc8e8f29a1535c54db979e88345e9e591767b96d158083c9158a1b6424940"
     },
     {
       "url": "https://rivian.com/spaces/bethel-park-service-demo-center",
-      "sha256": "db26f9a58e71054358bbc648d18ec4562e02a32c85c6756a96ee47af2c42b1f9"
+      "sha256": "187c4b883ea925ea518f79ac1978d1e85f27655064620e564190187419e9a03f"
     },
     {
       "url": "https://rivian.com/spaces/king-of-prussia",
-      "sha256": "e5119867a0cc3a7fd8c0990eeb490abcabbc1c31b144c70626f958ffc2d558f1"
+      "sha256": "de1c15b9d1fdd37c3a639e8f8a702d3e12fe64ed664dee9bf4519f929f6d0a08"
     },
     {
       "url": "https://rivian.com/spaces/laval-service-demo-center",
-      "sha256": "21bddb39fad60b19eaf2bd9b84e16e9fbbf5f72962a1f64827d020acf3940773"
+      "sha256": "e6fd54acf7c82e0e85e2c4402ee51e7f0e11f43d5a02f9efae2ea47efaf218ea"
     },
     {
       "url": "https://rivian.com/spaces/ladson-service-demo-center",
-      "sha256": "25617e618bd7439a3b340eda0a1ff192133e6297f7cb3c9804527b1dc5d8446b"
+      "sha256": "3006ddcc674a957f9252d61678a894bf277b5b93697a3ddca5181f702f27f3af"
     },
     {
       "url": "https://rivian.com/spaces/franklin-service-demo-center",
-      "sha256": "f04fd1792c5e06e438a2a86145b1de2b8347985c9c79702d10bde8cb6870c813"
+      "sha256": "24686b14b092f32b8c4c569a9964e5fc6864f5349a9453449b4ddb4a0d8d16ac"
     },
     {
       "url": "https://rivian.com/spaces/memphis-service-demo-center",
-      "sha256": "58645643ac3809a3ea52f341c9a011bfb8e39f6a0d9ea733efb0aa5ca5c0c4ee"
+      "sha256": "738fcaff26c5680343d1bc006d4ee0712898bed2eaa8d8fd3ec8b71e7f69551b"
     },
     {
       "url": "https://rivian.com/spaces/nashville",
-      "sha256": "add69dbc4efe34de3b8f44c867fd72b291e2fa265b537b86ba3fb13384e91919"
+      "sha256": "8618dc9e1817b76f4e9072cc80f7938379f7d70983ca27dc837331dd2bd875d0"
     },
     {
       "url": "https://rivian.com/spaces/austin",
-      "sha256": "8bf7e2eb1d5b026b88368b467612df94db2d3d4632592b11c96011d5cf9a2a49"
+      "sha256": "146e18622883f82ab7ad773c6e7e3767fe45bac3638f3de4b53ae12fb2bf9304"
     },
     {
       "url": "https://rivian.com/spaces/austin-service-demo-center",
-      "sha256": "854837836fa20486b431ed3a77cef48e26348f6df0d8fca9b5d31ff27712753e"
+      "sha256": "3b7206be3ccc235bb7ede05c6485cf5375f1f5c10b5b1fc4dbc08b055ab5fbff"
     },
     {
       "url": "https://rivian.com/spaces/dallas-service-demo-center",
-      "sha256": "3857681d70a48104f9385d06400495b2ff24389a48a5a35e9b477c862c649285"
+      "sha256": "23748efbd46d41cb560614db4b4e56e95996a3a994db35712c731ae91b22d025"
     },
     {
       "url": "https://rivian.com/spaces/salt-lake-city-service-demo-center",
-      "sha256": "927dbb9edea2b07f0c2c4b55e41c07f4a2c457b5cdf794fda788c006e7cfb06b"
+      "sha256": "f1c5d3d52b496ebc67c6222dcb8bbe4415d4640a594d9b1617ab2a183279ca66"
     },
     {
       "url": "https://rivian.com/spaces/mclean",
-      "sha256": "cf40d3157d569938db867c1ec6d7911df1dbf18ee9ad4e627813a5665aa2134c"
+      "sha256": "3c63e134cfae132b8819b9d9575258c6adf8ee3366f81ec072d1ad19717f02f4"
     },
     {
       "url": "https://rivian.com/spaces/richmond-service-demo-center",
-      "sha256": "54434bc8ab8659bbd58668aa72001a79e913f9396e5bc9a9d4249b1a3daa7fd0"
+      "sha256": "9a04cbbf3c3fa6d4999d87230395df3017069f1549f93eb953fb68596acfcc4c"
     },
     {
       "url": "https://rivian.com/spaces/bellevue-service-demo-center",
-      "sha256": "3463b1ad286d859b67de5e53ed9b4b371628fdefa047db96021609312ea6d75c"
+      "sha256": "bca7786741c54afc40dd014f458d65a1cd216da67fd49cd2e8785781db53360f"
     },
     {
       "url": "https://rivian.com/spaces/bothell-service-demo-center",
-      "sha256": "d333e5c387176a9c7a42a98ac041cf6cdfb93152911276a9fe1cefdf408b0f17"
+      "sha256": "25eae9f09547560997c3cada4ace9f550eb5ef77b39b9e2047b5e817a64d00ed"
     },
     {
       "url": "https://rivian.com/spaces/fife-service-demo-center",
-      "sha256": "51de1104682af6d83a92c3e79434665a8e3c9d4c83e5c802fd05196f680d05aa"
+      "sha256": "2da38480fb3d2ff924fff0e953084766164d7a6ebe1e9b9bdc8b2aab81753f0b"
     },
     {
       "url": "https://rivian.com/spaces/appleton-service-demo-center",
-      "sha256": "b1089e0dcf7f412ec79f0cc54bd41ee87d3fd7ff5ebbf52482c455d5e769ffa0"
+      "sha256": "27e5374dd97dc0822a3d587bdb73f7fec3d5a62aed19cf0bdc1dcb25df96d4b4"
     },
     {
       "url": "https://rivian.com/spaces/menomonee-falls-service-demo-center",
-      "sha256": "d8a14d7b7dfe6d819faf9ee7ec4474a4a63137461c48b5fc7b0bf12f1ebfc3d9"
+      "sha256": "ff05d2bbb560291dd72ab7a999d8ba46f8da7c854887f9a420dfc1c7356e785c"
     },
     {
       "url": "https://rivian.com/spaces/colma-service-demo-center",
-      "sha256": "668440ce40895934c1b7768c42eae65bdb0cd663fb1a04251867d42fc0f90aef"
+      "sha256": "1b1cdff711c2ffd54ed6bb5a52a79329e45c1b81ec809e0d30883c5871959e47"
     },
     {
       "url": "https://rivian.com/spaces/corte-madera",
-      "sha256": "7b6c612f886cfa7d4e44735221c11cb64d66eaeb8982e6d6710be5d7257d1a00"
+      "sha256": "e7d03f36c90c6204cb26e1c1a90ee90e1cfe6c2602bcca7149c7a31abae94f17"
     },
     {
       "url": "https://rivian.com/spaces/costa-mesa-service-demo-center",
-      "sha256": "2b316d30f5a9f1d2e2ad5e68e6c26726716c9b66611b1b3a832e35dd5a7d7096"
+      "sha256": "41e9995e3c86e6dd960f90fae68baf88029e911307e53b658045f53fc1e082a0"
     },
     {
       "url": "https://rivian.com/spaces/del-mar",
-      "sha256": "f2a8077c792ee57bc6f0dfa36831f7284c6eab198465e0b82562b0b1c1b04029"
+      "sha256": "aca4f52bd3722b9be7e8bf9d615026fbfac072ded294864dfbf50d32f3a6d1a3"
     },
     {
       "url": "https://rivian.com/spaces/eastvale-service-demo-center",
-      "sha256": "b75749503b0db4f877126027b4bcb11482ee0e4574c472c56be0d666bb6be507"
+      "sha256": "c267608a8e04d18e6d7e36f9f641f14c54869cf13f9eb0ec0108963b3ef7e7c0"
     },
     {
       "url": "https://rivian.com/spaces/el-segundo-service-demo-center",
-      "sha256": "ffd5b2e92c46c2c5b7a97a7dda955574d120bebecaa0225fef2236e11374fc89"
+      "sha256": "d0f1a26cff7960c58e6d4ac7c69731265a43917c031352ac22b148639c1a433e"
     },
     {
       "url": "https://rivian.com/spaces/el-segundo",
-      "sha256": "2023606e8e85372327e26f2f6ff48e11a7c9d4ddce1ba1508ca5da4128cbaf84"
+      "sha256": "03ea443776ad6425f64882a45f15e1eaaca102ff5222fd6341b6df415d9a52b5"
     },
     {
       "url": "https://rivian.com/spaces/fresno-service-demo-center",
-      "sha256": "edd0abafaad5d685aa9f0c83a80290ac0902f548f45a828512cc589c80d4eda1"
+      "sha256": "13e653c6f85cd37cc488e52c4b6968672a24875f12eab0deea4892e9cd26b39b"
     },
     {
       "url": "https://rivian.com/spaces/glendale",
-      "sha256": "b5e87395039c42cd5f377e056ed905858b79c36eee397fc4293bc6e1fe67d38d"
+      "sha256": "f98209acf3b3b686951b1956adc224682a16448e8fec64702ac6bdf4fbeca1cb"
     },
     {
       "url": "https://rivian.com/spaces/irvine",
-      "sha256": "ba2908cc648c77f6c0eebe8c499b6142a8884e9483696dd441e8b89a7dbef09c"
+      "sha256": "3a58d9ddeac2654a411e92a5d298b3d8839eaae65e8393ee4237c9dd8b9b6e91"
     },
     {
       "url": "https://rivian.com/spaces/joshua-tree",
-      "sha256": "13e6dc19fa61a6a136860220fbd0bb1a58a5dd4c9b642be932541946629ddfdd"
+      "sha256": "873705b77686d010778fdd2c1826f598b4d50e74d1c9970bf2570f917a51f5c2"
     },
     {
       "url": "https://rivian.com/spaces/la-jolla",
-      "sha256": "b00eb870769299a5cacf7991db99b09fdaf42f032134d7e66705ee01bbe0364a"
+      "sha256": "d6be157c0bfaf4e3e51b5d12a3b33aa2b44314e4df450c6276fba2c7669262f9"
     },
     {
       "url": "https://rivian.com/spaces/laguna-beach",
-      "sha256": "eff84f78290f7792e6e409845884040cb61bd9a2aaee23816ead429137a8d7b1"
+      "sha256": "6d0758faebc29b2b2186d4a2748cda039702a21caaf8a1c37fe1301cb0322d80"
     },
     {
       "url": "https://rivian.com/spaces/lake-forest-service-demo-center",
-      "sha256": "8bb9a94552d9efd19fa2f4707e2544b36acea873c0c1670fedc584cc8ca0ad9a"
+      "sha256": "e4660bac4838ca42576f0122df085ace0b09b05bb8546a92a026177dd3ce575c"
     },
     {
       "url": "https://rivian.com/spaces/milpitas-service-demo-center",
-      "sha256": "7da9ae798d365f9e52ed451cf6db5988cbb57f4d42053f57bcee096ad9c28020"
+      "sha256": "d086eb36b74c8dcf54893ffd50cfe5fc752c758e149328ee538f7921d10dfc41"
     },
     {
       "url": "https://rivian.com/spaces/palo-alto",
-      "sha256": "09dc4d1204c620aec7494e35e6ae818901db2d9fd31d0c55527993306378aa85"
+      "sha256": "80ae9fc673af0abf17a93f7c9f973835473d0608fa358c8c63edf636ad56cdc7"
     },
     {
       "url": "https://rivian.com/spaces/pasadena",
-      "sha256": "858e6593e352a28fb33c1fe1a2a37e8782058f6e692e0d2a47d7bc91f5dc4773"
+      "sha256": "76a12e8da97b5568fea20209c5abbf058c8c0dee78b58b36a23740a1051befa5"
     },
     {
       "url": "https://rivian.com/spaces/rocklin-service-demo-center",
-      "sha256": "9b1e2c126a9d04ebbfc1b0563514e063a43ebdcf9e8f3c723f928fbf4ee0b903"
+      "sha256": "f52b39eae3d76290369be70e3c24a59734540851e935a081672798ad823fdfbb"
     },
     {
       "url": "https://rivian.com/spaces/san-diego-service-demo-center",
-      "sha256": "663c81fb475bd34a6b20a0183084035e856c4dc93d51ce9ac9345d6c493ec697"
+      "sha256": "e1b5bd059f1b90feca399c683b0215df3f89faade7bfff7d9aab4a161fb2fbc7"
     },
     {
       "url": "https://rivian.com/spaces/san-diego",
-      "sha256": "adaec56c86ff0091c3585ae318f4476dc438679706beeea0ccb2e554c9b0a78b"
+      "sha256": "ef295d1efcb72bec925d2efe5def39010851b1804b287332ac158d8d327749af"
     },
     {
       "url": "https://rivian.com/spaces/san-francisco",
-      "sha256": "6ffac6beebfeb31e97ce8b6b72bc3dc00e1b5762bf543671288dfb0b0ebb5e5f"
+      "sha256": "d4cecaea41f39121c567852fee544afa09d4b4791d391d019c5d433e4f463ce1"
     },
     {
       "url": "https://rivian.com/spaces/san-jose",
-      "sha256": "ba8e2038625566534f75a80cf5fdf801213bab309c63da416997e417bdae5d65"
+      "sha256": "5ffcdb8fcc5c629edeba5736fc455bbdf156f7ee78bbee9de7a230af40fa2aa0"
     },
     {
       "url": "https://rivian.com/spaces/south-san-francisco-service-demo-center",
-      "sha256": "5d35c15600b0a1be057dd92f4f9839cf4452b5de97d5013127f26f05c53d53c8"
+      "sha256": "2810ab89cd4c73c6f642069c37cd20c216f52a1ded669008b7557f27363a4b70"
     },
     {
       "url": "https://rivian.com/spaces/van-nuys-service-demo-center",
-      "sha256": "3a63d970cfcfad4247f93ddac3cc0bb85e9bc8b198ae9af20f7be027b56cb0f4"
+      "sha256": "564771e5f92c3d9f04948f5cae6d80f8ad56a489db17eb85191d00b3863a42a7"
     },
     {
       "url": "https://rivian.com/spaces/venice",
-      "sha256": "f69b15bb3c508eaac1fda06a955b2407b5374834d45184c6466733f4985b090e"
+      "sha256": "fb40b405364024465b2856bcfcda8f2195f67b1d0d1ca9d0e4cc0802e8b6710c"
     },
     {
       "url": "https://rivian.com/spaces/ventura-service-demo-center",
-      "sha256": "99d73790d530315b7b669df95948d3e966f2e7169b4caccbd5d54d3aea8a654d"
+      "sha256": "2cdd107c6344100ff5a001e0430c9b0ace33b82d06432489bd8309c14bdcdede"
     },
     {
       "url": "https://rivian.com/spaces/vista-service-demo-center",
-      "sha256": "b477421b5211e607efeacc6fe0bce0d844b3034208b8cd5f22ed31ff7ad53c6a"
+      "sha256": "ca145f959d8f1235d960c77dcabb61c5ac995ddf79e38bac39fb7b72bd69e3da"
     },
     {
       "url": "https://rivian.com/spaces/walnut-creek",
-      "sha256": "bfcd68b8ba653f224780bbb904e921ad0e99675e80e3efbd500533c110ed8fdc"
+      "sha256": "58d394ad6046097dc702d1cf32c633115c2dcaa9cd47c8aed2f54b8e495564c5"
     },
     {
       "url": "https://rivian.com/spaces/west-sacramento-service-demo-center",
-      "sha256": "cfea86a02bdf34cbcbf1837ec2336f2bd2620d770429e077415ebb3527cebc55"
+      "sha256": "d593a48c53987e3b53417708c16edfddec9989d8a8d4848bb4986671079ad891"
     },
     {
       "url": "https://rivian.com/spaces/yosemite",
-      "sha256": "59ee37ad43ad3887595b5dcda7a5102e2c57dbee1b7bfaa89e7d9ab37a41af52"
+      "sha256": "c03417bdc3d28a444e133568f926bbb71c1b2c25a59769896d0ad7bb29e9577a"
     },
     {
       "url": "https://rivian.com/spaces/lone-tree",
-      "sha256": "4f1b9e5d86e3805f0175c8e896b0afbc8d1d3169ba38873af0be6faef477f424"
+      "sha256": "e724b824492697b144e702ee7006d167508ac9b013ec4c92fa69ceb98bfa4600"
     },
     {
       "url": "https://rivian.com/spaces/louisville-service-demo-center",
-      "sha256": "4b470cc0926b6e1d21782f81066c72e10aa0e221d61ba244a51b47b71be025c4"
+      "sha256": "74e07a7874b2efb0c6813412bd7fa5daa16950a9774663384ce57390e4d84a05"
     },
     {
       "url": "https://rivian.com/spaces/miramar-service-demo-center",
-      "sha256": "e352e0d0d5889c2d3cfc592434ba1b312449295f9d79b510bb17d27218277f19"
+      "sha256": "93ee5ad8fa33a6395bdd16839c6cd844dbca484d938d1fdc6488dd4e4166f0f1"
     },
     {
       "url": "https://rivian.com/spaces/orlando-service-demo-center",
-      "sha256": "aef71c669c60a0ea39b16a8c66dde3c8636238a7005e7a662b24cc07f4ae16bc"
+      "sha256": "8b795a74dc33bdf341f117400a04d1146732ce3c43bf56165c2d776235894568"
     },
     {
       "url": "https://rivian.com/spaces/pompano-beach-service-demo-center",
-      "sha256": "2e9cf412809f4c6b55615598f8d86c4537f6c0f6360e7cda1cb77edd835142ac"
+      "sha256": "16a62c4d9d36fde5c0baf33395d05675b8488ba0b2386507f5fe1b75c23690ff"
     },
     {
       "url": "https://rivian.com/spaces/st-augustine-service-demo-center",
-      "sha256": "29692bf5b5ae8fd22a733c7c1f6a830c8a9011af4d6c3b07b7437694d727bdba"
+      "sha256": "0c922e0258d5563d1b079aafa5b09c63aa074226dca04117f658f6124ab27d91"
     },
     {
       "url": "https://rivian.com/spaces/tampa-service-demo-center",
-      "sha256": "d722f898e0adcbcfb36d50d64203f4657edc250107220587444662efc3d63035"
+      "sha256": "8febb50b1c12687c26fdd45f78a79934c665c8383d2740bfdcc60cdd7c0150bf"
     },
     {
       "url": "https://rivian.com/spaces/west-palm-beach",
-      "sha256": "f3e7303ab97d0ed345a69f20e0faa629215323f57195c8ec2423fdfcb7864db8"
+      "sha256": "0c8d402c36191ded75678716631062568684fb53c7d04abd7c161410580f3d78"
     },
     {
       "url": "https://rivian.com/spaces/northbrook-service-demo-center",
-      "sha256": "7186762309ddc928a6acd303f3d13224b8a9b98c3b81301a58dcb0a260132834"
+      "sha256": "d25d9de9e8421540117f11b817371ddc9726e80f2145a16b3021853ae750dcaa"
     },
     {
       "url": "https://rivian.com/spaces/oakbrook",
-      "sha256": "e408a77d802ed7c2abc2f59e2ac49bcec6e43f2ad02799a865a458d557778971"
+      "sha256": "a50466404b52013d1d8a696875a5c5b13fc08add9049a400897e986731257ddd"
     },
     {
       "url": "https://rivian.com/spaces/skokie",
-      "sha256": "a5520b76fb49699ff60387c0a0a72c6fc9ecdf97be5c032fe9d86dc4e2804a83"
+      "sha256": "c9eef55f42fee56ba9fc83d864dc744ea985955382dbb549d3f5cb47a951884e"
     },
     {
       "url": "https://rivian.com/spaces/lynnfield",
-      "sha256": "0f34826c58c3db86c39b5189fa8ce2537a3f1efc6816749d45b3fa663b2b9965"
+      "sha256": "d7349243607b25b4deb67b6f3b7206338aa8e20654db55165c08ed819f4c16fb"
     },
     {
       "url": "https://rivian.com/spaces/new-york",
-      "sha256": "aa26f03e4d319ad5a748714ad03d64f69467c1bc07aa4c24c596280b8c348bd5"
+      "sha256": "e582506d81d8c8f81cef67f59b874e387ca4d0dfb2c077a4c58b30b988dda8e0"
     },
     {
       "url": "https://rivian.com/spaces/roslyn",
-      "sha256": "21e612366ebe35f7134ca25081caa8dc5aae435d65792cac5ab8e17bb70b84c2"
+      "sha256": "845deda2c562ccce7dc092f17cd79f4af6c6dd66f458cca2ec7daea6a65e7f6b"
     },
     {
       "url": "https://rivian.com/spaces/hamptons",
-      "sha256": "901b365fb281d520a37d73621a2d05d12096ba09bd87c7f67efef294210a847d"
+      "sha256": "ce3b09fd8e9f3a972e5d54df1c8f6fea264a0759cbe98aace41be937832e3e91"
     },
     {
       "url": "https://rivian.com/spaces/west-henrietta-service-demo-center",
-      "sha256": "4deadb882f19b02a97affcccfd23f39a643d331bc4d1991f35957263e43d98c2"
+      "sha256": "50890a5d429c77894954bae90afa3c91d1dffe7853d0679f28235ba235915a4f"
     },
     {
       "url": "https://rivian.com/spaces/white-plains",
-      "sha256": "5b711c274939a86578751f5dbfcf34eaaae5929c8408735bd097816c1181de97"
+      "sha256": "85c87815afd8fb349f00e5c728c41bfd980ab17066e6131340fe70d1f94aebb0"
     },
     {
       "url": "https://rivian.com/spaces/woodbury-service-demo-center",
-      "sha256": "262d89d03409ab6a2154f127489fc806388267b3654a9bbe171aa425f73d4b8b"
+      "sha256": "45bc4ce13387b9a9acf4e43ac294415d266656b5eab9c7f6c8754e9b7627f11c"
     },
     {
       "url": "https://rivian.com/spaces/dallas",
-      "sha256": "bfae333b608fe48cf8317fcffad767ed4274d5240e895d29fbb208a052fd7345"
+      "sha256": "823c1be6f54e271e775ec122a515445d7269576c82e2255c800699fd4edbb3c7"
     },
     {
       "url": "https://rivian.com/spaces/houston-service-demo-center",
-      "sha256": "47f841cb8e35a480cd59c204e56120fdf0562ac54acd9739127015e232c49618"
+      "sha256": "38bbf055650758362799cc5b3706ad212c8946800acc5ec2844deeaca39e334b"
     },
     {
       "url": "https://rivian.com/spaces/katy-service-demo-center",
-      "sha256": "097978ed3d2b5b19dd683a48457b8fb90e2345d6d538026ab243ab3d3b8d94b4"
+      "sha256": "0f284dc80016b642025bbb166037e483e7d4969f7a261c446e92e77c90ffac93"
     },
     {
       "url": "https://rivian.com/spaces/san-antonio-service-demo-center",
-      "sha256": "08ee678722e6a7b2de8c44970220c516655b49663f011536b6cd423379ebb2c5"
+      "sha256": "0134d57e35d740b1ce972f3b304ff50f0218883b73512e27eabbd3f6a03843bf"
     },
     {
       "url": "https://rivian.com/spaces/seattle-service-demo-center",
-      "sha256": "0d6c147f733ff1a4da58f51d16ad3cb47579c9325d99119ccad8add875c85336"
+      "sha256": "a21024da9b359ed6cf10e03be41f66b89a21223c90a53c0a4757acc2f1669860"
     },
     {
       "url": "https://rivian.com/spaces/seattle",
-      "sha256": "ce6d4d9133fec43117108e16ea9d0d78e1daa34b520b4ef3ce0a4c25e67e07da"
+      "sha256": "6f6f704bad223c3d812e8f435deba1f15d33a4d1cc3a27958e9cc5dd873eb219"
     }
   ],
   "limitations": [
