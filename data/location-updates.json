@@ -2,6 +2,39 @@
   "schemaVersion": 1,
   "days": [
     {
+      "date": "2027-01-02",
+      "entries": [
+        {
+          "id": "031b257bfda1ba0c0145f5bf27e7d168780b7c6933d99c443d580c6303b1c730",
+          "locationId": "158649045143946",
+          "name": "Augusta, GA",
+          "type": "Rivian Adventure Network",
+          "city": "Augusta",
+          "region": "GA",
+          "url": "/locations/ran-augusta-ga-904a5beb8f/",
+          "kind": "changed",
+          "lines": [
+            "Rating: B (previously A)."
+          ],
+          "chargerReport": false
+        },
+        {
+          "id": "d1123c66d4361992c246291f50a78110e9bad6600409d957bac97e225f7fc0f6",
+          "locationId": "96922781711411",
+          "name": "Price, UT",
+          "type": "Rivian Adventure Network",
+          "city": "Price",
+          "region": "UT",
+          "url": "/locations/ran-price-ut-582697ea39/",
+          "kind": "changed",
+          "lines": [
+            "Rating: A (previously B)."
+          ],
+          "chargerReport": false
+        }
+      ]
+    },
+    {
       "date": "2027-01-01",
       "entries": [
         {
@@ -15998,7 +16031,7 @@
     }
   ],
   "latestCheck": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "sourceDates": {
       "places": "2027-01-02",
       "charging": "2027-01-02",
